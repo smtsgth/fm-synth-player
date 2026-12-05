@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM Synth Player</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>FM Synth Player</h1>
+      <span class="sub">4 オペレータ FM 音源 / MML プレイヤー</span>
+    </div>
+    <div class="master">
+      <button id="audioState" class="badge" title="クリックで音声を開始">音声: 未開始</button>
+      <label class="inline">音量 <input type="range" id="masterVol" min="0" max="100" value="70"></label>
+      <button id="btnPanic" title="全ての音を止める">全消音</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel player">
+      <div class="panel-head">
+        <h2>プレイヤー</h2>
+        <div class="transport">
+          <select id="songSelect" title="サンプル曲を読み込む"></select>
+          <button id="btnPlay" class="primary" title="Ctrl+Enter">▶ 再生</button>
+          <button id="btnStop" title="Esc">■ 停止</button>
+          <label class="check"><input type="checkbox" id="chkLoop" checked> ループ</label>
+          <span id="position" class="mono pos">0:00.0 / 0:00.0</span>
+          <button id="btnWav">WAV 書き出し</button>
+        </div>
+      </div>
+      <div class="player-body">
+        <textarea id="mml" class="mono" spellcheck="false" aria-label="MML"></textarea>
+        <div class="side">
+          <canvas id="scope"></canvas>
+          <div id="tracks" class="tracks"><div class="hint">再生するとトラックの状態が表示されます</div></div>
+        </div>
+      </div>
+      <pre id="mmlErrors" class="errors" hidden></pre>
+      <details class="help">
+        <summary>MML の書き方</summary>
+        <div class="help-body">
+          <p>行頭にトラック名 <code>A</code>〜<code>P</code> と空白を書き、続けて MML を書きます。同じトラック名の行はつながります。<code>;</code> 以降はコメントです。トラックごとに 1 音ずつ鳴ります (最大 16 トラック)。音色は <code>@0</code>〜<code>@127</code> の 128 種類です。</p>
+          <p><b>リズムトラック <code>R</code></b>: 大文字 1 文字がドラム 1 種類です。並べて書くと同時に鳴ります (例 <code>R BH8 H8 SH8 H8</code>)。<code>l t v ( ) r [ ]</code> も使えます。<br>
+            <code>B</code> バスドラム <code>S</code> スネア <code>H</code> クローズハイハット <code>O</code> オープンハイハット <code>C</code> クラッシュ <code>Y</code> ライド
+            <code>T</code> ハイタム <code>M</code> ミッドタム <code>L</code> ロータム <code>P</code> クラップ <code>W</code> リムショット <code>K</code> カウベル</p>
+          <table>
+            <tr><th>c d e f g a b</th><td>音符。<code>+</code> / <code>#</code> でシャープ、<code>-</code> でフラット。後ろに音長 (例 <code>c4</code> <code>e8.</code> <code>g%24</code>)</td></tr>
+            <tr><th>r</th><td>休符 (音長の書き方は音符と同じ)</td></tr>
+            <tr><th>&amp; ^</th><td>タイ (<code>c4&amp;c16</code> <code>c4&amp;16</code>)。違う音につなぐとスラー</td></tr>
+            <tr><th>l<i>n</i></th><td>省略時の音長 (初期値 4)</td></tr>
+            <tr><th>o<i>n</i> &gt; &lt;</th><td>オクターブ指定 (0〜8、初期値 4) / 1 つ上 / 1 つ下</td></tr>
+            <tr><th>t<i>n</i></th><td>テンポ (BPM)。全トラック共通</td></tr>
+            <tr><th>@<i>n</i></th><td>音色番号 0〜127 (音色エディタの @ 番号。128〜139 でドラム音色を音階で鳴らせます)</td></tr>
+            <tr><th>v<i>n</i> ( )</th><td>音量 0〜15 (1 段 2 dB) / 1 段下げる / 1 段上げる</td></tr>
+            <tr><th>q<i>n</i></th><td>ゲートタイム 1〜8 (8 で音長いっぱい、初期値 7)</td></tr>
+            <tr><th>p<i>n</i></th><td>パン 0 (左) 〜 64 (中央) 〜 127 (右)</td></tr>
+            <tr><th>k<i>n</i></th><td>移調 (半音単位、例 <code>k-2</code>)</td></tr>
+            <tr><th>[ … ]<i>n</i></th><td>n 回繰り返し (入れ子可)。<code>:</code> があると最後の回はそこで抜ける</td></tr>
+            <tr><th>|</th><td>見やすさのための区切り (無視されます)</td></tr>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel editor">
+      <div class="panel-head">
+        <h2>音色エディタ</h2>
+        <div class="patch-tools">
+          <button id="patchPrev" title="前の音色">◀</button>
+          <select id="patchSelect" title="編集・鍵盤演奏する音色"></select>
+          <button id="patchNext" title="次の音色">▶</button>
+          <input id="patchName" type="text" maxlength="24" aria-label="音色名">
+          <button id="btnCopy" title="この音色をコピー">コピー</button>
+          <button id="btnPaste" title="コピーした音色をこの番号に貼り付け">貼り付け</button>
+          <button id="btnResetPatch">この音色を初期化</button>
+          <button id="btnExport">JSON 書き出し</button>
+          <label class="filebtn">JSON 読み込み<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+          <button id="btnResetAll">全て初期化</button>
+        </div>
+      </div>
+      <div class="global">
+        <div class="alg-box">
+          <label class="inline">ALG <select id="alg"></select></label>
+          <svg id="algSvg" class="alg-svg" role="img" aria-label="アルゴリズム図"></svg>
+        </div>
+        <div id="gparams" class="gparams"></div>
+      </div>
+      <div id="ops" class="ops"></div>
+      <p class="note">数値をダブルクリックすると直接入力できます。編集は自動で保存され、演奏中の音にもすぐ反映されます。波形「ノイズ」のオペレータは MUL と音程で明るさが変わり、モジュレータにすると金属的な響きになります。</p>
+    </section>
+
+    <section class="panel keyboard-panel">
+      <div class="panel-head">
+        <h2>キーボード</h2>
+        <div class="kbd-tools">
+          <button id="octDown" title="←">◀</button>
+          <span>PC キー下段のオクターブ <b id="octave" class="mono">C3</b></span>
+          <button id="octUp" title="→">▶</button>
+          <label class="inline">ベロシティ <input type="range" id="velocity" min="1" max="127" value="100"></label>
+          <span class="hint">PC キー: Z〜/ (下段) ・ Q〜P (上段、1 オクターブ上) ・ ← → でオクターブ移動 ・ パッドを右クリックでドラム音色を編集</span>
+        </div>
+      </div>
+      <div id="drumPads" class="pads" aria-label="ドラムパッド"></div>
+      <div id="keyboard" class="keyboard"></div>
+    </section>
+  </main>
+
+  <script src="js/fm-worklet.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/songs.js"></script>
+  <script src="js/mml.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
