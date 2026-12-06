@@ -1042,13 +1042,13 @@
   function drawPartLabel(c, r) {
     const p = score.parts[r];
     const top = rowTop(r);
-    const y = top + 4, h = 22;
+    const y = top + 4, h = 25;
     c.font = 'bold 13px system-ui, sans-serif';
     const label = p.rhythm ? 'ドラム' : `@${p.patch}  ${App.patchName(p.patch)}`;
     const chipW = Math.max(28, c.measureText(p.name).width + 12);
     c.font = '13px system-ui, sans-serif';
     const textW = c.measureText(label).width;
-    const w = chipW + 8 + 20 + 6 + textW + 10;
+    const w = chipW + 8 + (h - 4) + 7 + textW + 10;
     c.fillStyle = r === cur ? 'rgba(227, 244, 242, 0.92)' : 'rgba(255, 255, 255, 0.88)';
     roundRect(c, 4, y, w, h, 6);
     c.fill();
@@ -1066,11 +1066,11 @@
     c.textBaseline = 'middle';
     c.fillText(p.name, 7 + chipW / 2, y + h / 2 + 0.5);
     const ix = 7 + chipW + 8;
-    FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, ix, y + 2, 18, '#2d3748');
+    FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, ix, y + 2, h - 4, '#2d3748');
     c.textAlign = 'left';
     c.fillStyle = '#2d3748';
     c.font = '13px system-ui, sans-serif';
-    c.fillText(label, ix + 26, y + h / 2 + 0.5);
+    c.fillText(label, ix + (h - 4) + 7, y + h / 2 + 0.5);
   }
   function roundRect(c, x, y, w, h, rad) {
     c.beginPath();
@@ -1949,7 +1949,7 @@
       chip.textContent = p.name;
       chip.style.background = App.trackColor(p.name);
       const ik = p.rhythm ? 'kit' : FMIcons.keyOf(p.patch);
-      if (row.dataset.icon !== ik) { row.dataset.icon = ik; row.children[1].innerHTML = FMIcons.svg(ik, 18); }
+      if (row.dataset.icon !== ik) { row.dataset.icon = ik; row.children[1].innerHTML = FMIcons.svg(ik, 20); }
       row.children[2].textContent = partLabel(p);
       row.children[3].textContent = `${p.notes.length}`;
     });

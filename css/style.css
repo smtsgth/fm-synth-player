@@ -91,7 +91,7 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #scope { width: 100%; height: 110px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; }
 .tracks { display: flex; flex-direction: column; gap: 4px; }
-.trow { display: grid; grid-template-columns: 22px 16px 1fr 44px 70px; align-items: center; gap: 8px; font-size: 12px; }
+.trow { display: grid; grid-template-columns: 22px 18px 1fr 44px 70px; align-items: center; gap: 8px; font-size: 12px; }
 .ticon { display: flex; align-items: center; color: #4a5568; }
 .ficon { display: block; flex: none; }
 .patch-icon { display: inline-flex; align-items: center; color: var(--accent); }
@@ -191,7 +191,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .parts-head .grow { flex: 1; }
 .parts-head button { padding: 2px 8px; }
 .parts-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: var(--field); }
-.prt { display: grid; grid-template-columns: 30px 18px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+.prt { display: grid; grid-template-columns: 30px 20px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
 .prt:hover { background: var(--panel2); }
 .prt.cur { background: var(--accent-soft); outline: 1px solid var(--accent); }
 .prt .pchip { color: #0e1117; font-weight: 700; text-align: center; border-radius: 4px; font-size: 11px; }

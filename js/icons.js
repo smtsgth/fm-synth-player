@@ -21,7 +21,7 @@ const FMIcons = (() => {
     ensemble: { s: 'M5 8.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M13 8.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M2.5 20c0-4 2.5-6 5.5-6s5.5 2 5.5 6 M10.5 20c0-4 2.5-6 5.5-6s5.5 2 5.5 6' },
     brass: { s: 'M2 12h12 M14 10l7-5v14l-7-5z M5.5 12V8 M8.5 12V8 M11.5 12V8 M4 8h9' },
     reed: { s: 'M6 3h5 M9 3v11a5 5 0 0 0 10 0V9 M16.5 9h5', f: 'M8 6.5h2v2H8z M8 10.5h2v2H8z' },
-    pipe: { s: 'M2 10h20v4H2z M5 10v4', f: 'M8.5 11.2h1.6v1.6H8.5z M12 11.2h1.6v1.6H12z M15.5 11.2h1.6v1.6h-1.6z' },
+    pipe: { s: 'M2.5 19.5l2 2L19.5 6.5l-2-2z M17.5 4.5l2.5-2.5 2 2-2.5 2.5', f: 'M7.9 15.1a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M10.9 12.1a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M13.9 9.1a1 1 0 1 0 2 0a1 1 0 1 0-2 0' },
     lead: { s: 'M2 17L8 7v10l6-10v10l6-10v10' },
     pad: { s: 'M2 11c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-3 M2 16c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0 3.5-2 5-2' },
     sparkle: { s: 'M12 3v5 M12 16v5 M3 12h5 M16 12h5 M6 6l2.8 2.8 M15.2 15.2L18 18 M18 6l-2.8 2.8 M8.8 15.2L6 18', f: 'M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0' },
@@ -44,10 +44,43 @@ const FMIcons = (() => {
     return FAMILY[Math.floor(patch / 8)] || 'piano';
   };
 
+  // 絵の実際の範囲 (線の太さ込み) を測り、枠いっぱいに合わせる正方形の範囲を求める
+  const SW = 1.8; // 線の太さ (24 の枠で描いたとき)
+  const boxes = new Map();
+  let probe = null;
+  function boxOf(key) {
+    if (boxes.has(key)) return boxes.get(key);
+    let bb = { x: 0, y: 0, width: 24, height: 24 };
+    try {
+      if (!probe) {
+        probe = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        probe.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:24px;height:24px;visibility:hidden');
+        probe.innerHTML = '<path/><path/>';
+        document.body.appendChild(probe);
+      }
+      const ic = ICONS[key];
+      const [ps, pf] = probe.children;
+      ps.setAttribute('d', ic.s);
+      pf.setAttribute('d', ic.f || 'M12 12h0');
+      const a = ps.getBBox(), b = ic.f ? pf.getBBox() : a;
+      const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y);
+      const x1 = Math.max(a.x + a.width, b.x + b.width), y1 = Math.max(a.y + a.height, b.y + b.height);
+      if (x1 > x0 && y1 > y0) bb = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    } catch (e) { /* 測れないときは 24×24 のまま */ }
+    const size = Math.max(bb.width, bb.height) + SW + 0.4;
+    const box = { x: bb.x + bb.width / 2 - size / 2, y: bb.y + bb.height / 2 - size / 2, size };
+    boxes.set(key, box);
+    return box;
+  }
+
+  // 線の太さは表示の大きさに対して一定 (枠いっぱいに拡大しても太くなりすぎない)
   function svg(patch, size = 18) {
-    const ic = ICONS[keyOf(patch)];
-    return `<svg class="ficon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">` +
-      `<path d="${ic.s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+    const key = keyOf(patch);
+    const ic = ICONS[key];
+    const bx = boxOf(key);
+    const sw = (SW * bx.size / 24).toFixed(2);
+    return `<svg class="ficon" viewBox="${bx.x.toFixed(2)} ${bx.y.toFixed(2)} ${bx.size.toFixed(2)} ${bx.size.toFixed(2)}" width="${size}" height="${size}" aria-hidden="true">` +
+      `<path d="${ic.s}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>` +
       (ic.f ? `<path d="${ic.f}" fill="currentColor"/>` : '') + '</svg>';
   }
 
@@ -60,13 +93,17 @@ const FMIcons = (() => {
     return cache.get(key);
   }
   function draw(ctx, patch, x, y, size, color) {
-    const p = paths(keyOf(patch));
+    const key = keyOf(patch);
+    const p = paths(key);
+    const bx = boxOf(key);
+    const k = size / bx.size;
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(size / 24, size / 24);
+    ctx.scale(k, k);
+    ctx.translate(-bx.x, -bx.y);
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = SW * bx.size / 24;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke(p.s);

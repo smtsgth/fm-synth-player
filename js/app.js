@@ -341,7 +341,7 @@
       const ptext = st.patch == null ? '' : isDrum(st.patch) ? `ドラム ${p ? p.name : ''}` : `@${st.patch} ${p ? p.name : '?'}`;
       if (st.elPatch.textContent !== ptext) st.elPatch.textContent = ptext;
       const ikey = st.patch == null ? null : FMIcons.keyOf(st.patch);
-      if (ikey !== st.iconKey) { st.iconKey = ikey; st.elIcon.innerHTML = ikey ? FMIcons.svg(ikey, 16) : ''; }
+      if (ikey !== st.iconKey) { st.iconKey = ikey; st.elIcon.innerHTML = ikey ? FMIcons.svg(ikey, 18) : ''; }
       const ntext = st.label == null || (st.rhythm && st.level < 0.05) ? '-' : st.label;
       if (st.elNote.textContent !== ntext) st.elNote.textContent = ntext;
       st.elMeter.style.width = `${Math.round(clamp(st.level, 0, 1) * 100)}%`;
@@ -517,7 +517,7 @@
   function refreshEditor() {
     const p = bank[curPatch];
     $('#patchName').value = p.name;
-    $('#patchIcon').innerHTML = FMIcons.svg(curPatch, 22);
+    $('#patchIcon').innerHTML = FMIcons.svg(curPatch, 28);
     for (const u of updaters) u();
     $('#btnPaste').disabled = !clipboard;
     drawPatchVisuals();
