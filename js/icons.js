@@ -111,5 +111,5 @@ const FMIcons = (() => {
     ctx.restore();
   }
 
-  return { keyOf, svg, draw, ICONS, FAMILY };
+  return { keyOf, svg, draw, boxOf, ICONS, FAMILY };
 })();

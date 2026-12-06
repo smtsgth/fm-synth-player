@@ -62,6 +62,8 @@ R l8 [BH H SH H BH BH SH H]2
 | `js/mml.js` | MML パーサ |
 | `js/midi.js` | MIDI ファイルの読み込み・書き出し |
 | `js/icons.js` | 楽器のアイコン (音色の系統ごと) |
+| `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、128px の SVG と PNG) |
+| `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |
 | `js/presets.js` | プリセット音色 |
 | `js/songs.js` | サンプル曲 |
 | `js/app.js` | オーディオグラフ、シーケンサ、エディタ、鍵盤 |
