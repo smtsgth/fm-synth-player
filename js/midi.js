@@ -75,7 +75,8 @@ const MIDIFile = (() => {
           evs.push({ tick, type: 'meta', meta: type, data });
           if (type === 0x2f) break;
         } else if (st === 0xf0 || st === 0xf7) {
-          p += vlq();
+          const len = vlq(); // "p += vlq()" と書くと vlq() が進めた分が失われる
+          p += len;
         } else {
           const hi = st & 0xf0, ch = st & 0x0f;
           if (!hi) throw new Error('MIDI データが壊れています');
@@ -273,12 +274,20 @@ const MIDIFile = (() => {
     if (droppedDrums) warnings.push(`対応するドラムのない打楽器 ${droppedDrums} 音を省きました`);
     if (!parts.length) throw new Error('音符がありません');
     const bar = Math.round((TPQ * 4 * meter[0]) / meter[1]);
-    const endTick = Math.max(bar, Math.ceil(snap(lastTick) / bar) * bar);
-    const tp = tempos.length ? tempos : [{ tick: 0, bpm: 120 }];
-    if (tp[0].tick > 0) tp.unshift({ tick: 0, bpm: 120 });
-    // 同じ位置のテンポは最後のものだけ残す
-    const tmap = new Map();
-    for (const t of tp) tmap.set(t.tick, t.bpm);
+    // 先頭の音のない小節 (音色設定などのための準備の小節) を詰める
+    const firstTick = Math.min(...parts.map((p) => (p.notes.length ? p.notes[0].tick : Infinity)));
+    const shift = opts.keepLeadingRest || !Number.isFinite(firstTick) ? 0 : Math.floor(firstTick / bar) * bar;
+    if (shift > 0) {
+      for (const p of parts) for (const n of p.notes) n.tick -= shift;
+      warnings.push(`先頭の音のない ${shift / bar} 小節を詰めました`);
+    }
+    const endTick = Math.max(bar, Math.ceil((snap(lastTick) - shift) / bar) * bar);
+    // テンポ: 詰めた位置で効いているものを先頭に置き、曲の終わりより後ろのものは捨てる
+    const tp = tempos.slice().sort((a, b) => a.tick - b.tick);
+    let startBpm = 120;
+    for (const t of tp) if (t.tick <= shift) startBpm = t.bpm;
+    const tmap = new Map([[0, startBpm]]);
+    for (const t of tp) if (t.tick > shift && t.tick - shift < endTick) tmap.set(t.tick - shift, t.bpm); // 同じ位置は最後のもの
     const score = {
       meter, key, tempos: [...tmap.entries()].map(([tick, bpm]) => ({ tick, bpm })).sort((a, b) => a.tick - b.tick),
       endTick, parts,
