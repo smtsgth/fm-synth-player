@@ -1,27 +1,30 @@
 /*
  * mml.js — MML (Music Macro Language) パーサ
  *
- * 書式: 行頭にトラック名 (A〜P、リズムは R) + 空白 + MML。同じトラック名の行は連結される。
+ * 書式: 行頭にトラック名 + 空白 + MML。同じトラック名の行は連結される。
+ *       トラック名は大文字 1 文字 + 数字 (省略可)。例: A, B, Q, A2, C10。R だけはリズムトラック。
+ *       メロディのトラックは 32 個まで (ボイス 0〜31 を最初に出てきた順に割り当てる)。
  *       ';' 以降はコメント。トラック名のない行は直前のトラック (最初なら A) の続き。
+ *       '#' で始まる行は無視される (楽譜エディタ用の "#meter 3/4" などの指定に使う)。
  *
  * リズムトラック R: 大文字 1 文字がドラム 1 種類。並べて書くと同時に鳴る (例 "BH8 H8 SH8 H8")
  *   B バスドラム / S スネア / H クローズハイハット / O オープンハイハット / C クラッシュ / Y ライド
  *   T ハイタム / M ミッドタム / L ロータム / P クラップ / W リムショット / K カウベル
  *   H と O は同じボイスなので、クローズがオープンの余韻を止める。
  *
- * MML.compile(text) → { tracks, events, duration, errors }
+ * MML.compile(text) → { tracks, events, duration, bpm, tempos, endTick, toSec, errors }
  *   events: 時刻 (秒) 順に並んだ {time, type:'on'|'off', v, note, gain, pan, patch, drum, track}
  *   ドラムのイベントは note / patch / pan の代わりに drum (DRUMS の何番目か) を持つ。
  */
 const MML = (() => {
   const TPQ = 48;            // 4 分音符あたりのティック数
   const WHOLE = TPQ * 4;
-  const MAX_TRACKS = 16;
+  const MAX_TRACKS = 32;
   const NOTE_OFFS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
   const MAX_EXPANDED = 2000000;
   const RHYTHM = 'R';
   const DRUMS = 'BSHOCYTMLPWK';
-  const DRUM_VOICE_BASE = 16;
+  const DRUM_VOICE_BASE = 32;
   const DRUM_VOICE = { B: 0, S: 1, H: 2, O: 2, C: 3, Y: 4, T: 5, M: 6, L: 7, P: 8, W: 9, K: 10 };
 
   const volToGain = (v) => (v <= 0 ? 0 : Math.pow(10, (-(15 - v) * 2) / 20)); // 1 段 2 dB
@@ -32,7 +35,7 @@ const MML = (() => {
     text.split(/\r?\n/).forEach((raw, li) => {
       const line = raw.replace(/;.*$/, '');
       if (!line.trim() || /^\s*(#|\/\/)/.test(line)) return;
-      const m = /^\s*([A-Z])(?:\s+|$)(.*)$/.exec(line);
+      const m = /^\s*([A-Z]\d*)(?:\s+|$)(.*)$/.exec(line);
       let name, body;
       if (m) {
         name = m[1];
@@ -41,8 +44,8 @@ const MML = (() => {
         name = last || 'A'; // トラック名のない行は直前のトラック (最初なら A) の続き
         body = line;
       }
-      if (name !== RHYTHM && name.charCodeAt(0) - 65 >= MAX_TRACKS) {
-        errors.push(`${li + 1}行目: トラック名は A〜P (リズムは R) です`);
+      if (!tracks.has(name) && name !== RHYTHM && [...tracks.keys()].filter((k) => k !== RHYTHM).length >= MAX_TRACKS) {
+        errors.push(`${li + 1}行目: メロディのトラックは ${MAX_TRACKS} 個までです (${name} は無視します)`);
         return;
       }
       tracks.set(name, (tracks.get(name) || '') + ' ' + body);
@@ -150,7 +153,7 @@ const MML = (() => {
           i++;
         }
         const dur = readLength(len);
-        if (vol > 0) for (const k of hits) notes.push({ tick, gate: dur, drum: k, gain: volToGain(vol) });
+        if (vol > 0) for (const k of hits) notes.push({ tick, gate: dur, len: dur, drum: k, gain: volToGain(vol), vol });
         tick += dur;
         continue;
       }
@@ -185,7 +188,7 @@ const MML = (() => {
         }
         if (vol > 0 && midi >= 0 && midi < 128) {
           const gate = legato ? dur : Math.max(1, (dur * q) / 8);
-          notes.push({ tick, gate, note: midi, gain: volToGain(vol), patch, pan });
+          notes.push({ tick, gate, len: dur, note: midi, gain: volToGain(vol), vol, patch, pan, legato });
         } else if (midi < 0 || midi >= 128) {
           err(`音域外の音があります (${midi})`);
         }
@@ -250,7 +253,7 @@ const MML = (() => {
       for (let k = 1; k < segs.length && segs[k].tick <= tick; k++) seg = segs[k];
       return seg.sec + (tick - seg.tick) * seg.spt;
     };
-    return { toSec, bpm: segs[0].bpm };
+    return { toSec, bpm: segs[0].bpm, segs };
   }
 
   function compile(text) {
@@ -258,10 +261,11 @@ const MML = (() => {
     const tempos = [];
     const srcs = splitTracks(text, errors);
     const tracks = [];
-    for (const [name, src] of [...srcs.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    let voice = 0;
+    for (const [name, src] of srcs.entries()) { // 最初に出てきた順。ボイスもこの順に割り当てる
       try {
         const t = compileTrack(name, src, tempos, errors);
-        t.voice = name === RHYTHM ? -1 : name.charCodeAt(0) - 65;
+        t.voice = name === RHYTHM ? -1 : voice++;
         t.rhythm = name === RHYTHM;
         tracks.push(t);
       } catch (e) {
@@ -285,8 +289,11 @@ const MML = (() => {
       }
     }
     events.sort((a, b) => a.time - b.time || (a.type === 'off' ? 0 : 1) - (b.type === 'off' ? 0 : 1));
-    return { tracks, events, duration: map.toSec(endTick), bpm: map.bpm, errors };
+    return {
+      tracks, events, duration: map.toSec(endTick), bpm: map.bpm, errors,
+      tempos: map.segs.map((g) => ({ tick: g.tick, bpm: g.bpm })), endTick, toSec: map.toSec,
+    };
   }
 
-  return { compile, TPQ, DRUMS, DRUM_VOICE, DRUM_VOICE_BASE };
+  return { compile, TPQ, DRUMS, DRUM_VOICE, DRUM_VOICE_BASE, MAX_TRACKS };
 })();

@@ -25,7 +25,7 @@ function FMProcessorModule() {
   'use strict';
 
   const SIZE = 4096;
-  const NUM_VOICES = 48;
+  const NUM_VOICES = 64;
   const ENV_MAX = 96;                 // これ以上の減衰 (dB) は無音として扱う
   const MOD_INDEX = 2.0;              // フルスケールのモジュレータ出力 = ±2 周期 (4π rad) の位相変調
   const DB_TO_LIN = Math.LN10 / 20;

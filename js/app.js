@@ -6,14 +6,18 @@
 
   const $ = (sel) => document.querySelector(sel);
   const STORAGE_KEY = 'fme.bank.v2';
-  const SEQ_VOICES = 32;          // ボイス 0〜15 は MML トラック A〜P、16〜31 はリズムトラック R
-  const KEY_VOICE_START = 32;     // ボイス 32〜47 は鍵盤・ドラムパッド演奏用
-  const NUM_VOICES = 48;
+  const SEQ_VOICES = 48;          // ボイス 0〜31 はメロディのトラック (最大 32)、32〜47 はリズムトラック R
+  const KEY_VOICE_START = 48;     // ボイス 48〜63 は鍵盤・ドラムパッド演奏用
+  const NUM_VOICES = 64;
   const BANK_SIZE = PRESET_BANK.length; // メロディ 128 + ドラム 12
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const noteName = (n) => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const trackColor = (name) => (name === 'R' ? '#f687b3' : `hsl(${((name.charCodeAt(0) - 65) * 47 + 175) % 360} 70% 62%)`);
+  const trackColor = (name) => {
+    if (name === 'R') return '#f687b3';
+    const n = (name.charCodeAt(0) - 65) + 26 * (parseInt(name.slice(1), 10) || 0);
+    return `hsl(${(n * 47 + 175) % 360} 70% ${n % 16 < 8 ? 62 : 52}%)`;
+  };
   const KBD_COLOR = '#f6ad55';
   const isDrum = (id) => id >= DRUM_FIRST;
   const DRUM_JA = ['バスドラム', 'スネア', 'クローズHH', 'オープンHH', 'クラッシュ', 'ライド', 'ハイタム', 'ミッドタム', 'ロータム', 'クラップ', 'リム', 'カウベル'];
@@ -213,7 +217,9 @@
     return song;
   }
 
-  async function play() {
+  // fromSec: 曲の途中 (秒) から再生する。ループすると先頭に戻る
+  async function play(fromSec = 0) {
+    if (typeof fromSec !== 'number' || !(fromSec > 0)) fromSec = 0;
     const song = compileSong();
     showErrors(song.errors);
     if (!song.events.length) {
@@ -222,9 +228,11 @@
     }
     await ensureAudio();
     stop();
+    if (fromSec >= song.duration) fromSec = 0;
     player.song = song;
-    player.startTime = engine.ctx.currentTime + 0.12;
+    player.startTime = engine.ctx.currentTime + 0.12 - fromSec;
     player.cursor = 0;
+    while (player.cursor < song.events.length && song.events[player.cursor].time < fromSec - 1e-9) player.cursor++;
     player.loopOffset = 0;
     player.playing = true;
     buildTrackMonitor(song);
@@ -839,18 +847,53 @@
   }
 
   // ------------------------------------------------------------------ 初期化
-  function loadSong(i) {
+  // 編集中の曲 (MML テキスト) は localStorage に自動保存する
+  const SONG_KEY = 'fme.song.v1';
+  let songDirty = false;
+  let saveSongTimer = 0;
+  function saveSongSoon() {
+    clearTimeout(saveSongTimer);
+    saveSongTimer = setTimeout(() => {
+      try { localStorage.setItem(SONG_KEY, JSON.stringify({ text: $('#mml').value, dirty: songDirty })); } catch (e) { /* 容量超過などは無視 */ }
+    }, 400);
+  }
+  function markEdited() {
+    songDirty = true;
+    $('#songSelect').value = '-1';
+    saveSongSoon();
+  }
+
+  // MML を差し替えて楽譜エディタなどへ知らせる (source: 'sample' | 'file' | 'restore')
+  function setSongText(text, source) {
     stop();
-    $('#mml').value = SAMPLE_SONGS[i].mml;
+    $('#mml').value = text;
     showErrors([]);
-    const song = MML.compile($('#mml').value);
+    const song = MML.compile(text);
     player.song = null;
     $('#position').textContent = `${fmtTime(0)} / ${fmtTime(song.duration)}`;
+    window.dispatchEvent(new CustomEvent('fme:songloaded', { detail: { source } }));
+  }
+
+  function loadSong(i) {
+    songDirty = false;
+    setSongText(SAMPLE_SONGS[i].mml, 'sample');
+    saveSongSoon();
+  }
+
+  function downloadText(name, text, type = 'text/plain') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
   function init() {
     // サンプル曲 (グループごと)
     const songSel = $('#songSelect');
+    songSel.appendChild(new Option('編集中の曲 (自動保存)', -1));
     const groups = new Map();
     SAMPLE_SONGS.forEach((s, i) => {
       if (!groups.has(s.group)) {
@@ -861,15 +904,50 @@
       }
       groups.get(s.group).appendChild(new Option(s.name, i));
     });
-    songSel.value = 0;
-    loadSong(0);
-    songSel.addEventListener('change', () => loadSong(+songSel.value));
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SONG_KEY) || 'null'); } catch (e) { saved = null; }
+    let lastSel = '0';
+    if (saved && typeof saved.text === 'string' && saved.text.trim()) {
+      songDirty = !!saved.dirty;
+      const idx = SAMPLE_SONGS.findIndex((s) => s.mml === saved.text);
+      lastSel = songDirty || idx < 0 ? '-1' : String(idx);
+      songSel.value = lastSel;
+      setSongText(saved.text, 'restore');
+    } else {
+      songSel.value = '0';
+      loadSong(0);
+    }
+    songSel.addEventListener('change', () => {
+      const i = +songSel.value;
+      if (i < 0) { songSel.value = lastSel; return; }
+      if (songDirty && !confirm('編集中の曲を破棄してサンプル曲を読み込みます。よろしいですか?\n(残したい場合は先に「MML 保存」でファイルに保存してください)')) {
+        songSel.value = lastSel;
+        return;
+      }
+      lastSel = songSel.value;
+      loadSong(i);
+    });
+    $('#mml').addEventListener('input', () => { lastSel = '-1'; markEdited(); });
+    $('#btnSaveMml').addEventListener('click', () => {
+      const opt = songSel.selectedOptions[0];
+      const base = (opt && +opt.value >= 0 ? opt.text : 'song').replace(/[\\/:*?"<>|「」]/g, '').trim() || 'song';
+      downloadText(`${base}.mml`, $('#mml').value.replace(/\r?\n/g, '\r\n'));
+    });
+    $('#fileMml').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (songDirty && !confirm('編集中の曲を破棄してファイルを読み込みます。よろしいですか?')) return;
+      setSongText(await f.text(), 'file');
+      lastSel = '-1';
+      markEdited();
+    });
 
-    $('#btnPlay').addEventListener('click', play);
+    $('#btnPlay').addEventListener('click', () => play(0));
     $('#btnStop').addEventListener('click', stop);
     $('#btnWav').addEventListener('click', exportWav);
     $('#mml').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); play(); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); play(0); }
       if (e.key === 'Escape') { e.preventDefault(); stop(); }
       if (e.key === 'Tab') { // タブ文字を入力できるように
         e.preventDefault();
@@ -962,6 +1040,48 @@
     updateAudioBadge();
     requestAnimationFrame(frame);
   }
+
+  // ------------------------------------------------------------------ 楽譜エディタ (score.js) 向けの窓口
+  let previewSeq = 0;
+  window.FMApp = {
+    getMML: () => $('#mml').value,
+    // 楽譜エディタで編集した結果を MML 欄に書き戻す (再生中なら止める)
+    setMML(text) {
+      if ($('#mml').value === text) return;
+      if (player.playing) stop();
+      $('#mml').value = text;
+      markEdited();
+    },
+    play: (fromSec) => play(fromSec),
+    stop,
+    isPlaying: () => player.playing,
+    // 再生中なら曲の中の位置 (秒、ループ分は折り返す)、止まっていれば null
+    songTime() {
+      if (!player.playing || !engine.ctx || !player.song) return null;
+      let t = engine.ctx.currentTime - player.startTime;
+      if (t < 0) return null;
+      if ($('#chkLoop').checked && player.song.duration > 0) t %= player.song.duration;
+      return t;
+    },
+    // 楽譜に置いた音の試聴
+    previewNote(patch, note, ms = 300, pan = 64) {
+      if (note < 0 || note > 127) return;
+      const key = `pv:${++previewSeq}`;
+      voiceOn(key, bank[patch] ? patch : 0, note, pan);
+      setTimeout(() => voiceOff(key), ms);
+    },
+    previewDrum(k, ms = 200) {
+      const id = DRUM_FIRST + k;
+      const key = `pv:${++previewSeq}`;
+      voiceOn(key, id, bank[id].note, bank[id].pan);
+      setTimeout(() => voiceOff(key), ms);
+    },
+    patchName: (i) => (bank[i] ? bank[i].name : '?'),
+    PATCH_FAMILIES,
+    DRUM_JA,
+    trackColor,
+    noteName,
+  };
 
   init();
 })();

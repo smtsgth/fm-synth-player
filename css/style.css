@@ -162,7 +162,45 @@ canvas.env { width: 100%; height: 54px; background: #0b0e13; border-radius: 4px;
 .key.lit { background: var(--lit, var(--accent)); }
 .key.white.lit span { color: #0e1117; }
 
+/* 楽譜エディタ */
+.score-tools { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.score-tools2 { margin-bottom: 10px; }
+.score-tools .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; min-width: 34px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+#scLens button { font-family: "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif; font-size: 16px; line-height: 1; padding: 4px 8px; }
+.seg button.on, button.toggle.on { background: #1f4f4b; border-color: var(--accent); color: #fff; position: relative; }
+input.num { width: 4.5em; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }
+.score-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; }
+.parts-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.parts-head { display: flex; align-items: center; gap: 6px; }
+.parts-head .grow { flex: 1; }
+.parts-head button { padding: 2px 8px; }
+.parts-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: #0b0e13; }
+.prt { display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+.prt:hover { background: var(--panel2); }
+.prt.cur { background: #1f2c3a; outline: 1px solid var(--accent); }
+.prt .pchip { color: #0e1117; font-weight: 700; text-align: center; border-radius: 4px; font-size: 11px; }
+.prt .pinst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prt .pcount { color: var(--dim); font-size: 11px; }
+.inspector { display: grid; gap: 5px; font-size: 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.irow { display: grid; grid-template-columns: 58px 1fr 34px; align-items: center; gap: 6px; color: var(--dim); }
+.irow select { grid-column: 2 / 4; padding: 3px 6px; font-size: 12px; min-width: 0; }
+.irow input[type="range"] { width: 100%; min-width: 0; }
+.irow span { color: var(--text); text-align: right; }
+.irow.btns { display: flex; gap: 6px; }
+.irow.btns button { padding: 3px 8px; font-size: 12px; }
+.score-main { min-width: 0; }
+.score-scroll { position: relative; height: 470px; min-height: 160px; resize: vertical; overflow: auto; background: #0b0e13; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+.score-scroll:focus-visible, .score-scroll:focus { border-color: var(--accent); }
+.score-inner { position: relative; }
+.score-inner canvas { position: sticky; left: 0; top: 0; display: block; }
+.tracks { max-height: 300px; overflow-y: auto; }
+
 @media (max-width: 1000px) {
+  .score-body { grid-template-columns: 1fr; }
   .player-body { grid-template-columns: 1fr; }
   .ops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pads { grid-template-columns: repeat(6, minmax(0, 1fr)); }
