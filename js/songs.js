@@ -277,6 +277,67 @@ R [B r H S r H]16
 `);
 
   // ================================================================== パブリックドメイン
+  // ---- 和音 ('…') ・調号 (#key)・拡張音色を使った曲
+  add(ORIG, 'Morning Coffee', `#key -1
+; Morning Coffee (オリジナル) — ヘ長調。FM エレピの和音とシェイカー
+A t92 @128 v10 q6 o4
+A [ 'a>cf'4. 'a>cf'8 r4 'a>cf' | 'g>ce'4. 'g>ce'8 r4 'g>ce' | 'a>df'4. 'a>df'8 r4 'a>df' | 'gb->e'4. 'gb->e'8 r4 'gb->e' |
+A   'a>cf'4. 'a>cf'8 r4 'a>cf' | 'a>cf'4. 'a>cf'8 r4 'a>cf' | 'fb->d'2 'egb-'2 | 'fa>cf'1 ]2
+B @140 v11 q7 p76
+B [r1]8
+B o5 c4. o4 a8 o5 c4 d8 c8 | o4 a2 r8 g8 a8 o5 c8 | o5 d4. c8 o4 b-4 a4 | o4 g2. r4 |
+B o5 c4. o4 a8 o5 c4 f8 e8 | o5 d2 r8 c8 d8 e8 | o5 f4 e8 d8 c4 o4 b-8 g8 | o4 f2. r4 |
+C @136 v12 q6
+C [ o2 f4. f8 r4 o3 c4 | o2 a4. a8 r4 o3 e4 | o2 b-4. b-8 r4 o3 f4 | o3 c4. c8 r4 o2 g4 |
+C   o2 f4. f8 r4 o3 c4 | o2 d4. d8 r4 a4 | o2 g4. g8 o3 c4. c8 | o2 f2. r4 ]2
+R v9 l8
+R [BX X SX X BX BX SX X]7 BX X SX X BX G16 G16 U16 U16 SC8
+R [BX X SX X BX BX SX X]7 BX X SX X BC4 r4
+`);
+
+  add(ORIG, 'Chip Adventure', `#key 1
+; Chip Adventure (オリジナル) — ト長調。チップチューン音色 (@144〜) だけで
+A t160 @144 v11 q6 l8
+A [ o5 d d o4 b o5 d g4 d4 | o5 e d o4 b g b4 o5 e4 | o5 c o4 b a g e4 g4 | o4 a b o5 c d o4 a2 |
+A   o5 d d o4 b o5 d g4 a4 | o5 b a g e g4 b4 | o5 a g e c d4 f+4 | o5 g2. r4 ]2
+B @146 v13 q5 l8
+B [ [o2g o3g]4 [o2e o3e]4 [o2c o3c]4 [o2d o3d]4 [o2g o3g]4 [o2e o3e]4 [o2c o3c]2 [o2d o3d]2 [o2g o3g]4 ]2
+C @145 v6 q5 l16 p88
+C [ o4 [g b >d< b]4 [e g b g]4 [e g >c< g]4 [f+ a >d< a]4 [g b >d< b]4 [e g b g]4 [e g >c< g]2 [f+ a >d< a]2 [g b >d< b]4 ]2
+R v10 l8
+R [ BC H SH H BH BH SH H [BH H SH H BH BH SH H]6 BH H SH H S16 S16 S S16 S16 S ]2
+`);
+
+  add(ORIG, 'Salsa Picante', `; Salsa Picante (オリジナル) — イ短調。ピアノのモントゥーノ、コンガ G U、クラベス Q のソン・クラーベ
+A t176 @0 v10 q5 l8 o4
+A [ ['a>ce' r 'a>ce' 'a>ce' r 'a>ce' r 'a>ce']1 ['a>df' r 'a>df' 'a>df' r 'a>df' r 'a>df']1
+A   ['gb>d' r 'gb>d' 'gb>d' r 'gb>d' r 'gb>d']1 ['g>ce' r 'g>ce' 'g>ce' r 'g>ce' r 'g>ce']1
+A   ['a>ce' r 'a>ce' 'a>ce' r 'a>ce' r 'a>ce']1 ['a>df' r 'a>df' 'a>df' r 'a>df' r 'a>df']1
+A   ['g+b>de' r 'g+b>de' 'g+b>de' r 'g+b>de' r 'g+b>de']1 'a>ce'4 r4 r2 ]2
+B @33 v13 q6
+B [ r4. o2 a8 r4 a4 | r4. d8 r4 d4 | r4. g8 r4 g4 | r4. o3 c8 r4 c4 | r4. o2 a8 r4 a4 | r4. d8 r4 d4 | r4. e8 r4 e4 | o2 a4 r4 r2 ]2
+C @73 v11 q6 p80
+C [r1]8
+C o5 e4 c8 o4 a8 r8 a8 o5 c8 e8 | o5 f4 d8 o4 a8 r8 a8 o5 d8 f8 | o5 g4. f8 e8 d8 r8 o4 b8 | o5 c2 r8 o4 g8 o5 c8 e8 |
+C o5 a4 g8 e8 r8 c8 e8 a8 | o5 f4 e8 d8 r8 o4 a8 o5 d8 f8 | o5 e4 d8 c8 o4 b8 g+8 b8 o5 d8 | o5 c4 o4 a4 r2 |
+R v10 l8
+R [BKQ G K QU BK G KQ U | BK G KQ U BKQ G K U]8
+`);
+
+  add(ORIG, 'Glass Garden', `#key -3
+; Glass Garden (オリジナル) — 変ホ長調のアンビエント。グラスパッドの和音と FM ベル
+A t72 @152 v10 q8 o4 l1
+A 'e-gb-' 'e-g>c' 'e-a->c' 'dfb-' 'e-gb-' 'e-g>c' 'e-a->c' 'dfb-'
+A 'e-a->c' 'dfb-' 'dgb-' 'e-g>c' 'e-a->c' 'dfb-' 'e-gb-' 'e-gb-'
+B @131 v8 q6 l8 o5 p84
+B [e- g b- g]2 [c e- g e-]2 [c e- a- e-]2 [d f b- f]2 [e- g b- g]2 [c e- g e-]2 [c e- a- e-]2 [d f b- f]2
+B [c e- a- e-]2 [d f b- f]2 [d g b- g]2 [c e- g e-]2 [c e- a- e-]2 [d f b- f]2 [e- g b- g]2 e-2. r4
+C @35 v12 q8 o2 l1
+C e- c a- b- e- c a- b- a- b- g c a- b- e- e-
+D @142 v10 q8 p44
+D [r1]8 o5 e-2. c4 | d2 f2 | d2. o4 b-4 | o5 c1 | c2 e-2 | f2 d2 | e-1 | e-1
+`);
+
   add(PD, '歓喜の歌 (ベートーヴェン)', `; 交響曲第 9 番より「歓喜の歌」 (L. v. ベートーヴェン)
 A t120 @56 v12 q7 o4 l4
 A e e f g | g f e d | c c d e | e4. d8 d2 |
@@ -437,12 +498,44 @@ R v8 l8
 R [B r H S r H]28
 `);
 
+  add(PD, 'きよしこの夜 (グルーバー)', `#meter 6/8
+#key -2
+; きよしこの夜 (F. X. グルーバー) — 変ロ長調 (k-2 でハ長調から移調)。オルゴールと弦の和音
+A t75 @10 v12 q7 k-2 o5
+A g8. a16 g8 e4. | g8. a16 g8 e4. | >d4 d8< b4. | >c4 c8< g4. |
+A a4 a8 >c8. <b16 a8 | g8. a16 g8 e4. | a4 a8 >c8. <b16 a8 | g8. a16 g8 e4. |
+A >d4 d8 f8. d16 <b8 | >c4. e4. | c8. <g16 e8 g8. f16 d8 | c2.
+B @49 v8 q8 k-2 o4 p40
+B 'eg>c'2. | 'eg>c'2. | 'dfb'2. | 'eg>c'2. | 'fa>c'2. | 'eg>c'2. | 'fa>c'2. | 'eg>c'2. |
+B 'dfb'2. | 'eg>c'2. | 'eg>c'4. 'dfb'4. | 'eg>c'2.
+C @46 v11 q8 k-2
+C o3 c4. o2 g4. | o3 c4. o2 g4. | o2 g4. o3 d4. | o3 c4. o2 g4. | o2 f4. o3 c4. | o3 c4. o2 g4. | o2 f4. o3 c4. | o3 c4. o2 g4. |
+C o2 g4. o3 d4. | o3 c4. o2 g4. | o3 c4. o2 g4. | o3 c2.
+`);
+
+  add(PD, '家路 (ドヴォルザーク「新世界より」)', `#key -5
+; 交響曲第 9 番「新世界より」第 2 楽章 ラルゴの主題 (A. ドヴォルザーク) — 変ニ長調 (k1 でハ長調から移調)
+A t52 @69 v12 q8 k1 o4
+A e4. g8 g2 | e4. d8 c2 | d4 e4 g4 e4 | d2. r4 |
+A e4. g8 g2 | e4. d8 c2 | d4 e4 d4 c4 | c2. r4
+B @49 v8 q8 k1 o3 p44
+B 'g>ce'1 | 'g>ce'1 | 'gb>d'1 | 'gb>d'1 | 'g>ce'1 | 'a>cf'2 'g>ce'2 | 'gb>df'1 | 'g>ce'1
+C @43 v11 q8 k1 o2 l1
+C c c g g c f2 c2 g c
+`);
+
   // ================================================================== テスト
-  add(TEST, 'ドラムキット試聴', `; ドラムキットの 12 音色と、組み合わせの例
+  add(TEST, 'ドラムキット試聴', `; ドラムキットの 18 音色と、組み合わせの例
 R t100 v12 l4
-R B S H O | C2 Y2 | T M L P | W K r2 |
+R B S H O | C2 Y2 | T M L P | W K r2 | F G U N | X Q r2 |
 R [BH8 H8 SH8 H8 BH8 BH8 SH8 O8]2 [BY8 Y8 SY8 Y8 BY8 BY8 SPY8 Y8]2
-R BH8 T16 T16 M16 M16 L16 L16 BC2
+R [BX8 G8 X8 QU8 BX8 G8 QX8 U8]2 [BN8 N8 SN8 N8 BN8 BN8 SN8 N8]
+R BH8 T16 T16 M16 M16 L16 L16 F16 F16 BC4.
+`);
+
+  add(TEST, '和音のテスト', `; 和音 '…' の例。中の > < o はその和音の中だけで有効
+A t100 @0 v12 o4 l2
+A 'ceg' 'cfa' 'dgb' 'ceg' | 'c>c' '<a>ce' 'fa>c' 'gb>df' | 'egb>e'1 | 'ceg'4&8 'ceg'8 'ceg'4&'ceg'4 r2
 `);
 
   {
@@ -452,6 +545,14 @@ R BH8 T16 T16 M16 M16 L16 L16 BC2
       s += `A @${i} o4 c e g >c< r2  ; @${i} ${PRESET_BANK[i].name}\n`;
     }
     add(TEST, '全 128 音色めぐり', s);
+  }
+  {
+    let s = "; 拡張音色 @128〜@159 を順番に鳴らします (和音と単音)\nA t160 q7 v12 l8\n";
+    for (let i = EXT_FIRST; i < DRUM_FIRST; i++) {
+      if (i % 8 === 0) s += `; --- ${PATCH_FAMILIES[i / 8]}\n`;
+      s += `A @${i} o4 'ceg'4 c e g >c< r4  ; @${i} ${PRESET_BANK[i].name}\n`;
+    }
+    add(TEST, '拡張音色めぐり', s);
   }
 
   add(TEST, '空 (新規)', `A t120 @0 v12 o4 l4

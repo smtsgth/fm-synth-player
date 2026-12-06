@@ -2,7 +2,8 @@
  * presets.js — プリセット音色バンク
  *
  *   @0〜@127   メロディ楽器 128 音色 (GM の並び順に準拠した 16 系統 × 8 音色)
- *   @128〜@139 ドラムキット 12 音色 (MML のリズムトラック R で B S H O C Y T M L P W K として使う)
+ *   @128〜@159 拡張音色 32 音色 (FM らしい音・チップチューンなど 4 系統 × 8 音色。gm は MIDI 書き出し時の楽器番号)
+ *   @160〜@177 ドラムキット 18 音色 (MML のリズムトラック R で B S H O C Y T M L P W K F G U N X Q として使う)
  *
  * 各オペレータ: AR(0-31) DR(0-31) SR(0-31) RR(0-15) SL(0-15) TL(0-127) KS(0-3) MUL(0-15) DT(-7〜7) AM WAVE
  *   MUL 0 は 0.5 倍。TL は 1 段 0.75 dB の減衰。
@@ -10,11 +11,13 @@
  * ドラム音色は note (発音する音程) と pan (定位) を持つ。
  */
 const WAVE_NAMES = ['サイン', 'ハーフサイン', '絶対値サイン', '矩形', 'ノコギリ', 'ノイズ'];
-const DRUM_KEYS = 'BSHOCYTMLPWK';
-const DRUM_FIRST = 128;
+const DRUM_KEYS = 'BSHOCYTMLPWKFGUNXQ';
+const EXT_FIRST = 128;
+const DRUM_FIRST = 160;
 const PATCH_FAMILIES = [
   'ピアノ', 'クロマチック・パーカッション', 'オルガン', 'ギター', 'ベース', 'ストリングス', 'アンサンブル', 'ブラス',
   'リード', 'パイプ', 'シンセリード', 'シンセパッド', 'シンセ効果', '民族楽器', 'パーカッシブ', '効果音',
+  '拡張: FM キー・ベル', '拡張: FM ベース・リード', '拡張: チップチューン', '拡張: パッド・効果',
 ];
 
 const PRESET_BANK = (() => {
@@ -289,7 +292,57 @@ const PRESET_BANK = (() => {
     perc('Gunshot', { noise: 0, ndr: 9, dr: 14, mod: 127, tl: 127 }),
   ];
 
-  // ---- ドラムキット (順番は DRUM_KEYS = B S H O C Y T M L P W K と対応)
+  // ---- 拡張音色 (@128〜@159)。gm は MIDI に書き出すときの楽器番号
+  function chip(n, p = {}) {
+    // 1 オペレータだけ鳴らすファミコン風の単純な波形
+    const ar = p.ar ?? 31, dr = p.dr ?? 0, sl = p.sl ?? 0, sr = p.sr ?? 0, rr = p.rr ?? 10;
+    const ops = [OFF(), OFF(), OFF(), o(ar, dr, sr, rr, sl, p.tl ?? 2, 0, p.mul ?? 1, 0, p.wave ?? SQUARE)];
+    if (p.mod != null) ops[2] = o(31, p.mdr ?? 0, 0, rr, p.msl ?? 0, p.mod, 0, p.mmul ?? 1, 0, p.mwave ?? 0);
+    return P(n, p.mod != null ? 4 : 7, 0, ops, p.lfo ?? [6, p.vib ?? 0, 0], p.pitch);
+  }
+  const gm = (patch, prog) => Object.assign(patch, { gm: prog });
+  const ext = [
+    // FM キー・ベル
+    gm(keys('DX E.Piano', { bright: 44, mul: 14, mdr: 12, bright2: 26, mul2: 1, fb: 0, dr: 4, ks: 2 }), 4),
+    gm(keys('Tine Piano', { bright: 34, mul: 15, mdr: 14, bright2: 30, fb: 1, dr: 5, dt: 2 }), 4),
+    gm(keys('FM Grand', { bright: 24, mul: 1, mdr: 7, bright2: 40, mul2: 7, fb: 3, dr: 5 }), 0),
+    gm(mallet('FM Bell', { mul: 3, cmul: 1, bright: 22, dr: 4, mul2: 9, dt: 3 }), 14),
+    gm(mallet('Glass Harp', { mul: 2, cmul: 2, bright: 36, dr: 3, mul2: 5 }), 98),
+    gm(mallet('Toy Piano', { mul: 7, cmul: 1, bright: 26, dr: 8, mul2: 13 }), 8),
+    gm(mallet('Wood Mallet', { mul: 5, cmul: 1, bright: 30, dr: 12, mdr: 18 }), 12),
+    gm(keys('Digital Clav', { bright: 14, mul: 3, mdr: 8, bright2: 20, mul2: 5, fb: 6, dr: 8, sl: 8 }), 7),
+    // FM ベース・リード
+    gm(bass('FM Bass', { bright: 14, fb: 7, mdr: 10, mul2: 1, bright2: 30 }), 38),
+    gm(bass('Wood Bass FM', { bright: 30, fb: 3, mdr: 13, dr: 8, sr: 4, mul2: 4 }), 32),
+    gm(bass('Rubber Bass', { bright: 22, fb: 4, mdr: 6, mul: 0, bright2: 46 }), 39),
+    gm(lead('Sync Lead', { bright: 10, fb: 5, mul2: 5, bright2: 22, vib: 6 }), 81),
+    gm(lead('Hollow Lead', { bright: 30, fb: 2, mul: 2, cmul: 1, bright2: 40, vib: 8 }), 80),
+    gm(brass('Brass Lead', { ar: 22, bright: 18, fb: 6, vib: 6 }), 62),
+    gm(lead('Whistle Lead', { bright: 60, fb: 0, bright2: 70, vib: 12, ar: 20 }), 78),
+    gm(lead('Solo Synth', { wave: SAW, bright: 34, bright2: 60, fb: 3, dt: 4, vib: 9 }), 81),
+    // チップチューン
+    gm(chip('Chip Square', { vib: 0 }), 80),
+    gm(chip('Chip Pulse', { mod: 30, mmul: 2, wave: SQUARE }), 80),
+    gm(chip('Chip Triangle', { wave: ABS, tl: 0 }), 80),
+    gm(chip('Chip Saw', { wave: SAW, tl: 0 }), 81),
+    gm(chip('Chip Bass', { wave: SQUARE, dr: 6, sl: 3, tl: 0, mod: 40, mmul: 1, mwave: SQUARE }), 38),
+    gm(chip('Chip Vibrato', { vib: 25, lfo: [6, 25, 0] }), 80),
+    gm(chip('Chip Blip', { dr: 14, sr: 14, sl: 15, rr: 12, pitch: [12, 0.02] }), 80),
+    gm(chip('Chip Noise', { wave: NOISE, mul: 10, dr: 10, sr: 10, sl: 15, tl: 6 }), 127),
+    // パッド・効果
+    gm(pad('Glass Pad', { ar: 7, mul: 3, bright: 34, mul2: 7, bright2: 44 }), 92),
+    gm(pad('Dark Pad', { ar: 6, bright: 40, rr: 3, vib: 3 }), 89),
+    gm(bowed('Bright Strings', { ar: 15, bright: 20, fb: 5, dt: 3, wave: SAW, bright2: 64 }), 50),
+    gm(brass('Analog Brass', { ar: 12, bright: 16, fb: 6, dt: 5, vib: 3 }), 62),
+    gm(voice('Space Choir', { ar: 7, rr: 3, bright: 40, mul2: 5, vib: 6 }), 91),
+    gm(lead('Laser', { wave: SQUARE, bright: 127, bright2: 127, fb: 0, pitch: [36, 0.12], vib: 0 }), 127),
+    gm(nfx('Wind', { ar: 10, rr: 6, mul: 6, mod: 2, am: true, lfo: [0.4, 0, 12] }), 122),
+    gm(mallet('Water Drop', { mul: 1, cmul: 1, bright: 20, dr: 10 }), 96),
+  ];
+  // mallet() は pitch を取らないので、Water Drop だけ後から設定する
+  ext[31].pitch = { start: 12, time: 0.03 };
+
+  // ---- ドラムキット (順番は DRUM_KEYS = B S H O C Y T M L P W K F G U N X Q と対応)
   const drum = (name, note, pan, patch) => Object.assign(patch, { name, note, pan });
   const hat = (cdr, crr) => P('', 4, 0, [OFF(), OFF(), o(31, 0, 0, crr, 0, 4, 0, 15, 0, NOISE), o(31, cdr, cdr, crr, 15, 6, 0, 13)]);
   const tom = () => P('', 6, 0, [
@@ -326,6 +379,22 @@ const PRESET_BANK = (() => {
     drum('Cowbell', 61, 56, P('', 7, 0, [
       o(31, 12, 12, 10, 15, 8, 0, 2, 0, SQUARE), o(31, 12, 12, 10, 15, 10, 0, 3, 0, SQUARE), OFF(), OFF(),
     ])),
+    drum('Floor Tom', 40, 84, tom()),
+    drum('High Conga', 67, 40, P('', 4, 0, [
+      OFF(), OFF(), o(31, 16, 16, 12, 15, 34, 0, 1), o(31, 11, 11, 10, 15, 0, 0, 1),
+    ], [5, 0, 0], [3, 0.03])),
+    drum('Low Conga', 60, 36, P('', 4, 0, [
+      OFF(), OFF(), o(31, 15, 15, 12, 15, 34, 0, 1), o(31, 10, 10, 10, 15, 0, 0, 1),
+    ], [5, 0, 0], [3, 0.04])),
+    drum('Tambourine', 88, 92, P('', 4, 0, [
+      OFF(), OFF(), o(31, 0, 0, 12, 0, 6, 0, 15, 0, NOISE), o(31, 15, 15, 12, 15, 4, 0, 11),
+    ])),
+    drum('Shaker', 90, 100, P('', 7, 0, [
+      OFF(), OFF(), OFF(), o(26, 19, 19, 14, 15, 3, 0, 15, 0, NOISE),
+    ])),
+    drum('Claves', 84, 28, P('', 4, 0, [
+      OFF(), OFF(), o(31, 22, 22, 15, 15, 40, 0, 3), o(31, 19, 19, 14, 15, 0, 0, 1),
+    ])),
   ];
-  return melodic.concat(drums);
+  return melodic.concat(ext, drums);
 })();

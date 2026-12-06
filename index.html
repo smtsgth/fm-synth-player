@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>FM Synth Player</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -29,9 +30,12 @@
           <button id="btnStop" title="Esc">■ 停止</button>
           <label class="check"><input type="checkbox" id="chkLoop" checked> ループ</label>
           <span id="position" class="mono pos">0:00.0 / 0:00.0</span>
-          <button id="btnWav">WAV 書き出し</button>
-          <button id="btnSaveMml" title="MML をファイルに保存">MML 保存</button>
-          <label class="filebtn" title="MML ファイルを開く">MML 開く<input type="file" id="fileMml" accept=".mml,.txt,text/plain" hidden></label>
+          <span class="files">
+            <label class="filebtn" title="MML ファイルまたは MIDI ファイル (.mid) を開く">開く (MML / MIDI)<input type="file" id="fileMml" accept=".mml,.txt,.mid,.midi,.rmi,text/plain,audio/midi,audio/x-midi" hidden></label>
+            <button id="btnSaveMml" title="MML をファイルに保存">MML 保存</button>
+            <button id="btnSaveMidi" title="スタンダード MIDI ファイル (.mid) に書き出す">MIDI 保存</button>
+            <button id="btnWav">WAV 書き出し</button>
+          </span>
         </div>
       </div>
       <div class="player-body">
@@ -45,18 +49,20 @@
       <details class="help">
         <summary>MML の書き方</summary>
         <div class="help-body">
-          <p>行頭にトラック名と空白を書き、続けて MML を書きます。トラック名は大文字 1 文字か、大文字 + 数字 (<code>A</code> <code>B</code> … <code>A2</code> <code>C10</code> など) です。同じトラック名の行はつながります。<code>;</code> 以降はコメント、<code>#</code> で始まる行は楽譜エディタ用の設定 (<code>#meter 3/4</code> など) です。トラックごとに 1 音ずつ鳴ります (メロディは最大 32 トラック)。音色は <code>@0</code>〜<code>@127</code> の 128 種類です。</p>
+          <p>行頭にトラック名と空白を書き、続けて MML を書きます。トラック名は大文字 1 文字か、大文字 + 数字 (<code>A</code> <code>B</code> … <code>A2</code> <code>C10</code> など) です。同じトラック名の行はつながります。<code>;</code> 以降はコメント、<code>#</code> で始まる行は楽譜エディタ用の設定 (<code>#meter 3/4</code> 拍子、<code>#key -2</code> 調号: ♯ の数、♭ は負の数) です。メロディは最大 32 トラックで、<code>'ceg'</code> のように ' で囲むと和音になります。音色は <code>@0</code>〜<code>@127</code> (GM の並び) と拡張音色 <code>@128</code>〜<code>@159</code> です。</p>
           <p><b>リズムトラック <code>R</code></b>: 大文字 1 文字がドラム 1 種類です。並べて書くと同時に鳴ります (例 <code>R BH8 H8 SH8 H8</code>)。<code>l t v ( ) r [ ]</code> も使えます。<br>
             <code>B</code> バスドラム <code>S</code> スネア <code>H</code> クローズハイハット <code>O</code> オープンハイハット <code>C</code> クラッシュ <code>Y</code> ライド
-            <code>T</code> ハイタム <code>M</code> ミッドタム <code>L</code> ロータム <code>P</code> クラップ <code>W</code> リムショット <code>K</code> カウベル</p>
+            <code>T</code> ハイタム <code>M</code> ミッドタム <code>L</code> ロータム <code>P</code> クラップ <code>W</code> リムショット <code>K</code> カウベル
+            <code>F</code> フロアタム <code>G</code> ハイコンガ <code>U</code> ローコンガ <code>N</code> タンバリン <code>X</code> シェイカー <code>Q</code> クラベス</p>
           <table>
             <tr><th>c d e f g a b</th><td>音符。<code>+</code> / <code>#</code> でシャープ、<code>-</code> でフラット。後ろに音長 (例 <code>c4</code> <code>e8.</code> <code>g%24</code>)</td></tr>
+            <tr><th>'…'</th><td>和音 (例 <code>'ceg'4</code> <code>'a&gt;ce'2</code>)。中の <code>&gt; &lt; o</code> はその和音の中だけで有効。<code>'ceg'4&amp;8</code> でタイ</td></tr>
             <tr><th>r</th><td>休符 (音長の書き方は音符と同じ)</td></tr>
             <tr><th>&amp; ^</th><td>タイ (<code>c4&amp;c16</code> <code>c4&amp;16</code>)。違う音につなぐとスラー</td></tr>
             <tr><th>l<i>n</i></th><td>省略時の音長 (初期値 4)</td></tr>
             <tr><th>o<i>n</i> &gt; &lt;</th><td>オクターブ指定 (0〜8、初期値 4) / 1 つ上 / 1 つ下</td></tr>
             <tr><th>t<i>n</i></th><td>テンポ (BPM)。全トラック共通</td></tr>
-            <tr><th>@<i>n</i></th><td>音色番号 0〜127 (音色エディタの @ 番号。128〜139 でドラム音色を音階で鳴らせます)</td></tr>
+            <tr><th>@<i>n</i></th><td>音色番号 0〜159 (音色エディタの @ 番号。160〜177 でドラム音色を音階で鳴らせます)</td></tr>
             <tr><th>v<i>n</i> ( )</th><td>音量 0〜15 (1 段 2 dB) / 1 段下げる / 1 段上げる</td></tr>
             <tr><th>q<i>n</i></th><td>ゲートタイム 1〜8 (8 で音長いっぱい、初期値 7)</td></tr>
             <tr><th>p<i>n</i></th><td>パン 0 (左) 〜 64 (中央) 〜 127 (右)</td></tr>
@@ -91,6 +97,11 @@
           <button id="scDot" class="toggle" title="付点 (.)">付点</button>
           <button id="scTri" class="toggle" title="3 連符 (/)">3連</button>
           <button id="scRest" title="カーソル位置に休符を入れる (R)">休符</button>
+          <button id="scChord" class="toggle" title="和音入力 (H): クリックした位置の音に重ねる。キー入力では直前の和音の上に重ねる (Alt を押しながらでも同じ)">和音</button>
+          <span class="sep"></span>
+          <button id="scSemiUp" title="選択した音を半音上げる (↑)">♯ 半音↑</button>
+          <button id="scSemiDown" title="選択した音を半音下げる (↓)">♭ 半音↓</button>
+          <button id="scDel" title="選択した音符を削除 (Delete)">削除</button>
           <span class="sep"></span>
           <button id="scUndo" title="元に戻す (Ctrl+Z)">↶</button>
           <button id="scRedo" title="やり直し (Ctrl+Y)">↷</button>
@@ -101,6 +112,7 @@
           <option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/4</option>
           <option>2/2</option><option>3/8</option><option>6/8</option><option>9/8</option><option>12/8</option>
         </select></label>
+        <label class="inline">調 <select id="scKey" title="調号 (表示と入力に使います。音の高さは変わりません)"></select></label>
         <label class="inline">テンポ <input type="number" id="scTempo" min="20" max="400" value="120" class="num"></label>
         <button id="scTempoAt" title="カーソル位置でテンポを変える">テンポ変更…</button>
         <label class="inline">小節数 <input type="number" id="scBars" min="1" max="999" value="8" class="num"></label>
@@ -139,11 +151,13 @@
       <details class="help">
         <summary>楽譜エディタの使い方</summary>
         <div class="help-body">
-          <p>サンプル曲や MML 欄の曲がそのまま楽譜になり、楽譜を編集すると MML 欄が書き換わります (繰り返し記号などは展開された形になります)。編集中の曲はブラウザに自動保存され、「MML 保存」でファイルにも保存できます。各パートは単音です。和音は複数のパートに分けて書いてください (メロディ 32 パート + リズム 1 パート)。</p>
+          <p>サンプル曲や MML 欄の曲、読み込んだ MIDI ファイルがそのまま楽譜になり、楽譜を編集すると MML 欄が書き換わります (繰り返し記号などは展開された形になります)。編集中の曲はブラウザに自動保存され、「MML 保存」「MIDI 保存」でファイルにも保存できます。各パートは同じ時刻に始まる音を和音として重ねられます (和音の音は長さがそろいます)。違うリズムを重ねたいときはパートを分けてください (メロディ 32 パート + リズム 1 パート)。調号は表示と入力に使われ、音の高さは変わりません。</p>
           <table>
             <tr><th>クリック</th><td>入力モード: 音符を置く (置いてそのまま上下にドラッグで音程調整)。音符をドラッグで移動、右クリックで削除</td></tr>
             <tr><th>ドラッグ</th><td>選択モード: 範囲選択。Shift+クリックで選択に追加</td></tr>
-            <tr><th>C D E F G A B</th><td>カーソル位置に音符を入力 (直前の音に近いオクターブ)。Shift で ♯。リズムパートでは B S H O C Y T M L P W K でドラム (Shift を押しながらで直前の打撃に重ねる)</td></tr>
+            <tr><th>C D E F G A B</th><td>カーソル位置に音符を入力 (直前の音に近いオクターブ、調号どおりの高さ)。Shift で半音上げる。リズムパートでは B S H O C Y T M L P W K F G U N X Q でドラム (Shift を押しながらで直前の打撃に重ねる)</td></tr>
+            <tr><th>H / 和音</th><td>和音入力の切り替え。オンのときはクリックした位置の音に重ね、キー入力では直前の和音の一番上の音の上に重ねる (Alt を押しながらでも同じ)</td></tr>
+            <tr><th>タッチ操作</th><td>タップで入力・選択、1 本指でスクロール、選択した音符をなぞって移動、2 本指で拡大縮小</td></tr>
             <tr><th>1〜6 . /</th><td>音符の長さ (全〜32 分)、付点、3 連符。音符を選択中なら選択した音符の長さを変える</td></tr>
             <tr><th>R</th><td>休符 (カーソル位置の音を消して進む)</td></tr>
             <tr><th>↑ ↓</th><td>選択した音を半音上下 (Ctrl でオクターブ)</td></tr>
@@ -152,7 +166,7 @@
             <tr><th>Ctrl+Z / Ctrl+Y</th><td>元に戻す / やり直し</td></tr>
             <tr><th>Ctrl+C / X / V / A</th><td>コピー / 切り取り / カーソル位置に貼り付け / パート内を全選択</td></tr>
             <tr><th>Space / Esc</th><td>カーソル位置から再生 / 停止</td></tr>
-            <tr><th>N</th><td>入力モードと選択モードの切り替え</td></tr>
+            <tr><th>N</th><td>入力モードと選択モードの切り替え (リズムパートではタンバリン)</td></tr>
           </table>
         </div>
       </details>
@@ -197,7 +211,7 @@
         </div>
       </div>
       <div id="drumPads" class="pads" aria-label="ドラムパッド"></div>
-      <div id="keyboard" class="keyboard"></div>
+      <div class="kbd-wrap"><div id="keyboard" class="keyboard"></div></div>
     </section>
   </main>
 
@@ -205,6 +219,7 @@
   <script src="js/presets.js"></script>
   <script src="js/songs.js"></script>
   <script src="js/mml.js"></script>
+  <script src="js/midi.js"></script>
   <script src="js/app.js"></script>
   <script src="js/score.js"></script>
 </body>

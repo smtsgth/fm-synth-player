@@ -3,29 +3,36 @@
  *
  * 書式: 行頭にトラック名 + 空白 + MML。同じトラック名の行は連結される。
  *       トラック名は大文字 1 文字 + 数字 (省略可)。例: A, B, Q, A2, C10。R だけはリズムトラック。
- *       メロディのトラックは 32 個まで (ボイス 0〜31 を最初に出てきた順に割り当てる)。
+ *       メロディのトラックは 32 個まで。ボイスは最初に出てきた順に、トラックの最大同時発音数 (和音の音数) ぶん割り当てる。
  *       ';' 以降はコメント。トラック名のない行は直前のトラック (最初なら A) の続き。
  *       '#' で始まる行は無視される (楽譜エディタ用の "#meter 3/4" などの指定に使う)。
  *
  * リズムトラック R: 大文字 1 文字がドラム 1 種類。並べて書くと同時に鳴る (例 "BH8 H8 SH8 H8")
  *   B バスドラム / S スネア / H クローズハイハット / O オープンハイハット / C クラッシュ / Y ライド
  *   T ハイタム / M ミッドタム / L ロータム / P クラップ / W リムショット / K カウベル
+ *   F フロアタム / G ハイコンガ / U ローコンガ / N タンバリン / X シェイカー / Q クラベス
  *   H と O は同じボイスなので、クローズがオープンの余韻を止める。
+ *
+ * 和音: 'ceg'4 のように ' で囲んだ音を同時に鳴らす。中の > < o はその和音の中だけで有効。
+ *   'ceg'4&8 や 'ceg'4&'ceg'8 でタイ。
  *
  * MML.compile(text) → { tracks, events, duration, bpm, tempos, endTick, toSec, errors }
  *   events: 時刻 (秒) 順に並んだ {time, type:'on'|'off', v, note, gain, pan, patch, drum, track}
+ *   tracks: {name, rhythm, notes:[{tick, len, gate, note|drum, vol, gain, patch, pan, legato, lane}], voice, lanes}
  *   ドラムのイベントは note / patch / pan の代わりに drum (DRUMS の何番目か) を持つ。
  */
 const MML = (() => {
   const TPQ = 48;            // 4 分音符あたりのティック数
   const WHOLE = TPQ * 4;
   const MAX_TRACKS = 32;
+  const MELODIC_VOICES = 112;   // メロディ用のボイス 0〜111 (和音の分も含む)
   const NOTE_OFFS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
   const MAX_EXPANDED = 2000000;
   const RHYTHM = 'R';
-  const DRUMS = 'BSHOCYTMLPWK';
-  const DRUM_VOICE_BASE = 32;
-  const DRUM_VOICE = { B: 0, S: 1, H: 2, O: 2, C: 3, Y: 4, T: 5, M: 6, L: 7, P: 8, W: 9, K: 10 };
+  const DRUMS = 'BSHOCYTMLPWKFGUNXQ';
+  const DRUM_VOICE_BASE = MELODIC_VOICES; // ドラム用のボイス 112〜128
+  const DRUM_VOICE = { B: 0, S: 1, H: 2, O: 2, C: 3, Y: 4, T: 5, M: 6, L: 7, P: 8, W: 9, K: 10, F: 11, G: 12, U: 13, N: 14, X: 15, Q: 16 };
+  const MAX_CHORD = 16;
 
   const volToGain = (v) => (v <= 0 ? 0 : Math.pow(10, (-(15 - v) * 2) / 20)); // 1 段 2 dB
 
@@ -138,6 +145,29 @@ const MML = (() => {
       return (oct + 1) * 12 + semi + trans;
     }
 
+    // ' の直後から閉じ ' までを読んで音程の配列 (低い順) を返す。中のオクターブ指定は和音の中だけ
+    function readChord() {
+      const saveOct = oct;
+      const out = [];
+      while (i < s.length && s[i] !== "'") {
+        const ch = s[i].toLowerCase();
+        i++;
+        if (/\s/.test(ch)) continue;
+        if (ch in NOTE_OFFS) { const m = readPitch(ch); if (!out.includes(m)) out.push(m); readUInt(); continue; }
+        if (ch === '>') { oct = Math.min(8, oct + 1); continue; }
+        if (ch === '<') { oct = Math.max(0, oct - 1); continue; }
+        if (ch === 'o') { const n = readUInt(); if (n != null) oct = Math.min(8, Math.max(0, n | 0)); continue; }
+        err(`和音の中では使えない文字 '${ch}' があります`);
+      }
+      if (s[i] !== "'") { err("和音の ' が閉じられていません"); oct = saveOct; return null; }
+      i++;
+      oct = saveOct;
+      if (!out.length) return null;
+      out.sort((a, b) => a - b);
+      if (out.length > MAX_CHORD) { err(`和音は ${MAX_CHORD} 音までです`); out.length = MAX_CHORD; }
+      return out;
+    }
+
     const rhythm = name === RHYTHM;
     while (i < s.length) {
       const raw = s[i];
@@ -188,9 +218,40 @@ const MML = (() => {
         }
         if (vol > 0 && midi >= 0 && midi < 128) {
           const gate = legato ? dur : Math.max(1, (dur * q) / 8);
-          notes.push({ tick, gate, len: dur, note: midi, gain: volToGain(vol), vol, patch, pan, legato });
+          notes.push({ tick, gate, len: dur, note: midi, gain: volToGain(vol), vol, patch, pan, legato, lane: 0 });
         } else if (midi < 0 || midi >= 128) {
           err(`音域外の音があります (${midi})`);
+        }
+        tick += dur;
+        continue;
+      }
+      if (c === "'") {
+        if (rhythm) { err("リズムトラックでは和音 ' ' は使えません"); while (i < s.length && s[i] !== "'") i++; i++; continue; }
+        const pitches = readChord();
+        if (pitches == null) continue;
+        let dur = readLength(len);
+        // タイ: &長さ / &'同じ和音'
+        for (;;) {
+          const save = i;
+          skipWs();
+          if (s[i] !== '&' && s[i] !== '^') { i = save; break; }
+          i++;
+          skipWs();
+          if (/[\d%.]/.test(s[i] || '')) { dur += readLength(len); continue; }
+          if (s[i] === "'") {
+            const back = i;
+            i++;
+            const p2 = readChord();
+            if (p2 && p2.length === pitches.length && p2.every((m, k) => m === pitches[k])) { dur += readLength(len); continue; }
+            i = back;
+          }
+          break;
+        }
+        if (vol > 0) {
+          pitches.forEach((midi, lane) => {
+            if (midi < 0 || midi >= 128) { err(`音域外の音があります (${midi})`); return; }
+            notes.push({ tick, gate: Math.max(1, (dur * q) / 8), len: dur, note: midi, gain: volToGain(vol), vol, patch, pan, legato: false, lane });
+          });
         }
         tick += dur;
         continue;
@@ -231,7 +292,9 @@ const MML = (() => {
           err(`不明なコマンド '${raw}'`);
       }
     }
-    return { name, notes, endTick: tick };
+    let lanes = 1;
+    for (const n of notes) if (n.lane != null && n.lane + 1 > lanes) lanes = n.lane + 1;
+    return { name, notes, endTick: tick, lanes };
   }
 
   function makeTempoMap(tempos) {
@@ -265,8 +328,20 @@ const MML = (() => {
     for (const [name, src] of srcs.entries()) { // 最初に出てきた順。ボイスもこの順に割り当てる
       try {
         const t = compileTrack(name, src, tempos, errors);
-        t.voice = name === RHYTHM ? -1 : voice++;
         t.rhythm = name === RHYTHM;
+        if (t.rhythm) t.voice = -1;
+        else {
+          // トラックの同時発音数ぶんのボイスを割り当てる。足りなければ和音の上の音から削る
+          const avail = MELODIC_VOICES - voice;
+          if (avail <= 0) { errors.push(`トラック${name}: ボイスが足りないため鳴らせません (和音の音数を減らしてください)`); t.notes = []; t.lanes = 0; }
+          else if (t.lanes > avail) {
+            errors.push(`トラック${name}: ボイスが足りないため和音の上の音を省きます`);
+            t.notes = t.notes.filter((n) => n.lane < avail);
+            t.lanes = avail;
+          }
+          t.voice = voice;
+          voice += t.lanes;
+        }
         tracks.push(t);
       } catch (e) {
         errors.push(e.message);
@@ -284,8 +359,9 @@ const MML = (() => {
           events.push({ time: map.toSec(n.tick + n.gate), type: 'off', v, drum: n.drum, track: t.name });
           continue;
         }
-        events.push({ time: map.toSec(n.tick), type: 'on', v: t.voice, note: n.note, gain: n.gain, pan: n.pan, patch: n.patch, track: t.name });
-        events.push({ time: map.toSec(n.tick + n.gate), type: 'off', v: t.voice, note: n.note, track: t.name });
+        const v = t.voice + (n.lane || 0);
+        events.push({ time: map.toSec(n.tick), type: 'on', v, note: n.note, gain: n.gain, pan: n.pan, patch: n.patch, track: t.name });
+        events.push({ time: map.toSec(n.tick + n.gate), type: 'off', v, note: n.note, track: t.name });
       }
     }
     events.sort((a, b) => a.time - b.time || (a.type === 'off' ? 0 : 1) - (b.type === 'off' ? 0 : 1));
@@ -295,5 +371,5 @@ const MML = (() => {
     };
   }
 
-  return { compile, TPQ, DRUMS, DRUM_VOICE, DRUM_VOICE_BASE, MAX_TRACKS };
+  return { compile, TPQ, DRUMS, DRUM_VOICE, DRUM_VOICE_BASE, MAX_TRACKS, MELODIC_VOICES };
 })();

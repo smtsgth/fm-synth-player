@@ -5,11 +5,12 @@
   'use strict';
 
   const $ = (sel) => document.querySelector(sel);
-  const STORAGE_KEY = 'fme.bank.v2';
-  const SEQ_VOICES = 48;          // ボイス 0〜31 はメロディのトラック (最大 32)、32〜47 はリズムトラック R
-  const KEY_VOICE_START = 48;     // ボイス 48〜63 は鍵盤・ドラムパッド演奏用
-  const NUM_VOICES = 64;
-  const BANK_SIZE = PRESET_BANK.length; // メロディ 128 + ドラム 12
+  const STORAGE_KEY = 'fme.bank.v3';
+  const OLD_STORAGE_KEY = 'fme.bank.v2';  // 拡張音色を入れる前の形式 (メロディ 128 + ドラム 12)
+  const SEQ_VOICES = 136;         // ボイス 0〜111 はメロディのトラック (和音を含む)、112〜135 はリズムトラック R
+  const KEY_VOICE_START = 136;    // ボイス 136〜151 は鍵盤・ドラムパッド演奏用
+  const NUM_VOICES = 152;
+  const BANK_SIZE = PRESET_BANK.length; // メロディ 128 + 拡張 32 + ドラム 18
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const noteName = (n) => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -20,7 +21,8 @@
   };
   const KBD_COLOR = '#f6ad55';
   const isDrum = (id) => id >= DRUM_FIRST;
-  const DRUM_JA = ['バスドラム', 'スネア', 'クローズHH', 'オープンHH', 'クラッシュ', 'ライド', 'ハイタム', 'ミッドタム', 'ロータム', 'クラップ', 'リム', 'カウベル'];
+  const DRUM_JA = ['バスドラム', 'スネア', 'クローズHH', 'オープンHH', 'クラッシュ', 'ライド', 'ハイタム', 'ミッドタム', 'ロータム', 'クラップ', 'リム', 'カウベル',
+    'フロアタム', 'ハイコンガ', 'ローコンガ', 'タンバリン', 'シェイカー', 'クラベス'];
 
   const OP_PARAMS = [
     { key: 'ar', label: 'AR', min: 0, max: 31, tip: 'アタックレート (大きいほど速い。0 で発音しない)' },
@@ -91,6 +93,7 @@
       out.note = Math.round(num(p.note, 0, 127, base.note));
       out.pan = Math.round(num(p.pan, 0, 127, base.pan));
     }
+    if (base.gm != null) out.gm = base.gm;
     return out;
   }
   const presetBank = () => PRESET_BANK.map((p, i) => sanitizePatch(p, i));
@@ -100,12 +103,24 @@
     return PRESET_BANK.map((p, i) => sanitizePatch(arr[i] || p, i));
   }
 
+  // 旧形式 (0〜127 メロディ、128〜139 ドラム) を今の並びに直す
+  function migrateOld(arr) {
+    const out = [];
+    for (let i = 0; i < 128; i++) out[i] = arr[i];
+    for (let k = 0; k < 12; k++) out[DRUM_FIRST + k] = arr[128 + k];
+    return out;
+  }
   function loadBank() {
     try {
       const s = localStorage.getItem(STORAGE_KEY);
       if (s) {
         const arr = JSON.parse(s);
         if (Array.isArray(arr) && arr.length) return bankFrom(arr);
+      }
+      const old = localStorage.getItem(OLD_STORAGE_KEY);
+      if (old) {
+        const arr = JSON.parse(old);
+        if (Array.isArray(arr) && arr.length) return bankFrom(migrateOld(arr));
       }
     } catch (e) { /* 壊れたデータは無視してプリセットに戻す */ }
     return presetBank();
@@ -247,7 +262,7 @@
     if (player.playing) post({ type: 'stop', voices: [...Array(SEQ_VOICES).keys()] });
     player.playing = false;
     player.uiQueue = [];
-    for (const st of player.trackState.values()) { st.label = null; st.midi = null; }
+    for (const st of player.trackState.values()) { st.label = null; st.midi = null; st.notes.clear(); }
     $('#btnPlay').classList.remove('active');
   }
 
@@ -289,7 +304,7 @@
         '<span class="tpatch"></span><span class="tnote mono">-</span><span class="tmeter"><i></i></span>';
       box.appendChild(row);
       player.trackState.set(t.name, {
-        label: null, midi: null, level: 0, patch: null, row, color: trackColor(t.name), rhythm: t.rhythm,
+        label: null, midi: null, notes: new Map(), level: 0, patch: null, row, color: trackColor(t.name), rhythm: t.rhythm,
         elPatch: row.querySelector('.tpatch'), elNote: row.querySelector('.tnote'), elMeter: row.querySelector('.tmeter i'),
       });
     }
@@ -306,10 +321,14 @@
         if (ev.type === 'on') {
           st.level = ev.gain;
           if (ev.drum != null) { st.label = MML.DRUMS[ev.drum]; st.patch = DRUM_FIRST + ev.drum; }
-          else { st.label = noteName(ev.note); st.midi = ev.note; st.patch = ev.patch; }
-        } else if (ev.drum == null && st.midi === ev.note) {
-          st.midi = null;
-          st.label = null;
+          else { st.notes.set(ev.v, ev.note); st.patch = ev.patch; }
+        } else if (ev.drum == null && st.notes.get(ev.v) === ev.note) {
+          st.notes.delete(ev.v);
+        }
+        if (ev.drum == null) {
+          const ns = [...st.notes.values()].sort((a, b) => a - b);
+          st.midi = ns.length ? ns[0] : null;
+          st.label = ns.length ? noteName(ns[0]) + (ns.length > 1 ? `+${ns.length - 1}` : '') : null;
         }
       }
       k++;
@@ -487,7 +506,7 @@
       sel.appendChild(g);
     });
     const g = document.createElement('optgroup');
-    g.label = 'ドラム (リズムトラック R)';
+    g.label = `ドラム (リズムトラック R、@${DRUM_FIRST}〜@${BANK_SIZE - 1})`;
     for (let i = DRUM_FIRST; i < BANK_SIZE; i++) g.appendChild(new Option(patchLabel(i), i));
     sel.appendChild(g);
     sel.value = curPatch;
@@ -609,7 +628,7 @@
     const { w, h, g } = fitCanvas(cv);
     g.clearRect(0, 0, w, h);
     const { out, onN } = envCurve(op);
-    g.strokeStyle = 'rgba(255,255,255,0.12)';
+    g.strokeStyle = 'rgba(0,0,0,0.12)';
     g.lineWidth = 1;
     g.beginPath();
     const kx = (onN / out.length) * w;
@@ -622,7 +641,7 @@
       if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
     }
     g.lineTo(w, h); g.lineTo(0, h); g.closePath();
-    const col = isCar ? '79,209,197' : '246,173,85';
+    const col = isCar ? '13,148,136' : '217,119,6';
     g.fillStyle = `rgba(${col},0.18)`;
     g.fill();
     g.strokeStyle = `rgb(${col})`;
@@ -803,7 +822,7 @@
   let lastKeyState = new Map();
   function updateKeyboardUI() {
     const now = new Map();
-    for (const st of player.trackState.values()) if (st.midi != null) now.set(st.midi, st.color);
+    for (const st of player.trackState.values()) for (const n of st.notes.values()) now.set(n, st.color);
     for (const n of held.keys()) if (typeof n === 'number') now.set(n, KBD_COLOR);
     for (const [n, el] of keyEls) {
       const c = now.get(n) || null;
@@ -819,7 +838,7 @@
     const cv = $('#scope');
     const { w, h, g } = fitCanvas(cv);
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(255,255,255,0.08)';
+    g.strokeStyle = 'rgba(0,0,0,0.10)';
     g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
     if (!engine.analyser) return;
@@ -827,7 +846,7 @@
     const N = scopeBuf.length, span = N / 2;
     let start = 0;
     for (let i = 1; i < N - span; i++) if (scopeBuf[i - 1] < 0 && scopeBuf[i] >= 0) { start = i; break; }
-    g.strokeStyle = '#4fd1c5';
+    g.strokeStyle = '#0d9488';
     g.lineWidth = 1.5 * (window.devicePixelRatio || 1);
     g.beginPath();
     for (let x = 0; x < w; x++) {
@@ -880,9 +899,15 @@
     saveSongSoon();
   }
 
+  // MIDI に書き出すときの GM の楽器番号 (拡張音色は近い GM 楽器、ドラム音色は 0)
+  const gmOf = (patch) => (patch < 128 ? patch : bank[patch] && bank[patch].gm != null ? bank[patch].gm : PRESET_BANK[patch] && PRESET_BANK[patch].gm != null ? PRESET_BANK[patch].gm : 0);
+
   function downloadText(name, text, type = 'text/plain') {
+    downloadBlob(name, new Blob([text], { type: `${type};charset=utf-8` }));
+  }
+  function downloadBlob(name, blob) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    a.href = URL.createObjectURL(blob);
     a.download = name;
     document.body.appendChild(a);
     a.click();
@@ -928,17 +953,43 @@
       loadSong(i);
     });
     $('#mml').addEventListener('input', () => { lastSel = '-1'; markEdited(); });
-    $('#btnSaveMml').addEventListener('click', () => {
+    const baseName = () => {
       const opt = songSel.selectedOptions[0];
-      const base = (opt && +opt.value >= 0 ? opt.text : 'song').replace(/[\\/:*?"<>|「」]/g, '').trim() || 'song';
-      downloadText(`${base}.mml`, $('#mml').value.replace(/\r?\n/g, '\r\n'));
+      return (opt && +opt.value >= 0 ? opt.text : 'song').replace(/[\\/:*?"<>|「」]/g, '').trim() || 'song';
+    };
+    $('#btnSaveMml').addEventListener('click', () => {
+      downloadText(`${baseName()}.mml`, $('#mml').value.replace(/\r?\n/g, '\r\n'));
+    });
+    $('#btnSaveMidi').addEventListener('click', () => {
+      try {
+        const { bytes, errors } = MIDIFile.fromMML($('#mml').value, { gmOf });
+        showErrors(errors);
+        downloadBlob(`${baseName()}.mid`, new Blob([bytes], { type: 'audio/midi' }));
+      } catch (err) {
+        showErrors([`MIDI 書き出しに失敗しました: ${err.message}`]);
+      }
     });
     $('#fileMml').addEventListener('change', async (e) => {
       const f = e.target.files[0];
       e.target.value = '';
       if (!f) return;
       if (songDirty && !confirm('編集中の曲を破棄してファイルを読み込みます。よろしいですか?')) return;
-      setSongText(await f.text(), 'file');
+      const buf = await f.arrayBuffer();
+      const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+      const sig = String.fromCharCode(...head);
+      if (/\.(mid|midi|rmi|smf)$/i.test(f.name) || sig === 'MThd' || sig === 'RIFF') {
+        try {
+          const { score, warnings } = MIDIFile.toScore(buf);
+          const title = f.name.replace(/\.[^.]+$/, '');
+          setSongText(window.FMScore.exportMML(score, `${title} (MIDI ファイルから変換)`), 'file');
+          if (warnings.length) showErrors(warnings.map((w) => `MIDI 読み込み: ${w}`));
+        } catch (err) {
+          showErrors([`MIDI ファイルを読み込めませんでした: ${err.message}`]);
+          return;
+        }
+      } else {
+        setSongText(new TextDecoder().decode(buf), 'file');
+      }
       lastSel = '-1';
       markEdited();
     });
@@ -1019,7 +1070,7 @@
       try {
         const arr = JSON.parse(await f.text());
         if (!Array.isArray(arr) || !arr.length) throw new Error('音色の配列ではありません');
-        bank = bankFrom(arr);
+        bank = bankFrom(arr.length === 140 ? migrateOld(arr) : arr);
         syncAllPatches();
         refreshPatchSelect();
         refreshEditor();
@@ -1077,6 +1128,8 @@
       setTimeout(() => voiceOff(key), ms);
     },
     patchName: (i) => (bank[i] ? bank[i].name : '?'),
+    gmOf,
+    showErrors,
     PATCH_FAMILIES,
     DRUM_JA,
     trackColor,
