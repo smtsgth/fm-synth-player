@@ -301,11 +301,11 @@
       const row = document.createElement('div');
       row.className = 'trow';
       row.innerHTML = `<span class="tname" style="background:${trackColor(t.name)}">${t.name}</span>` +
-        '<span class="tpatch"></span><span class="tnote mono">-</span><span class="tmeter"><i></i></span>';
+        '<span class="ticon"></span><span class="tpatch"></span><span class="tnote mono">-</span><span class="tmeter"><i></i></span>';
       box.appendChild(row);
       player.trackState.set(t.name, {
         label: null, midi: null, notes: new Map(), level: 0, patch: null, row, color: trackColor(t.name), rhythm: t.rhythm,
-        elPatch: row.querySelector('.tpatch'), elNote: row.querySelector('.tnote'), elMeter: row.querySelector('.tmeter i'),
+        elPatch: row.querySelector('.tpatch'), elIcon: row.querySelector('.ticon'), iconKey: null, elNote: row.querySelector('.tnote'), elMeter: row.querySelector('.tmeter i'),
       });
     }
   }
@@ -340,6 +340,8 @@
       const p = bank[st.patch];
       const ptext = st.patch == null ? '' : isDrum(st.patch) ? `ドラム ${p ? p.name : ''}` : `@${st.patch} ${p ? p.name : '?'}`;
       if (st.elPatch.textContent !== ptext) st.elPatch.textContent = ptext;
+      const ikey = st.patch == null ? null : FMIcons.keyOf(st.patch);
+      if (ikey !== st.iconKey) { st.iconKey = ikey; st.elIcon.innerHTML = ikey ? FMIcons.svg(ikey, 16) : ''; }
       const ntext = st.label == null || (st.rhythm && st.level < 0.05) ? '-' : st.label;
       if (st.elNote.textContent !== ntext) st.elNote.textContent = ntext;
       st.elMeter.style.width = `${Math.round(clamp(st.level, 0, 1) * 100)}%`;
@@ -515,6 +517,7 @@
   function refreshEditor() {
     const p = bank[curPatch];
     $('#patchName').value = p.name;
+    $('#patchIcon').innerHTML = FMIcons.svg(curPatch, 22);
     for (const u of updaters) u();
     $('#btnPaste').disabled = !clipboard;
     drawPatchVisuals();

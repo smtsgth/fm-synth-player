@@ -622,10 +622,10 @@
 
   // ================================================================== 描画
   const LS = 7;               // 五線の間隔
-  const STAFF_H = 96;         // 1 パートの高さ
-  const STAFF_TOP = 36;       // 行の上端から第 5 線まで
+  const STAFF_H = 104;        // 1 パートの高さ
+  const STAFF_TOP = 42;       // 行の上端から第 5 線まで (上にパート名を出す)
   let GUTTER = 88;            // 左のパート名・音部記号・調号・拍子の幅 (調号の数で変わる)
-  const HEADER = 22;          // 上の小節番号の帯
+  const HEADER = 26;          // 上の小節番号の帯
   const HEAD_OFF = 11;        // 拍の位置から符頭までのずれ
   const COL = {
     line: '#a3abb7', bar: '#7c8694', note: '#1a202c', other: '#4a5568', dim: '#718096', sel: '#0d9488', cursor: '#dd6b20',
@@ -677,6 +677,7 @@
     // canvas (sticky) が表示領域ぶんの高さを占めるので、内側は表示領域より小さくしない
     inner.style.width = `${Math.max(scroller.clientWidth, GUTTER + endBars * barTicks() * ppt + 40)}px`;
     inner.style.height = `${Math.max(scroller.clientHeight, HEADER + score.parts.length * STAFF_H + 12)}px`;
+    mapDirty = true;
   }
 
   function fitCanvas() {
@@ -743,11 +744,11 @@
     // カーソル・再生位置
     if (score.parts[cur]) {
       const x = xOf(cursor) + HEAD_OFF - 7;
-      const y = rowTop(cur) + 8;
+      const y = rowTop(cur) + 28;
       c.fillStyle = 'rgba(221, 107, 32, 0.10)';
-      c.fillRect(x, y, Math.max(3, curLen() * ppt), STAFF_H - 14);
+      c.fillRect(x, y, Math.max(3, curLen() * ppt), STAFF_H - 32);
       c.fillStyle = COL.cursor;
-      c.fillRect(x, y, 2, STAFF_H - 14);
+      c.fillRect(x, y, 2, STAFF_H - 32);
     }
     if (playTick != null) {
       const x = xOf(playTick) + HEAD_OFF - 6;
@@ -770,18 +771,18 @@
     c.beginPath();
     c.rect(GUTTER, 0, viewW - GUTTER, HEADER);
     c.clip();
-    c.font = '11px ui-monospace, Consolas, monospace';
+    c.font = 'bold 13px ui-monospace, Consolas, monospace';
     c.textBaseline = 'middle';
-    const every = bar * ppt < 34 ? 4 : 1;
+    const every = bar * ppt < 22 ? 8 : bar * ppt < 44 ? 4 : bar * ppt < 64 ? 2 : 1;
     for (let b = Math.floor(t0 / bar); b * bar < t1; b++) {
       if (b % every) continue;
-      c.fillStyle = b * bar < end ? COL.dim : '#b8bfca';
-      c.fillText(String(b + 1), xOf(b * bar) + 3, HEADER / 2);
+      c.fillStyle = b * bar < end ? '#3c4552' : '#b8bfca';
+      c.fillText(String(b + 1), xOf(b * bar) + 4, HEADER / 2 + 1);
     }
     c.fillStyle = COL.cursor;
     for (const tp of score.tempos) {
       if (tp.tick < t0 - 200 || tp.tick > t1) continue;
-      c.fillText(`♩=${fmtNum(tp.bpm)}`, xOf(tp.tick) + 26, HEADER / 2);
+      c.fillText(`♩=${fmtNum(tp.bpm)}`, xOf(tp.tick) + 34, HEADER / 2 + 1);
     }
     if (playTick != null) {
       c.fillStyle = COL.play;
@@ -801,24 +802,20 @@
     c.fillStyle = COL.bandLine;
     c.fillRect(GUTTER - 1, 0, 1, viewH);
     c.fillRect(0, HEADER - 1, viewW, 1);
+    // パート名 (五線の上。楽譜の側へはみ出してよい)
+    c.save();
+    c.beginPath();
+    c.rect(0, HEADER, viewW, viewH - HEADER);
+    c.clip();
+    for (let r = firstRow; r <= lastRow; r++) drawPartLabel(c, r);
+    c.restore();
+    drawMaps();
   }
 
   function drawGutter(c, r) {
     const p = score.parts[r];
     const top = rowTop(r);
     if (r === cur) { c.fillStyle = 'rgba(13, 148, 136, 0.10)'; c.fillRect(0, top, GUTTER, STAFF_H); }
-    c.fillStyle = App.trackColor(p.name);
-    c.fillRect(6, top + 6, 26, 16);
-    c.fillStyle = '#0e1117';
-    c.font = 'bold 11px system-ui, sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(p.name, 19, top + 14);
-    c.textAlign = 'left';
-    c.fillStyle = COL.dim;
-    c.font = '10px system-ui, sans-serif';
-    const label = p.rhythm ? 'ドラム' : `@${p.patch} ${App.patchName(p.patch)}`;
-    c.fillText(label, 36, top + 14);
     // 五線 (左端)
     const sb = staffBottom(r);
     c.fillStyle = COL.line;
@@ -858,6 +855,231 @@
     c.fillText(String(score.meter[0]), tx, sb - 3 * LS);
     c.fillText(String(score.meter[1]), tx, sb - 1 * LS);
     c.textAlign = 'left';
+  }
+
+  // ================================================================== ミニマップ
+  // 横: 曲全体 (全パートの音の並び)。縦: パートの一覧。どちらも今見えている範囲を枠で示し、クリック・ドラッグでそこへ移動する。
+  const maps = { h: null, v: null };
+  let mapDirty = true;
+  const darker = (col, l = 38) => col.replace(/\d+%\)$/, `${l}%)`);
+
+  function setupMap(id, kind) {
+    const cv = $(id);
+    const m = { kind, cv, ctx: cv.getContext('2d'), base: document.createElement('canvas'), w: 0, h: 0, dpr: 1 };
+    maps[kind] = m;
+    const apply = (e) => {
+      const r = cv.getBoundingClientRect();
+      if (kind === 'h') {
+        const f = clamp((e.clientX - r.left) / r.width, 0, 1);
+        scroller.scrollLeft = f * inner.offsetWidth - scroller.clientWidth / 2;
+      } else {
+        const f = clamp((e.clientY - r.top) / r.height, 0, 1);
+        scroller.scrollTop = f * inner.offsetHeight - scroller.clientHeight / 2;
+      }
+    };
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      cv.setPointerCapture(e.pointerId);
+      apply(e);
+    });
+    cv.addEventListener('pointermove', (e) => { if (cv.hasPointerCapture(e.pointerId)) apply(e); });
+    cv.addEventListener('wheel', (e) => { // ミニマップ上のホイールは楽譜をスクロール
+      e.preventDefault();
+      if (kind === 'h') scroller.scrollLeft += (e.deltaY || e.deltaX) * 4;
+      else scroller.scrollTop += e.deltaY * 2;
+    }, { passive: false });
+    new ResizeObserver(() => { mapDirty = true; render(); }).observe(cv.parentElement);
+  }
+
+  function fitMap(m) {
+    const w = m.cv.parentElement.clientWidth, h = m.cv.parentElement.clientHeight;
+    const d = window.devicePixelRatio || 1;
+    if (w === m.w && h === m.h && d === m.dpr) return;
+    m.w = w; m.h = h; m.dpr = d;
+    for (const cv of [m.cv, m.base]) { cv.width = Math.max(1, Math.round(w * d)); cv.height = Math.max(1, Math.round(h * d)); }
+  }
+
+  // 音の高さの範囲 (パートごと)
+  function pitchRange(p) {
+    if (p.rhythm || !p.notes.length) return [0, 1];
+    let lo = 127, hi = 0;
+    for (const n of p.notes) { if (n.note < lo) lo = n.note; if (n.note > hi) hi = n.note; }
+    return [lo - 1, hi + 1];
+  }
+  // パートの音を (x0..x1, y0..y1) の帯に小さく描く
+  function drawMiniNotes(c, p, x0, x1, y0, y1, xOfTick, color) {
+    const [lo, hi] = pitchRange(p);
+    const span = Math.max(1, hi - lo);
+    const nh = clamp((y1 - y0) / span, 1, 3);
+    c.fillStyle = color;
+    for (const n of p.notes) {
+      const xa = xOfTick(n.tick), xb = xOfTick(n.tick + n.len);
+      if (xb < x0 || xa > x1) continue;
+      const y = p.rhythm
+        ? y0 + (y1 - y0) * (1 - (DRUM_POS[DRUMS[n.drum]] + 3) / 17)
+        : y0 + (y1 - y0) * (1 - (n.note - lo) / span);
+      c.fillRect(xa, y - nh / 2, Math.max(1, xb - xa - 0.5), nh);
+    }
+  }
+
+  function drawMapBases() {
+    const parts = score.parts;
+    const contentW = inner.offsetWidth, contentH = inner.offsetHeight;
+    const bar = barTicks();
+    // --- 横
+    let m = maps.h;
+    fitMap(m);
+    let c = m.base.getContext('2d');
+    c.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, m.w, m.h);
+    const hx = (tick) => ((GUTTER + tick * ppt) / contentW) * m.w;
+    const barW = hx(bar) - hx(0);
+    const step = barW >= 4 ? 1 : barW >= 1 ? 4 : 16;
+    const lastTick = (contentW - GUTTER) / ppt;
+    for (let b = 0; b * bar <= lastTick; b += step) {
+      c.fillStyle = b % (step * 4) === 0 ? '#d5dae1' : '#edf0f3';
+      c.fillRect(Math.round(hx(b * bar)), 0, 1, m.h);
+    }
+    const n = Math.max(1, parts.length);
+    const band = (m.h - 4) / n;
+    parts.forEach((p, r) => {
+      const y0 = 2 + r * band;
+      const col = App.trackColor(p.name);
+      if (band >= 4) { c.fillStyle = 'rgba(0, 0, 0, 0.025)'; if (r % 2) c.fillRect(0, y0, m.w, band); }
+      drawMiniNotes(c, p, 0, m.w, y0 + Math.min(1.5, band * 0.15), y0 + band - Math.min(1.5, band * 0.15), hx, darker(col, 42));
+    });
+    // --- 縦
+    m = maps.v;
+    fitMap(m);
+    c = m.base.getContext('2d');
+    c.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    c.fillStyle = '#fafbfc';
+    c.fillRect(0, 0, m.w, m.h);
+    const vy = (py) => (py / contentH) * m.h;
+    const endT = Math.max(bar, Math.ceil(songEnd() / bar) * bar);
+    parts.forEach((p, r) => {
+      const y0 = vy(HEADER + r * STAFF_H), y1 = vy(HEADER + (r + 1) * STAFF_H);
+      const hgt = y1 - y0;
+      const col = App.trackColor(p.name);
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, y0, m.w, hgt);
+      c.fillStyle = col;
+      c.fillRect(0, y0, 5, Math.max(1, hgt - 1));
+      c.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      c.fillRect(0, y1 - 1, m.w, 1);
+      // 音の並び (横は曲全体)
+      const top = hgt >= 30 ? y0 + 18 : y0 + 2;
+      if (y1 - 3 > top) drawMiniNotes(c, p, 8, m.w - 3, top, y1 - 3, (t) => 8 + (t / endT) * (m.w - 11), darker(col, 50));
+      // 名前とアイコン
+      if (hgt >= 13) {
+        const fs = clamp(Math.floor(hgt * 0.55), 9, 12);
+        c.font = `bold ${fs}px system-ui, sans-serif`;
+        c.textBaseline = 'middle';
+        c.textAlign = 'left';
+        const ty = hgt >= 30 ? y0 + 9 : y0 + hgt / 2;
+        c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        c.fillRect(7, ty - fs / 2 - 1, Math.min(m.w - 8, c.measureText(p.name).width + (m.w >= 80 ? 22 : 4)), fs + 2);
+        c.fillStyle = '#1f2933';
+        c.fillText(p.name, 8, ty + 0.5);
+        if (m.w >= 80) FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, 10 + c.measureText(p.name).width + 2, ty - 7, 14, '#4a5568');
+      }
+    });
+    mapDirty = false;
+  }
+
+  function drawMaps() {
+    if (!maps.h || !maps.v || !inner) return;
+    fitMap(maps.h);
+    fitMap(maps.v);
+    if (mapDirty) drawMapBases();
+    const contentW = inner.offsetWidth, contentH = inner.offsetHeight;
+    const parts = score.parts;
+    // --- 横
+    let m = maps.h, c = m.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(m.base, 0, 0);
+    c.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    let x0 = (scroller.scrollLeft / contentW) * m.w;
+    let w = Math.max(6, (scroller.clientWidth / contentW) * m.w);
+    const band = (m.h - 4) / Math.max(1, parts.length);
+    const firstRow = clamp(Math.floor((scroller.scrollTop) / STAFF_H), 0, Math.max(0, parts.length - 1));
+    const lastRow = clamp(Math.floor((scroller.scrollTop + scroller.clientHeight - HEADER) / STAFF_H), firstRow, Math.max(0, parts.length - 1));
+    c.fillStyle = 'rgba(31, 41, 51, 0.10)'; // 見えていない部分を少し暗く
+    c.fillRect(0, 0, x0, m.h);
+    c.fillRect(x0 + w, 0, m.w, m.h);
+    c.fillStyle = 'rgba(13, 148, 136, 0.10)';
+    c.fillRect(x0, 2 + firstRow * band, w, (lastRow - firstRow + 1) * band);
+    c.strokeStyle = COL.sel;
+    c.lineWidth = 2;
+    c.strokeRect(x0 + 1, 1, w - 2, m.h - 2);
+    if (playTick != null) {
+      c.fillStyle = COL.play;
+      c.fillRect(((GUTTER + playTick * ppt) / contentW) * m.w - 1, 0, 2, m.h);
+    }
+    // --- 縦
+    m = maps.v; c = m.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(m.base, 0, 0);
+    c.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
+    if (parts[cur]) {
+      const y0 = (HEADER + cur * STAFF_H) / contentH * m.h, hgt = STAFF_H / contentH * m.h;
+      c.fillStyle = 'rgba(13, 148, 136, 0.12)';
+      c.fillRect(5, y0, m.w - 5, hgt - 1);
+    }
+    const y0 = (scroller.scrollTop / contentH) * m.h;
+    const hh = Math.max(6, (scroller.clientHeight / contentH) * m.h);
+    c.fillStyle = 'rgba(31, 41, 51, 0.10)';
+    c.fillRect(0, 0, m.w, y0);
+    c.fillRect(0, y0 + hh, m.w, m.h);
+    c.strokeStyle = COL.sel;
+    c.lineWidth = 2;
+    c.strokeRect(1, y0 + 1, m.w - 2, hh - 2);
+  }
+
+  // パートの見出し: [トラック名] アイコン @番号 音色名
+  function drawPartLabel(c, r) {
+    const p = score.parts[r];
+    const top = rowTop(r);
+    const y = top + 4, h = 22;
+    c.font = 'bold 13px system-ui, sans-serif';
+    const label = p.rhythm ? 'ドラム' : `@${p.patch}  ${App.patchName(p.patch)}`;
+    const chipW = Math.max(28, c.measureText(p.name).width + 12);
+    c.font = '13px system-ui, sans-serif';
+    const textW = c.measureText(label).width;
+    const w = chipW + 8 + 20 + 6 + textW + 10;
+    c.fillStyle = r === cur ? 'rgba(227, 244, 242, 0.92)' : 'rgba(255, 255, 255, 0.88)';
+    roundRect(c, 4, y, w, h, 6);
+    c.fill();
+    c.strokeStyle = r === cur ? 'rgba(13, 148, 136, 0.5)' : 'rgba(0, 0, 0, 0.10)';
+    c.lineWidth = 1;
+    roundRect(c, 4.5, y + 0.5, w - 1, h - 1, 6);
+    c.stroke();
+    const color = App.trackColor(p.name);
+    c.fillStyle = color;
+    roundRect(c, 7, y + 3, chipW, h - 6, 4);
+    c.fill();
+    c.fillStyle = '#0e1117';
+    c.font = 'bold 13px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(p.name, 7 + chipW / 2, y + h / 2 + 0.5);
+    const ix = 7 + chipW + 8;
+    FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, ix, y + 2, 18, '#2d3748');
+    c.textAlign = 'left';
+    c.fillStyle = '#2d3748';
+    c.font = '13px system-ui, sans-serif';
+    c.fillText(label, ix + 26, y + h / 2 + 0.5);
+  }
+  function roundRect(c, x, y, w, h, rad) {
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
   }
 
   function drawPartRow(c, r, t0, t1, bar, end) {
@@ -1081,7 +1303,9 @@
       while (cols[ci] && cols[ci].some((q) => Math.abs(q - h.pos) < 6)) ci++;
       (cols[ci] = cols[ci] || []).push(h.pos);
       c.fillStyle = h.color;
-      c.fillText(h.acc, x - 5.5 + leftMost - ci * 7.5, yOfPos(r, h.pos) + (h.acc === '♭' ? -1.5 : 0.5));
+      const ax = x - 5.5 + leftMost - ci * 8;
+      if (h.acc === '♮') natural(c, ax, yOfPos(r, h.pos), h.color);
+      else c.fillText(h.acc, ax, yOfPos(r, h.pos) + (h.acc === '♭' ? -1.5 : 0.5));
     }
     c.textAlign = 'left';
     // タイ
@@ -1246,6 +1470,23 @@
     }
     c.lineWidth = 1;
   }
+  // ナチュラル (文字だと小さく細いので線で描く)。xr は右端、y は音の高さ
+  function natural(c, xr, y, color) {
+    const w = 6.4, xl = xr - w, s = 0.48 * LS, d = 1.2, t = 2.5, L = 1.8 * LS;
+    c.fillStyle = color;
+    c.fillRect(xl - 0.6, y - L, 1.5, L + s + d + t / 2); // 左の縦線 (上へ長い)
+    c.fillRect(xr - 0.9, y - s - d - t / 2, 1.5, L + s + d + t / 2); // 右の縦線 (下へ長い)
+    for (const yy of [y - s, y + s]) { // 右上がりの太い横線 2 本
+      c.beginPath();
+      c.moveTo(xl, yy + d - t / 2);
+      c.lineTo(xr, yy - d - t / 2);
+      c.lineTo(xr, yy - d + t / 2);
+      c.lineTo(xl, yy + d + t / 2);
+      c.closePath();
+      c.fill();
+    }
+  }
+
   function dot(c, x, y, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill(); }
   function tri(c, x, y, color) {
     c.fillStyle = color;
@@ -1698,7 +1939,7 @@
       if (!row) {
         row = document.createElement('div');
         row.className = 'prt';
-        row.innerHTML = '<span class="pchip"></span><span class="pinst"></span><span class="pcount"></span>';
+        row.innerHTML = '<span class="pchip"></span><span class="picon"></span><span class="pinst"></span><span class="pcount"></span>';
         row.addEventListener('click', () => selectPart(+row.dataset.i));
         box.appendChild(row);
       }
@@ -1707,8 +1948,10 @@
       const chip = row.children[0];
       chip.textContent = p.name;
       chip.style.background = App.trackColor(p.name);
-      row.children[1].textContent = partLabel(p);
-      row.children[2].textContent = `${p.notes.length}`;
+      const ik = p.rhythm ? 'kit' : FMIcons.keyOf(p.patch);
+      if (row.dataset.icon !== ik) { row.dataset.icon = ik; row.children[1].innerHTML = FMIcons.svg(ik, 18); }
+      row.children[2].textContent = partLabel(p);
+      row.children[3].textContent = `${p.notes.length}`;
     });
     $('#scPartCount').textContent = `${melodicCount()}/${MAX_MELODIC}${score.parts.some((p) => p.rhythm) ? ' + R' : ''}`;
     $('#scAddPart').disabled = melodicCount() >= MAX_MELODIC;
@@ -1983,6 +2226,8 @@
     scroller = $('#scScroll');
     inner = $('#scInner');
     setupPanel();
+    setupMap('#scHMap', 'h');
+    setupMap('#scVMap', 'v');
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);

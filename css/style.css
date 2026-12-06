@@ -91,7 +91,10 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #scope { width: 100%; height: 110px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; }
 .tracks { display: flex; flex-direction: column; gap: 4px; }
-.trow { display: grid; grid-template-columns: 22px 1fr 44px 70px; align-items: center; gap: 8px; font-size: 12px; }
+.trow { display: grid; grid-template-columns: 22px 16px 1fr 44px 70px; align-items: center; gap: 8px; font-size: 12px; }
+.ticon { display: flex; align-items: center; color: #4a5568; }
+.ficon { display: block; flex: none; }
+.patch-icon { display: inline-flex; align-items: center; color: var(--accent); }
 .tname { color: #0e1117; font-weight: 700; text-align: center; border-radius: 4px; }
 .tpatch { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tmeter { height: 6px; background: #e4e8ee; border-radius: 3px; overflow: hidden; }
@@ -188,10 +191,11 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .parts-head .grow { flex: 1; }
 .parts-head button { padding: 2px 8px; }
 .parts-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: var(--field); }
-.prt { display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+.prt { display: grid; grid-template-columns: 30px 18px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
 .prt:hover { background: var(--panel2); }
 .prt.cur { background: var(--accent-soft); outline: 1px solid var(--accent); }
 .prt .pchip { color: #0e1117; font-weight: 700; text-align: center; border-radius: 4px; font-size: 11px; }
+.prt .picon { display: flex; color: #4a5568; }
 .prt .pinst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prt .pcount { color: var(--dim); font-size: 11px; }
 .inspector { display: grid; gap: 5px; font-size: 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
@@ -201,8 +205,23 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .irow span { color: var(--text); text-align: right; }
 .irow.btns { display: flex; gap: 6px; }
 .irow.btns button { padding: 3px 8px; font-size: 12px; }
-.score-main { min-width: 0; }
-.score-scroll { position: relative; height: 480px; min-height: 160px; resize: vertical; overflow: auto; background: #fff; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+.score-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 96px; grid-template-rows: auto 56px; gap: 6px; }
+/* 楽譜は画面の下まで (つまみで高さを変えられる) */
+.score-scroll { position: relative; height: calc(100vh - 200px); height: calc(100dvh - 200px); min-height: 280px; resize: vertical; overflow: scroll; background: #fff; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+/* スクロールバーを常に太く表示 */
+.score-scroll::-webkit-scrollbar { width: 16px; height: 16px; }
+.score-scroll::-webkit-scrollbar-track { background: #eef1f5; }
+.score-scroll::-webkit-scrollbar-thumb { background: #9aa5b3; border-radius: 8px; border: 3px solid #eef1f5; min-height: 40px; }
+.score-scroll::-webkit-scrollbar-thumb:hover { background: #6f7c8c; }
+.score-scroll::-webkit-scrollbar-thumb:active { background: var(--accent); }
+.score-scroll::-webkit-scrollbar-corner { background: #eef1f5; }
+@supports not selector(::-webkit-scrollbar) {
+  .score-scroll { scrollbar-width: auto; scrollbar-color: #9aa5b3 #eef1f5; }
+}
+/* ミニマップ (縦: パート、横: 曲全体) */
+.score-map { position: relative; min-width: 0; min-height: 0; background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; touch-action: none; }
+.score-map canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.score-map-corner { min-width: 0; }
 .score-scroll:focus-visible, .score-scroll:focus { border-color: var(--accent); }
 .score-inner { position: relative; }
 .score-inner canvas { position: sticky; left: 0; top: 0; display: block; touch-action: none; }
@@ -250,7 +269,9 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
   .parts-col { grid-template-columns: 1fr; }
   .score-main { order: -1; }
   .parts-list { max-height: 150px; }
-  .score-scroll { height: 62vh; resize: none; }
+  .score-scroll { height: calc(100vh - 170px); height: calc(100dvh - 170px); min-height: 260px; resize: none; }
+  .score-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
+  .score-main { grid-template-columns: minmax(0, 1fr) 58px; grid-template-rows: auto 44px; gap: 4px; }
   .help { font-size: 13px; }
   .help-body { overflow-x: auto; }
   .ops { grid-template-columns: 1fr; }

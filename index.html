@@ -146,6 +146,9 @@
           <div id="scScroll" class="score-scroll" tabindex="0" aria-label="楽譜">
             <div id="scInner" class="score-inner"><canvas id="scCanvas"></canvas></div>
           </div>
+          <div class="score-map vmap" title="パートの一覧 (クリック・ドラッグで上下に移動)"><canvas id="scVMap"></canvas></div>
+          <div class="score-map hmap" title="曲全体 (クリック・ドラッグで左右に移動)"><canvas id="scHMap"></canvas></div>
+          <div class="score-map-corner"></div>
         </div>
       </div>
       <details class="help">
@@ -157,6 +160,7 @@
             <tr><th>ドラッグ</th><td>選択モード: 範囲選択。Shift+クリックで選択に追加</td></tr>
             <tr><th>C D E F G A B</th><td>カーソル位置に音符を入力 (直前の音に近いオクターブ、調号どおりの高さ)。Shift で半音上げる。リズムパートでは B S H O C Y T M L P W K F G U N X Q でドラム (Shift を押しながらで直前の打撃に重ねる)</td></tr>
             <tr><th>H / 和音</th><td>和音入力の切り替え。オンのときはクリックした位置の音に重ね、キー入力では直前の和音の一番上の音の上に重ねる (Alt を押しながらでも同じ)</td></tr>
+            <tr><th>ミニマップ</th><td>右はパートの一覧、下は曲全体。枠が今見えている範囲で、クリック・ドラッグでそこへ移動</td></tr>
             <tr><th>タッチ操作</th><td>タップで入力・選択、1 本指でスクロール、選択した音符をなぞって移動、2 本指で拡大縮小</td></tr>
             <tr><th>1〜6 . /</th><td>音符の長さ (全〜32 分)、付点、3 連符。音符を選択中なら選択した音符の長さを変える</td></tr>
             <tr><th>R</th><td>休符 (カーソル位置の音を消して進む)</td></tr>
@@ -176,6 +180,7 @@
       <div class="panel-head">
         <h2>音色エディタ</h2>
         <div class="patch-tools">
+          <span id="patchIcon" class="patch-icon"></span>
           <button id="patchPrev" title="前の音色">◀</button>
           <select id="patchSelect" title="編集・鍵盤演奏する音色"></select>
           <button id="patchNext" title="次の音色">▶</button>
@@ -220,6 +225,7 @@
   <script src="js/songs.js"></script>
   <script src="js/mml.js"></script>
   <script src="js/midi.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
   <script src="js/score.js"></script>
 </body>
