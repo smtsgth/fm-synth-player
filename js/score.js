@@ -983,7 +983,7 @@
         c.fillRect(7, ty - fs / 2 - 1, Math.min(m.w - 8, c.measureText(p.name).width + (m.w >= 80 ? 22 : 4)), fs + 2);
         c.fillStyle = '#1f2933';
         c.fillText(p.name, 8, ty + 0.5);
-        if (m.w >= 80) FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, 10 + c.measureText(p.name).width + 2, ty - 7, 14, '#4a5568');
+        if (m.w >= 80) FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, 10 + c.measureText(p.name).width + 2, ty - 7, 14);
       }
     });
     mapDirty = false;
@@ -1066,7 +1066,7 @@
     c.textBaseline = 'middle';
     c.fillText(p.name, 7 + chipW / 2, y + h / 2 + 0.5);
     const ix = 7 + chipW + 8;
-    FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, ix, y + 2, h - 4, '#2d3748');
+    FMIcons.draw(c, p.rhythm ? 'kit' : p.patch, ix, y + 2, h - 4);
     c.textAlign = 'left';
     c.fillStyle = '#2d3748';
     c.font = '13px system-ui, sans-serif';
