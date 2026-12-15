@@ -1,0 +1,31 @@
+package:
+  name: fm-synth-player
+  dependencies:
+    - arrays
+    - control
+    - effect
+    - either
+    - exceptions
+    - foldable-traversable
+    - functions
+    - integers
+    - maybe
+    - newtype
+    - nullable
+    - numbers
+    - ordered-collections
+    - partial
+    - prelude
+    - refs
+    - st
+    - strings
+    - tailrec
+    - tuples
+    - unsafe-coerce
+workspace:
+  packageSet:
+    registry: 87.1.0
+  backend:
+    cmd: purs-backend-es
+    args:
+      - build

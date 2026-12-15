@@ -6,7 +6,7 @@
  *
  * 作るもの
  *   icons/favicon-32.png, icons/favicon-16.png, icons/apple-touch-icon.png (180px)  ← icons/favicon.svg から
- *   icons/instruments/<名前>.svg, <名前>.png (128px)                              ← js/icons.js の楽器アイコン
+ *   icons/instruments/<名前>.svg, <名前>.png (128px)                              ← src/Icons.purs の楽器アイコン
  * Playwright (Chromium) を使う。
  */
 const fs = require('fs');
@@ -26,7 +26,7 @@ const SIZE = 128, PAD = 8;
   // 楽器アイコン: SVG (余白 8px) と PNG (透明な背景)
   const out = await page.evaluate(({ SIZE, PAD }) => {
     const res = {};
-    for (const key of Object.keys(FMIcons.ICONS)) {
+    for (const key of FMIcons.names) {
       const cv = document.createElement('canvas');
       cv.width = cv.height = SIZE;
       FMIcons.draw(cv.getContext('2d'), key, PAD, PAD, SIZE - PAD * 2);

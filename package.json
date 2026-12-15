@@ -1,0 +1,15 @@
+{
+  "name": "fm-synth-player",
+  "private": true,
+  "description": "FM Synth Player (PureScript)",
+  "scripts": {
+    "build": "spago build && esbuild output-es/Main/index.js --bundle --format=iife --global-name=FMMain --minify-syntax --minify-whitespace --target=es2020 --outfile=dist/app.js --footer:js=\"FMMain.main();\"",
+    "test": "node tests/run-all.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "purescript": "0.15.17",
+    "purs-backend-es": "1.4.3",
+    "spago": "1.0.6"
+  }
+}

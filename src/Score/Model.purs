@@ -1,0 +1,643 @@
+-- | 楽譜モデルと MML ⇄ 楽譜の相互変換
+-- |
+-- |   Score = { meter, key, tempos: [{tick, bpm}], endTick, parts }
+-- |   Part  = { name, rhythm, patch, vol, pan, q, clef, notes }   (notes は tick 順)
+-- |   SNote = メロディ: note (drum = -1)。同じ tick の音は和音 (長さをそろえる)
+-- |           リズム : drum (note = -1)
+-- |   vol / patch / pan / q はパートの既定値と違うときだけ持つ (持たないときは -1)。
+-- |   id は編集中に音符を見分けるための番号 (楽譜の中で重ならない)。
+module Score.Model
+  ( SNote
+  , Part
+  , Score
+  , Meter
+  , Spelled
+  , noteMin
+  , noteMax
+  , emptyScore
+  , newPart
+  , barTicksOf
+  , keyAccs
+  , spell
+  , naturalPC
+  , keyName
+  , detectKey
+  , importMML
+  , exportMML
+  , sortNotes
+  , notesEnd
+  , resolveOverlaps
+  , clearRange
+  , renumber
+  , maxId
+  , tempoSegs
+  , tickToSec
+  , secToTick
+  , mkNote
+  , lenTokens
+  , fmtQ
+  ) where
+
+import Prelude
+
+import Data.Array as A
+import Data.Foldable (foldl, maximum, sum)
+import Data.Int as Int
+import Data.Maybe (Maybe(..), fromMaybe, isJust)
+import Data.Number as N
+import Data.Set as Set
+import Data.String as S
+import Data.String.Regex (match) as Re
+import Data.String.Regex.Flags (multiline) as Re
+import Data.String.Regex.Unsafe (unsafeRegex) as Re
+import Data.Array.NonEmpty as NEA
+import Data.Tuple (Tuple(..), fst, snd)
+import Mml as Mml
+import Util (clampI, clampN, sortWithImpl, toN, truncI)
+
+type SNote =
+  { id :: Int
+  , tick :: Number
+  , len :: Number
+  , note :: Int
+  , drum :: Int
+  , vol :: Int
+  , patch :: Int
+  , pan :: Int
+  , q :: Number
+  , slur :: Boolean
+  }
+
+type Part =
+  { name :: String
+  , rhythm :: Boolean
+  , patch :: Int
+  , vol :: Int
+  , pan :: Int
+  , q :: Number
+  , clef :: String
+  , notes :: Array SNote
+  }
+
+type Meter = { num :: Int, den :: Int }
+
+type Score =
+  { meter :: Meter
+  , key :: Maybe Int
+  , tempos :: Array Mml.Tempo
+  , endTick :: Number
+  , parts :: Array Part
+  }
+
+-- | MML で書ける範囲 (o0 c 〜 o8 b)
+noteMin :: Int
+noteMin = 12
+
+noteMax :: Int
+noteMax = 119
+
+whole :: Number
+whole = Mml.whole
+
+mkNote :: Number -> Number -> Int -> Int -> SNote
+mkNote tick len note drum = { id: 0, tick, len, note, drum, vol: -1, patch: -1, pan: -1, q: -1.0, slur: false }
+
+newPart :: String -> Boolean -> Int -> Part
+newPart name rhythm patch = { name, rhythm, patch, vol: 12, pan: 64, q: 7.0, clef: "auto", notes: [] }
+
+emptyScore :: Score
+emptyScore =
+  { meter: { num: 4, den: 4 }, key: Just 0, tempos: [ { tick: 0.0, bpm: 120.0 } ], endTick: whole * 8.0
+  , parts: [ newPart "A" false 0 ]
+  }
+
+barTicksOf :: Meter -> Number
+barTicksOf m = N.round ((whole * toN m.num) / toN m.den)
+
+-- ---------------------------------------------------------------- 調号と音名の綴り
+letterOfPC :: Array Int
+letterOfPC = [ 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 ]
+
+accOfPC :: Array Int
+accOfPC = [ 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0 ]
+
+naturalPC :: Array Int
+naturalPC = [ 0, 2, 4, 5, 7, 9, 11 ]
+
+ix :: Array Int -> Int -> Int
+ix xs i = fromMaybe 0 (A.index xs i)
+
+-- | F C G D A E B (C = 0 … B = 6)
+sharpOrder :: Array Int
+sharpOrder = [ 3, 0, 4, 1, 5, 2, 6 ]
+
+-- | B E A D G C F
+flatOrder :: Array Int
+flatOrder = [ 6, 2, 5, 1, 4, 0, 3 ]
+
+-- | 調号 k での各音名 (C〜B) の変化 (+1 / -1 / 0)
+keyAccs :: Int -> Array Int
+keyAccs k =
+  A.range 0 6 <#> \l ->
+    if k > 0 && A.elem l (A.take k sharpOrder) then 1
+    else if k < 0 && A.elem l (A.take (-k) flatOrder) then -1
+    else 0
+
+modP :: Int -> Int -> Int
+modP a m = ((a `mod` m) + m) `mod` m
+
+divF :: Int -> Int -> Int
+divF a b = Int.floor (toN a / toN b)
+
+diatonicNat :: Int -> Int
+diatonicNat nat = (divF nat 12 - 1) * 7 + ix letterOfPC (modP nat 12)
+
+type Spelled = { d :: Int, acc :: Int }
+
+-- | MIDI ノート番号を調号に合わせて綴る → { d: 全音階番号 (オクターブ×7 + 音名), acc: -1 / 0 / +1 }
+spell :: Int -> Int -> Spelled
+spell midi k =
+  let
+    ka = keyAccs k
+    pc = modP midi 12
+  in
+    case A.find (\l -> modP (ix naturalPC l + ix ka l + 12) 12 == pc) (A.range 0 6) of
+      Just l -> { d: diatonicNat (midi - ix ka l), acc: ix ka l }
+      Nothing
+        | ix accOfPC pc == 0 -> { d: diatonicNat midi, acc: 0 }
+        | k >= 0 -> { d: diatonicNat (midi - 1), acc: 1 }
+        | otherwise -> { d: diatonicNat (midi + 1), acc: -1 }
+
+keyName :: Int -> String
+keyName k = fromMaybe "" (A.index [ "変ハ長調 / 変イ短調", "変ト長調 / 変ホ短調", "変ニ長調 / 変ロ短調", "変イ長調 / ヘ短調", "変ホ長調 / ハ短調", "変ロ長調 / ト短調", "ヘ長調 / ニ短調", "ハ長調 / イ短調", "ト長調 / ホ短調", "ニ長調 / ロ短調", "イ長調 / 嬰ヘ短調", "ホ長調 / 嬰ハ短調", "ロ長調 / 嬰ト短調", "嬰ヘ長調 / 嬰ニ短調", "嬰ハ長調 / 嬰イ短調" ] (k + 7))
+
+-- | 音符の高さから調を推定する (音階から外れる音が一番少ない調。同じなら調号の少ない方)
+detectKey :: Array Part -> Int
+detectKey parts =
+  let
+    w = foldl (\acc n -> fromMaybe acc (A.modifyAt (modP n.note 12) (_ + n.len) acc)) (A.replicate 12 0.0)
+      (A.concatMap (\p -> if p.rhythm then [] else p.notes) parts)
+    total = sum w
+    pick st k =
+      let
+        ka = keyAccs k
+        inScale = map (\l -> modP (ix naturalPC l + ix ka l + 12) 12) (A.range 0 6)
+        out = sum (A.mapWithIndex (\pc x -> if A.elem pc inScale then 0.0 else x) w)
+      in
+        if out < st.bestOut - total * 0.01 then { best: k, bestOut: out } else st
+  in
+    if total == 0.0 then 0
+    else (foldl pick { best: 0, bestOut: infinity } [ 0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6 ]).best
+  where
+  infinity = 1.0e300
+
+-- | ティック順 (同じなら音の高さ・ドラムの番号順)
+sortNotes :: Part -> Part
+sortNotes p = p { notes = sortWithImpl cmp p.notes }
+  where
+  cmp a b = if a.tick /= b.tick then a.tick - b.tick else toN (val a - val b)
+  val n = if n.drum >= 0 then n.drum else n.note
+
+notesEnd :: Array Part -> Number
+notesEnd parts = foldl (\m p -> foldl (\mm n -> max mm (n.tick + n.len)) m p.notes) 0.0 parts
+
+-- | 音符に通し番号を振り直す
+renumber :: Score -> Score
+renumber s =
+  let
+    step acc p =
+      let ns = A.mapWithIndex (\i n -> n { id = acc.next + i }) p.notes
+      in { next: acc.next + A.length ns, parts: A.snoc acc.parts (p { notes = ns }) }
+    r = foldl step { next: 1, parts: [] } s.parts
+  in
+    s { parts = r.parts }
+
+maxId :: Score -> Int
+maxId s = fromMaybe 0 (maximum (A.concatMap (\p -> map _.id p.notes) s.parts))
+
+-- ---------------------------------------------------------------- MML → 楽譜
+gateToQ :: Mml.Note -> Number
+gateToQ n
+  | n.len <= 0.0 = 7.0
+  | n.gate <= 1.0 && n.len > 1.0 = 1.0
+  | otherwise = clampN 1.0 8.0 (N.round ((n.gate * 8.0 / n.len) * 100.0) / 100.0)
+
+meterOf :: String -> Maybe Meter
+meterOf text = case Re.match (Re.unsafeRegex "^\\s*#meter\\s+(\\d+)\\s*\\/\\s*(\\d+)" Re.multiline) text of
+  Just m -> do
+    n <- join (NEA.index m 1) >>= Int.fromString
+    d <- join (NEA.index m 2) >>= Int.fromString
+    if A.elem d [ 1, 2, 4, 8, 16 ] then Just { num: clampI 1 32 n, den: d } else Nothing
+  Nothing -> Nothing
+
+keyOf :: String -> Maybe Int
+keyOf text = case Re.match (Re.unsafeRegex "^\\s*#key\\s+([+-]?\\d+)" Re.multiline) text of
+  Just m -> clampI (-7) 7 <$> (join (NEA.index m 1) >>= \s -> Int.fromString (if S.take 1 s == "+" then S.drop 1 s else s))
+  Nothing -> Nothing
+
+importMML :: String -> { score :: Score, errors :: Array String }
+importMML text =
+  let
+    res = Mml.compile text
+    meter = fromMaybe { num: 4, den: 4 } (meterOf text)
+    parts0 = map partOf res.tracks
+    parts = if A.null parts0 then [ newPart "A" false 0 ] else parts0
+    endTick = if res.endTick == 0.0 then barTicksOf meter * 8.0 else res.endTick
+    key = case keyOf text of
+      Just k -> k
+      Nothing -> detectKey parts
+  in
+    { score: renumber
+        { meter
+        , key: Just key
+        , tempos: if A.null res.tempos then [ { tick: 0.0, bpm: 120.0 } ] else res.tempos
+        , endTick
+        , parts
+        }
+    , errors: res.errors
+    }
+  where
+  partOf t =
+    let
+      p0 = newPart t.name t.rhythm 0
+      p = case A.head t.notes of
+        Nothing -> p0
+        Just f ->
+          if t.rhythm then p0 { vol = f.vol }
+          else p0
+            { vol = f.vol
+            , patch = f.patch
+            , pan = f.pan
+            , q = maybe p0.q gateToQ (A.find (not <<< _.legato) t.notes)
+            }
+      conv n =
+        if t.rhythm then (mkNote n.tick n.len (-1) n.drum) { vol = if n.vol /= p.vol then n.vol else -1 }
+        else
+          let
+            q = gateToQ n
+          in
+            (mkNote n.tick n.len n.note (-1))
+              { vol = if n.vol /= p.vol then n.vol else -1
+              , patch = if n.patch /= p.patch then n.patch else -1
+              , pan = if n.pan /= p.pan then n.pan else -1
+              , slur = n.legato
+              , q = if not n.legato && q /= p.q then q else -1.0
+              }
+    in
+      sortNotes (p { notes = map conv t.notes })
+  maybe d f m = case m of
+    Just x -> f x
+    Nothing -> d
+
+-- ---------------------------------------------------------------- 楽譜 → MML
+-- | 1 つの音長を表す MML の書き方 (4, 8., 12 など)。登録順を保つ
+lenTokens :: Array (Tuple Number String)
+lenTokens =
+  let
+    base = A.concatMap
+      ( \n ->
+          let t = whole / toN n
+          in [ Tuple t (show n) ] <> (if n <= 32 then [ Tuple (t * 1.5) (show n <> ".") ] else []) <> (if n <= 16 then [ Tuple (t * 1.75) (show n <> "..") ] else [])
+      )
+      [ 1, 2, 4, 8, 16, 32, 64 ]
+    uniq = foldl (\acc x -> if isJust (lookupTok (fst x) acc) then acc else A.snoc acc x) [] base
+  in
+    foldl (\acc n -> let t = whole / toN n in if isJust (lookupTok t acc) then acc else A.snoc acc (Tuple t (show n))) uniq [ 3, 6, 12, 24, 48, 96 ]
+
+lookupTok :: Number -> Array (Tuple Number String) -> Maybe String
+lookupTok t xs = snd <$> A.find (\x -> fst x == t) xs
+
+tokOf :: Number -> Maybe String
+tokOf t = lookupTok t lenTokens
+
+greedy :: Array Number
+greedy = A.reverse (A.sort (A.filter (\t -> t == N.floor t) (map fst lenTokens)))
+
+lenParts :: Number -> Array String
+lenParts ticks = case tokOf ticks of
+  Just s -> [ s ]
+  Nothing ->
+    let
+      go rem out
+        | rem > 0.0 && A.length out < 4 = case A.find (_ <= rem) greedy of
+            Just t -> go (rem - t) (A.snoc out (fromMaybe "" (tokOf t)))
+            Nothing -> { rem, out }
+        | otherwise = { rem, out }
+      r = go ticks []
+    in
+      if r.rem > 0.0 || A.length r.out > 3 then [ "%" <> fmtTick ticks ] else r.out
+
+fmtTick :: Number -> String
+fmtTick t = if t == N.floor t then show (truncI t) else show t
+
+-- | q やテンポの書き方 (小数 2 桁まで)
+fmtQ :: Number -> String
+fmtQ v =
+  let r = N.round (v * 100.0) / 100.0
+  in if r == N.floor r then show (truncI r) else show r
+
+mostCommonLen :: Part -> Number
+mostCommonLen p =
+  let
+    cnt = foldl (\m n -> if isJust (tokOf n.len) then A.snoc m n.len else m) [] p.notes
+    counted = foldl (\acc l -> case A.findIndex (\x -> fst x == l) acc of
+        Just i -> fromMaybe acc (A.modifyAt i (\(Tuple a c) -> Tuple a (c + 1)) acc)
+        Nothing -> A.snoc acc (Tuple l 1)) [] cnt
+  in
+    fst (foldl (\best x -> if snd x > snd best then x else best) (Tuple (toN Mml.tpq) 0) counted)
+
+lettersS :: String
+lettersS = "cdefgab"
+
+exportMML :: Score -> String -> String
+exportMML s title =
+  let
+    bar = barTicksOf s.meter
+    key = fromMaybe (detectKey s.parts) s.key
+    header =
+      [ "#meter " <> show s.meter.num <> "/" <> show s.meter.den
+      , "#key " <> show key <> "   ; " <> keyName key
+      , "; " <> (if title == "" then "楽譜エディタで編集した曲" else title)
+      ]
+    end = foldl max s.endTick (map (\p -> foldl (\m n -> max m (n.tick + n.len)) 0.0 p.notes) s.parts)
+    -- テンポ変更はどこかのパートの「音の切れ目」に書く必要があるので、置けるパートを選ぶ
+    sortedTempos = sortWithImpl (\a b -> a.tick - b.tick) s.tempos
+    placeOf tp =
+      if tp.tick > 0.0 then fromMaybe 0 (A.findIndex (\p -> p.rhythm || not (A.any (\n -> n.tick < tp.tick && n.tick + n.len > tp.tick) p.notes)) s.parts)
+      else 0
+    tempoAt pi = A.filter (\tp -> placeOf tp == pi) sortedTempos
+    partLines pi p =
+      let
+        tempos = tempoAt pi
+        out = emitPart p bar (map _.tick tempos) tempos (if pi == 0 then end else 0.0) key
+        prefix = padEnd 3 p.name
+        -- 4 小節ごとに改行
+        step st tok =
+          if tok == "|" then
+            let bars = st.bars + 1
+            in
+              if bars `mod` 4 == 0 then st { bars = bars, lines = A.snoc st.lines (prefix <> S.trim st.line), line = "" }
+              else st { bars = bars, line = st.line <> " | " }
+          else st { line = st.line <> (if st.line /= "" && not (endsWithSpace st.line) then " " else "") <> tok }
+        r = foldl step { bars: 0, lines: [], line: "" } out
+      in
+        r.lines <> (if S.trim r.line /= "" || A.null p.notes then [ prefix <> S.trim r.line ] else [])
+  in
+    S.joinWith "\n" (header <> A.concat (A.mapWithIndex partLines s.parts)) <> "\n"
+  where
+  endsWithSpace l = S.drop (S.length l - 1) l == " "
+  padEnd n str = if S.length str >= n then str else padEnd n (str <> " ")
+
+type Emit =
+  { out :: Array String
+  , tick :: Number
+  , oct :: Maybe Int
+  , ti :: Int
+  , patch :: Int
+  , vol :: Int
+  , pan :: Int
+  , q :: Number
+  }
+
+-- | パート 1 つ分のトークン列を作る
+emitPart :: Part -> Number -> Array Number -> Array Mml.Tempo -> Number -> Int -> Array String
+emitPart p bar cutTicks tempos padTo0 key =
+  let
+    defLen = mostCommonLen p
+    head =
+      (if p.rhythm then [] else [ "@" <> show p.patch ])
+        <> [ "v" <> show p.vol ]
+        <> (if p.rhythm then [] else [ "p" <> show p.pan, "q" <> fmtQ p.q ])
+        <> [ "l" <> fromMaybe "4" (tokOf defLen) ]
+    st0 = pushTempoUpTo 0.0 { out: [], tick: 0.0, oct: Nothing, ti: 0, patch: p.patch, vol: p.vol, pan: p.pan, q: p.q }
+    st1 = st0 { out = st0.out <> head }
+    padTo = foldl max padTo0 (map _.tick tempos)
+    st2 = if p.rhythm then foldl rhythmGroup st1 (withNext (groupsOf p.notes)) else foldl melodyGroup st1 (withNext (groupsOf p.notes))
+    st3 = if padTo > st2.tick then rest st2.tick padTo st2 else st2
+  in
+    (pushTempoUpTo infinity st3).out
+  where
+  infinity = 1.0e300
+  push t st = st { out = A.snoc st.out t }
+  pushTempoUpTo t st = case A.index tempos st.ti of
+    Just tp | tp.tick <= t -> pushTempoUpTo t (push ("t" <> fmtQ tp.bpm) st { ti = st.ti + 1 })
+    _ -> st
+  -- 既定の音長 (l) と同じなら省略する。タイでつなぐ 2 つ目以降は省略できない
+  defTok' = fromMaybe "4" (tokOf (mostCommonLen p))
+  lenTok ticks = A.mapWithIndex (\i x -> if i == 0 && x == defTok' then "" else x) (lenParts ticks)
+  -- 時刻 a〜b を、小節線とテンポ変更の位置で区切る
+  cuts a b =
+    let
+      bars = A.filter (_ < b) (map (\k -> N.floor (a / bar) * bar + bar * toN k) (A.range 1 (max 1 (truncI ((b - a) / bar) + 2))))
+      cs = A.filter (\c -> c > a && c < b) cutTicks
+    in
+      A.nub (A.sort (bars <> cs))
+  barMark t st = if t > 0.0 && fmod t bar == 0.0 then push "|" st else st
+  rest a b st0 =
+    let
+      step st c =
+        let st' = pushTempoUpTo st.s0 (barMark st.s0 st.e)
+        in { e: push ("r" <> S.joinWith "&" (lenTok (c - st.s0))) st', s0: c }
+    in
+      (foldl step { e: st0, s0: a } (A.snoc (cuts a b) b)).e
+  setOct o st = case st.oct of
+    Just cur | cur == o -> st
+    Just cur | o == cur + 1 -> push ">" st { oct = Just o }
+    Just cur | o == cur - 1 -> push "<" st { oct = Just o }
+    _ -> push ("o" <> show o) st { oct = Just o }
+  rhythmGroup st { g, next } =
+    if g.tick < st.tick then st -- 前の打撃と重なる (通常は起きない)
+    else
+      let
+        stA = if g.tick > st.tick then rest st.tick g.tick st else st
+        e = min (g.tick + g.len) (fromMaybe infinity next)
+        vol = fromMaybe p.vol (maximum (map (\h -> if h.vol >= 0 then h.vol else p.vol) g.notes))
+        stB = pushTempoUpTo g.tick (barMark g.tick stA)
+        stC = if vol /= stB.vol then push ("v" <> show vol) stB { vol = vol } else stB
+        letters = S.joinWith "" (map (\k -> S.take 1 (S.drop k Mml.drums)) (A.sort (A.nub (map _.drum g.notes))))
+        cs = cuts g.tick e
+        first = fromMaybe e (A.head cs)
+        toks = lenTok (first - g.tick)
+        stD = push (letters <> fromMaybe "" (A.head toks)) stC
+        stE = if A.length toks > 1 then push ("r" <> S.joinWith "&" (A.drop 1 toks)) stD else stD
+        stF = if not (A.null cs) then rest first e stE else stE
+      in
+        stF { tick = e }
+  spelled midi =
+    let sp = spell (clampI noteMin noteMax midi) key
+    in { oct: clampI 0 8 (divF sp.d 7), name: S.take 1 (S.drop (modP sp.d 7) lettersS) <> (if sp.acc > 0 then "+" else if sp.acc < 0 then "-" else "") }
+  melodyGroup st { g, nextNotes } =
+    if g.tick < st.tick then st
+    else
+      let
+        stA = if g.tick > st.tick then rest st.tick g.tick st else st
+        stB = pushTempoUpTo g.tick (barMark g.tick stA)
+        notes = sortWithImpl (\a b -> toN (a.note - b.note)) g.notes
+        n = fromMaybe (mkNote 0.0 0.0 60 (-1)) (A.head notes)
+        chord = A.length notes > 1
+        slur = not chord && n.slur
+        patch = if n.patch >= 0 then n.patch else p.patch
+        vol = if n.vol >= 0 then n.vol else p.vol
+        pan = if n.pan >= 0 then n.pan else p.pan
+        q = if n.q >= 0.0 then n.q else p.q
+        stC1 = if patch /= stB.patch then push ("@" <> show patch) stB { patch = patch } else stB
+        stC2 = if vol /= stC1.vol then push ("v" <> show vol) stC1 { vol = vol } else stC1
+        stC3 = if pan /= stC2.pan then push ("p" <> show pan) stC2 { pan = pan } else stC2
+        stC = if not slur && q /= stC3.q then push ("q" <> fmtQ q) stC3 { q = q } else stC3
+        bodySt =
+          if not chord then
+            let sp = spelled n.note in { body: sp.name, st: setOct sp.oct stC }
+          else
+            -- 和音: 一番低い音のオクターブにして、中では > で上げる (和音の中のオクターブ指定はその場限り)
+            let
+              sps = map spelled (A.nub (map (\x -> clampI noteMin noteMax x.note) notes))
+              o0 = fromMaybe 4 (_.oct <$> A.head sps)
+              inner = foldl (\acc sp -> let ups = max 0 (sp.oct - acc.o) in { o: acc.o + ups, s: acc.s <> S.joinWith "" (A.replicate ups ">") <> sp.name }) { o: o0, s: "" } sps
+            in
+              { body: "'" <> inner.s <> "'", st: setOct o0 stC }
+        e = g.tick + g.len
+        cs = cuts g.tick e
+        step acc (Tuple ci c) =
+          let
+            acc1 =
+              if ci > 0 then
+                let
+                  stM = barMark acc.s0 acc.st
+                in
+                  -- ここでテンポが変わる (他に置けるパートがなかった) ときはタイを切って弾き直す
+                  case A.index tempos stM.ti of
+                    Just tp | tp.tick <= acc.s0 -> pushTempoUpTo acc.s0 (stM { out = dropTie stM.out })
+                    _ -> stM
+              else acc.st
+            tok = bodySt.body <> S.joinWith "&" (lenTok (c - acc.s0)) <> (if c < e then "&" else "")
+          in
+            { st: push tok acc1, s0: c }
+        stD = (foldl step { st: bodySt.st, s0: g.tick } (A.mapWithIndex Tuple (A.snoc cs e))).st
+        stE = case nextNotes of
+          Just nx | slur && nx.tick == e && A.length nx.notes == 1 && map _.note (A.head nx.notes) /= Just n.note ->
+            stD { out = fromMaybe stD.out (A.modifyAt (A.length stD.out - 1) (_ <> "&") stD.out) }
+          _ -> stD
+      in
+        stE { tick = e }
+  -- 最後の '|' でないトークンの末尾の & を消す
+  dropTie out = case A.findLastIndex (_ /= "|") out of
+    Just k -> fromMaybe out (A.modifyAt k (\t -> if S.drop (S.length t - 1) t == "&" then S.take (S.length t - 1) t else t) out)
+    Nothing -> out
+  withNext gs = A.mapWithIndex (\i g -> { g, next: _.tick <$> A.index gs (i + 1), nextNotes: A.index gs (i + 1) }) gs
+
+-- | 同じ時刻の音をまとめる
+groupsOf :: Array SNote -> Array { tick :: Number, len :: Number, notes :: Array SNote }
+groupsOf = foldl step []
+  where
+  step gs n = case A.last gs of
+    Just g | g.tick == n.tick -> fromMaybe gs (A.modifyAt (A.length gs - 1) (\x -> x { notes = A.snoc x.notes n, len = max x.len n.len }) gs)
+    _ -> A.snoc gs { tick: n.tick, len: n.len, notes: [ n ] }
+
+fmod :: Number -> Number -> Number
+fmod a b = a - b * N.trunc (a / b)
+
+-- ---------------------------------------------------------------- 重なりの解決
+-- | 置いた音符 (placed の id) と重なる他の音符を消す・切り詰める。
+-- | メロディは「同じ時刻に始まる音 = 和音 (長さをそろえる)」の並び。join なら同じ時刻の音を残して和音にし、
+-- | そうでなければ置き換える。
+resolveOverlaps :: Set.Set Int -> Boolean -> Part -> Part
+resolveOverlaps placed join p
+  | p.rhythm =
+      let
+        keys = Set.fromFoldable (map (\n -> Tuple n.tick n.drum) (A.filter isPlaced p.notes))
+      in
+        p { notes = A.filter (\n -> isPlaced n || not (Set.member (Tuple n.tick n.drum) keys)) p.notes }
+      where
+      isPlaced n = Set.member n.id placed
+  | otherwise =
+      let
+        isPlaced n = Set.member n.id placed
+        pl = A.filter isPlaced p.notes
+        ticks = A.sort (A.nub (map _.tick pl))
+        -- 置いた音どうし: 同じ時刻は長さをそろえ、前の和音が次の和音に食い込むなら切り詰める
+        spans0 = ticks <#> \t ->
+          let len = fromMaybe 0.0 (maximum (map _.len (A.filter (\n -> n.tick == t) pl)))
+          in { s: t, e: t + len }
+        spans = A.mapWithIndex (\i sp -> case A.index spans0 (i + 1) of
+            Just nx | sp.e > nx.s -> sp { e = nx.s }
+            _ -> sp) spans0
+        spanOf t = A.find (\sp -> sp.s == t) spans
+        lenAdj = map (\n -> if isPlaced n then (case spanOf n.tick of
+            Just sp -> n { len = sp.e - sp.s }
+            Nothing -> n) else n) p.notes
+        -- 同じ時刻・同じ高さの重複は 1 つにする
+        dedup = (foldl (\acc n ->
+          if not (isPlaced n) then acc { out = A.snoc acc.out n }
+          else if n.len <= 0.0 then acc
+          else if Set.member (Tuple n.tick n.note) acc.seen then acc
+          else { out: A.snoc acc.out n, seen: Set.insert (Tuple n.tick n.note) acc.seen }) { out: [], seen: Set.empty } lenAdj).out
+        applySpan notes sp =
+          if sp.e <= sp.s then notes
+          else
+            let pitches = map _.note (A.filter (\n -> isPlaced n && n.tick == sp.s) notes)
+            in A.mapMaybe (\n ->
+              if isPlaced n then Just n
+              else
+                let ns = n.tick
+                    ne = n.tick + n.len
+                in
+                  if ne <= sp.s || ns >= sp.e then Just n
+                  else if ns == sp.s then (if join && not (A.elem n.note pitches) then Just n { len = sp.e - sp.s } else Nothing)
+                  else if ns < sp.s then Just n { len = sp.s - ns } -- 前から重なる音は切り詰める。範囲内で始まる音は消す
+                  else Nothing) notes
+      in
+        p { notes = foldl applySpan dedup spans }
+
+-- | 範囲 [s, e) の音符を消す (休符入力)
+clearRange :: Number -> Number -> Part -> Part
+clearRange s e p = p { notes = A.mapMaybe f p.notes }
+  where
+  f n =
+    let
+      ns = n.tick
+      ne = n.tick + n.len
+    in
+      if ne <= s || ns >= e then Just n
+      else if p.rhythm then (if ns < s then Just n else Nothing)
+      else if ns < s then Just n { len = s - ns }
+      else Nothing
+
+-- ---------------------------------------------------------------- テンポ (tick ⇄ 秒)
+tempoSegs :: Array Mml.Tempo -> Array Mml.TempoSeg
+tempoSegs tempos =
+  let
+    list0 = sortWithImpl (\a b -> a.tick - b.tick) tempos
+    list = case A.head list0 of
+      Just t | t.tick <= 0.0 -> list0
+      _ -> A.cons { tick: 0.0, bpm: 120.0 } list0
+    step segs t =
+      let
+        segs' = case A.last segs of
+          Just l | l.tick == t.tick -> fromMaybe [] (A.init segs)
+          _ -> segs
+        sec = case A.last segs' of
+          Just q -> q.sec + (t.tick - q.tick) * q.spt
+          Nothing -> 0.0
+      in
+        A.snoc segs' { tick: t.tick, sec, spt: 60.0 / (t.bpm * toN Mml.tpq), bpm: t.bpm }
+  in
+    foldl step [] list
+
+tickToSec :: Array Mml.Tempo -> Number -> Number
+tickToSec tempos tick =
+  let
+    segs = tempoSegs tempos
+    g0 = fromMaybe { tick: 0.0, sec: 0.0, spt: 0.0, bpm: 120.0 } (A.head segs)
+    g = foldl (\acc sg -> if sg.tick <= tick then sg else acc) g0 segs
+  in
+    g.sec + (tick - g.tick) * g.spt
+
+secToTick :: Array Mml.Tempo -> Number -> Number
+secToTick tempos sec =
+  let
+    segs = tempoSegs tempos
+    g0 = fromMaybe { tick: 0.0, sec: 0.0, spt: 1.0, bpm: 120.0 } (A.head segs)
+    g = foldl (\acc sg -> if sg.sec <= sec then sg else acc) g0 segs
+  in
+    g.tick + (sec - g.sec) / g.spt
+

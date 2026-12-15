@@ -1,10 +1,22 @@
 # FM Synth Player
 
-ブラウザで動く 4 オペレータ FM 音源と MML プレイヤーです。外部ライブラリやビルドは不要です。
+ブラウザで動く 4 オペレータ FM 音源と MML プレイヤーです。音源 (`js/fm-worklet.js`) 以外は PureScript で書かれています。
+ビルド済みの `dist/app.js` をリポジトリに入れてあるので、動かすだけならビルドは不要です。
 
 ## 起動
 
 `index.html` をブラウザ (Chrome / Edge / Firefox) で開くか、任意の静的サーバー (GitHub Pages など) に置くだけで動きます。
+
+## ビルド (ソースを変更したとき)
+
+Node.js が必要です。
+
+```sh
+npm install
+npm run build    # src/*.purs → output-es/ (purs-backend-es) → dist/app.js (esbuild)
+```
+
+`dist/app.js` を作り直したら、それもコミットしてください (GitHub Pages はビルドせずにそのまま配信します)。
 
 ## 機能
 
@@ -16,8 +28,8 @@
   - 152 ボイス (0〜111: メロディのトラック最大 32 と和音、112〜135: リズムトラック R、136〜151: 鍵盤・パッド)、サンプル単位で正確な発音タイミング
 - **音色**: GM の並びに準拠したメロディ楽器 128 音色 (`@0`〜`@127`) + 拡張音色 32 (`@128`〜`@159`: FM エレピ・ベル、FM ベース・リード、チップチューン、パッド・効果) + ドラムキット 18 音色
 - **MML プレイヤー**: 再生 / 停止 / ループ、トラックモニタ、オシロスコープ、WAV 書き出し、MML ファイルの保存 / 読み込み (編集中の曲は自動保存)、サンプル曲 37 曲 + テスト用 5 曲
-- **MIDI** (`js/midi.js`): スタンダード MIDI ファイルの読み込み (MML / 楽譜に変換。和音のまとめ、ドラムの対応づけ、テンポ・拍子・調) と書き出し
-- **楽譜エディタ** (`js/score.js`): MML の曲を五線譜で表示・編集
+- **MIDI** (`src/Midi.purs`): スタンダード MIDI ファイルの読み込み (MML / 楽譜に変換。和音のまとめ、ドラムの対応づけ、テンポ・拍子・調) と書き出し
+- **楽譜エディタ** (`src/Score/Editor.purs`): MML の曲を五線譜で表示・編集
   - メロディ 32 パート + リズム 1 パート。パートごとに楽器 (160 音色)・音量・パン・音の長さ・音部記号を設定
   - 和音の入力 (和音モード / Alt)、調号 (♯・♭ 7 つまで。音名は調に合わせて綴る)、拍子記号、連桁の表示
   - 楽器のアイコン、縦 (パート一覧) と横 (曲全体) のミニマップ
@@ -58,13 +70,20 @@ R l8 [BH H SH H BH BH SH H]2
 | ファイル | 内容 |
 |---|---|
 | `index.html` / `css/style.css` | 画面 |
-| `js/fm-worklet.js` | FM 音源エンジン (AudioWorkletProcessor) |
-| `js/mml.js` | MML パーサ |
-| `js/midi.js` | MIDI ファイルの読み込み・書き出し |
-| `js/icons.js` | 楽器のアイコン (音色の系統ごと) |
+| `js/fm-worklet.js` | FM 音源エンジン (AudioWorkletProcessor、JavaScript) |
+| `dist/app.js` | `src/` から作ったビルド済みの本体 (`npm run build`) |
+| `src/Main.purs` | 入口 (アプリ本体と楽譜エディタをつなぐ) |
+| `src/App.purs` | シーケンサ、音色エディタ、鍵盤・ドラムパッド、保存・読み込み、WAV 書き出し |
+| `src/Audio.purs` / `.js` | オーディオグラフとワークレットへの接続 |
+| `src/Mml.purs` | MML パーサ |
+| `src/Midi.purs` | MIDI ファイルの読み込み・書き出し |
+| `src/Score/Model.purs` | 楽譜モデル (MML ⇄ 楽譜の変換、重なりの解決、テンポ) |
+| `src/Score/Editor.purs` | 楽譜エディタ (五線譜の描画、ミニマップ、マウス・タッチ・キー操作、パネル) |
+| `src/Presets.purs` | プリセット音色 |
+| `src/Songs.purs` | サンプル曲 |
+| `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
+| `src/Common.purs` / `src/Util.purs` | 共有の補助 (トラックの色・音名・数値の書式など) |
+| `src/Web/Dom.purs` / `src/Web/Canvas.purs` | DOM・Canvas 2D への薄い接続 (FFI) |
+| `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |
-| `js/presets.js` | プリセット音色 |
-| `js/songs.js` | サンプル曲 |
-| `js/app.js` | オーディオグラフ、シーケンサ、エディタ、鍵盤 |
-| `js/score.js` | 楽譜エディタ (MML ⇄ 楽譜の変換、五線譜の描画と編集) |
