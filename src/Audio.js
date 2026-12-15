@@ -1,13 +1,15 @@
-// オーディオグラフと音源ワークレット (js/fm-worklet.js の FMProcessorModule) への接続
-/* global FMProcessorModule */
+// オーディオグラフと音源ワークレット (PureScript の Synth.Worklet) への接続
+// ワークレットは別に束ねた JS をビルド時に文字列として埋め込み、Blob URL から読み込む。
+// こうすると index.html をファイルとして直接開いた (file://) 場合でも動く。
+import workletSource from '../fm-worklet.txt';
+
 const engine = { ctx: null, node: null, master: null, analyser: null, ready: null };
 let workletUrl = null;
 let scopeBuf = null;
 
 function getWorkletUrl() {
   if (!workletUrl) {
-    const src = `(${FMProcessorModule.toString()})();`;
-    workletUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    workletUrl = URL.createObjectURL(new Blob([workletSource], { type: 'text/javascript' }));
   }
   return workletUrl;
 }
@@ -30,7 +32,7 @@ async function buildGraph(ctx, processorOptions, gain) {
   return { node, master, out: comp };
 }
 
-// PureScript の音色 (gm / note / pan を常に持つ) を保存・ワークレット用の形にする
+// PureScript の音色 (gm / note / pan を常に持つ) を保存用の形にする
 export const patchToJS = (isDrum) => (p) => {
   const o = {
     name: p.name, alg: p.alg, fb: p.fb,
@@ -42,10 +44,6 @@ export const patchToJS = (isDrum) => (p) => {
   if (p.gm >= 0) o.gm = p.gm;
   return o;
 };
-
-const toWorkletEvent = (e) => (e.on
-  ? { t: e.t, type: 'on', v: e.v, note: e.note, gain: e.gain, pan: e.pan, patch: e.patch }
-  : { t: e.t, type: 'off', v: e.v });
 
 // 音声を始める (済んでいれば再開)。準備ができたら onReady
 export const ensureImpl = (getPatches) => (getGain) => (onState) => (onError) => (onReady) => () => {
@@ -69,12 +67,7 @@ export const ensureImpl = (getPatches) => (getGain) => (onState) => (onError) =>
   engine.ready.then(() => onReady(), (e) => onError(e && e.message ? e.message : String(e))());
 };
 
-const post = (msg) => { if (engine.node) engine.node.port.postMessage(msg); };
-export const postEvents = (evs) => () => { if (evs.length) post({ type: 'events', events: evs.map(toWorkletEvent) }); };
-export const postPatch = (id) => (p) => () => post({ type: 'patch', id, patch: p });
-export const postPatches = (ps) => () => post({ type: 'patches', patches: ps });
-export const postStop = (voices) => () => post({ type: 'stop', voices });
-export const postPanic = () => post({ type: 'panic' });
+export const postMsg = (msg) => () => { if (engine.node) engine.node.port.postMessage(msg); };
 
 export const currentTime = () => (engine.ctx ? engine.ctx.currentTime : 0);
 export const sampleRate = () => (engine.ctx ? engine.ctx.sampleRate : 44100);
@@ -94,13 +87,11 @@ export const bufLength = (b) => b.length;
 export const bufAt = (b) => (i) => b[i];
 
 // WAV 書き出し: OfflineAudioContext で描いて 16bit PCM の Blob にする
-export const renderWavImpl = (patches) => (events) => (duration) => (gain) => (onDone) => (onError) => () => {
+export const renderWavImpl = (options) => (sr) => (duration) => (gain) => (onDone) => (onError) => () => {
   (async () => {
-    const sr = 44100;
     const len = Math.ceil((duration + 2) * sr);
     const off = new OfflineAudioContext(2, len, sr);
-    const evs = events.map((e) => toWorkletEvent({ ...e, t: Math.round(e.t * sr) }));
-    const g = await buildGraph(off, { patches, events: evs }, gain);
+    const g = await buildGraph(off, options, gain);
     g.out.connect(off.destination);
     const buf = await off.startRendering();
     return encodeWav(buf);

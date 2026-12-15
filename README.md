@@ -1,6 +1,6 @@
 # FM Synth Player
 
-ブラウザで動く 4 オペレータ FM 音源と MML プレイヤーです。音源 (`js/fm-worklet.js`) 以外は PureScript で書かれています。
+ブラウザで動く 4 オペレータ FM 音源と MML プレイヤーです。音源エンジンを含め、すべて PureScript で書かれています。
 ビルド済みの `dist/app.js` をリポジトリに入れてあるので、動かすだけならビルドは不要です。
 
 ## 起動
@@ -16,15 +16,19 @@ npm install
 npm run build    # src/*.purs → output-es/ (purs-backend-es) → dist/app.js (esbuild)
 ```
 
+音源ワークレット (`src/Synth/Worklet.purs`) は別に束ねて文字列として `dist/app.js` に埋め込み、Blob URL から読み込みます。
+そのため `index.html` をファイルとして直接開いても (file://) 動きます。
+
 `dist/app.js` を作り直したら、それもコミットしてください (GitHub Pages はビルドせずにそのまま配信します)。
 
 ## 機能
 
-- **FM 音源エンジン** (`js/fm-worklet.js`、AudioWorklet)
+- **FM 音源エンジン** (`src/Synth/`、AudioWorklet)
   - OPN (YM2203/YM2612) 系をモデルにした 4 オペレータ・8 アルゴリズム・OP1 フィードバック
   - AR/DR/SL/SR/RR エンベロープ、TL、KS、MUL、DT、LFO (ビブラート / トレモロ)
   - オペレータ波形: サイン / ハーフサイン / 絶対値サイン / 矩形 / ノコギリ / **ノイズ**
   - ピッチエンベロープ (キックやタムのピッチ下降)
+  - 状態は Float64Array に持ち、オペレータごとに区間をまとめて計算 (サンプルごとの処理で割り当てをしない)
   - 152 ボイス (0〜111: メロディのトラック最大 32 と和音、112〜135: リズムトラック R、136〜151: 鍵盤・パッド)、サンプル単位で正確な発音タイミング
 - **音色**: GM の並びに準拠したメロディ楽器 128 音色 (`@0`〜`@127`) + 拡張音色 32 (`@128`〜`@159`: FM エレピ・ベル、FM ベース・リード、チップチューン、パッド・効果) + ドラムキット 18 音色
 - **MML プレイヤー**: 再生 / 停止 / ループ、トラックモニタ、オシロスコープ、WAV 書き出し、MML ファイルの保存 / 読み込み (編集中の曲は自動保存)、サンプル曲 37 曲 + テスト用 5 曲
@@ -70,11 +74,14 @@ R l8 [BH H SH H BH BH SH H]2
 | ファイル | 内容 |
 |---|---|
 | `index.html` / `css/style.css` | 画面 |
-| `js/fm-worklet.js` | FM 音源エンジン (AudioWorkletProcessor、JavaScript) |
 | `dist/app.js` | `src/` から作ったビルド済みの本体 (`npm run build`) |
 | `src/Main.purs` | 入口 (アプリ本体と楽譜エディタをつなぐ) |
 | `src/App.purs` | シーケンサ、音色エディタ、鍵盤・ドラムパッド、保存・読み込み、WAV 書き出し |
 | `src/Audio.purs` / `.js` | オーディオグラフとワークレットへの接続 |
+| `src/Synth/Engine.purs` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理) |
+| `src/Synth/Worklet.purs` / `.js` | ワークレットの入口 (AudioWorkletProcessor の登録) |
+| `src/Synth/Types.purs` | ワークレットとやりとりするメッセージ・イベントの型 |
+| `src/Synth/Buf.purs` / `.js` | 型付き配列の最小限の操作 (FFI) |
 | `src/Mml.purs` | MML パーサ |
 | `src/Midi.purs` | MIDI ファイルの読み込み・書き出し |
 | `src/Score/Model.purs` | 楽譜モデル (MML ⇄ 楽譜の変換、重なりの解決、テンポ) |

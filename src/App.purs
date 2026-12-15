@@ -357,7 +357,7 @@ updateAudioBadge = do
 -- | 音声を始めて、準備ができたら k
 ensureAudio :: Env -> Effect Unit -> Effect Unit
 ensureAudio env k =
-  Au.ensureImpl (jsBank <$> Ref.read env.bank) masterGain updateAudioBadge
+  Au.ensureImpl (Ref.read env.bank) masterGain updateAudioBadge
     (\msg -> showErrors [ "オーディオの初期化に失敗しました: " <> msg ])
     k
 
@@ -608,7 +608,7 @@ exportWav env = do
       done = do
         D.setDisabled btn false
         D.setText btn "WAV 書き出し"
-    Au.renderWavImpl (jsBank bank) (song.events <#> \e -> toEngineEvent bank e e.time) song.duration g
+    Au.renderWav bank (song.events <#> \e -> toEngineEvent bank e e.time) song.duration g
       (\blob -> do
         D.downloadBlobImpl ((if base == "" then "fm-song" else base) <> ".wav") blob
         done)
@@ -756,14 +756,14 @@ onPatchEdited :: Env -> Effect Unit
 onPatchEdited env = do
   i <- Ref.read env.curPatch
   p <- curPatchOf env
-  Au.postPatch i (Au.patchToJS (isDrum i) p)
+  Au.postPatch i p
   saveBank env
   drawPatchVisuals env
 
 syncAllPatches :: Env -> Effect Unit
 syncAllPatches env = do
   b <- Ref.read env.bank
-  Au.postPatches (jsBank b)
+  Au.postPatches b
   saveBank env
 
 selectPatch :: Env -> Int -> Effect Unit

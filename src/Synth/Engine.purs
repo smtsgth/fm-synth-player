@@ -1,0 +1,615 @@
+-- | 4 オペレータ FM 音源エンジン
+-- |
+-- | 音源モデル (YM2203/YM2612 系の OPN を簡略化し、拡張したもの)
+-- |   - 1 ボイス = 4 オペレータ、8 種類のアルゴリズム、OP1 のセルフフィードバック
+-- |   - エンベロープ: AR / DR / SL / SR / RR (dB 領域で計算)、TL、キースケール
+-- |   - MUL (周波数倍率)、DT (デチューン)、LFO によるビブラート / トレモロ (AM)
+-- |   - オペレータ波形: サイン / ハーフサイン / 絶対値サイン / 矩形 / ノコギリ / ノイズ
+-- |   - ピッチエンベロープ (発音直後の音程が指数カーブで元に戻る。ドラムのピッチ下降用)
+-- |
+-- | 実装の方針
+-- |   - 全ボイスの演算状態を 1 本の Float64Array に置き、サンプルごとの処理では割り当てをしない
+-- |   - アルゴリズムは「どのオペレータがどれを変調するか」の係数表で表し、
+-- |     サンプルごとのループに分岐を入れない
+-- |   - LFO とピッチエンベロープはブロック (イベントで区切った区間) ごとに 1 回計算する
+-- @inline Synth.Engine.isActive arity=2
+module Synth.Engine
+  ( Engine
+  , Work
+  , numVoices
+  , create
+  , handleMsg
+  , process
+  ) where
+
+import Prelude
+
+import Data.Array as A
+import Data.Foldable (for_)
+import Data.Int (ceil, toNumber)
+import Data.Int.Bits (shl, xor, zshr, (.&.))
+import Data.Map as M
+import Control.Alt ((<|>))
+import Data.Maybe (fromMaybe)
+import Data.Number (abs, cos, exp, floor, infinity, ln10, pi, pow, sin)
+import Data.Set as S
+import Data.Tuple (Tuple(..))
+import Effect (Effect, whileE)
+import Effect.Ref (Ref)
+import Effect.Uncurried (EffectFn7, mkEffectFn7, runEffectFn7)
+import Data.Function.Uncurried (Fn2, Fn6, mkFn2, mkFn6, runFn2, runFn6)
+import Effect.Ref as Ref
+import Partial.Unsafe (unsafePartial)
+import Presets (Op, Patch)
+import Synth.Buf (F32, F64, Table, addTo, at, len32, loop, newF64, rd, table32, table64, toIdx, wr)
+import Synth.Types (EngineEvent, Msg(..), Options)
+
+-- ------------------------------------------------------------------ 定数
+numVoices :: Int
+numVoices = 152
+
+envMax :: Number
+envMax = 96.0 -- これ以上の減衰 (dB) は無音として扱う
+
+modIndex :: Number
+modIndex = 2.0 -- フルスケールのモジュレータ出力 = ±2 周期 (4π rad) の位相変調
+
+dbToLin :: Number
+dbToLin = ln10 / 20.0
+
+outScale :: Number
+outScale = 0.3 -- キャリア出力の基準レベル
+
+dtCents :: Number
+dtCents = 2.5 -- DT 1 段あたりのデチューン量
+
+noiseRate :: Number
+noiseRate = 4.0 -- ノイズの更新頻度 = オペレータ周波数 × この値
+
+-- エンベロープの段階
+stOff = 0.0 :: Number
+stAttack = 1.0 :: Number
+stDecay = 2.0 :: Number
+stSustain = 3.0 :: Number
+stRelease = 4.0 :: Number
+
+-- ------------------------------------------------------------------ 状態の配置
+-- ボイス v の値は st[v * voiceStride + 項目]、オペレータ k の値は st[v * voiceStride + opBase + k * opStride + 項目]
+vActive = 0 :: Int
+vNote = 1 :: Int
+vGain = 2 :: Int
+vPanL = 3 :: Int
+vPanR = 4 :: Int
+vPatch = 5 :: Int
+vAlg = 6 :: Int
+vFbs = 7 :: Int -- フィードバックの強さ
+vFb1 = 8 :: Int -- OP1 の直前 2 サンプルの出力
+vFb2 = 9 :: Int
+vLfoPh = 10 :: Int
+vLfoFreq = 11 :: Int
+vPmd = 12 :: Int
+vAmd = 13 :: Int
+vPegStart = 14 :: Int -- ピッチエンベロープの初期値 (半音)
+vPegTime = 15 :: Int
+vPegT = 16 :: Int -- 発音からの経過秒
+vPm = 17 :: Int -- 区間ごとのピッチ倍率 (LFO・ピッチエンベロープ)
+vAmAtt = 18 :: Int -- 区間ごとの AM の減衰 (dB)
+
+opBase = 20 :: Int
+opStride = 16 :: Int
+voiceStride = 84 :: Int -- opBase + 4 * opStride
+
+oPhase = 0 :: Int -- 位相 (単位: 周期)
+oInc = 1 :: Int -- 1 サンプルの位相の増分
+oEnv = 2 :: Int -- 減衰量 (dB)
+oStage = 3 :: Int
+oArK = 4 :: Int -- アタックの係数
+oDrD = 5 :: Int -- DR / SR / RR の 1 サンプルの減衰 (dB)
+oSrD = 6 :: Int
+oRrD = 7 :: Int
+oSlDb = 8 :: Int
+oTlDb = 9 :: Int
+oAm = 10 :: Int -- LFO の AM を受けるか (0 / 1)
+oTab = 11 :: Int -- 波形テーブルの開始位置
+oNoise = 12 :: Int -- ノイズ波形か (0 / 1)
+oNph = 13 :: Int -- ノイズの更新用の位相
+oNv = 14 :: Int -- ノイズの現在値
+
+opAt :: Int -> Int -> Int
+opAt v k = v * voiceStride + opBase + k * opStride
+
+-- ------------------------------------------------------------------ 波形テーブル
+-- 直流成分を除き、矩形・ノコギリは倍音を制限して折り返しを抑える
+tabSize :: Int
+tabSize = 4096
+
+tabLen :: Int
+tabLen = tabSize + 1 -- 補間用に先頭の値を末尾にも置く
+
+waveNoise :: Int
+waveNoise = 5
+
+tables :: Table
+tables = table32 (A.concatMap mk waves)
+  where
+  mk f = A.range 0 tabSize <#> \i -> f (toNumber (i `mod` tabSize) / toNumber tabSize)
+  tau = 2.0 * pi
+  partials ks w x = A.foldl (\s k -> s + w k * sin (tau * toNumber k * x) / toNumber k) 0.0 ks
+  waves =
+    [ \x -> sin (tau * x)
+    , \x -> max 0.0 (sin (tau * x)) * 1.6 - 1.0 / pi * 1.6
+    , \x -> (abs (sin (tau * x)) - 2.0 / pi) * 2.2
+    , \x -> partials [ 1, 3, 5, 7, 9, 11, 13, 15 ] (const 1.0) x * (4.0 / pi) * 0.85
+    , \x -> partials (A.range 1 16) (\k -> if k .&. 1 == 1 then 1.0 else -1.0) x * (2.0 / pi) * 0.85
+    ]
+
+-- | 位相 p (単位: 周期) で表の start から始まる波形を線形補間して読む
+readTab :: Int -> Number -> Number
+readTab start p = runFn2 readTabFn start p
+
+readTabFn :: Fn2 Int Number Number
+readTabFn = mkFn2 \start p ->
+  let
+    x = (p - floor p) * toNumber tabSize
+    i = toIdx x
+    a = at tables (start + i)
+  in
+    a + (at tables (start + i + 1) - a) * (x - toNumber i)
+
+-- ------------------------------------------------------------------ アルゴリズム
+-- 1 アルゴリズムにつき 16 個の係数: OP1〜OP4 がそれぞれ OP1・OP2・OP3 から受ける変調の有無 (4 × 3) と、
+-- OP1〜OP4 を出力に足すか (4)
+routing :: Table
+routing = table64 $ A.concat
+  --  OP1 ←       OP2 ←       OP3 ←       OP4 ← 1 2 3   出力 1 2 3 4
+  [ [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 0: 1→2→3→4
+  , [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 1: (1+2)→3→4
+  , [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 2: (1 + (2→3))→4
+  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 3: ((1→2) + 3)→4
+  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0 ] -- 4: (1→2) + (3→4)
+  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0 ] -- 5: 1→(2, 3, 4)
+  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0 ] -- 6: (1→2) + 3 + 4
+  , [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0 ] -- 7: 1 + 2 + 3 + 4
+  ]
+
+-- ------------------------------------------------------------------ レート
+-- レート値 (0〜31、+2 で速度 2 倍) → 時間
+attackSeconds :: Number -> Number
+attackSeconds r
+  | r <= 0.0 = infinity
+  | r >= 31.0 = 0.0
+  | otherwise = 8.0 * pow 2.0 (-(r - 1.0) / 2.0)
+
+-- | 96 dB 落ちるまでの時間
+decaySeconds :: Number -> Number
+decaySeconds r
+  | r <= 0.0 = infinity
+  | otherwise = 16.0 * pow 2.0 (-(min r 31.0 - 1.0) / 2.0)
+
+dbPerSample :: Number -> Number -> Number
+dbPerSample sr r =
+  let
+    t = decaySeconds r
+  in
+    if t == infinity then 0.0 else envMax / (t * sr)
+
+-- 音色にオペレータが足りないときの代わり (OP1 だけが鳴る)
+fallbackOp :: Int -> Op
+fallbackOp k = { ar: 31, dr: 0, sr: 0, rr: 8, sl: 0, tl: if k == 0 then 0 else 127, ks: 0, mul: 1, dt: 0, am: false, wave: 0 }
+
+fallbackPatch :: Patch
+fallbackPatch =
+  { name: "", alg: 7, fb: 0, lfo: { freq: 0.0, pmd: 0.0, amd: 0.0 }, pitch: { start: 0.0, time: 0.05 }
+  , ops: A.range 0 3 <#> fallbackOp, gm: -1, note: 60, pan: 64
+  }
+
+-- ------------------------------------------------------------------ エンジン
+type Engine =
+  { sr :: Number
+  , st :: F64
+  , patches :: Ref (M.Map Int Patch)
+  , queue :: Ref (Array EngineEvent) -- 時刻順の予約
+  , qpos :: Ref Int -- queue のうち処理済みの数
+  , seed :: Ref Int -- ノイズの乱数 (xorshift32)
+  , work :: Ref Work
+  }
+
+-- | 作業用バッファ: 区間内の各オペレータの出力 (オペレータ k のサンプル i は buf[k * cap + i])
+type Work = { buf :: F64, cap :: Int }
+
+create :: Number -> Options -> Effect Engine
+create sr opts = do
+  st <- newF64 (numVoices * voiceStride)
+  patches <- Ref.new (bankMap opts.patches)
+  queue <- Ref.new []
+  qpos <- Ref.new 0
+  seed <- Ref.new 0x2545f491
+  work <- Ref.new =<< newWork 128
+  let eng = { sr, st, patches, queue, qpos, seed, work }
+  loop 0 numVoices \v -> do
+    wr st (v * voiceStride + vNote) 60.0
+    wr st (v * voiceStride + vPanL) (sqrt05)
+    wr st (v * voiceStride + vPanR) (sqrt05)
+    wr st (v * voiceStride + vAlg) 7.0
+    wr st (v * voiceStride + vPegTime) 0.05
+    loop 0 4 \k -> wr st (opAt v k + oEnv) envMax
+  enqueue eng opts.events
+  pure eng
+  where
+  sqrt05 = cos (pi / 4.0)
+
+newWork :: Int -> Effect Work
+newWork cap = { buf: _, cap } <$> newF64 (4 * cap)
+
+bankMap :: Array Patch -> M.Map Int Patch
+bankMap ps = M.fromFoldable (A.mapWithIndex Tuple ps)
+
+patchOf :: Engine -> Int -> Effect Patch
+patchOf eng id = do
+  ps <- Ref.read eng.patches
+  pure $ fromMaybe fallbackPatch (M.lookup id ps <|> M.lookup 0 ps)
+
+-- | 音色パラメータからボイスの演算用の値を計算する (エンベロープの段階や位相は維持)
+applyPatch :: Engine -> Int -> Patch -> Effect Unit
+applyPatch eng v p = do
+  let
+    st = eng.st
+    b = v * voiceStride
+  wr st (b + vAlg) (toNumber (p.alg .&. 7))
+  -- FB7 = 2 周期 (4π)、FB1 = 1/32 周期 (π/16)
+  wr st (b + vFbs) (if p.fb > 0 then pow 2.0 (toNumber p.fb - 6.0) else 0.0)
+  wr st (b + vLfoFreq) p.lfo.freq
+  wr st (b + vPmd) p.lfo.pmd
+  wr st (b + vAmd) p.lfo.amd
+  wr st (b + vPegStart) p.pitch.start
+  wr st (b + vPegTime) (max 0.001 (if p.pitch.time > 0.0 then p.pitch.time else 0.05))
+  note <- rd st (b + vNote)
+  let
+    freq = 440.0 * pow 2.0 ((note - 69.0) / 12.0)
+    ksOct = max 0.0 ((note - 36.0) / 12.0)
+  loop 0 4 \k -> do
+    let
+      q = fromMaybe (fallbackOp k) (A.index p.ops k)
+      o = opAt v k
+      ratio = if q.mul > 0 then toNumber q.mul else 0.5
+      boost = ksOct * toNumber q.ks * 0.5 -- キースケール: 高音ほどエンベロープが速い
+      rate r = if r > 0 then toNumber r + boost else 0.0
+      ta = attackSeconds (rate q.ar)
+      w = if q.wave >= 0 && q.wave < waveNoise then q.wave else 0
+    wr st (o + oInc) (freq * ratio * pow 2.0 (toNumber q.dt * dtCents / 1200.0) / eng.sr)
+    wr st (o + oArK) (if ta == 0.0 then 1.0 else if ta == infinity then 0.0 else min 1.0 (4.6 / (ta * eng.sr)))
+    wr st (o + oDrD) (dbPerSample eng.sr (rate q.dr))
+    wr st (o + oSrD) (dbPerSample eng.sr (rate q.sr))
+    wr st (o + oRrD) (dbPerSample eng.sr (toNumber (q.rr * 2 + 1) + boost))
+    wr st (o + oSlDb) (if q.sl >= 15 then 93.0 else toNumber q.sl * 3.0)
+    wr st (o + oTlDb) (toNumber q.tl * 0.75)
+    wr st (o + oAm) (if q.am then 1.0 else 0.0)
+    wr st (o + oTab) (toNumber (w * tabLen))
+    wr st (o + oNoise) (if q.wave == waveNoise then 1.0 else 0.0)
+
+isActive :: Engine -> Int -> Effect Boolean
+isActive eng v = (_ /= 0.0) <$> rd eng.st (v * voiceStride + vActive)
+
+noteOn :: Engine -> EngineEvent -> Effect Unit
+noteOn eng e = do
+  let
+    st = eng.st
+    v = e.v
+    b = v * voiceStride
+    th = toNumber (max 0 (min 127 e.pan)) / 127.0 * (pi / 2.0)
+  silent <- not <$> isActive eng v
+  wr st (b + vPatch) (toNumber e.patch)
+  wr st (b + vNote) (toNumber e.note)
+  wr st (b + vGain) e.gain
+  wr st (b + vPanL) (cos th)
+  wr st (b + vPanR) (sin th)
+  applyPatch eng v =<< patchOf eng e.patch
+  loop 0 4 \k -> do
+    let o = opAt v k
+    -- 鳴っている途中の再発音では位相を保ってクリックを避ける
+    when silent do
+      wr st (o + oPhase) 0.0
+      wr st (o + oEnv) envMax
+    wr st (o + oStage) stAttack
+  when silent do
+    wr st (b + vFb1) 0.0
+    wr st (b + vFb2) 0.0
+    wr st (b + vLfoPh) 0.0
+  wr st (b + vPegT) 0.0
+  wr st (b + vActive) 1.0
+
+noteOff :: Engine -> Int -> Effect Unit
+noteOff eng v = loop 0 4 \k -> do
+  let o = opAt v k
+  s <- rd eng.st (o + oStage)
+  when (s /= stOff) $ wr eng.st (o + oStage) stRelease
+
+validVoice :: Int -> Boolean
+validVoice v = v >= 0 && v < numVoices
+
+-- ------------------------------------------------------------------ メッセージ
+handleMsg :: Engine -> Msg -> Effect Unit
+handleMsg eng = case _ of
+  SetPatch id p -> do
+    Ref.modify_ (M.insert id p) eng.patches
+    loop 0 numVoices \v -> do
+      a <- isActive eng v
+      pid <- rd eng.st (v * voiceStride + vPatch)
+      when (a && pid == toNumber id) $ applyPatch eng v p
+  SetPatches ps -> do
+    Ref.write (bankMap ps) eng.patches
+    loop 0 numVoices \v -> do
+      a <- isActive eng v
+      when a do
+        pid <- rd eng.st (v * voiceStride + vPatch)
+        applyPatch eng v =<< patchOf eng (toIdx pid)
+  Events evs -> enqueue eng evs
+  Stop vs -> do
+    let set = S.fromFoldable vs
+    pending eng >>= \q -> setQueue eng (A.filter (\e -> not (S.member e.v set)) q)
+    for_ (A.filter validVoice vs) (noteOff eng)
+  Panic -> do
+    setQueue eng []
+    loop 0 numVoices \v -> do
+      wr eng.st (v * voiceStride + vActive) 0.0
+      loop 0 4 \k -> do
+        wr eng.st (opAt v k + oStage) stOff
+        wr eng.st (opAt v k + oEnv) envMax
+
+-- | まだ処理していない予約
+pending :: Engine -> Effect (Array EngineEvent)
+pending eng = A.drop <$> Ref.read eng.qpos <*> Ref.read eng.queue
+
+setQueue :: Engine -> Array EngineEvent -> Effect Unit
+setQueue eng q = do
+  Ref.write q eng.queue
+  Ref.write 0 eng.qpos
+
+-- | 予約を足す。同時刻ならノートオフを先に処理する (同じボイスの次の音を消さないため)
+enqueue :: Engine -> Array EngineEvent -> Effect Unit
+enqueue eng evs = unless (A.null evs) do
+  q <- pending eng
+  setQueue eng (A.sortBy order (q <> A.filter (\e -> validVoice e.v) evs))
+  where
+  order a b = compare a.t b.t <> compare a.on b.on
+
+-- | 時刻 limit までの予約を処理して、次の予約の時刻を返す (無ければ ∞)
+runDue :: Engine -> Number -> Effect Number
+runDue eng limit = do
+  q <- Ref.read eng.queue
+  let n = A.length q
+  whileE (due q n) do
+    i <- Ref.read eng.qpos
+    Ref.write (i + 1) eng.qpos
+    let e = unsafePartial (A.unsafeIndex q i)
+    if e.on then noteOn eng e else noteOff eng e.v
+  i <- Ref.read eng.qpos
+  pure if i < n then (unsafePartial (A.unsafeIndex q i)).t else infinity
+  where
+  due q n = do
+    i <- Ref.read eng.qpos
+    pure (i < n && (unsafePartial (A.unsafeIndex q i)).t <= limit)
+
+-- ------------------------------------------------------------------ 合成
+-- | LFO 用のサイン
+lfoSine :: Number -> Number
+lfoSine = readTab 0
+
+-- | xorshift32 → [-1, 1)
+rnd :: Engine -> Effect Number
+rnd eng = do
+  s0 <- Ref.read eng.seed
+  let
+    s1 = s0 `xor` (s0 `shl` 13)
+    s2 = s1 `xor` (s1 `zshr` 17)
+    s3 = s2 `xor` (s2 `shl` 5)
+  Ref.write s3 eng.seed
+  pure (toNumber s3 / 2147483648.0)
+
+-- | ボイス v のサンプル s〜e-1 を出力に足す。
+-- | オペレータごとに区間をまとめて計算し (OP1→OP4 の順なので変調元は先に出来ている)、最後に混ぜる
+render :: Engine -> Int -> F32 -> F32 -> Int -> Int -> Effect Unit
+render eng v outL outR s e = do
+  let
+    st = eng.st
+    b = v * voiceStride
+    dt = toNumber (e - s) / eng.sr
+  -- LFO とピッチエンベロープ (区間ごとに 1 回)
+  lfoFreq <- rd st (b + vLfoFreq)
+  pmd <- rd st (b + vPmd)
+  amd <- rd st (b + vAmd)
+  let lfoOn = lfoFreq > 0.0 && (pmd > 0.0 || amd > 0.0)
+  l <-
+    if lfoOn then do
+      ph0 <- rd st (b + vLfoPh)
+      let ph = ph0 + lfoFreq * dt
+      wr st (b + vLfoPh) (ph - floor ph)
+      pure (lfoSine ph)
+    else pure 0.0
+  pegStart <- rd st (b + vPegStart)
+  peg <-
+    if pegStart /= 0.0 then do
+      t <- rd st (b + vPegT)
+      tc <- rd st (b + vPegTime)
+      wr st (b + vPegT) (t + dt)
+      pure (pow 2.0 (pegStart * exp (-t / tc) / 12.0))
+    else pure 1.0
+  wr st (b + vPm) ((if lfoOn then pow 2.0 (l * pmd / 1200.0) else 1.0) * peg)
+  wr st (b + vAmAtt) (if lfoOn then (1.0 - l) * 0.5 * amd else 0.0)
+  { buf, cap } <- Ref.read eng.work
+  runEffectFn7 renderOp eng buf cap v 0 s e
+  runEffectFn7 renderOp eng buf cap v 1 s e
+  runEffectFn7 renderOp eng buf cap v 2 s e
+  runEffectFn7 renderOp eng buf cap v 3 s e
+  -- 出力に足す
+  alg <- rd st (b + vAlg)
+  gain <- (_ * outScale) <$> rd st (b + vGain)
+  gL <- (_ * gain) <$> rd st (b + vPanL)
+  gR <- (_ * gain) <$> rd st (b + vPanR)
+  let
+    r = toIdx alg * 16 + 12
+    w1 = at routing r
+    w2 = at routing (r + 1)
+    w3 = at routing (r + 2)
+    w4 = at routing (r + 3)
+  loop s e \i -> do
+    c1 <- rd buf i
+    c2 <- rd buf (cap + i)
+    c3 <- rd buf (2 * cap + i)
+    c4 <- rd buf (3 * cap + i)
+    let out = w1 * c1 + w2 * c2 + w3 * c3 + w4 * c4
+    addTo outL i (out * gL)
+    addTo outR i (out * gR)
+  -- 全オペレータが止まったらボイスを空ける
+  s1 <- rd st (opAt v 0 + oStage)
+  s2 <- rd st (opAt v 1 + oStage)
+  s3 <- rd st (opAt v 2 + oStage)
+  s4 <- rd st (opAt v 3 + oStage)
+  when (s1 == stOff && s2 == stOff && s3 == stOff && s4 == stOff) $ wr st (b + vActive) 0.0
+
+-- サンプルごとに使う純粋な計算 (非カリー化して呼び出しで割り当てが起きないようにする)
+
+-- | 段階 sg でエンベロープを 1 サンプル進めた減衰量
+envStep :: Fn6 Number Number Number Number Number Number Number
+envStep = mkFn6 \sg e0 arK drD srD rrD ->
+  if sg == stAttack then e0 - (e0 + 1.0) * arK -- 指数カーブで 0 dB へ (OPN 風の上に凸なアタック)
+  else if sg == stDecay then e0 + drD
+  else if sg == stSustain then e0 + srD
+  else if sg == stRelease then e0 + rrD
+  else e0
+
+-- | 次の段階へ移る境目 (アタックは 0 dB、ディケイは SL、サステイン・リリースは無音)
+envLimit :: Fn2 Number Number Number
+envLimit = mkFn2 \sg slDb ->
+  if sg == stAttack then 0.0
+  else if sg == stDecay then slDb
+  else envMax
+
+-- | 境目に達したら (done) 次の段階へ
+nextStage :: Fn2 Boolean Number Number
+nextStage = mkFn2 \done sg ->
+  if not done then sg
+  else if sg == stAttack then stDecay
+  else if sg == stDecay then stSustain
+  else stOff
+
+-- | ボイス v のオペレータ k の区間 s〜e-1 を計算して作業用バッファに書く。
+-- | 状態は区間の始めにローカル変数 (Ref は外へ出ないので JS の let になる) へ読み、終わりに書き戻す
+renderOp :: EffectFn7 Engine F64 Int Int Int Int Int Unit
+renderOp = mkEffectFn7 \eng buf cap v k s e -> do
+  let o = opAt v k
+  stage0 <- rd eng.st (o + oStage)
+  if stage0 == stOff then runEffectFn7 silentOp eng buf cap v k s e
+  else runEffectFn7 activeOp eng buf cap v k s e
+
+-- | 止まっているオペレータ: 出力は 0、位相だけ区間の分を進める
+silentOp :: EffectFn7 Engine F64 Int Int Int Int Int Unit
+silentOp = mkEffectFn7 \eng buf cap v k s e -> do
+  let
+    st = eng.st
+    o = opAt v k
+  loop s e \i -> wr buf (k * cap + i) 0.0
+  pm <- rd st (v * voiceStride + vPm)
+  inc <- rd st (o + oInc)
+  p <- rd st (o + oPhase)
+  let q = p + inc * pm * toNumber (e - s)
+  wr st (o + oPhase) (q - floor q)
+  when (k == 0) do
+    wr st (v * voiceStride + vFb1) 0.0
+    wr st (v * voiceStride + vFb2) 0.0
+
+activeOp :: EffectFn7 Engine F64 Int Int Int Int Int Unit
+activeOp = mkEffectFn7 \eng buf cap v k s e -> do
+  let
+    st = eng.st
+    b = v * voiceStride
+    o = opAt v k
+    out = k * cap
+  alg <- rd st (b + vAlg)
+  pm <- rd st (b + vPm)
+  amAtt <- rd st (b + vAmAtt)
+  fbs <- if k == 0 then (_ * 0.5) <$> rd st (b + vFbs) else pure 0.0
+  inc <- (_ * pm) <$> rd st (o + oInc)
+  arK <- rd st (o + oArK)
+  drD <- rd st (o + oDrD)
+  srD <- rd st (o + oSrD)
+  rrD <- rd st (o + oRrD)
+  slDb <- rd st (o + oSlDb)
+  tlDb <- rd st (o + oTlDb)
+  amA <- (_ * amAtt) <$> rd st (o + oAm)
+  tab <- toIdx <$> rd st (o + oTab)
+  noise <- (_ /= 0.0) <$> rd st (o + oNoise)
+  let
+    r = toIdx alg * 16 + k * 3
+    m1 = modIndex * at routing r
+    m2 = modIndex * at routing (r + 1)
+    m3 = modIndex * at routing (r + 2)
+  phase <- Ref.new =<< rd st (o + oPhase)
+  env <- Ref.new =<< rd st (o + oEnv)
+  stage <- Ref.new =<< rd st (o + oStage)
+  nph <- Ref.new =<< rd st (o + oNph)
+  nv <- Ref.new =<< rd st (o + oNv)
+  fb1 <- Ref.new =<< rd st (b + vFb1)
+  fb2 <- Ref.new =<< rd st (b + vFb2)
+  loop s e \i -> do
+    -- エンベロープを 1 サンプル進める
+    sg <- Ref.read stage
+    e0 <- Ref.read env
+    let
+      lim = runFn2 envLimit sg slDb
+      x = runFn6 envStep sg e0 arK drD srD rrD
+      done = if sg == stAttack then x <= lim else sg /= stOff && x >= lim
+      en = if done then lim else x
+      att = en + tlDb + amA
+      g = if sg == stOff || att >= envMax then 0.0 else exp (-att * dbToLin)
+    Ref.write en env
+    Ref.write (runFn2 nextStage done sg) stage
+    -- 変調を受けて波形を読む
+    p <- Ref.read phase
+    f1 <- Ref.read fb1
+    f2 <- Ref.read fb2
+    x1 <- rd buf i
+    x2 <- rd buf (cap + i)
+    x3 <- rd buf (2 * cap + i)
+    n0 <- Ref.read nv
+    let
+      w = if noise then n0 else readTab tab (p + ((f1 + f2) * fbs + (m1 * x1 + m2 * x2 + m3 * x3)))
+      c = w * g
+    wr buf (out + i) c
+    Ref.write f1 fb2
+    Ref.write c fb1
+    -- 位相を進める (ノイズはオペレータ周波数 × noiseRate で値を変える)
+    let pn = p + inc
+    Ref.write (if pn >= 1.0 then pn - 1.0 else pn) phase
+    when noise do
+      q0 <- Ref.read nph
+      let q = q0 + inc * noiseRate
+      if q >= 1.0 then do
+        Ref.write (q - floor q) nph
+        Ref.write <@> nv =<< rnd eng
+      else Ref.write q nph
+  wr st (o + oPhase) =<< Ref.read phase
+  wr st (o + oEnv) =<< Ref.read env
+  wr st (o + oStage) =<< Ref.read stage
+  wr st (o + oNph) =<< Ref.read nph
+  wr st (o + oNv) =<< Ref.read nv
+  when (k == 0) do
+    wr st (b + vFb1) =<< Ref.read fb1
+    wr st (b + vFb2) =<< Ref.read fb2
+
+-- | 出力バッファ (ゼロ埋め済み) に 1 ブロックを描く。frame はブロック先頭のサンプルフレーム。
+-- | 予約の時刻でブロックを区切り、サンプル単位で正確に発音する
+process :: Engine -> F32 -> F32 -> Number -> Effect Unit
+process eng outL outR frame = do
+  let n = len32 outL
+  w <- Ref.read eng.work
+  when (n > w.cap) $ Ref.write <@> eng.work =<< newWork n
+  pos <- Ref.new 0
+  whileE ((_ < n) <$> Ref.read pos) do
+    s <- Ref.read pos
+    next <- runDue eng (frame + toNumber s)
+    let e = if next - frame < toNumber n then max (s + 1) (ceil (next - frame)) else n
+    loop 0 numVoices \v -> do
+      a <- isActive eng v
+      when a $ render eng v outL outR s e
+    Ref.write e pos
