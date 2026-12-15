@@ -16,7 +16,6 @@
 module Synth.Engine
   ( Engine
   , Work
-  , numVoices
   , create
   , handleMsg
   , process
@@ -42,12 +41,9 @@ import Effect.Ref as Ref
 import Partial.Unsafe (unsafePartial)
 import Presets (Op, Patch)
 import Synth.Buf (F32, F64, Table, addTo, at, len32, loop, newF64, rd, table32, table64, toIdx, wr)
-import Synth.Types (EngineEvent, Msg(..), Options)
+import Synth.Types (EngineEvent, Msg(..), Options, numVoices)
 
 -- ------------------------------------------------------------------ 定数
-numVoices :: Int
-numVoices = 152
-
 envMax :: Number
 envMax = 96.0 -- これ以上の減衰 (dB) は無音として扱う
 

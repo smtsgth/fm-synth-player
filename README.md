@@ -33,7 +33,7 @@ npm run build    # src/*.purs → output-es/ (purs-backend-es) → dist/app.js (
 - **音色**: GM の並びに準拠したメロディ楽器 128 音色 (`@0`〜`@127`) + 拡張音色 32 (`@128`〜`@159`: FM エレピ・ベル、FM ベース・リード、チップチューン、パッド・効果) + ドラムキット 18 音色
 - **MML プレイヤー**: 再生 / 停止 / ループ、トラックモニタ、オシロスコープ、WAV 書き出し、MML ファイルの保存 / 読み込み (編集中の曲は自動保存)、サンプル曲 37 曲 + テスト用 5 曲
 - **MIDI** (`src/Midi.purs`): スタンダード MIDI ファイルの読み込み (MML / 楽譜に変換。和音のまとめ、ドラムの対応づけ、テンポ・拍子・調) と書き出し
-- **楽譜エディタ** (`src/Score/Editor.purs`): MML の曲を五線譜で表示・編集
+- **楽譜エディタ** (`src/Score/Editor/`): MML の曲を五線譜で表示・編集
   - メロディ 32 パート + リズム 1 パート。パートごとに楽器 (160 音色)・音量・パン・音の長さ・音部記号を設定
   - 和音の入力 (和音モード / Alt)、調号 (♯・♭ 7 つまで。音名は調に合わせて綴る)、拍子記号、連桁の表示
   - 楽器のアイコン、縦 (パート一覧) と横 (曲全体) のミニマップ
@@ -76,7 +76,12 @@ R l8 [BH H SH H BH BH SH H]2
 | `index.html` / `css/style.css` | 画面 |
 | `dist/app.js` | `src/` から作ったビルド済みの本体 (`npm run build`) |
 | `src/Main.purs` | 入口 (アプリ本体と楽譜エディタをつなぐ) |
-| `src/App.purs` | シーケンサ、音色エディタ、鍵盤・ドラムパッド、保存・読み込み、WAV 書き出し |
+| `src/App.purs` | アプリ本体の初期化 (画面の組み立て、オシロスコープ、曲の読み込み・保存) |
+| `src/App/Bank.purs` | 音色バンク (保存データの検証・移行、音色パラメータの定義) |
+| `src/App/Env.purs` | アプリの状態 |
+| `src/App/Player.purs` | MML プレイヤー (先読みスケジューラ・トラックモニタ)、WAV 書き出し |
+| `src/App/PatchEditor.purs` | 音色エディタ (パラメータ、アルゴリズム図、エンベロープ図) |
+| `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
 | `src/Audio.purs` / `.js` | オーディオグラフとワークレットへの接続 |
 | `src/Synth/Engine.purs` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理) |
 | `src/Synth/Worklet.purs` / `.js` | ワークレットの入口 (AudioWorkletProcessor の登録) |
@@ -85,7 +90,13 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Mml.purs` | MML パーサ |
 | `src/Midi.purs` | MIDI ファイルの読み込み・書き出し |
 | `src/Score/Model.purs` | 楽譜モデル (MML ⇄ 楽譜の変換、重なりの解決、テンポ) |
-| `src/Score/Editor.purs` | 楽譜エディタ (五線譜の描画、ミニマップ、マウス・タッチ・キー操作、パネル) |
+| `src/Score/Editor.purs` | 楽譜エディタの初期化と MML 欄との同期 |
+| `src/Score/Editor/Base.purs` | 楽譜エディタの状態・定数・座標の計算 |
+| `src/Score/Editor/Draw.purs` | 五線譜・音符・ミニマップの描画 |
+| `src/Score/Editor/Status.purs` | ステータス行・ツールバー・パート一覧・設定欄の表示 |
+| `src/Score/Editor/Edit.purs` | 編集操作・元に戻す・MML への書き出し |
+| `src/Score/Editor/Input.purs` | マウス・タッチ・キーボード操作、再生位置の追従 |
+| `src/Score/Editor/Panel.purs` | パネル (パート一覧・設定・ツールバー) の組み立て |
 | `src/Presets.purs` | プリセット音色 |
 | `src/Songs.purs` | サンプル曲 |
 | `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |

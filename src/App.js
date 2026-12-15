@@ -1,4 +1,3 @@
-export const clearIntervalImpl = (id) => () => { clearInterval(id); };
 export const readSavedSong = (s) => {
   try {
     const o = JSON.parse(s);

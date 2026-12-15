@@ -49,11 +49,17 @@ toN = Int.toNumber
 fmtNum :: Number -> String
 fmtNum x =
   let r = N.round (x * 1000.0) / 1000.0
-  in if r == N.floor r then show (truncI r) else trimZeros (toFixed 3 r)
-  where
-  trimZeros s = trimZ s
+  in if r == N.floor r then show (truncI r) else trimZ (toFixed 3 r)
 
 foreign import trimZ :: String -> String
+
+-- | 割り算の余り (常に 0 以上)
+modP :: Int -> Int -> Int
+modP a m = ((a `mod` m) + m) `mod` m
+
+-- | 切り捨ての割り算 (負の数も小さい方へ)
+divF :: Int -> Int -> Int
+divF a b = Int.floor (toN a / toN b)
 
 -- | 配列の i 番目 (範囲外は既定値)
 at :: forall a. a -> Int -> Array a -> a

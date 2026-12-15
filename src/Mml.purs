@@ -25,6 +25,7 @@ module Mml
   , tpq
   , whole
   , drums
+  , drumChar
   , drumVoice
   , drumVoiceBase
   , maxTracks
@@ -69,6 +70,10 @@ melodicVoices = 112
 
 drums :: String
 drums = "BSHOCYTMLPWKFGUNXQ"
+
+-- | ドラム番号 → リズムトラックの文字 (B, S, H …)
+drumChar :: Int -> String
+drumChar d = SCU.slice d (d + 1) drums
 
 -- | ドラム用のボイス 112〜128
 drumVoiceBase :: Int

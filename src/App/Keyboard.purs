@@ -1,0 +1,238 @@
+-- | 鍵盤・ドラムパッド・PC キーボードでの演奏
+module App.Keyboard where
+
+import Prelude
+
+import App.Bank (keyVoiceStart, preset)
+import App.Env (Env, HeldKey(..), getPatch)
+import App.PatchEditor (selectPatch)
+import App.Player (ensureAudio)
+import Audio as Au
+import Common (drumJa, kbdColor, noteName)
+import Data.Array as A
+import Data.Foldable (foldl, for_)
+import Data.Int as Int
+import Data.Map as Map
+import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Nullable (toMaybe)
+import Data.Number as N
+import Data.String.CodeUnits as SCU
+import Data.Tuple (Tuple(..))
+import Effect (Effect, foreachE, forE)
+import Effect.Ref as Ref
+import Presets (drumFirst, drumKeys)
+import Synth.Types (numVoices)
+import Util (at, clampI, numStr, toN)
+import Web.Dom as D
+
+kbdLow :: Int
+kbdLow = 36
+
+kbdHigh :: Int
+kbdHigh = 96
+
+allocVoice :: Env -> Effect Int
+allocVoice env = do
+  held <- Ref.read env.held
+  lastUse <- Ref.read env.voiceLastUse
+  let
+    busy = Map.fromFoldable (map (\(Tuple k v) -> Tuple v k) (Map.toUnfoldable held :: Array (Tuple HeldKey Int)))
+    use v = fromMaybe 0 (Map.lookup v lastUse)
+    pick ok = foldl (\best v -> if ok v && (best < 0 || use v < use best) then v else best) (-1) (A.range keyVoiceStart (numVoices - 1))
+    free = pick (\v -> not (Map.member v busy))
+  best <- if free >= 0 then pure free
+    else do
+      -- すべて押さえられている → 一番古いものを奪う
+      let b = pick (const true)
+      for_ (Map.lookup b busy) \k -> Ref.modify_ (Map.delete k) env.held
+      pure b
+  c <- Ref.modify (_ + 1) env.useCounter
+  Ref.modify_ (Map.insert best c) env.voiceLastUse
+  pure best
+
+-- | key: 押さえているものの識別子。patch/note/pan を指定して鳴らす
+voiceOn :: Env -> HeldKey -> Int -> Int -> Int -> Effect Unit
+voiceOn env key patch note pan = do
+  h <- Ref.read env.held
+  unless (Map.member key h) do
+    v <- allocVoice env
+    Ref.modify_ (Map.insert key v) env.held
+    ensureAudio env do
+      h2 <- Ref.read env.held
+      -- 初期化を待つ間に離されていなければ鳴らす
+      when (Map.lookup key h2 == Just v) do
+        vel <- fromMaybe 100.0 <<< N.fromString <$> (D.getValue =<< D.qs "#velocity")
+        Au.postEvents [ { t: 0.0, on: true, v, note, gain: N.pow (vel / 127.0) 1.5, pan, patch } ]
+
+voiceOff :: Env -> HeldKey -> Effect Unit
+voiceOff env key = do
+  h <- Ref.read env.held
+  for_ (Map.lookup key h) \v -> do
+    Ref.modify_ (Map.delete key) env.held
+    Au.postEvents [ { t: 0.0, on: false, v, note: 0, gain: 0.0, pan: 64, patch: 0 } ]
+
+kbdNoteOn :: Env -> Int -> Effect Unit
+kbdNoteOn env note = when (note >= 0 && note <= 127) do
+  p <- Ref.read env.curPatch
+  voiceOn env (KNote note) p note 64
+
+kbdNoteOff :: Env -> Int -> Effect Unit
+kbdNoteOff env note = voiceOff env (KNote note)
+
+isBlack :: Int -> Boolean
+isBlack n = A.elem (n `mod` 12) [ 1, 3, 6, 8, 10 ]
+
+buildKeyboard :: Env -> Effect Unit
+buildKeyboard env = do
+  kb <- D.qs "#keyboard"
+  let
+    whites = A.filter (not <<< isBlack) (A.range kbdLow kbdHigh)
+    ww = 100.0 / toN (A.length whites)
+    pct x = numStr x <> "%"
+  wiRef <- Ref.new 0
+  forE kbdLow (kbdHigh + 1) \n -> do
+    k <- D.createElement "div"
+    D.setData k "note" (show n)
+    wi <- toN <$> Ref.read wiRef
+    if isBlack n then do
+      D.setClassName k "key black"
+      D.setStyle k "left" (pct (wi * ww - ww * 0.32))
+      D.setStyle k "width" (pct (ww * 0.64))
+    else do
+      D.setClassName k "key white"
+      D.setStyle k "left" (pct (wi * ww))
+      D.setStyle k "width" (pct ww)
+      when (n `mod` 12 == 0) $ D.setHTML k ("<span>" <> noteName n <> "</span>")
+      Ref.modify_ (_ + 1) wiRef
+    D.appendChild kb k
+    Ref.modify_ (_ `A.snoc` Tuple n k) env.keyEls
+  -- マウス・タッチ: ドラッグでグリッサンド
+  pointers <- Ref.new (Map.empty :: Map.Map Int (Maybe Int))
+  let
+    noteAt x y = do
+      el <- toMaybe <$> D.elementFromPoint x y
+      case el of
+        Nothing -> pure Nothing
+        Just e -> do
+          inside <- D.contains kb e
+          a <- D.closestAttr e ".key" "data-note"
+          pure if inside && a /= "" then Int.fromString a else Nothing
+  D.on kb "pointerdown" \e -> do
+    mn <- noteAt (D.evX e) (D.evY e)
+    for_ mn \n -> do
+      D.preventDefault e
+      D.setPointerCapture kb (D.evPointerId e)
+      Ref.modify_ (Map.insert (D.evPointerId e) (Just n)) pointers
+      kbdNoteOn env n
+  D.on kb "pointermove" \e -> do
+    ps <- Ref.read pointers
+    for_ (Map.lookup (D.evPointerId e) ps) \old -> do
+      n <- noteAt (D.evX e) (D.evY e)
+      when (n /= old) do
+        for_ old (kbdNoteOff env)
+        Ref.modify_ (Map.insert (D.evPointerId e) n) pointers
+        for_ n (kbdNoteOn env)
+  let
+    up e = do
+      ps <- Ref.read pointers
+      for_ (Map.lookup (D.evPointerId e) ps) \old -> do
+        Ref.modify_ (Map.delete (D.evPointerId e)) pointers
+        for_ old (kbdNoteOff env)
+  D.on kb "pointerup" up
+  D.on kb "pointercancel" up
+
+buildDrumPads :: Env -> Effect Unit
+buildDrumPads env = do
+  box <- D.qs "#drumPads"
+  forE 0 (SCU.length drumKeys) \i -> do
+    let k = SCU.slice i (i + 1) drumKeys
+    b <- D.createElement "button"
+    D.setClassName b "pad"
+    D.setHTML b ("<b class=\"mono\">" <> k <> "</b><span>" <> at "" i drumJa <> "</span>")
+    D.setTitle b ("R トラックの " <> k <> "。右クリックで音色エディタに表示")
+    let id = drumFirst + i
+    D.on b "pointerdown" \e -> when (D.evButton e == 0) do
+      D.setPointerCapture b (D.evPointerId e)
+      D.setClass b "lit" true
+      p <- fromMaybe (preset id) <$> getPatch env id
+      voiceOn env (KPad i) id p.note p.pan
+    let
+      up _ = do
+        D.setClass b "lit" false
+        voiceOff env (KPad i)
+    D.on b "pointerup" up
+    D.on b "pointercancel" up
+    D.on b "contextmenu" \e -> do
+      D.preventDefault e
+      selectPatch env id
+      D.scrollIntoView =<< D.qs ".editor"
+    D.appendChild box b
+
+-- | PC キーボード (物理キー位置で判定するので配列に依存しない)
+keymap :: Map.Map String Int
+keymap = Map.fromFoldable
+  [ Tuple "KeyZ" 0, Tuple "KeyS" 1, Tuple "KeyX" 2, Tuple "KeyD" 3, Tuple "KeyC" 4, Tuple "KeyV" 5, Tuple "KeyG" 6, Tuple "KeyB" 7
+  , Tuple "KeyH" 8, Tuple "KeyN" 9, Tuple "KeyJ" 10, Tuple "KeyM" 11
+  , Tuple "Comma" 12, Tuple "KeyL" 13, Tuple "Period" 14, Tuple "Semicolon" 15, Tuple "Slash" 16
+  , Tuple "KeyQ" 12, Tuple "Digit2" 13, Tuple "KeyW" 14, Tuple "Digit3" 15, Tuple "KeyE" 16, Tuple "KeyR" 17, Tuple "Digit5" 18
+  , Tuple "KeyT" 19, Tuple "Digit6" 20, Tuple "KeyY" 21, Tuple "Digit7" 22, Tuple "KeyU" 23, Tuple "KeyI" 24, Tuple "Digit9" 25
+  , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28
+  ]
+
+setupPcKeys :: Env -> Effect Unit
+setupPcKeys env = do
+  D.onWindow "keydown" \e -> unless (D.isTyping e || D.evCtrl e || D.evAlt e) do
+    let code = D.evCode e
+    if code == "ArrowLeft" || code == "ArrowRight" then
+      unless (D.targetIsRange e) do
+        o <- Ref.read env.kbdOctave
+        setOctave env (o + (if code == "ArrowRight" then 1 else -1))
+        D.preventDefault e
+    else for_ (Map.lookup code keymap) \semi -> do
+      D.preventDefault e
+      ph <- Ref.read env.pcHeld
+      unless (D.evRepeat e || Map.member code ph) do
+        o <- Ref.read env.kbdOctave
+        let note = (o + 1) * 12 + semi
+        Ref.modify_ (Map.insert code note) env.pcHeld
+        kbdNoteOn env note
+  D.onWindow "keyup" \e -> do
+    ph <- Ref.read env.pcHeld
+    for_ (Map.lookup (D.evCode e) ph) \note -> do
+      let ph2 = Map.delete (D.evCode e) ph
+      Ref.write ph2 env.pcHeld
+      unless (A.elem note (A.fromFoldable (Map.values ph2))) $ kbdNoteOff env note
+  D.onWindow "blur" \_ -> do
+    ph <- Ref.read env.pcHeld
+    for_ (Map.values ph) (kbdNoteOff env)
+    Ref.write Map.empty env.pcHeld
+
+setOctave :: Env -> Int -> Effect Unit
+setOctave env o = do
+  let c = clampI 0 7 o
+  Ref.write c env.kbdOctave
+  el <- D.qs "#octave"
+  D.setText el ("C" <> show c)
+
+updateKeyboardUI :: Env -> Effect Unit
+updateKeyboardUI env = do
+  tv <- Ref.read env.tracks
+  nowRef <- Ref.new (Map.empty :: Map.Map Int String)
+  foreachE tv \t -> do
+    st <- Ref.read t.st
+    for_ (Map.values st.notes) \n -> Ref.modify_ (Map.insert n t.color) nowRef
+  held <- Ref.read env.held
+  for_ (Map.keys held) case _ of
+    KNote n -> Ref.modify_ (Map.insert n kbdColor) nowRef
+    _ -> pure unit
+  now <- Ref.read nowRef
+  last <- Ref.read env.lastKeyState
+  els <- Ref.read env.keyEls
+  foreachE els \(Tuple n el) -> do
+    let c = Map.lookup n now
+    unless (Map.lookup n last == c) case c of
+      Just col -> do
+        D.setClass el "lit" true
+        D.setStyle el "--lit" col
+      Nothing -> D.setClass el "lit" false
+  Ref.write now env.lastKeyState

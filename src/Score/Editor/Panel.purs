@@ -1,0 +1,236 @@
+-- | 楽譜エディタのパネル (パート一覧・設定・ツールバー) の組み立て
+module Score.Editor.Panel where
+
+import Prelude
+
+import Data.Array as A
+import Data.Foldable (for_)
+import Data.FoldableWithIndex (forWithIndex_)
+import Data.Int as Int
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
+import Data.Nullable (toMaybe)
+import Data.Number as N
+import Data.Set as Set
+import Data.String as S
+import Data.String.CodeUnits as SCU
+import Effect (Effect, forE)
+import Effect.Ref as Ref
+import Mml as Mml
+import Presets (patchFamilies)
+import Score.Editor.Base (Env, barTicks, curPart, findLast, getView, melodicCount, modifyPart)
+import Score.Editor.Draw (render, updateSize)
+import Score.Editor.Edit (afterLenChange, changed, deleteSelection, pushUndo, redo, setBaseLen, transposeSel, undo)
+import Score.Editor.Input (lastPitchBefore, playFrom, restInput)
+import Score.Editor.Status (posText, selectPart, setMode, toggleChord)
+import Score.Model as SM
+import Score.Model (Score)
+import Util (clampI, clampN, fmtNum, parseNum, toN, truncI)
+import Web.Dom as D
+
+buildPatchSelect :: Env -> Effect Unit
+buildPatchSelect env = do
+  s <- D.qs "#scPatch"
+  D.setHTML s ""
+  forWithIndex_ (A.take 16 patchFamilies) \f fam -> do
+    g <- D.addOptGroup s fam
+    forE (f * 8) (f * 8 + 8) \i -> do
+      n <- env.api.patchName i
+      D.addOption g ("@" <> show i <> " " <> n) (show i)
+
+nextPartName :: Score -> Maybe String
+nextPartName s =
+  let
+    used = Set.fromFoldable (map _.name s.parts)
+    letters = A.filter (_ /= "R") (map (\c -> SCU.slice c (c + 1) "ABCDEFGHIJKLMNOPQRSTUVWXYZ") (A.range 0 25))
+    names = A.concatMap (\k -> map (\l -> if k == 0 then l else l <> show (k + 1)) letters) (A.range 0 9)
+  in
+    A.find (\n -> not (Set.member n used)) names
+
+keyLabel :: Int -> String
+keyLabel k = (if k > 0 then "♯" <> show k else if k < 0 then "♭" <> show (-k) else "♮") <> "  " <> SM.keyName k
+
+setupPanel :: Env -> Effect Unit
+setupPanel env = do
+  buildPatchSelect env
+  let refocus = D.focus env.scroller
+  lens <- D.qsa "#scLens button"
+  for_ lens \b -> D.on b "click" \_ -> do
+    l <- D.getData b "len"
+    setBaseLen env (fromMaybe 24.0 (N.fromString l))
+    refocus
+  modes <- D.qsa "#scMode button"
+  for_ modes \b -> D.on b "click" \_ -> do
+    m <- D.getData b "mode"
+    setMode env m
+    refocus
+  D.on' "#scDot" "click" do
+    Ref.modify_ (\st -> st { dotted = not st.dotted }) env.st
+    afterLenChange env
+    refocus
+  D.on' "#scTri" "click" do
+    Ref.modify_ (\st -> st { triplet = not st.triplet }) env.st
+    afterLenChange env
+    refocus
+  D.on' "#scRest" "click" (restInput env *> refocus)
+  D.on' "#scChord" "click" (toggleChord env *> refocus)
+  D.on' "#scDel" "click" (deleteSelection env *> refocus)
+  D.on' "#scSemiUp" "click" (transposeSel env 1 *> refocus)
+  D.on' "#scSemiDown" "click" (transposeSel env (-1) *> refocus)
+  ks <- D.qs "#scKey"
+  for_ (A.reverse (A.range (-7) 7)) \k -> D.addOption ks (keyLabel k) (show k)
+  D.on ks "change" \_ -> do
+    v <- D.getValue ks
+    pushUndo env
+    Ref.modify_ (\st -> st { score = st.score { key = Just (fromMaybe 0 (Int.fromString v)) } }) env.st
+    changed env false
+  D.on' "#scUndo" "click" (undo env)
+  D.on' "#scRedo" "click" (redo env)
+  D.on' "#scPlay" "click" (playFrom env =<< _.cursor <$> Ref.read env.st)
+  D.on' "#scPlayTop" "click" (playFrom env 0.0)
+  D.on' "#scStop" "click" env.api.stop
+  meter <- D.qs "#scMeter"
+  D.on meter "change" \_ -> do
+    v <- D.getValue meter
+    case map Int.fromString (S.split (S.Pattern "/") v) of
+      [ Just n, Just d ] -> do
+        pushUndo env
+        Ref.modify_ (\st ->
+          let
+            bars = N.ceil (st.score.endTick / barTicks st.score)
+            s1 = st.score { meter = { num: n, den: d } }
+          in
+            st { score = s1 { endTick = max (barTicks s1 * bars) 1.0 } }) env.st
+        changed env false
+      _ -> pure unit
+  tempoEl <- D.qs "#scTempo"
+  D.on tempoEl "change" \_ -> do
+    s <- D.getValue tempoEl
+    let
+      v0 = fromMaybe 0.0 (N.fromString (S.trim s))
+      v = clampN 20.0 400.0 (if v0 == 0.0 || N.isNaN v0 then 120.0 else v0)
+    pushUndo env
+    Ref.modify_ (\st ->
+      let
+        ts = st.score.tempos
+        ts2 = case A.head ts of
+          Just t | t.tick <= 0.0 -> fromMaybe ts (A.modifyAt 0 (_ { bpm = v }) ts)
+          _ -> A.cons { tick: 0.0, bpm: v } ts
+      in
+        st { score = st.score { tempos = ts2 } }) env.st
+    changed env false
+  D.on' "#scTempoAt" "click" do
+    st <- Ref.read env.st
+    let
+      cursor = st.cursor
+      ex = A.find (\t -> t.tick == cursor) st.score.tempos
+      cur0 = case ex of
+        Just t -> t.bpm
+        Nothing -> maybe 120.0 _.bpm (findLast (\g -> g.tick <= cursor) (SM.tempoSegs st.score.tempos))
+    ans <- D.prompt (posText st.score cursor <> " からのテンポ (BPM)。空欄でこの位置のテンポ変更を削除します。") (fmtNum cur0)
+    for_ (toMaybe ans) \a -> do
+      pushUndo env
+      let
+        ts1 = A.filter (\t -> t.tick /= cursor || cursor == 0.0) st.score.tempos
+        ts2 = case parseNum a of
+          Just v | S.trim a /= "" && v > 0.0 ->
+            let bpm = clampN 20.0 400.0 v
+            in case A.findIndex (\t -> t.tick == cursor) ts1 of
+              Just i -> fromMaybe ts1 (A.modifyAt i (_ { bpm = bpm }) ts1)
+              Nothing -> A.snoc ts1 { tick: cursor, bpm }
+          _ -> ts1
+      Ref.write st { score = st.score { tempos = A.sortWith _.tick ts2 } } env.st
+      changed env false
+  barsEl <- D.qs "#scBars"
+  D.on barsEl "change" \_ -> do
+    s <- D.getValue barsEl
+    let
+      n0 = maybe 0 (truncI <<< N.round) (N.fromString (S.trim s))
+      n = clampI 1 999 (if n0 == 0 then 1 else n0)
+    pushUndo env
+    Ref.modify_ (\st -> st { score = st.score { endTick = toN n * barTicks st.score } }) env.st
+    changed env false
+  zoom <- D.qs "#scZoom"
+  D.on zoom "input" \_ -> do
+    v <- getView env
+    z <- fromMaybe 1.0 <<< N.fromString <$> D.getValue zoom
+    let center = (v.sl + v.w / 2.0 - v.gutter) / v.ppt
+    Ref.write z env.ppt
+    updateSize env
+    D.setScrollLeft env.scroller (max 0.0 (center * z + v.gutter - v.w / 2.0))
+    render env
+
+  D.on' "#scAddPart" "click" do
+    st <- Ref.read env.st
+    when (melodicCount st.score < Mml.maxTracks) $ for_ (nextPartName st.score) \name -> do
+      pushUndo env
+      let
+        p = SM.newPart name false 0
+        ri = A.findIndex _.rhythm st.score.parts
+        at' = fromMaybe (A.length st.score.parts) ri
+      Ref.write st { score = st.score { parts = fromMaybe st.score.parts (A.insertAt at' p st.score.parts) }, cur = at', sel = Set.empty } env.st
+      changed env false
+      selectPart env at' false
+  D.on' "#scAddDrum" "click" do
+    st <- Ref.read env.st
+    unless (A.any _.rhythm st.score.parts) do
+      pushUndo env
+      let parts = A.snoc st.score.parts (SM.newPart "R" true 0)
+      Ref.write st { score = st.score { parts = parts }, cur = A.length parts - 1, sel = Set.empty } env.st
+      changed env false
+  D.on' "#scPartDel" "click" do
+    st <- Ref.read env.st
+    when (A.length st.score.parts > 1) do
+      let p = curPart st
+      ok <- if A.null p.notes then pure true else D.confirm ("パート " <> p.name <> " (" <> show (A.length p.notes) <> " 音) を削除します。よろしいですか?")
+      when ok do
+        pushUndo env
+        let parts = fromMaybe st.score.parts (A.deleteAt st.cur st.score.parts)
+        Ref.write st { score = st.score { parts = parts }, cur = clampI 0 (A.length parts - 1) st.cur, sel = Set.empty } env.st
+        changed env false
+  let
+    movePart d = do
+      st <- Ref.read env.st
+      let j = st.cur + d
+      when (j >= 0 && j < A.length st.score.parts) do
+        pushUndo env
+        let
+          ps = st.score.parts
+          swapped = case { a: A.index ps st.cur, b: A.index ps j } of
+            { a: Just a, b: Just b } -> fromMaybe ps (A.updateAt j a ps >>= A.updateAt st.cur b)
+            _ -> ps
+        Ref.write st { score = st.score { parts = swapped }, cur = j } env.st
+        changed env false
+  D.on' "#scPartUp" "click" (movePart (-1))
+  D.on' "#scPartDown" "click" (movePart 1)
+  partField "#scPatch" "patch" ""
+  partField "#scVol" "vol" "#scVolV"
+  partField "#scPan" "pan" "#scPanV"
+  partField "#scQ" "q" "#scQV"
+  partField "#scClef" "clef" ""
+  where
+  partField id key fmtId = do
+    el <- D.qs id
+    pushed <- Ref.new false
+    D.on el "input" \_ -> do
+      st <- Ref.read env.st
+      let p = curPart st
+      pu <- Ref.read pushed
+      unless pu do
+        pushUndo env
+        Ref.write true pushed
+      sv <- D.getValue el
+      let
+        vn = fromMaybe 0.0 (N.fromString sv)
+        vi = truncI vn
+        -- 既定値と同じになった個別指定は消す
+        p2 = case key of
+          "patch" -> p { patch = vi, notes = map (\n -> if n.patch == vi then n { patch = -1 } else n) p.notes }
+          "vol" -> p { vol = vi, notes = map (\n -> if n.vol == vi then n { vol = -1 } else n) p.notes }
+          "pan" -> p { pan = vi, notes = map (\n -> if n.pan == vi then n { pan = -1 } else n) p.notes }
+          "q" -> p { q = vn, notes = map (\n -> if n.q == vn then n { q = -1.0 } else n) p.notes }
+          _ -> p { clef = sv }
+      Ref.write (modifyPart (const p2) st) env.st
+      when (key == "patch" && not p.rhythm && p.patch /= vi) $ env.api.previewNote vi (lastPitchBefore p st.cursor) 400 p.pan
+      when (fmtId /= "") $ flip D.setText (if key == "q" then fmtNum vn else show vi) =<< D.qs fmtId
+      changed env false
+    D.on el "change" \_ -> Ref.write false pushed

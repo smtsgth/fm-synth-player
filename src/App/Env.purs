@@ -1,0 +1,135 @@
+-- | アプリの状態 (Env) とトラック表示の型
+module App.Env where
+
+import Prelude
+
+import App.Bank (jsBank, loadBank, preset, storageKey)
+import Audio as Au
+import Data.Array as A
+import Data.Map as Map
+import Data.Maybe (Maybe(..), fromMaybe)
+import Data.String as S
+import Data.Tuple (Tuple)
+import Effect (Effect)
+import Effect.Ref as Ref
+import Mml as Mml
+import Presets (Patch)
+import Web.Dom as D
+
+type TrackView =
+  { name :: String
+  , color :: String
+  , rhythm :: Boolean
+  , elPatch :: D.Element
+  , elIcon :: D.Element
+  , elNote :: D.Element
+  , elMeter :: D.Element
+  , st :: Ref.Ref TrackState
+  }
+
+type TrackState =
+  { label :: Maybe String, midi :: Maybe Int, notes :: Map.Map Int Int, level :: Number, patch :: Maybe Int, iconKey :: String, ptext :: String }
+
+emptyTrackState :: TrackState
+emptyTrackState = { label: Nothing, midi: Nothing, notes: Map.empty, level: 0.0, patch: Nothing, iconKey: "", ptext: "" }
+
+data HeldKey = KNote Int | KPad Int | KPreview Int
+
+derive instance Eq HeldKey
+derive instance Ord HeldKey
+
+type Env =
+  { bank :: Ref.Ref (Array Patch)
+  , curPatch :: Ref.Ref Int
+  , clipboard :: Ref.Ref (Maybe Patch)
+  , saveTimer :: Ref.Ref Int
+  -- プレイヤー
+  , song :: Ref.Ref (Maybe Mml.Song)
+  , playing :: Ref.Ref Boolean
+  , startTime :: Ref.Ref Number
+  , cursor :: Ref.Ref Int
+  , loopOffset :: Ref.Ref Number
+  , timer :: Ref.Ref Int
+  , uiQueue :: Ref.Ref (Array { time :: Number, ev :: Mml.Event })
+  , tracks :: Ref.Ref (Array TrackView)
+  -- 音色エディタ
+  , updaters :: Ref.Ref (Array (Effect Unit))
+  -- 鍵盤
+  , held :: Ref.Ref (Map.Map HeldKey Int)
+  , voiceLastUse :: Ref.Ref (Map.Map Int Int)
+  , useCounter :: Ref.Ref Int
+  , kbdOctave :: Ref.Ref Int
+  , keyEls :: Ref.Ref (Array (Tuple Int D.Element))
+  , pcHeld :: Ref.Ref (Map.Map String Int)
+  , lastKeyState :: Ref.Ref (Map.Map Int String)
+  , previewSeq :: Ref.Ref Int
+  -- 曲
+  , songDirty :: Ref.Ref Boolean
+  , saveSongTimer :: Ref.Ref Int
+  , lastSel :: Ref.Ref String
+  , songLoaded :: Ref.Ref (Array (Effect Unit))
+  }
+
+newEnv :: Effect Env
+newEnv = do
+  b <- loadBank
+  bank <- Ref.new b
+  curPatch <- Ref.new 0
+  clipboard <- Ref.new Nothing
+  saveTimer <- Ref.new 0
+  song <- Ref.new Nothing
+  playing <- Ref.new false
+  startTime <- Ref.new 0.0
+  cursor <- Ref.new 0
+  loopOffset <- Ref.new 0.0
+  timer <- Ref.new 0
+  uiQueue <- Ref.new []
+  tracks <- Ref.new []
+  updaters <- Ref.new []
+  held <- Ref.new Map.empty
+  voiceLastUse <- Ref.new Map.empty
+  useCounter <- Ref.new 0
+  kbdOctave <- Ref.new 3
+  keyEls <- Ref.new []
+  pcHeld <- Ref.new Map.empty
+  lastKeyState <- Ref.new Map.empty
+  previewSeq <- Ref.new 0
+  songDirty <- Ref.new false
+  saveSongTimer <- Ref.new 0
+  lastSel <- Ref.new "0"
+  songLoaded <- Ref.new []
+  pure
+    { bank, curPatch, clipboard, saveTimer, song, playing, startTime, cursor, loopOffset, timer, uiQueue, tracks, updaters
+    , held, voiceLastUse, useCounter, kbdOctave, keyEls, pcHeld, lastKeyState, previewSeq, songDirty, saveSongTimer, lastSel, songLoaded
+    }
+
+getPatch :: Env -> Int -> Effect (Maybe Patch)
+getPatch env i = A.index <$> Ref.read env.bank <@> i
+
+curPatchOf :: Env -> Effect Patch
+curPatchOf env = do
+  i <- Ref.read env.curPatch
+  fromMaybe (preset i) <$> getPatch env i
+
+modifyCur :: Env -> (Patch -> Patch) -> Effect Unit
+modifyCur env f = do
+  i <- Ref.read env.curPatch
+  Ref.modify_ (\b -> fromMaybe b (A.modifyAt i f b)) env.bank
+
+saveBank :: Env -> Effect Unit
+saveBank env = do
+  D.clearTimeout =<< Ref.read env.saveTimer
+  t <- D.setTimeout 300 do
+    b <- Ref.read env.bank
+    void $ D.lsSet storageKey (Au.stringifyBank (jsBank b) false)
+  Ref.write t env.saveTimer
+
+showErrors :: Array String -> Effect Unit
+showErrors list = do
+  el <- D.qs "#mmlErrors"
+  if A.null list then do
+    D.setHidden el true
+    D.setText el ""
+  else do
+    D.setHidden el false
+    D.setText el (S.joinWith "\n" list)

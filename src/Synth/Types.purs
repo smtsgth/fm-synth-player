@@ -5,9 +5,14 @@ module Synth.Types
   ( EngineEvent
   , Msg(..)
   , Options
+  , numVoices
   ) where
 
 import Presets (Patch)
+
+-- | ボイスの数 (0〜111 メロディ、112〜135 リズムトラック、136〜151 鍵盤・ドラムパッド)
+numVoices :: Int
+numVoices = 152
 
 -- | 発音・消音の予約。t はサンプルフレーム (0 なら届いたらすぐ)。
 -- | on が false (消音) のときは v だけを見る

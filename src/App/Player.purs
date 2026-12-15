@@ -1,0 +1,289 @@
+-- | 音声の開始と MML プレイヤー (先読みスケジューラ・トラックモニタ)、WAV 書き出し
+module App.Player where
+
+import Prelude
+
+import App.Bank (isDrum, preset, seqVoices)
+import App.Env (Env, emptyTrackState, showErrors)
+import Audio as Au
+import Common (noteName, trackColor)
+import Data.Array as A
+import Data.Foldable (for_)
+import Data.Int as Int
+import Data.Map as Map
+import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
+import Data.Nullable (toMaybe)
+import Data.Number as N
+import Data.String as S
+import Data.String.Regex (replace) as Re
+import Data.String.Regex.Flags (global) as Re
+import Data.String.Regex.Unsafe (unsafeRegex) as Re
+import Effect (Effect, foreachE)
+import Effect.Ref as Ref
+import Icons as Icons
+import Mml as Mml
+import Presets (Patch, bankSize, drumFirst)
+import Util (clampN, toFixed, truncI)
+import Web.Dom as D
+
+masterGain :: Effect Number
+masterGain = do
+  v <- D.getValue =<< D.qs "#masterVol"
+  let x = fromMaybe 70.0 (N.fromString v) / 100.0
+  pure (x * x * 1.4)
+
+updateAudioBadge :: Effect Unit
+updateAudioBadge = do
+  b <- D.qs "#audioState"
+  st <- Au.audioState
+  sr <- Au.sampleRate
+  D.setText b case st of
+    "running" -> "音声: 動作中 " <> show (truncI sr) <> " Hz"
+    "suspended" -> "音声: 一時停止"
+    _ -> "音声: 未開始 (クリックで開始)"
+  D.setClass b "on" (st == "running")
+
+-- | 音声を始めて、準備ができたら k
+ensureAudio :: Env -> Effect Unit -> Effect Unit
+ensureAudio env k =
+  Au.ensureImpl (Ref.read env.bank) masterGain updateAudioBadge
+    (\msg -> showErrors [ "オーディオの初期化に失敗しました: " <> msg ])
+    k
+
+-- | MML のイベントをワークレットへ送る形にする (ドラムは音色・音程・定位をドラム音色から取る)
+toEngineEvent :: Array Patch -> Mml.Event -> Number -> Au.EngineEvent
+toEngineEvent bank ev t
+  | not ev.on = { t, on: false, v: ev.v, note: 0, gain: 0.0, pan: 64, patch: 0 }
+  | ev.drum >= 0 =
+      let
+        id = drumFirst + ev.drum
+        p = fromMaybe (preset id) (A.index bank id)
+      in
+        { t, on: true, v: ev.v, note: p.note, gain: ev.gain, pan: p.pan, patch: id }
+  | otherwise = { t, on: true, v: ev.v, note: ev.note, gain: ev.gain, pan: ev.pan, patch: if isJust (A.index bank ev.patch) then ev.patch else 0 }
+
+compileSong :: Env -> Effect Mml.Song
+compileSong env = do
+  text <- D.getValue =<< D.qs "#mml"
+  bank <- Ref.read env.bank
+  let
+    song = Mml.compile text
+    missing = A.nub (A.mapMaybe (\e -> if e.on && e.drum < 0 && isNothing (A.index bank e.patch) then Just e.patch else Nothing) song.events)
+    errs = missing <#> \m -> "音色 @" <> show m <> " は存在しないため @0 で鳴らします (@0〜@" <> show (bankSize - 1) <> ")"
+  pure song { errors = song.errors <> errs }
+
+play :: Env -> Number -> Effect Unit
+play env from0 = do
+  let from1 = if from0 > 0.0 then from0 else 0.0
+  song <- compileSong env
+  showErrors song.errors
+  if A.null song.events then showErrors (song.errors <> [ "演奏する音符がありません" ])
+  else ensureAudio env do
+    stop env
+    let fromSec = if from1 >= song.duration then 0.0 else from1
+    now <- Au.currentTime
+    Ref.write (Just song) env.song
+    Ref.write (now + 0.12 - fromSec) env.startTime
+    let
+      skip i = case A.index song.events i of
+        Just e | e.time < fromSec - 1.0e-9 -> skip (i + 1)
+        _ -> i
+    Ref.write (skip 0) env.cursor
+    Ref.write 0.0 env.loopOffset
+    Ref.write true env.playing
+    buildTrackMonitor env song
+    schedule env
+    t <- D.setInterval 25 (schedule env)
+    Ref.write t env.timer
+    btn <- D.qs "#btnPlay"
+    D.setClass btn "active" true
+
+stop :: Env -> Effect Unit
+stop env = do
+  clearIntervalRef env.timer
+  pl <- Ref.read env.playing
+  when pl $ Au.postStop (A.range 0 (seqVoices - 1))
+  Ref.write false env.playing
+  Ref.write [] env.uiQueue
+  tv <- Ref.read env.tracks
+  for_ tv \t -> Ref.modify_ (_ { label = Nothing, midi = Nothing, notes = Map.empty }) t.st
+  btn <- D.qs "#btnPlay"
+  D.setClass btn "active" false
+  where
+  clearIntervalRef r = do
+    t <- Ref.read r
+    when (t /= 0) $ D.clearInterval t
+    Ref.write 0 r
+
+-- | 先読みしたイベントを集める (純粋な計算): 進んだ位置と送るイベント
+type SchedOut = { cursor :: Int, loopOffset :: Number, batch :: Array { t :: Number, ev :: Mml.Event } }
+
+collect :: Mml.Song -> Number -> Number -> Boolean -> Int -> Number -> SchedOut
+collect song start horizon loop = go []
+  where
+  n = A.length song.events
+  go acc c lo
+    | c >= n =
+        if loop && song.duration > 0.0 then go acc 0 (lo + song.duration)
+        else { cursor: c, loopOffset: lo, batch: acc }
+    | otherwise = case A.index song.events c of
+        Nothing -> { cursor: c, loopOffset: lo, batch: acc }
+        Just ev ->
+          let t = start + lo + ev.time
+          in
+            if t > horizon then { cursor: c, loopOffset: lo, batch: acc }
+            else go (A.snoc acc { t, ev }) (c + 1) lo
+
+-- | 先読みしてワークレットへ時刻指定のイベントを送る
+schedule :: Env -> Effect Unit
+schedule env = do
+  pl <- Ref.read env.playing
+  ms <- Ref.read env.song
+  hn <- Au.hasNode
+  case ms of
+    Just song | pl && hn -> do
+      sr <- Au.sampleRate
+      now <- Au.currentTime
+      hidden <- D.docHidden
+      loop <- D.getChecked =<< D.qs "#chkLoop"
+      start <- Ref.read env.startTime
+      c0 <- Ref.read env.cursor
+      lo0 <- Ref.read env.loopOffset
+      bank <- Ref.read env.bank
+      -- 背景タブではタイマーが間引かれるので多めに
+      let out = collect song start (now + (if hidden then 1.5 else 0.3)) loop c0 lo0
+      Ref.write out.cursor env.cursor
+      Ref.write out.loopOffset env.loopOffset
+      Au.postEvents (out.batch <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
+      unless (A.null out.batch) $ Ref.modify_ (_ <> map (\b -> { time: b.t, ev: b.ev }) out.batch) env.uiQueue
+      when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + 0.3) $ stop env
+    _ -> pure unit
+
+buildTrackMonitor :: Env -> Mml.Song -> Effect Unit
+buildTrackMonitor env song = do
+  box <- D.qs "#tracks"
+  D.setHTML box ""
+  views <- for' song.tracks \t -> do
+    row <- D.createElement "div"
+    D.setClassName row "trow"
+    let color = trackColor t.name
+    D.setHTML row ("<span class=\"tname\" style=\"background:" <> color <> "\">" <> t.name <> "</span>"
+      <> "<span class=\"ticon\"></span><span class=\"tpatch\"></span><span class=\"tnote mono\">-</span><span class=\"tmeter\"><i></i></span>")
+    D.appendChild box row
+    let q s = fromMaybe row <<< toMaybe <$> D.qsIn row s
+    elPatch <- q ".tpatch"
+    elIcon <- q ".ticon"
+    elNote <- q ".tnote"
+    elMeter <- q ".tmeter i"
+    st <- Ref.new emptyTrackState
+    pure { name: t.name, color, rhythm: t.rhythm, elPatch, elIcon, elNote, elMeter, st }
+  Ref.write views env.tracks
+  where
+  for' xs f = A.foldM (\acc x -> A.snoc acc <$> f x) [] xs
+
+updatePlayerUI :: Env -> Number -> Effect Unit
+updatePlayerUI env now = do
+  q <- Ref.read env.uiQueue
+  tv <- Ref.read env.tracks
+  -- 鳴った時刻を過ぎたイベントを画面に反映
+  let { init: due, rest } = A.span (\x -> x.time <= now) q
+  unless (A.null due) do
+    Ref.write rest env.uiQueue
+    foreachE due \{ ev } -> case A.find (\t -> t.name == ev.track) tv of
+      Nothing -> pure unit
+      Just t -> Ref.modify_ (applyEv ev) t.st
+  bank <- Ref.read env.bank
+  foreachE tv \t -> do
+    st0 <- Ref.read t.st
+    let
+      st1 = if t.rhythm || isNothing st0.midi then st0 { level = st0.level * (if t.rhythm then 0.85 else 0.9) } else st0
+      ptext = case st1.patch of
+        Nothing -> ""
+        Just pid ->
+          let nm = maybe' "" _.name (A.index bank pid)
+          in if isDrum pid then "ドラム " <> nm else "@" <> show pid <> " " <> maybe' "?" _.name (A.index bank pid)
+      ikey = maybe' "" Icons.keyOfPatch st1.patch
+      ntext = case st1.label of
+        Just l | not (t.rhythm && st1.level < 0.05) -> l
+        _ -> "-"
+    D.setText t.elPatch ptext
+    when (ikey /= st1.iconKey) $ D.setHTML t.elIcon (if ikey == "" then "" else Icons.svg ikey 18)
+    D.setText t.elNote ntext
+    D.setStyle t.elMeter "width" (show (truncI (N.round (clampN 0.0 1.0 st1.level * 100.0))) <> "%")
+    Ref.write st1 { iconKey = ikey, ptext = ptext } t.st
+  ms <- Ref.read env.song
+  case ms of
+    Nothing -> pure unit
+    Just song -> do
+      pl <- Ref.read env.playing
+      start <- Ref.read env.startTime
+      loop <- D.getChecked =<< D.qs "#chkLoop"
+      let
+        e0 = if pl then max 0.0 (now - start) else 0.0
+        e1 = if loop && song.duration > 0.0 then fmodN e0 song.duration else e0
+        el = min e1 song.duration
+      pos <- D.qs "#position"
+      D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
+  where
+  maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
+  maybe' d f m = case m of
+    Just x -> f x
+    Nothing -> d
+  applyEv ev st =
+    let
+      st1 =
+        if ev.on then
+          if ev.drum >= 0 then st { level = ev.gain, label = Just (Mml.drumChar ev.drum), patch = Just (drumFirst + ev.drum) }
+          else st { level = ev.gain, notes = Map.insert ev.v ev.note st.notes, patch = Just ev.patch }
+        else if ev.drum < 0 && Map.lookup ev.v st.notes == Just ev.note then st { notes = Map.delete ev.v st.notes }
+        else st
+    in
+      if ev.drum >= 0 then st1
+      else
+        let
+          ns = A.sort (A.fromFoldable (Map.values st1.notes))
+        in
+          case A.head ns of
+            Nothing -> st1 { midi = Nothing, label = Nothing }
+            Just lo -> st1 { midi = Just lo, label = Just (noteName lo <> (if A.length ns > 1 then "+" <> show (A.length ns - 1) else "")) }
+
+fmodN :: Number -> Number -> Number
+fmodN a b = a - b * N.trunc (a / b)
+
+fmtTime :: Number -> String
+fmtTime t =
+  let
+    s = toFixed 1 (fmodN t 60.0)
+  in
+    show (Int.floor (t / 60.0)) <> ":" <> padStart 4 s
+  where
+  padStart n s = if S.length s >= n then s else padStart n ("0" <> s)
+
+safeName :: String -> String
+safeName s = S.trim (Re.replace (Re.unsafeRegex "[\\\\/:*?\"<>|「」]" Re.global) "" s)
+
+exportWav :: Env -> Effect Unit
+exportWav env = do
+  song <- compileSong env
+  showErrors song.errors
+  if A.null song.events then showErrors (song.errors <> [ "演奏する音符がありません" ])
+  else do
+    btn <- D.qs "#btnWav"
+    D.setDisabled btn true
+    D.setText btn "書き出し中…"
+    bank <- Ref.read env.bank
+    g <- masterGain
+    sel <- D.qs "#songSelect"
+    txt <- D.selectedText sel
+    let
+      base = safeName (if txt == "" then "song" else txt)
+      done = do
+        D.setDisabled btn false
+        D.setText btn "WAV 書き出し"
+    Au.renderWav bank (song.events <#> \e -> toEngineEvent bank e e.time) song.duration g
+      (\blob -> do
+        D.downloadBlobImpl ((if base == "" then "fm-song" else base) <> ".wav") blob
+        done)
+      (\msg -> do
+        showErrors [ "WAV 書き出しに失敗しました: " <> msg ]
+        done)

@@ -1,0 +1,561 @@
+-- | 楽譜エディタの入力: マウス・タッチ・キーボード、再生位置の追従
+module Score.Editor.Input where
+
+import Prelude
+
+import Data.Array as A
+import Data.Foldable (foldl, for_, maximum, minimum)
+import Data.Int as Int
+import Data.Map as Map
+import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
+import Data.Number as N
+import Data.Set as Set
+import Data.String as S
+import Data.String.CodeUnits as SCU
+import Data.Tuple (Tuple(..))
+import Effect (Effect)
+import Effect.Ref as Ref
+import Mml as Mml
+import Score.Editor.Base (Env, Loc, St, View, clefOf, clefRef, curKeyOf, curLen, curPart, drumPos, extendEnd, findLast, getView, headOff, header, keyedOf, ls, modifyPart, posAt, posOfNote, selected, songEnd, staffH, tpq, xOf, yOfPos)
+import Score.Editor.Draw (render)
+import Score.Editor.Edit (afterLenChange, changed, copySel, deleteSelection, flushExport, insertNote, paste, preview, pushUndo, redo, setBaseLen, shiftSel, transposeSel, undo)
+import Score.Editor.Status (selectPart, setCursorStyle, setMode, toggleChord, updateStatus)
+import Score.Model as SM
+import Score.Model (Part, SNote)
+import Util (at, clampI, clampN, fmtNum, truncI)
+import Web.Dom as D
+
+locate :: Env -> D.Event -> Effect Loc
+locate env ev = do
+  rc <- D.rect env.canvas
+  v <- getView env
+  st <- Ref.read env.st
+  let
+    x = D.evX ev - rc.left
+    y = D.evY ev - rc.top
+    row = Int.floor ((y - header + v.sTop) / staffH)
+    rawTick = (x - v.gutter + v.sl - headOff) / v.ppt
+  pure { x, y, row: if row >= 0 && row < A.length st.score.parts then row else -1, rawTick }
+
+snapTick :: St -> Number -> Number
+snapTick st raw =
+  let
+    len = curLen st
+    g = if st.triplet then len else min len (tpq / 4.0)
+  in
+    max 0.0 (N.round (raw / g) * g)
+
+nearestDrum :: Int -> Boolean -> Int
+nearestDrum pos alt =
+  (foldl (\acc i ->
+    let d = let q = drumPos i - pos in if q < 0 then -q else q
+    in if d < acc.bd || (d == acc.bd && alt) then { best: i, bd: d } else acc) { best: 0, bd: 99 } (A.range 0 (SCU.length Mml.drums - 1))).best
+
+valueAt :: View -> Int -> Part -> Int -> Number -> Boolean -> Int
+valueAt v k p row y alt =
+  let pos = posAt v row y
+  in if p.rhythm then nearestDrum pos alt else clampI SM.noteMin SM.noteMax (keyedOf k (pos + clefRef (clefOf p)))
+
+noteAt :: View -> St -> Int -> Number -> Number -> Maybe SNote
+noteAt v st row x y = case A.index st.score.parts row of
+  Nothing -> Nothing
+  Just p ->
+    let
+      k = curKeyOf st.score
+      cand = A.takeWhile (\n -> xOf v n.tick + headOff <= v.w + 20.0) p.notes
+      step acc n =
+        let
+          hx = xOf v n.tick + headOff
+          xe = xOf v (n.tick + n.len)
+          hy = yOfPos v row (posOfNote k p n)
+          dy = N.abs (y - hy)
+          dx = if x < hx then hx - x else if x <= max (hx + 6.0) xe then 0.0 else x - xe
+          d = dx + dy * 2.0
+        in
+          if xe < x - 10.0 || dy > 5.0 || dx > 9.0 then acc
+          else if d < acc.bd then { bd: d, best: Just n } else acc
+    in
+      (foldl step { bd: 1.0e9, best: Nothing } cand).best
+
+-- | 和音にするか (和音モード、または Alt を押しながら)
+joinWanted :: St -> Part -> Boolean -> Boolean
+joinWanted st p alt = not p.rhythm && (st.chordMode || alt)
+
+onPointerDown :: Env -> D.Event -> Effect Unit
+onPointerDown env ev
+  | D.evPointerType ev == "touch" = onTouchDown env ev
+  | D.evButton ev == 1 = pure unit
+  | otherwise = do
+      D.focus env.scroller
+      l <- locate env ev
+      v <- getView env
+      st0 <- Ref.read env.st
+      if l.x < v.gutter then -- パート名の帯: パート選択だけ
+        when (l.row >= 0) $ selectPart env l.row false
+      else if l.y < header then do -- 小節番号の帯: カーソル移動
+        Ref.write st0 { cursor = snapTick st0 l.rawTick, sel = Set.empty } env.st
+        render env
+        updateStatus env
+      else when (l.row >= 0) do
+        when (l.row /= st0.cur) $ selectPart env l.row true
+        st <- Ref.read env.st
+        let
+          p = curPart st
+          hit = noteAt v st st.cur l.x l.y
+        if D.evButton ev == 2 then -- 右クリック: 削除
+          for_ hit \h -> do
+            pushUndo env
+            Ref.write ((modifyPart (\q -> q { notes = A.filter (\n -> n.id /= h.id) q.notes }) st) { sel = Set.delete h.id st.sel }) env.st
+            changed env false
+        else do
+          D.preventDefault ev
+          D.setPointerCapture env.canvas (D.evPointerId ev)
+          case hit of
+            Just h ->
+              if D.evShift ev then do
+                Ref.write st { sel = if Set.member h.id st.sel then Set.delete h.id st.sel else Set.insert h.id st.sel } env.st
+                render env
+              else do
+                Ref.write st { sel = if Set.member h.id st.sel then st.sel else Set.singleton h.id, cursor = h.tick } env.st
+                preview env p h
+                startDrag env l false Nothing
+            Nothing ->
+              if st.mode == "input" then do
+                let tick = snapTick st l.rawTick
+                insertNote env tick (valueAt v (curKeyOf st.score) p st.cur l.y (D.evShift ev)) { join: joinWanted st p (D.evAlt ev), noUndo: false, keepCursor: false }
+                st2 <- Ref.read env.st
+                let placed = A.find (\n -> Set.member n.id st2.sel) (curPart st2).notes
+                startDrag env l true (map (\n -> if p.rhythm then n.drum else n.note) placed)
+                changed env false
+              else do
+                Ref.write st { sel = if D.evShift ev then st.sel else Set.empty, cursor = snapTick st l.rawTick } env.st
+                Ref.write (Just { x0: l.x, y0: l.y, x1: l.x, y1: l.y }) env.rubber
+                render env
+        updateStatus env
+
+startDrag :: Env -> Loc -> Boolean -> Maybe Int -> Effect Unit
+startDrag env l fresh lastPreview = do
+  st <- Ref.read env.st
+  let
+    p = curPart st
+    k = curKeyOf st.score
+  Ref.write
+    ( Just
+        { x0: l.x, y0: l.y, raw0: l.rawTick, moved: fresh, fresh, undoPushed: fresh
+        , orig: selected st <#> \m -> { id: m.id, tick: m.tick, note: m.note, drum: m.drum, pos: posOfNote k p m }
+        , lastPreview
+        }
+    )
+    env.drag
+
+dragMove :: Env -> Loc -> Effect Unit
+dragMove env l = do
+  md <- Ref.read env.drag
+  for_ md \d0 -> do
+    let
+      dxPix = l.x - d0.x0
+      dyPix = l.y - d0.y0
+    unless (not d0.moved && N.abs dxPix < 4.0 && N.abs dyPix < 3.0) do
+      unless d0.undoPushed $ pushUndo env
+      st <- Ref.read env.st
+      let
+        p = curPart st
+        k = curKeyOf st.score
+        g = if st.triplet then curLen st else min (curLen st) (tpq / 4.0)
+        dt = if d0.fresh then 0.0 else N.round ((l.rawTick - d0.raw0) / g) * g
+        dpos = truncI (N.round (-dyPix / (ls / 2.0)))
+        minTick = fromMaybe 0.0 (minimum (map _.tick d0.orig))
+        dtc = max dt (-minTick)
+        origById = Map.fromFoldable (map (\o -> Tuple o.id o) d0.orig)
+        upd n = case Map.lookup n.id origById of
+          Nothing -> n
+          Just o ->
+            let n1 = n { tick = o.tick + dtc }
+            in
+              if p.rhythm then n1 { drum = if dpos /= 0 then nearestDrum (o.pos + dpos) false else o.drum }
+              else if dpos /= 0 then n1 { note = clampI SM.noteMin SM.noteMax (keyedOf k ((SM.spell o.note k).d + dpos)) }
+              else n1 { note = o.note }
+        p2 = SM.sortNotes (p { notes = map upd p.notes })
+      Ref.write (modifyPart (const p2) st) env.st
+      let first = A.head d0.orig >>= \o -> A.find (\n -> n.id == o.id) p2.notes
+      lp <- case first of
+        Just n -> do
+          let val = if p.rhythm then n.drum else n.note
+          if Just val /= d0.lastPreview then do
+            preview env p2 n
+            pure (Just val)
+          else pure d0.lastPreview
+        Nothing -> pure d0.lastPreview
+      Ref.write (Just d0 { moved = true, undoPushed = true, lastPreview = lp }) env.drag
+      render env
+      updateStatus env
+
+onPointerMove :: Env -> D.Event -> Effect Unit
+onPointerMove env ev
+  | D.evPointerType ev == "touch" = onTouchMove env ev
+  | otherwise = do
+      l <- locate env ev
+      rub <- Ref.read env.rubber
+      dr <- Ref.read env.drag
+      case rub of
+        Just rb -> do
+          Ref.write (Just rb { x1 = l.x, y1 = l.y }) env.rubber
+          render env
+        Nothing ->
+          if isJust dr then dragMove env l
+          else do
+            st <- Ref.read env.st
+            v <- getView env
+            hv <- Ref.read env.hover
+            -- 入力位置の予告
+            if st.mode == "input" && l.row >= 0 && l.x > v.gutter && l.y > header then do
+              let
+                p = fromMaybe (curPart st) (A.index st.score.parts l.row)
+                onNote = noteAt v st l.row l.x l.y
+                h = case onNote of
+                  Just _ -> Nothing
+                  Nothing -> Just { row: l.row, tick: snapTick st l.rawTick, value: valueAt v (curKeyOf st.score) p l.row l.y (D.evShift ev), join: joinWanted st p (D.evAlt ev) }
+              when (h /= hv) do
+                Ref.write h env.hover
+                render env
+              setCursorStyle env (if isJust onNote then "grab" else "crosshair")
+            else do
+              when (isJust hv) do
+                Ref.write Nothing env.hover
+                render env
+              setCursorStyle env (if l.row >= 0 && isJust (noteAt v st l.row l.x l.y) then "grab" else "default")
+
+finishDrag :: Env -> Effect Unit
+finishDrag env = do
+  md <- Ref.read env.drag
+  Ref.write Nothing env.drag
+  for_ md \d ->
+    if d.moved then do
+      Ref.modify_ (\st -> modifyPart (SM.resolveOverlaps st.sel true) st) env.st
+      changed env false
+    else render env
+
+onPointerUp :: Env -> D.Event -> Effect Unit
+onPointerUp env ev
+  | D.evPointerType ev == "touch" = onTouchUp env ev
+  | otherwise = do
+      rub <- Ref.read env.rubber
+      case rub of
+        Just rb -> do
+          st <- Ref.read env.st
+          v <- getView env
+          let
+            p = curPart st
+            k = curKeyOf st.score
+            x0 = min rb.x0 rb.x1
+            x1 = max rb.x0 rb.x1
+            y0 = min rb.y0 rb.y1
+            y1 = max rb.y0 rb.y1
+            inside n =
+              let
+                x = xOf v n.tick + headOff
+                y = yOfPos v st.cur (posOfNote k p n)
+              in
+                x >= x0 - 4.0 && x <= x1 + 4.0 && y >= y0 - 4.0 && y <= y1 + 4.0
+          when (x1 - x0 > 3.0 || y1 - y0 > 3.0) $
+            Ref.write st { sel = Set.union st.sel (Set.fromFoldable (map _.id (A.filter inside p.notes))) } env.st
+          Ref.write Nothing env.rubber
+          render env
+          updateStatus env
+        Nothing -> do
+          dr <- Ref.read env.drag
+          when (isJust dr) $ finishDrag env
+
+hypot :: Number -> Number -> Number
+hypot a b = N.sqrt (a * a + b * b)
+
+onTouchDown :: Env -> D.Event -> Effect Unit
+onTouchDown env ev = do
+  D.preventDefault ev
+  D.setPointerCapture env.canvas (D.evPointerId ev)
+  Ref.modify_ (Map.insert (D.evPointerId ev) { x: D.evX ev, y: D.evY ev }) env.touches
+  ts <- Ref.read env.touches
+  let n = Map.size ts
+  if n == 2 then do
+    dr <- Ref.read env.drag
+    when (isJust dr) $ finishDrag env
+    z <- D.qs "#scZoom"
+    z0 <- fromMaybe 1.0 <<< N.fromString <$> D.getValue z
+    let
+      ps = A.fromFoldable (Map.values ts)
+      d = case ps of
+        [ a, b ] -> hypot (a.x - b.x) (a.y - b.y)
+        _ -> 1.0
+    l <- locate env ev
+    Ref.write (Just { mode: "pinch", id: D.evPointerId ev, x0: 0.0, y0: 0.0, sl: 0.0, st: 0.0, loc: l, d0: if d == 0.0 then 1.0 else d, z0 }) env.touch
+  else when (n <= 2) do
+    l <- locate env ev
+    sl <- D.scrollLeft env.scroller
+    sTop <- D.scrollTop env.scroller
+    st <- Ref.read env.st
+    v <- getView env
+    let base = { mode: "pending", id: D.evPointerId ev, x0: D.evX ev, y0: D.evY ev, sl, st: sTop, loc: l, d0: 1.0, z0: 1.0 }
+    Ref.write (Just base) env.touch
+    when (l.row == st.cur && l.x > v.gutter && l.y > header) do
+      case noteAt v st st.cur l.x l.y of
+        Just h | Set.member h.id st.sel -> do
+          Ref.write (Just base { mode = "drag" }) env.touch
+          startDrag env l false Nothing
+        _ -> pure unit
+
+onTouchMove :: Env -> D.Event -> Effect Unit
+onTouchMove env ev = do
+  ts0 <- Ref.read env.touches
+  when (Map.member (D.evPointerId ev) ts0) do
+    Ref.modify_ (Map.insert (D.evPointerId ev) { x: D.evX ev, y: D.evY ev }) env.touches
+    ts <- Ref.read env.touches
+    mt <- Ref.read env.touch
+    for_ mt \t ->
+      if t.mode == "pinch" && Map.size ts >= 2 then do
+        let
+          ps = A.fromFoldable (Map.values ts)
+          d = case A.take 2 ps of
+            [ a, b ] -> hypot (a.x - b.x) (a.y - b.y)
+            _ -> t.d0
+        z <- D.qs "#scZoom"
+        lo <- D.getMin z
+        hi <- D.getMax z
+        D.setValue z (fmtNum (clampN lo hi (t.z0 * (d / t.d0))))
+        D.dispatch z "input"
+      else when (D.evPointerId ev == t.id) do
+        let
+          dx = D.evX ev - t.x0
+          dy = D.evY ev - t.y0
+        if t.mode == "drag" then dragMove env =<< locate env ev
+        else do
+          let mode = if t.mode == "pending" && hypot dx dy > 8.0 then "pan" else t.mode
+          when (mode /= t.mode) $ Ref.write (Just t { mode = mode }) env.touch
+          when (mode == "pan") do
+            D.setScrollLeft env.scroller (t.sl - dx)
+            D.setScrollTop env.scroller (t.st - dy)
+
+onTouchUp :: Env -> D.Event -> Effect Unit
+onTouchUp env ev = do
+  Ref.modify_ (Map.delete (D.evPointerId ev)) env.touches
+  mt <- Ref.read env.touch
+  for_ mt \t ->
+    if t.mode == "pinch" then do
+      ts <- Ref.read env.touches
+      when (Map.isEmpty ts) $ Ref.write Nothing env.touch
+    else when (D.evPointerId ev == t.id) do
+      if t.mode == "drag" then finishDrag env
+      else when (t.mode == "pending" && D.evType ev == "pointerup") $ tapAt env t.loc
+      Ref.write Nothing env.touch
+
+tapAt :: Env -> Loc -> Effect Unit
+tapAt env l = do
+  v <- getView env
+  st0 <- Ref.read env.st
+  if l.x < v.gutter then when (l.row >= 0) $ selectPart env l.row false
+  else if l.y < header then do
+    Ref.write st0 { cursor = snapTick st0 l.rawTick, sel = Set.empty } env.st
+    render env
+    updateStatus env
+  else when (l.row >= 0) do
+    when (l.row /= st0.cur) $ selectPart env l.row true
+    st <- Ref.read env.st
+    let p = curPart st
+    case noteAt v st st.cur l.x l.y of
+      Just h -> do
+        let
+          sel =
+            if st.mode == "select" then (if Set.member h.id st.sel then Set.delete h.id st.sel else Set.insert h.id st.sel)
+            else Set.singleton h.id
+        Ref.write st { sel = sel, cursor = h.tick } env.st
+        preview env p h
+      Nothing ->
+        if st.mode == "input" then do
+          insertNote env (snapTick st l.rawTick) (valueAt v (curKeyOf st.score) p st.cur l.y false) { join: joinWanted st p false, noUndo: false, keepCursor: false }
+          changed env false
+        else Ref.write st { sel = Set.empty, cursor = snapTick st l.rawTick } env.st
+    render env
+    updateStatus env
+
+letterKeys :: Map.Map String Int
+letterKeys = Map.fromFoldable [ Tuple "KeyC" 0, Tuple "KeyD" 1, Tuple "KeyE" 2, Tuple "KeyF" 3, Tuple "KeyG" 4, Tuple "KeyA" 5, Tuple "KeyB" 6 ]
+
+lenKeys :: Map.Map String Number
+lenKeys = Map.fromFoldable
+  [ Tuple "Digit1" 192.0, Tuple "Digit2" 96.0, Tuple "Digit3" 48.0, Tuple "Digit4" 24.0, Tuple "Digit5" 12.0, Tuple "Digit6" 6.0
+  , Tuple "Numpad1" 192.0, Tuple "Numpad2" 96.0, Tuple "Numpad3" 48.0, Tuple "Numpad4" 24.0, Tuple "Numpad5" 12.0, Tuple "Numpad6" 6.0
+  ]
+
+lastPitchBefore :: Part -> Number -> Int
+lastPitchBefore p tick =
+  let
+    -- 和音は一番下の音
+    r = foldl (\acc n -> if n.tick >= tick || acc.stop then acc { stop = true } else if n.tick /= acc.lastTick then acc { last = Just n.note, lastTick = n.tick } else acc)
+      { last: Nothing, lastTick: -1.0, stop: false }
+      p.notes
+  in
+    fromMaybe (if clefOf p == "bass" then 48 else 60) r.last
+
+onKeyDown :: Env -> D.Event -> Effect Unit
+onKeyDown env e = when (D.isSameEl (D.evTarget e) env.scroller) do
+  st <- Ref.read env.st
+  let
+    p = curPart st
+    code = D.evCode e
+    ctrl = D.evCtrl e
+    shift = D.evShift e
+    k = curKeyOf st.score
+    letter = SCU.drop 3 code
+    simple f = f *> pure true
+  handled <-
+    if ctrl && code == "KeyZ" then simple (if shift then redo env else undo env)
+    else if ctrl && code == "KeyY" then simple (redo env)
+    else if ctrl && code == "KeyC" then simple (copySel env false)
+    else if ctrl && code == "KeyX" then simple (copySel env true)
+    else if ctrl && code == "KeyV" then simple (paste env)
+    else if ctrl && code == "KeyA" then simple do
+      Ref.write st { sel = Set.fromFoldable (map _.id p.notes) } env.st
+      render env
+      updateStatus env
+    else if ctrl && (code == "ArrowLeft" || code == "ArrowRight") then simple (shiftSel env ((if code == "ArrowLeft" then -1.0 else 1.0) * curLen st))
+    else if ctrl then pure false
+    else if code == "Space" then simple (togglePlay env)
+    else if code == "Escape" then simple do
+      pl <- env.api.isPlaying
+      when pl env.api.stop
+      Ref.write st { sel = Set.empty } env.st
+      render env
+      updateStatus env
+    else if code == "KeyN" && not p.rhythm then simple (setMode env (if st.mode == "input" then "select" else "input")) -- リズムパートの N はタンバリン
+    else if Map.member code lenKeys then simple (setBaseLen env (fromMaybe 24.0 (Map.lookup code lenKeys)))
+    else if code == "Period" || code == "NumpadDecimal" then simple do
+      Ref.write st { dotted = not st.dotted } env.st
+      afterLenChange env
+    else if code == "Slash" || code == "NumpadDivide" then simple do
+      Ref.write st { triplet = not st.triplet } env.st
+      afterLenChange env
+    else if code == "Delete" then simple (void (deleteSelection env))
+    else if code == "Backspace" then simple do
+      d <- deleteSelection env
+      unless d do
+        for_ (findLast (\n -> n.tick < st.cursor) p.notes) \prev -> do
+          pushUndo env
+          Ref.write ((modifyPart (\q -> q { notes = A.filter (\n -> n.id /= prev.id) q.notes }) st) { cursor = prev.tick }) env.st
+          changed env false
+    else if code == "ArrowUp" || code == "ArrowDown" then simple (transposeSel env ((if code == "ArrowUp" then 1 else -1) * (if shift then 12 else 1)))
+    else if code == "ArrowLeft" || code == "ArrowRight" then simple (moveCursor env (if code == "ArrowLeft" then -1.0 else 1.0))
+    else if code == "Home" then simple do
+      Ref.write st { cursor = 0.0 } env.st
+      scrollToTick env 0.0
+      render env
+      updateStatus env
+    else if code == "End" then simple do
+      let c = songEnd st.score
+      Ref.write st { cursor = c } env.st
+      scrollToTick env c
+      render env
+      updateStatus env
+    else if code == "KeyR" then simple (restInput env)
+    else if p.rhythm && SCU.take 3 code == "Key" && SCU.length letter == 1 && isJust (S.indexOf (S.Pattern letter) Mml.drums) then simple do
+      let
+        di = fromMaybe 0 (S.indexOf (S.Pattern letter) Mml.drums)
+        -- 同じ位置に続けて打つと重ねる (カーソルを戻して同時打ち)
+        tick = if shift then max 0.0 (st.cursor - curLen st) else st.cursor
+      insertNote env tick di { join: false, noUndo: false, keepCursor: false }
+      when shift $ Ref.modify_ (\s -> s { cursor = tick + curLen s }) env.st
+      changed env false
+      scrollToTick env =<< _.cursor <$> Ref.read env.st
+    else if not p.rhythm && code == "KeyH" then simple (toggleChord env)
+    else if not p.rhythm && Map.member code letterKeys then simple do
+      let
+        l = fromMaybe 0 (Map.lookup code letterKeys)
+        semi = at 0 l SM.naturalPC + at 0 l (SM.keyAccs k) + (if shift then 1 else 0) -- 調号どおり。Shift で半音上げる
+        -- 和音入力: 直前の和音の一番上の音より上に重ねる
+        prevTick = foldl (\m n -> if n.tick < st.cursor && n.tick > m then n.tick else m) (-1.0) p.notes
+      if (st.chordMode || D.evAlt e) && prevTick >= 0.0 then do
+        let
+          top = fromMaybe 0 (maximum (map _.note (A.filter (\n -> n.tick == prevTick) p.notes)))
+          m = A.find (_ > top) (map (\o -> (o + 1) * 12 + semi) (A.range 0 9))
+        for_ m \mm -> when (mm <= SM.noteMax) do
+          insertNote env prevTick mm { join: true, noUndo: false, keepCursor: true }
+          changed env false
+      else do
+        let
+          ref = lastPitchBefore p st.cursor
+          cands = A.filter (\m -> m >= SM.noteMin && m <= SM.noteMax) (map (\o -> (o + 1) * 12 + semi) (A.range (-1) 9))
+          dist m = let d = m - ref in if d < 0 then -d else d
+          best = foldl (\b m -> case b of
+            Nothing -> Just m
+            Just x -> if dist m < dist x then Just m else b) Nothing cands
+        for_ best \b -> do
+          insertNote env st.cursor b { join: false, noUndo: false, keepCursor: false }
+          changed env false
+          scrollToTick env =<< _.cursor <$> Ref.read env.st
+    else pure false
+  when handled $ D.preventDefault e
+  D.stopPropagation e -- 鍵盤の PC キー演奏に渡さない
+  updateStatus env
+
+moveCursor :: Env -> Number -> Effect Unit
+moveCursor env dir = do
+  st <- Ref.read env.st
+  let
+    p = curPart st
+    target =
+      if dir < 0.0 then findLast (\n -> n.tick < st.cursor) p.notes
+      else A.find (\n -> n.tick > st.cursor || (n.tick == st.cursor && not (Set.member n.id st.sel))) p.notes
+  case target of
+    Just t -> do
+      Ref.write st { cursor = t.tick, sel = Set.fromFoldable (map _.id (A.filter (\n -> n.tick == t.tick) p.notes)) } env.st
+      preview env p t
+    Nothing -> Ref.write st { cursor = max 0.0 (st.cursor + dir * curLen st), sel = Set.empty } env.st
+  scrollToTick env =<< _.cursor <$> Ref.read env.st
+  render env
+
+restInput :: Env -> Effect Unit
+restInput env = do
+  pushUndo env
+  st <- Ref.read env.st
+  let
+    len = curLen st
+    st2 = (modifyPart (SM.clearRange st.cursor (st.cursor + len)) st) { cursor = st.cursor + len, sel = Set.empty }
+  Ref.write (extendEnd st2) env.st
+  changed env false
+  scrollToTick env (st.cursor + len)
+
+scrollToTick :: Env -> Number -> Effect Unit
+scrollToTick env tick = do
+  v <- getView env
+  let x = v.gutter + tick * v.ppt
+  if x < v.sl + v.gutter + 20.0 then D.setScrollLeft env.scroller (max 0.0 (x - v.gutter - 60.0))
+  else when (x > v.sl + v.w - 60.0) $ D.setScrollLeft env.scroller (x - v.gutter - 60.0)
+
+togglePlay :: Env -> Effect Unit
+togglePlay env = do
+  pl <- env.api.isPlaying
+  if pl then env.api.stop
+  else playFrom env =<< _.cursor <$> Ref.read env.st
+
+playFrom :: Env -> Number -> Effect Unit
+playFrom env tick = do
+  t <- Ref.read env.exportTimer
+  when (t /= 0) $ flushExport env
+  st <- Ref.read env.st
+  env.api.play (SM.tickToSec st.score.tempos tick)
+
+tickLoop :: Env -> Effect Unit
+tickLoop env = do
+  t <- env.api.songTime
+  st <- Ref.read env.st
+  old <- Ref.read env.playTick
+  let nt = SM.secToTick st.score.tempos <$> t
+  when (nt /= old) do
+    Ref.write nt env.playTick
+    follow <- D.getChecked =<< D.qs "#scFollow"
+    dr <- Ref.read env.drag
+    rub <- Ref.read env.rubber
+    for_ nt \n -> when (follow && isNothing dr && isNothing rub) do
+      v <- getView env
+      let x = v.gutter + n * v.ppt
+      when (x < v.sl + v.gutter || x > v.sl + v.w - 40.0) $ D.setScrollLeft env.scroller (x - v.gutter - 30.0)
+    render env
+  D.requestAnimationFrame \_ -> tickLoop env

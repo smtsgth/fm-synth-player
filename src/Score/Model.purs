@@ -53,7 +53,7 @@ import Data.String.Regex.Unsafe (unsafeRegex) as Re
 import Data.Array.NonEmpty as NEA
 import Data.Tuple (Tuple(..), fst, snd)
 import Mml as Mml
-import Util (clampI, clampN, sortWithImpl, toN, truncI)
+import Util (clampI, clampN, divF, modP, sortWithImpl, toN, truncI)
 
 type SNote =
   { id :: Int
@@ -142,12 +142,6 @@ keyAccs k =
     if k > 0 && A.elem l (A.take k sharpOrder) then 1
     else if k < 0 && A.elem l (A.take (-k) flatOrder) then -1
     else 0
-
-modP :: Int -> Int -> Int
-modP a m = ((a `mod` m) + m) `mod` m
-
-divF :: Int -> Int -> Int
-divF a b = Int.floor (toN a / toN b)
 
 diatonicNat :: Int -> Int
 diatonicNat nat = (divF nat 12 - 1) * 7 + ix letterOfPC (modP nat 12)

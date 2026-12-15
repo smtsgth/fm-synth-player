@@ -1,0 +1,383 @@
+-- | 音色エディタ: パラメータ欄、アルゴリズム図、エンベロープ図
+module App.PatchEditor where
+
+import Prelude
+
+import App.Bank (ParamDef, getGlobal, getOp, globalParams, isDrum, opParams, preset, setGlobal, setOp)
+import App.Env (Env, curPatchOf, modifyCur, saveBank)
+import Audio as Au
+import Control.Monad.ST (for) as ST
+import Control.Monad.ST.Ref as STRef
+import Data.Array as A
+import Data.Array.ST as STA
+import Data.Foldable (for_, maximum, minimum)
+import Data.FoldableWithIndex (forWithIndex_)
+import Data.Int as Int
+import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
+import Data.Nullable (toMaybe)
+import Data.Number as N
+import Data.String as S
+import Data.String.CodeUnits as SCU
+import Data.Tuple (Tuple(..))
+import Effect (Effect, foreachE, forE)
+import Effect.Ref as Ref
+import Icons as Icons
+import Presets (Op, Patch, bankSize, drumFirst, drumKeys, patchFamilies, waveNames)
+import Util (at, clampI, clampN, fmtNum, toN, truncI)
+import Web.Canvas as C
+import Web.Dom as D
+
+
+paramRow :: Env -> ParamDef -> (Int -> Patch -> Maybe Number) -> (Number -> Patch -> Patch) -> Effect D.Element
+paramRow env def get set = do
+  row <- D.createElement "label"
+  D.setClassName row "prow"
+  D.setTitle row def.tip
+  name <- D.createElement "span"
+  D.setClassName name "plabel"
+  D.setText name def.label
+  range <- D.createElement "input"
+  D.setAttr range "type" "range"
+  D.setAttr range "min" (fmtNum def.min)
+  D.setAttr range "max" (fmtNum def.max)
+  D.setAttr range "step" (fmtNum def.step)
+  val <- D.createElement "span"
+  D.setClassName val "pval mono"
+  D.on range "input" \_ -> do
+    v <- fromMaybe 0.0 <<< N.fromString <$> D.getValue range
+    modifyCur env (set v)
+    D.setText val (def.fmt v)
+    onPatchEdited env
+  -- ダブルクリックで数値を直接入力
+  D.on val "dblclick" \e -> do
+    D.preventDefault e
+    cur <- D.getValue range
+    ans <- D.prompt (def.label <> " (" <> fmtNum def.min <> "〜" <> fmtNum def.max <> ")") cur
+    case N.fromString =<< toMaybe ans of
+      Just v | N.isFinite v -> do
+        D.setValue range (fmtNum (clampN def.min def.max v))
+        D.dispatch range "input"
+      _ -> pure unit
+  D.appendChild row name
+  D.appendChild row range
+  D.appendChild row val
+  for_ def.unit \u -> do
+    us <- D.createElement "span"
+    D.setClassName us "punit"
+    D.setText us u
+    D.appendChild row us
+  addUpdater env do
+    i <- Ref.read env.curPatch
+    p <- curPatchOf env
+    let v = get i p
+    when def.drum $ D.setHidden row (isNothing v)
+    for_ v \x -> do
+      D.setValue range (fmtNum x)
+      D.setText val (def.fmt x)
+  pure row
+
+addUpdater :: Env -> Effect Unit -> Effect Unit
+addUpdater env u = Ref.modify_ (_ `A.snoc` u) env.updaters
+
+buildEditor :: Env -> Effect Unit
+buildEditor env = do
+  algSel <- D.qs "#alg"
+  forE 0 8 \a -> D.addOption algSel (show a) (show a)
+  D.on algSel "change" \_ -> do
+    v <- D.getValue algSel
+    modifyCur env (_ { alg = fromMaybe 0 (Int.fromString v) })
+    onPatchEdited env
+  addUpdater env do
+    p <- curPatchOf env
+    D.setValue algSel (show p.alg)
+  gp <- D.qs "#gparams"
+  for_ globalParams \def -> D.appendChild gp =<< paramRow env def (getGlobal def.key) (setGlobal def.key)
+  ops <- D.qs "#ops"
+  forE 0 4 \i -> do
+    col <- D.createElement "div"
+    D.setClassName col "op"
+    D.setHTML col ("<div class=\"ophead\"><span class=\"opname\">OP" <> show (i + 1) <> "</span><span class=\"oprole\"></span>"
+      <> "<label class=\"check am\" title=\"LFO のトレモロをこの OP に掛ける\"><input type=\"checkbox\"> AM</label></div>"
+      <> "<canvas class=\"env\"></canvas>"
+      <> "<label class=\"prow wave\" title=\"オペレータの波形\"><span class=\"plabel\">波形</span><select></select></label>")
+    waveSel <- fromMaybe col <<< toMaybe <$> D.qsIn col ".wave select"
+    forWithIndex_ waveNames \k w -> D.addOption waveSel w (show k)
+    let modOp f = modifyCur env \p -> p { ops = fromMaybe p.ops (A.modifyAt i f p.ops) }
+    let opOf p = fromMaybe (at' p.ops) (A.index p.ops i)
+    D.on waveSel "change" \_ -> do
+      v <- D.getValue waveSel
+      modOp (_ { wave = fromMaybe 0 (Int.fromString v) })
+      onPatchEdited env
+    addUpdater env do
+      p <- curPatchOf env
+      D.setValue waveSel (show (opOf p).wave)
+    for_ opParams \def ->
+      D.appendChild col =<< paramRow env def (\_ p -> Just (getOp def.key (opOf p)))
+        (\v p -> p { ops = fromMaybe p.ops (A.modifyAt i (setOp def.key (truncI v)) p.ops) })
+    am <- fromMaybe col <<< toMaybe <$> D.qsIn col ".am input"
+    D.on am "change" \_ -> do
+      c <- D.getChecked am
+      modOp (_ { am = c })
+      onPatchEdited env
+    addUpdater env do
+      p <- curPatchOf env
+      D.setChecked am (opOf p).am
+    D.appendChild ops col
+  where
+  at' xs = case A.head xs of
+    Just o -> o
+    Nothing -> (preset 0).ops `unsafeHead` unit
+  unsafeHead xs _ = case A.head xs of
+    Just o -> o
+    Nothing -> { ar: 0, dr: 0, sr: 0, rr: 0, sl: 0, tl: 127, ks: 0, mul: 1, dt: 0, am: false, wave: 0 }
+
+patchLabel :: Array Patch -> Int -> String
+patchLabel bank i =
+  let nm = maybe "" _.name (A.index bank i)
+  in if isDrum i then "R:" <> SCU.slice (i - drumFirst) (i - drumFirst + 1) drumKeys <> "  " <> nm else "@" <> show i <> "  " <> nm
+
+refreshPatchSelect :: Env -> Effect Unit
+refreshPatchSelect env = do
+  sel <- D.qs "#patchSelect"
+  D.setHTML sel ""
+  bank <- Ref.read env.bank
+  forWithIndex_ patchFamilies \f fam -> do
+    g <- D.addOptGroup sel (fam <> " (@" <> show (f * 8) <> "〜@" <> show (f * 8 + 7) <> ")")
+    forE (f * 8) (f * 8 + 8) \i -> D.addOption g (patchLabel bank i) (show i)
+  g <- D.addOptGroup sel ("ドラム (リズムトラック R、@" <> show drumFirst <> "〜@" <> show (bankSize - 1) <> ")")
+  forE drumFirst bankSize \i -> D.addOption g (patchLabel bank i) (show i)
+  D.setValue sel <<< show =<< Ref.read env.curPatch
+
+refreshEditor :: Env -> Effect Unit
+refreshEditor env = do
+  p <- curPatchOf env
+  i <- Ref.read env.curPatch
+  nameEl <- D.qs "#patchName"
+  D.setValue nameEl p.name
+  icon <- D.qs "#patchIcon"
+  D.setHTML icon (Icons.svg (Icons.keyOfPatch i) 28)
+  us <- Ref.read env.updaters
+  foreachE us identity
+  clip <- Ref.read env.clipboard
+  paste <- D.qs "#btnPaste"
+  D.setDisabled paste (isNothing clip)
+  drawPatchVisuals env
+
+onPatchEdited :: Env -> Effect Unit
+onPatchEdited env = do
+  i <- Ref.read env.curPatch
+  p <- curPatchOf env
+  Au.postPatch i p
+  saveBank env
+  drawPatchVisuals env
+
+syncAllPatches :: Env -> Effect Unit
+syncAllPatches env = do
+  b <- Ref.read env.bank
+  Au.postPatches b
+  saveBank env
+
+selectPatch :: Env -> Int -> Effect Unit
+selectPatch env i = do
+  let c = clampI 0 (bankSize - 1) i
+  Ref.write c env.curPatch
+  sel <- D.qs "#patchSelect"
+  D.setValue sel (show c)
+  refreshEditor env
+
+carriers :: Array (Array Int)
+carriers = [ [ 3 ], [ 3 ], [ 3 ], [ 3 ], [ 1, 3 ], [ 1, 2, 3 ], [ 1, 2, 3 ], [ 0, 1, 2, 3 ] ]
+
+type AlgLayout = { pos :: Array (Tuple Number Number), edges :: Array (Tuple Int Int) }
+
+algLayout :: Array AlgLayout
+algLayout =
+  [ { pos: [ p 0 0, p 1 0, p 2 0, p 3 0 ], edges: [ e 0 1, e 1 2, e 2 3 ] }
+  , { pos: [ p 0 0, p 0 1, p 1 0.5, p 2 0.5 ], edges: [ e 0 2, e 1 2, e 2 3 ] }
+  , { pos: [ p 1 0, p 0 1, p 1 1, p 2 0.5 ], edges: [ e 1 2, e 0 3, e 2 3 ] }
+  , { pos: [ p 0 0, p 1 0, p 1 1, p 2 0.5 ], edges: [ e 0 1, e 1 3, e 2 3 ] }
+  , { pos: [ p 0 0, p 1 0, p 0 1, p 1 1 ], edges: [ e 0 1, e 2 3 ] }
+  , { pos: [ p 0 1, p 1 0, p 1 1, p 1 2 ], edges: [ e 0 1, e 0 2, e 0 3 ] }
+  , { pos: [ p 0 0, p 1 0, p 1 1, p 1 2 ], edges: [ e 0 1 ] }
+  , { pos: [ p 0 0, p 0 1, p 0 2, p 0 3 ], edges: [] }
+  ]
+  where
+  p :: forall a. ToNum a => Int -> a -> Tuple Number Number
+  p x y = Tuple (toN x) (toNum y)
+  e = Tuple
+
+class ToNum a where
+  toNum :: a -> Number
+
+instance ToNum Int where
+  toNum = toN
+
+instance ToNum Number where
+  toNum = identity
+
+drawPatchVisuals :: Env -> Effect Unit
+drawPatchVisuals env = do
+  p <- curPatchOf env
+  svg <- D.qs "#algSvg"
+  drawAlg svg p
+  let car = at [] p.alg carriers
+  cols <- D.qsa "#ops .op"
+  forWithIndex_ cols \i col -> do
+    let isCar = A.elem i car
+    D.setClass col "carrier" isCar
+    role <- D.qsIn col ".oprole"
+    for_ (toMaybe role) \r -> D.setText r (if isCar then "キャリア" else "モジュレータ")
+    cv <- D.qsIn col "canvas.env"
+    for_ (toMaybe cv) \c -> for_ (A.index p.ops i) \o -> drawEnv c o isCar
+
+n2 :: Number -> String
+n2 = fmtNum
+
+drawAlg :: D.Element -> Patch -> Effect Unit
+drawAlg svg patch = do
+  let
+    alg = patch.alg
+    fb = patch.fb
+    lay = fromMaybe { pos: [], edges: [] } (A.index algLayout alg)
+    car = at [] alg carriers
+    bw = 34.0
+    bh = 22.0
+    cx = 58.0
+    cy = 30.0
+    pad = 12.0
+    top = 20.0
+    maxCol = fromMaybe 0.0 (maximum (map (\(Tuple x _) -> x) lay.pos))
+    maxRow = fromMaybe 0.0 (maximum (map (\(Tuple _ y) -> y) lay.pos))
+    busX = pad + maxCol * cx + bw + 18.0
+    w = busX + 46.0
+    h = top + maxRow * cy + bh + 10.0
+    box i = case A.index lay.pos i of
+      Just (Tuple x y) -> { x: pad + x * cx, y: top + y * cy }
+      Nothing -> { x: 0.0, y: 0.0 }
+    edges = lay.edges <#> \(Tuple a b) ->
+      let
+        aa = box a
+        bb = box b
+        x1 = aa.x + bw
+        y1 = aa.y + bh / 2.0
+        x2 = bb.x
+        y2 = bb.y + bh / 2.0
+        mx = x2 - 9.0
+      in
+        if N.abs (y1 - y2) < 0.5 then "<path d=\"M" <> n2 x1 <> "," <> n2 y1 <> " H" <> n2 (x2 - 1.0) <> "\" class=\"wire\" marker-end=\"url(#arr)\"/>"
+        else "<path d=\"M" <> n2 x1 <> "," <> n2 y1 <> " H" <> n2 mx <> " V" <> n2 y2 <> " H" <> n2 (x2 - 1.0) <> "\" class=\"wire\" marker-end=\"url(#arr)\"/>"
+    ys = car <#> \i -> (box i).y + bh / 2.0
+    outs = car <#> \i -> let bb = box i in "<path d=\"M" <> n2 (bb.x + bw) <> "," <> n2 (bb.y + bh / 2.0) <> " H" <> n2 busX <> "\" class=\"wire out\"/>"
+    yMin = fromMaybe 0.0 (minimum ys)
+    yMax = fromMaybe 0.0 (maximum ys)
+    midY = (yMin + yMax) / 2.0
+    f = box 0
+    fbS =
+      if fb > 0 then
+        "<path d=\"M" <> n2 (f.x + bw - 6.0) <> "," <> n2 f.y <> " V" <> n2 (f.y - 9.0) <> " H" <> n2 (f.x + 6.0) <> " V" <> n2 (f.y - 1.0) <> "\" class=\"wire fb\" marker-end=\"url(#arr)\"/>"
+          <> "<text x=\"" <> n2 (f.x + bw + 2.0) <> "\" y=\"" <> n2 (f.y - 6.0) <> "\" class=\"fblabel\">FB" <> show fb <> "</text>"
+      else ""
+    boxes = A.range 0 3 <#> \i ->
+      let
+        bb = box i
+        noise = maybe false (\o -> o.wave == 5) (A.index patch.ops i)
+      in
+        "<rect x=\"" <> n2 bb.x <> "\" y=\"" <> n2 bb.y <> "\" width=\"" <> n2 bw <> "\" height=\"" <> n2 bh <> "\" rx=\"4\" class=\""
+          <> (if A.elem i car then "obox car" else "obox") <> (if noise then " noise" else "") <> "\"/>"
+          <> "<text x=\"" <> n2 (bb.x + bw / 2.0) <> "\" y=\"" <> n2 (bb.y + bh / 2.0 + 4.0) <> "\" class=\"olabel\">" <> (if noise then show (i + 1) <> "N" else show (i + 1)) <> "</text>"
+    s = "<defs><marker id=\"arr\" viewBox=\"0 0 6 6\" refX=\"5.5\" refY=\"3\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">"
+      <> "<path d=\"M0,0 L6,3 L0,6 z\" class=\"arrow\"/></marker></defs>"
+      <> S.joinWith "" edges
+      <> S.joinWith "" outs
+      <> "<path d=\"M" <> n2 busX <> "," <> n2 yMin <> " V" <> n2 yMax <> "\" class=\"wire out\"/>"
+      <> "<path d=\"M" <> n2 busX <> "," <> n2 midY <> " H" <> n2 (busX + 14.0) <> "\" class=\"wire out\" marker-end=\"url(#arr)\"/>"
+      <> "<text x=\"" <> n2 (busX + 17.0) <> "\" y=\"" <> n2 (midY + 4.0) <> "\" class=\"outlabel\">OUT</text>"
+      <> fbS
+      <> S.joinWith "" boxes
+  D.setAttr svg "viewBox" ("0 0 " <> n2 w <> " " <> n2 h)
+  D.setHTML svg s
+
+-- | ワークレットと同じ計算でエンベロープの形をプレビューする (横軸 2 秒、1.2 秒でキーオフ)
+envCurve :: Op -> { out :: Array Number, onN :: Int }
+envCurve o =
+  let
+    note = 60.0
+    sr = 2000.0
+    onN = 2400
+    total = 4000
+    ksb = max 0.0 ((note - 36.0) / 12.0) * toN o.ks * 0.5
+    atk r = if r <= 0.0 then infinity else if r >= 31.0 then 0.0 else 8.0 * N.pow 2.0 (-(r - 1.0) / 2.0)
+    dec r = if r <= 0.0 then 0.0 else 96.0 / (16.0 * N.pow 2.0 (-(min r 31.0 - 1.0) / 2.0) * sr)
+    ta = atk (if o.ar > 0 then toN o.ar + ksb else 0.0)
+    arK = if ta == 0.0 then 1.0 else if ta == infinity then 0.0 else min 1.0 (4.6 / (ta * sr))
+    drD = dec (if o.dr > 0 then toN o.dr + ksb else 0.0)
+    srD = dec (if o.sr > 0 then toN o.sr + ksb else 0.0)
+    rrD = dec (toN o.rr * 2.0 + 1.0 + ksb)
+    slDb = if o.sl >= 15 then 93.0 else toN o.sl * 3.0
+    tlA = toN o.tl * 0.75
+    step { env, stage } i =
+      let
+        stage1 = if i == onN && stage /= 0 then 4 else stage
+      in
+        case stage1 of
+          1 -> let e = env - (env + 1.0) * arK in if e <= 0.0 then { env: 0.0, stage: 2 } else { env: e, stage: 1 }
+          2 -> let e = env + drD in if e >= slDb then { env: slDb, stage: 3 } else { env: e, stage: 2 }
+          3 -> let e = env + srD in if e >= 96.0 then { env: 96.0, stage: 0 } else { env: e, stage: 3 }
+          4 -> let e = env + rrD in if e >= 96.0 then { env: 96.0, stage: 0 } else { env: e, stage: 4 }
+          _ -> { env, stage: stage1 }
+    out = STA.run do
+      arr <- STA.new
+      st <- STRef.new { env: 96.0, stage: 1 }
+      ST.for 0 total \i -> do
+        s <- STRef.read st
+        let s1 = step s i
+        void $ STRef.write s1 st
+        void $ STA.push (min 96.0 (s1.env + tlA)) arr
+      pure arr
+  in
+    { out, onN }
+  where
+  infinity = 1.0e300
+
+fitCanvas :: D.Element -> Effect { w :: Number, h :: Number, g :: C.Ctx }
+fitCanvas cv = do
+  dpr <- D.devicePixelRatio
+  cw <- D.clientWidth cv
+  ch <- D.clientHeight cv
+  let
+    w = max 1 (truncI (N.round (cw * dpr)))
+    h = max 1 (truncI (N.round (ch * dpr)))
+  C.setCanvasSize cv w h
+  g <- C.getContext cv
+  pure { w: toN w, h: toN h, g }
+
+drawEnv :: D.Element -> Op -> Boolean -> Effect Unit
+drawEnv cv op isCar = do
+  { w, h, g } <- fitCanvas cv
+  dpr <- D.devicePixelRatio
+  C.clearRect g 0.0 0.0 w h
+  let
+    { out, onN } = envCurve op
+    len = toN (A.length out)
+    kx = (toN onN / len) * w
+  C.setStroke g "rgba(0,0,0,0.12)"
+  C.setLineWidth g 1.0
+  C.beginPath g
+  C.moveTo g kx 0.0
+  C.lineTo g kx h
+  C.stroke g
+  C.beginPath g
+  forE 0 (truncI w) \x -> do
+    let
+      v = at 96.0 (Int.floor ((toN x / w) * len)) out
+      y = h - 2.0 - (1.0 - v / 96.0) * (h - 4.0)
+    if x == 0 then C.moveTo g (toN x) y else C.lineTo g (toN x) y
+  C.lineTo g w h
+  C.lineTo g 0.0 h
+  C.closePath g
+  let col = if isCar then "13,148,136" else "217,119,6"
+  C.setFill g ("rgba(" <> col <> ",0.18)")
+  C.fill g
+  C.setStroke g ("rgb(" <> col <> ")")
+  C.setLineWidth g (1.5 * dpr)
+  C.stroke g

@@ -102,6 +102,7 @@ export const requestAnimationFrame = (f) => () => { window.requestAnimationFrame
 export const setTimeout = (ms) => (f) => () => window.setTimeout(() => f(), ms);
 export const clearTimeout = (id) => () => { window.clearTimeout(id); };
 export const setInterval = (ms) => (f) => () => window.setInterval(() => f(), ms);
+export const clearInterval = (id) => () => { window.clearInterval(id); };
 export const nowMs = () => performance.now();
 export const lsGet = (k) => () => { try { return localStorage.getItem(k); } catch (_) { return null; } };
 export const lsSet = (k) => (v) => () => { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } };

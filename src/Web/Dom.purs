@@ -110,6 +110,7 @@ foreign import requestAnimationFrame :: (Number -> Effect Unit) -> Effect Unit
 foreign import setTimeout :: Int -> Effect Unit -> Effect Int
 foreign import clearTimeout :: Int -> Effect Unit
 foreign import setInterval :: Int -> Effect Unit -> Effect Int
+foreign import clearInterval :: Int -> Effect Unit
 foreign import nowMs :: Effect Number
 foreign import lsGet :: String -> Effect (Nullable String)
 foreign import lsSet :: String -> String -> Effect Boolean
