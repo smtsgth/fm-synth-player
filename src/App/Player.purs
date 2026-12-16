@@ -206,11 +206,13 @@ updatePlayerUI env now = do
       ntext = case st1.label of
         Just l | not (t.rhythm && st1.level < 0.05) -> l
         _ -> "-"
-    D.setText t.elPatch ptext
+      meter = truncI (N.round (clampN 0.0 1.0 st1.level * 100.0))
+    -- 表示は変わったときだけ書き換える (毎フレーム書くとスタイルとレイアウトの計算が起きる)
+    when (ptext /= st1.ptext) $ D.setText t.elPatch ptext
     when (ikey /= st1.iconKey) $ D.setHTML t.elIcon (if ikey == "" then "" else Icons.svg ikey 18)
-    D.setText t.elNote ntext
-    D.setStyle t.elMeter "width" (show (truncI (N.round (clampN 0.0 1.0 st1.level * 100.0))) <> "%")
-    Ref.write st1 { iconKey = ikey, ptext = ptext } t.st
+    when (ntext /= st1.ntext) $ D.setText t.elNote ntext
+    when (meter /= st1.meter) $ D.setStyle t.elMeter "width" (show meter <> "%")
+    Ref.write st1 { iconKey = ikey, ptext = ptext, ntext = ntext, meter = meter } t.st
   ms <- Ref.read env.song
   case ms of
     Nothing -> pure unit

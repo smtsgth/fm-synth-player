@@ -6,6 +6,7 @@
 -- |   Table 作ったあと変えない数表 (Float64Array)
 -- | 1 要素の書き込みは範囲 [i, i + 1) の fill で行う (パッケージに 1 要素を書く関数がないため)。
 -- @inline export loop arity=3
+-- @inline export addTo arity=3
 module Synth.Buf
   ( F64
   , Out

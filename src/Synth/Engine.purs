@@ -45,7 +45,7 @@ import Data.Function.Uncurried (Fn2, mkFn2, runFn2)
 import Effect.Ref as Ref
 import Partial.Unsafe (unsafePartial)
 import Presets (Op, Patch)
-import Synth.Buf (F64, Out, Table, Wave, addTo, loop, newF64, outLen, rd, table, toIdx, wave, waveAt, wr)
+import Synth.Buf (F64, Out, Table, Wave, addTo, at, loop, newF64, outLen, rd, table, toIdx, wave, waveAt, wr)
 import Synth.Types (EngineEvent, Msg(..), Options, numVoices)
 
 -- ------------------------------------------------------------------ 定数
@@ -58,6 +58,18 @@ modIndex = 2.0 -- フルスケールのモジュレータ出力 = ±2 周期 (4�
 dbToLin :: Number
 dbToLin = ln10 / 20.0
 
+-- | 減衰 (dB) → 振幅の表。1/64 dB 刻み (実機 OPN の約 0.094 dB 刻みより細かい)。exp を毎サンプル呼ぶより速い
+expSteps :: Number
+expSteps = 64.0
+
+expTab :: Table
+expTab = table $ A.range 0 (toIdx (envMax * expSteps) + 1) <#> \j -> exp (-(toNumber j / expSteps) * dbToLin)
+
+-- | 減衰 att (0 ≤ att < envMax) の振幅
+attToLin :: Number -> Number
+attToLin att = at expTab (toIdx (att * expSteps + 0.5))
+
+-- | 減衰 att (0 ≤ att < envMax) の振幅
 outScale :: Number
 outScale = 0.3 -- キャリア出力の基準レベル
 
@@ -598,12 +610,19 @@ opSample eng k ph en sg np nv sAdd sMul sLim md y = do
     Ref.write (stageAdd k g1) sAdd
     Ref.write (stageMul k g1) sMul
     Ref.write (stageLim k g1) sLim
-  -- 波形 (止まっているオペレータは読まない)
+  -- 波形。表の読み出しは readTab と同じ計算をここに展開する
+  -- (関数呼び出しのままだとループが大きすぎて JS エンジンがインライン化しないため)
   p <- Ref.read ph
   n0 <- Ref.read nv
+  let
+    pm = p + md
+    tx = (pm - floor pm) * toNumber tabSize
+    ti = toIdx tx
+    ta = waveAt tables (k.tab + ti)
+    wv = ta + (waveAt tables (k.tab + ti + 1) - ta) * (tx - toNumber ti)
   Ref.write
     ( if g0 == stOff || att >= envMax then 0.0
-      else (if k.noise then n0 else readTab k.tab (p + md)) * exp (-att * dbToLin)
+      else (if k.noise then n0 else wv) * attToLin att
     )
     y
   -- 位相を進める (ノイズはオペレータ周波数 × noiseRate で値を変える)

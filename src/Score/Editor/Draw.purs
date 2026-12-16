@@ -51,12 +51,17 @@ fitCanvas env = do
   Ref.write dpr env.dpr
   Ref.write w env.viewW
   Ref.write h env.viewH
-  C.setCanvasSize env.canvas (max 1 (truncI (N.round (w * dpr)))) (max 1 (truncI (N.round (h * dpr))))
+  let
+    cw = max 1 (truncI (N.round (w * dpr)))
+    ch = max 1 (truncI (N.round (h * dpr)))
+  C.setCanvasSize env.canvas cw ch
+  C.setCanvasSize env.base cw ch
   D.setStyle env.canvas "width" (fmtNum w <> "px")
   D.setStyle env.canvas "height" (fmtNum h <> "px")
   updateSize env
   render env
 
+-- | 全体を描き直す (次のフレームで)
 render :: Env -> Effect Unit
 render env = do
   q <- Ref.read env.renderQueued
@@ -66,14 +71,45 @@ render env = do
       Ref.write false env.renderQueued
       draw env
 
+-- | 再生位置の線だけを描き直す (次のフレームで。全体の描き直しが待っていればそれに任せる)
+renderCursor :: Env -> Effect Unit
+renderCursor env = do
+  q <- Ref.read env.renderQueued
+  cq <- Ref.read env.cursorQueued
+  unless (q || cq) do
+    Ref.write true env.cursorQueued
+    D.requestAnimationFrame \_ -> do
+      Ref.write false env.cursorQueued
+      full <- Ref.read env.renderQueued
+      unless full $ present env
+
+-- | 裏の canvas を写し、その上に再生位置の線とミニマップを描く
+present :: Env -> Effect Unit
+present env = do
+  v <- getView env
+  pt <- Ref.read env.playTick
+  let c = env.ctx
+  C.setTransform c 1.0 0.0 0.0 1.0 0.0 0.0
+  C.clearRect c 0.0 0.0 (v.w * v.dpr + 1.0) (v.h * v.dpr + 1.0)
+  C.drawCanvas c env.base 0.0 0.0
+  C.setTransform c v.dpr 0.0 0.0 v.dpr 0.0 0.0
+  for_ pt \t -> do
+    C.save c
+    C.beginPath c
+    C.rectPath c v.gutter 0.0 (v.w - v.gutter) v.h
+    C.clip c
+    C.setFill c colPlay
+    C.fillRect c (xOf v t + headOff - 6.0) 0.0 2.0 v.h
+    C.restore c
+  drawMaps env
+
 draw :: Env -> Effect Unit
 draw env = do
   st <- Ref.read env.st
   v <- getView env
-  pt <- Ref.read env.playTick
   rub <- Ref.read env.rubber
   let
-    c = env.ctx
+    c = env.baseCtx
     s = st.score
     bar = barTicks s
     t0 = max 0.0 ((v.sl - 20.0) / v.ppt)
@@ -99,9 +135,6 @@ draw env = do
     C.fillRect c x y (max 3.0 (curLen st * v.ppt)) (staffH - 32.0)
     C.setFill c colCursor
     C.fillRect c x y 2.0 (staffH - 32.0)
-  for_ pt \t -> do
-    C.setFill c colPlay
-    C.fillRect c (xOf v t + headOff - 6.0) header 2.0 v.h
   for_ rub \rb -> do
     C.setStroke c colSel
     C.setFill c "rgba(13, 148, 136, 0.1)"
@@ -134,9 +167,6 @@ draw env = do
   C.setFill c colCursor
   for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
     C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 34.0) (header / 2.0 + 1.0)
-  for_ pt \t -> do
-    C.setFill c colPlay
-    C.fillRect c (xOf v t + headOff - 6.0) 0.0 2.0 header
   C.restore c
 
   -- 左の帯: パート名・音部記号・調号・拍子
@@ -158,7 +188,7 @@ draw env = do
   C.clip c
   forE firstRow (lastRow + 1) \r -> drawPartLabel env c st v r
   C.restore c
-  drawMaps env
+  present env
 
 drawGutter :: C.Ctx -> St -> View -> Int -> Effect Unit
 drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
@@ -501,7 +531,7 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
   hv <- Ref.read env.hover
   dr <- Ref.read env.drag
   let
-    c = env.ctx
+    c = env.baseCtx
     top = rowTop v r
     sb = staffBottom v r
     isCur = r == st.cur
@@ -752,7 +782,7 @@ drawChord c v r it up beamed b1 = do
   let
     x = xOf v it.t + headOff
     sh = it.sh
-    hs0 = A.sortWith _.pos it.heads
+    hs0 = if A.length it.heads < 2 then it.heads else A.sortWith _.pos it.heads -- 単音 (大半) は並べ替えない
     n = A.length hs0
     posAt i = maybe 0 _.pos (A.index hs0 i)
     -- 2 度でぶつかる符頭を符尾の反対側にずらす

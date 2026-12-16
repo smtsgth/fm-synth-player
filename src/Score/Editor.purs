@@ -56,6 +56,8 @@ init :: AppApi -> Effect Unit
 init api = do
   canvas <- D.qs "#scCanvas"
   ctx <- C.getContext canvas
+  base <- C.newCanvas
+  baseCtx <- C.getContext base
   scroller <- D.qs "#scScroll"
   inner <- D.qs "#scInner"
   st <- Ref.new
@@ -74,6 +76,7 @@ init api = do
   rubber <- Ref.new Nothing
   playTick <- Ref.new Nothing
   renderQueued <- Ref.new false
+  cursorQueued <- Ref.new false
   drag <- Ref.new Nothing
   touches <- Ref.new Map.empty
   touch <- Ref.new Nothing
@@ -81,8 +84,8 @@ init api = do
   mapDirty <- Ref.new true
   let
     env =
-      { api, st, undoStack, redoStack, clip, nextId, exportTimer, lastExported, canvas, ctx, scroller, inner, ppt, viewW, viewH, dpr
-      , hover, rubber, playTick, renderQueued, drag, touches, touch, maps, mapDirty
+      { api, st, undoStack, redoStack, clip, nextId, exportTimer, lastExported, canvas, ctx, base, baseCtx, scroller, inner, ppt, viewW, viewH, dpr
+      , hover, rubber, playTick, renderQueued, cursorQueued, drag, touches, touch, maps, mapDirty
       }
   setupPanel env
   setupMap env "#scHMap" "h"

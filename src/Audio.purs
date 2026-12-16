@@ -160,14 +160,14 @@ setMasterGain g = Ref.read live >>= \ml -> for_ ml \l -> for_ l.master \m -> do
   t <- W.currentTime l.ctx
   W.setTargetAtTime (W.gainParam m) g t 0.02
 
--- | オシロスコープ用の波形 (音声がまだなければ Nothing)
-scopeData :: Effect (Maybe (Array Number))
+-- | オシロスコープ用の波形 (音声がまだなければ Nothing)。
+-- | 返す配列は使い回すので、次に呼ぶまでに読むこと
+scopeData :: Effect (Maybe Float32Array)
 scopeData = Ref.read live >>= \l -> case l >>= _.analyser of
   Nothing -> pure Nothing
   Just an -> do
     W.getFloatTimeDomainData an scopeBuf
-    xs <- TA.toArray scopeBuf
-    pure (Just (unsafeCoerce xs))
+    pure (Just scopeBuf)
 
 postEvents :: Array EngineEvent -> Effect Unit
 postEvents evs = unless (A.null evs) $ postMsg (Events evs)

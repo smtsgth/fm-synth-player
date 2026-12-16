@@ -17,7 +17,7 @@ import Effect (Effect)
 import Effect.Ref as Ref
 import Mml as Mml
 import Score.Editor.Base (Env, Loc, St, View, clefOf, clefRef, curKeyOf, curLen, curPart, drumPos, extendEnd, findLast, getView, headOff, header, keyedOf, ls, modifyPart, posAt, posOfNote, selected, songEnd, staffH, tpq, xOf, yOfPos)
-import Score.Editor.Draw (render)
+import Score.Editor.Draw (render, renderCursor)
 import Score.Editor.Edit (afterLenChange, changed, copySel, deleteSelection, flushExport, insertNote, paste, preview, pushUndo, redo, setBaseLen, shiftSel, transposeSel, undo)
 import Score.Editor.Status (selectPart, setCursorStyle, setMode, toggleChord, updateStatus)
 import Score.Model as SM
@@ -557,5 +557,5 @@ tickLoop env = do
       v <- getView env
       let x = v.gutter + n * v.ppt
       when (x < v.sl + v.gutter || x > v.sl + v.w - 40.0) $ D.setScrollLeft env.scroller (x - v.gutter - 30.0)
-    render env
+    renderCursor env
   D.requestAnimationFrame \_ -> tickLoop env

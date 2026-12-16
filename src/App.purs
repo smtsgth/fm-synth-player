@@ -6,8 +6,9 @@ import Prelude
 import App.Bank (bankFrom, isDrum, jsBank, migrateOld, preset, readBank, songKey)
 import App.Env (Env, HeldKey(..), curPatchOf, getPatch, modifyCur, newEnv, saveBank, showErrors)
 import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupPcKeys, updateKeyboardUI, voiceOff, voiceOn)
-import App.PatchEditor (buildEditor, drawPatchVisuals, fitCanvas, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
+import App.PatchEditor (buildEditor, drawPatchVisuals, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
+import App.Scope (Scope, drawScope, newScope)
 import Audio as Au
 import BankJson as BJ
 import Common (AppApi)
@@ -25,57 +26,23 @@ import Data.String.Regex (replace, test) as Re
 import Data.String.Regex.Flags (global, ignoreCase, noFlags) as Re
 import Data.String.Regex.Unsafe (unsafeRegex) as Re
 import Data.Tuple (Tuple(..))
-import Effect (Effect, foreachE, forE)
+import Effect (Effect, foreachE)
 import Effect.Ref as Ref
 import Midi as Midi
 import Mml as Mml
 import Presets (Patch, drumFirst, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
-import Util (fromCharCodes, jsonStringify, toN, truncI)
-import Web.Canvas as C
+import Util (fromCharCodes, jsonStringify)
 import Web.Dom as D
 
-drawScope :: Effect Unit
-drawScope = do
-  cv <- D.qs "#scope"
-  { w, h, g } <- fitCanvas cv
-  C.clearRect g 0.0 0.0 w h
-  C.setStroke g "rgba(0,0,0,0.10)"
-  C.setLineWidth g 1.0
-  C.beginPath g
-  C.moveTo g 0.0 (h / 2.0)
-  C.lineTo g w (h / 2.0)
-  C.stroke g
-  mb <- Au.scopeData
-  for_ mb \buf -> do
-    dpr <- D.devicePixelRatio
-    let
-      n = A.length buf
-      at i = fromMaybe 0.0 (A.index buf i)
-      span = n / 2
-      findStart i
-        | i >= n - span = 0
-        | at (i - 1) < 0.0 && at i >= 0.0 = i
-        | otherwise = findStart (i + 1)
-      start = findStart 1
-    C.setStroke g "#0d9488"
-    C.setLineWidth g (1.5 * dpr)
-    C.beginPath g
-    forE 0 (truncI w) \x -> do
-      let
-        v = at (start + Int.floor ((toN x / w) * toN span))
-        y = h / 2.0 - v * (h / 2.0) * 0.9
-      if x == 0 then C.moveTo g (toN x) y else C.lineTo g (toN x) y
-    C.stroke g
-
-frame :: Env -> Effect Unit
-frame env = do
+frame :: Env -> Scope -> Effect Unit
+frame env sc = do
   now <- Au.currentTime
   updatePlayerUI env now
   updateKeyboardUI env
-  drawScope
-  D.requestAnimationFrame \_ -> frame env
+  drawScope sc
+  D.requestAnimationFrame \_ -> frame env sc
 
 -- | 編集中の曲 (MML テキスト) は localStorage に自動保存する
 saveSongSoon :: Env -> Effect Unit
@@ -313,7 +280,8 @@ init = do
   D.on' "#octUp" "click" (setOctave env <<< (_ + 1) =<< Ref.read env.kbdOctave)
   D.onWindow "resize" \_ -> drawPatchVisuals env
   updateAudioBadge
-  D.requestAnimationFrame \_ -> frame env
+  sc <- newScope
+  D.requestAnimationFrame \_ -> frame env sc
 
   -- 楽譜エディタ向けの窓口
   pure

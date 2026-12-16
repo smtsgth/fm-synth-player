@@ -165,6 +165,9 @@ type Env =
   , lastExported :: Ref.Ref String
   , canvas :: D.Element
   , ctx :: C.Ctx
+  -- 再生位置の線以外を描いておく裏の canvas (再生中は線だけ描き直す)
+  , base :: D.Element
+  , baseCtx :: C.Ctx
   , scroller :: D.Element
   , inner :: D.Element
   , ppt :: Ref.Ref Number
@@ -175,6 +178,7 @@ type Env =
   , rubber :: Ref.Ref (Maybe Rubber)
   , playTick :: Ref.Ref (Maybe Number)
   , renderQueued :: Ref.Ref Boolean
+  , cursorQueued :: Ref.Ref Boolean
   , drag :: Ref.Ref (Maybe Drag)
   , touches :: Ref.Ref (Map.Map Int { x :: Number, y :: Number })
   , touch :: Ref.Ref (Maybe Touch)

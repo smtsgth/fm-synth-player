@@ -28,10 +28,10 @@ type TrackView =
   }
 
 type TrackState =
-  { label :: Maybe String, midi :: Maybe Int, notes :: Map.Map Int Int, level :: Number, patch :: Maybe Int, iconKey :: String, ptext :: String }
+  { label :: Maybe String, midi :: Maybe Int, notes :: Map.Map Int Int, level :: Number, patch :: Maybe Int, iconKey :: String, ptext :: String, ntext :: String, meter :: Int }
 
 emptyTrackState :: TrackState
-emptyTrackState = { label: Nothing, midi: Nothing, notes: Map.empty, level: 0.0, patch: Nothing, iconKey: "", ptext: "" }
+emptyTrackState = { label: Nothing, midi: Nothing, notes: Map.empty, level: 0.0, patch: Nothing, iconKey: "", ptext: "", ntext: "-", meter: -1 }
 
 data HeldKey = KNote Int | KPad Int | KPreview Int
 
