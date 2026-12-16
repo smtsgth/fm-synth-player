@@ -46,7 +46,7 @@ updateAudioBadge = do
 -- | 音声を始めて、準備ができたら k
 ensureAudio :: Env -> Effect Unit -> Effect Unit
 ensureAudio env k =
-  Au.ensureImpl (Ref.read env.bank) masterGain updateAudioBadge
+  Au.ensure (Ref.read env.bank) masterGain updateAudioBadge
     (\msg -> showErrors [ "オーディオの初期化に失敗しました: " <> msg ])
     k
 

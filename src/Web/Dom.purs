@@ -4,6 +4,7 @@ module Web.Dom where
 import Prelude
 
 import Data.Nullable (Nullable)
+import Data.ArrayBuffer.Types (ArrayBuffer)
 import Effect (Effect)
 
 foreign import data Element :: Type
@@ -136,6 +137,10 @@ foreign import decodeUtf8 :: Array Int -> String
 foreign import downloadText :: String -> String -> String -> Effect Unit
 foreign import downloadBytes :: String -> Array Int -> String -> Effect Unit
 foreign import downloadBlobImpl :: String -> Blob -> Effect Unit
+-- | 文字列の Blob を作って URL (blob:) を返す
+foreign import textBlobUrl :: String -> String -> Effect String
+-- | ArrayBuffer の中身の Blob (種類 type)
+foreign import bufferBlob :: ArrayBuffer -> String -> Blob
 
 -- | セレクタで要素を探してイベントを付ける (イベントの中身は使わない)
 on' :: String -> String -> Effect Unit -> Effect Unit

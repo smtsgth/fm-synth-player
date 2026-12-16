@@ -82,11 +82,13 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/App/Player.purs` | MML プレイヤー (先読みスケジューラ・トラックモニタ)、WAV 書き出し |
 | `src/App/PatchEditor.purs` | 音色エディタ (パラメータ、アルゴリズム図、エンベロープ図) |
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
-| `src/Audio.purs` / `.js` | オーディオグラフとワークレットへの接続 |
+| `src/Audio.purs` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む) |
+| `src/BankJson.purs` | 音色バンクの JSON 読み書き (argonaut) |
 | `src/Synth/Engine.purs` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理) |
-| `src/Synth/Worklet.purs` / `.js` | ワークレットの入口 (AudioWorkletProcessor の登録) |
+| `src/Synth/Worklet.purs` / `.js` | ワークレットの入口。JS は AudioWorkletProcessor を継承したクラスの登録だけ |
 | `src/Synth/Types.purs` | ワークレットとやりとりするメッセージ・イベントの型 |
-| `src/Synth/Buf.purs` / `.js` | 型付き配列の最小限の操作 (FFI) |
+| `src/Synth/Buf.purs` | 型付き配列の操作 (`arraybuffer` パッケージ) |
+| `src/Synth/Source.purs` / `.js` | 束ねたワークレットの JS を文字列として取り込む |
 | `src/Mml.purs` | MML パーサ |
 | `src/Midi.purs` | MIDI ファイルの読み込み・書き出し |
 | `src/Score/Model.purs` | 楽譜モデル (MML ⇄ 楽譜の変換、重なりの解決、テンポ) |
@@ -101,7 +103,7 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Songs.purs` | サンプル曲 |
 | `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
 | `src/Common.purs` / `src/Util.purs` | 共有の補助 (トラックの色・音名・数値の書式など) |
-| `src/Web/Dom.purs` / `src/Web/Canvas.purs` | DOM・Canvas 2D への薄い接続 (FFI) |
+| `src/Web/Dom.purs` / `src/Web/Canvas.purs` / `src/Web/Audio.purs` | DOM・Canvas 2D・Web Audio API への薄い接続 (FFI。1 つの API を呼ぶだけで、判断や計算は PureScript 側) |
 | `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |

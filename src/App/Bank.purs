@@ -3,8 +3,9 @@ module App.Bank where
 
 import Prelude
 
-import Audio as Au
+import BankJson as BJ
 import Common (noteName)
+import Data.Argonaut.Core (Json)
 import Data.Array as A
 import Data.Foldable (foldl)
 import Data.Maybe (Maybe(..), fromMaybe)
@@ -126,7 +127,7 @@ preset id = fromMaybe (at' 0) (A.index presetBank id)
     Nothing -> preset 0
 
 -- | 外から来た音色データを範囲内に収める (id は既定値を取るプリセットの番号)
-sanitize :: Int -> Au.LoosePatch -> Patch
+sanitize :: Int -> BJ.LoosePatch -> Patch
 sanitize id p =
   let
     base = preset id
@@ -158,7 +159,7 @@ sanitize id p =
     , pan: if isDrum id then truncI (N.round (num p.pan 0.0 127.0 (toN base.pan))) else base.pan
     }
 
-looseOpField :: String -> Au.LooseOp -> Number
+looseOpField :: String -> BJ.LooseOp -> Number
 looseOpField k o = case k of
   "ar" -> o.ar
   "dr" -> o.dr
@@ -173,7 +174,7 @@ looseOpField k o = case k of
   _ -> N.nan
 
 -- | 配列 (旧形式・メロディのみでも可) をバンクに読み込む。足りない分はプリセットで埋める
-bankFrom :: Array (Maybe Au.LoosePatch) -> Array Patch
+bankFrom :: Array (Maybe BJ.LoosePatch) -> Array Patch
 bankFrom arr = A.mapWithIndex (\i p -> case join (A.index arr i) of
   Just lp -> sanitize i lp
   Nothing -> p) presetBank
@@ -185,9 +186,9 @@ migrateOld arr = map (\i ->
   else if i >= drumFirst && i < drumFirst + 12 then join (A.index arr (128 + i - drumFirst))
   else Nothing) (A.range 0 (bankSize - 1))
 
-readBank :: String -> Maybe (Array (Maybe Au.LoosePatch))
-readBank s = case toMaybe (Au.parseLooseBank s) of
-  Just arr | not (A.null arr) -> Just (map toMaybe arr)
+readBank :: String -> Maybe (Array (Maybe BJ.LoosePatch))
+readBank s = case BJ.parseBank s of
+  Just arr | not (A.null arr) -> Just arr
   _ -> Nothing
 
 loadBank :: Effect (Array Patch)
@@ -201,5 +202,5 @@ loadBank = do
         Just arr -> bankFrom (migrateOld arr)
         Nothing -> presetBank
 
-jsBank :: Array Patch -> Array Au.JSPatch
-jsBank = A.mapWithIndex (\i p -> Au.patchToJS (isDrum i) p)
+jsBank :: Array Patch -> Array Json
+jsBank = A.mapWithIndex (\i p -> BJ.encodePatch (isDrum i) p)

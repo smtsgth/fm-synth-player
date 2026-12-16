@@ -9,6 +9,7 @@ import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupPcKeys, updat
 import App.PatchEditor (buildEditor, drawPatchVisuals, fitCanvas, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
 import Audio as Au
+import BankJson as BJ
 import Common (AppApi)
 import Data.Array as A
 import Data.Either (Either(..))
@@ -46,15 +47,16 @@ drawScope = do
   C.moveTo g 0.0 (h / 2.0)
   C.lineTo g w (h / 2.0)
   C.stroke g
-  mb <- toMaybe <$> Au.scopeData
+  mb <- Au.scopeData
   for_ mb \buf -> do
     dpr <- D.devicePixelRatio
     let
-      n = Au.bufLength buf
+      n = A.length buf
+      at i = fromMaybe 0.0 (A.index buf i)
       span = n / 2
       findStart i
         | i >= n - span = 0
-        | Au.bufAt buf (i - 1) < 0.0 && Au.bufAt buf i >= 0.0 = i
+        | at (i - 1) < 0.0 && at i >= 0.0 = i
         | otherwise = findStart (i + 1)
       start = findStart 1
     C.setStroke g "#0d9488"
@@ -62,7 +64,7 @@ drawScope = do
     C.beginPath g
     forE 0 (truncI w) \x -> do
       let
-        v = Au.bufAt buf (start + Int.floor ((toN x / w) * toN span))
+        v = at (start + Int.floor ((toN x / w) * toN span))
         y = h / 2.0 - v * (h / 2.0) * 0.9
       if x == 0 then C.moveTo g (toN x) y else C.lineTo g (toN x) y
     C.stroke g
@@ -288,7 +290,7 @@ init = do
       refreshEditor env
   D.on' "#btnExport" "click" do
     b <- Ref.read env.bank
-    D.downloadText "fm-bank.json" (Au.stringifyBank (jsBank b) true) "application/json"
+    D.downloadText "fm-bank.json" (BJ.stringifyBank true (jsBank b)) "application/json"
   fileImport <- D.qs "#fileImport"
   D.on fileImport "change" \e -> do
     let files = D.evFiles e

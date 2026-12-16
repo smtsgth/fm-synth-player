@@ -1,7 +1,7 @@
-// AudioWorkletProcessor の登録 (処理の中身はすべて PureScript の Synth.Engine)
+// AudioWorkletProcessor を継承したクラスの登録 (処理はすべて PureScript の Synth.Worklet / Synth.Engine)
 /* global AudioWorkletProcessor, registerProcessor, sampleRate, currentFrame */
-export const registerImpl = (name) => (make) => () => {
-  class Processor extends AudioWorkletProcessor {
+export const defineProcessor = (name) => (make) => () => {
+  registerProcessor(name, class extends AudioWorkletProcessor {
     constructor(options) {
       super();
       const po = (options && options.processorOptions) || {};
@@ -10,14 +10,8 @@ export const registerImpl = (name) => (make) => () => {
     }
     process(inputs, outputs) {
       const out = outputs[0];
-      const L = out[0];
-      if (!L) return true;
-      const R = out[1] || L;
-      L.fill(0);
-      if (R !== L) R.fill(0);
-      this.h.process(L, R, currentFrame);
+      if (out[0]) this.h.process(out[0], out[1] || out[0], currentFrame);
       return true;
     }
-  }
-  registerProcessor(name, Processor);
+  });
 };

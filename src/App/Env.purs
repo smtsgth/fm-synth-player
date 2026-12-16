@@ -4,7 +4,7 @@ module App.Env where
 import Prelude
 
 import App.Bank (jsBank, loadBank, preset, storageKey)
-import Audio as Au
+import BankJson as BJ
 import Data.Array as A
 import Data.Map as Map
 import Data.Maybe (Maybe(..), fromMaybe)
@@ -121,7 +121,7 @@ saveBank env = do
   D.clearTimeout =<< Ref.read env.saveTimer
   t <- D.setTimeout 300 do
     b <- Ref.read env.bank
-    void $ D.lsSet storageKey (Au.stringifyBank (jsBank b) false)
+    void $ D.lsSet storageKey (BJ.stringifyBank false (jsBank b))
   Ref.write t env.saveTimer
 
 showErrors :: Array String -> Effect Unit

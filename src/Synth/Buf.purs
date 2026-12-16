@@ -1,70 +1,99 @@
--- | 型付き配列 (Float64Array / Float32Array) の最小限の操作
+-- | 型付き配列の操作 (arraybuffer パッケージの上に作る)
 -- |
 -- | 音源の内側のループで割り当てを起こさないために使う。
--- | F64 は書き換えられる状態 (読み書きは Effect)、Table は作ったあと変えない表。
+-- |   F64   書き換えられる状態 (Float64Array)
+-- |   Out   オーディオの出力バッファ (Float32Array)
+-- |   Table 作ったあと変えない数表 (Float64Array)
+-- | 1 要素の書き込みは範囲 [i, i + 1) の fill で行う (パッケージに 1 要素を書く関数がないため)。
 -- @inline export loop arity=3
 module Synth.Buf
   ( F64
-  , F32
+  , Out
   , Table
+  , Wave
   , newF64
-  , table32
-  , table64
+  , clearOut
+  , outLen
+  , table
+  , wave
+  , waveAt
   , rd
   , wr
   , addTo
   , at
-  , len32
   , toIdx
   , loop
   ) where
 
 import Prelude
 
-import Data.Function.Uncurried (Fn2, runFn2)
+import Data.ArrayBuffer.Typed as T
+import Data.ArrayBuffer.Types (Float32Array, Float64Array)
+import Data.Float32 (Float32)
+import Data.Int.Bits ((.|.))
 import Effect (Effect, whileE)
 import Effect.Ref as Ref
-import Effect.Uncurried (EffectFn2, EffectFn3, runEffectFn2, runEffectFn3)
+import Effect.Unsafe (unsafePerformEffect)
+import Partial.Unsafe (unsafePartial)
+import Unsafe.Coerce (unsafeCoerce)
 
--- | 書き換えられる Float64Array
-foreign import data F64 :: Type
--- | オーディオの出力バッファ (Float32Array)
-foreign import data F32 :: Type
--- | 作ったあと変えない数表 (Float32Array か Float64Array)
-foreign import data Table :: Type
+type F64 = Float64Array
 
-foreign import newF64 :: Int -> Effect F64
-foreign import f32FromArray :: Array Number -> Table
-foreign import f64FromArray :: Array Number -> Table
-foreign import rdImpl :: EffectFn2 F64 Int Number
-foreign import wrImpl :: EffectFn3 F64 Int Number Unit
-foreign import addImpl :: EffectFn3 F32 Int Number Unit
-foreign import atImpl :: Fn2 Table Int Number
-foreign import len32 :: F32 -> Int
--- | 小数部を切り捨てて整数にする (x | 0)
-foreign import toIdx :: Number -> Int
+type Out = Float32Array
 
--- | 単精度の表 (波形テーブルなど)
-table32 :: Array Number -> Table
-table32 = f32FromArray
+type Table = Float64Array
 
--- | 倍精度の表
-table64 :: Array Number -> Table
-table64 = f64FromArray
+-- | 波形テーブル (単精度。メモリを小さく保つ)
+type Wave = Float32Array
+
+-- | 0 で埋めた n 要素の F64
+newF64 :: Int -> Effect F64
+newF64 = T.empty
+
+outLen :: Out -> Int
+outLen = T.length
+
+clearOut :: Out -> Effect Unit
+clearOut o = T.fill (f32 0.0) 0 (T.length o) o
+
+-- | 数表を作る
+table :: Array Number -> Table
+table xs = unsafePerformEffect (T.fromArray xs)
+
+-- | 波形テーブルを作る (単精度に丸められる)
+wave :: Array Number -> Wave
+wave xs = unsafePerformEffect (T.fromArray (map f32 xs))
+
+-- | 波形テーブルの i 番目
+waveAt :: Wave -> Int -> Number
+waveAt t i = num (unsafePerformEffect (unsafePartial (T.unsafeAt t i)))
 
 rd :: F64 -> Int -> Effect Number
-rd a i = runEffectFn2 rdImpl a i
+rd a i = unsafePartial (T.unsafeAt a i)
 
 wr :: F64 -> Int -> Number -> Effect Unit
-wr a i x = runEffectFn3 wrImpl a i x
+wr a i x = T.fill x i (i + 1) a
 
--- | 出力バッファの i 番目に x を足す
-addTo :: F32 -> Int -> Number -> Effect Unit
-addTo a i x = runEffectFn3 addImpl a i x
+-- | 出力バッファの i 番目に x を足す (書くときに単精度へ丸められる)
+addTo :: Out -> Int -> Number -> Effect Unit
+addTo o i x = do
+  v <- unsafePartial (T.unsafeAt o i)
+  T.fill (f32 (num v + x)) i (i + 1) o
 
--- | 表の i 番目
+-- | 表の i 番目 (表は変わらないので純粋に読める)
 at :: Table -> Int -> Number
-at t i = runFn2 atImpl t i
+at t i = unsafePerformEffect (unsafePartial (T.unsafeAt t i))
+
+-- | 小数部を切り捨てて整数にする (JS の x | 0。範囲の検査をしないので速い)
+toIdx :: Number -> Int
+toIdx x = (unsafeCoerce x :: Int) .|. 0
+
+-- Float32 は実行時には Number そのもの。型付き配列が書き込み時に単精度へ丸める
+f32 :: Number -> Float32
+f32 = unsafeCoerce
+
+num :: Float32 -> Number
+num = unsafeCoerce
 
 -- | for (i = s; i < e; i++) f(i)。インライン展開されて割り当てのないループになる
 loop :: Int -> Int -> (Int -> Effect Unit) -> Effect Unit

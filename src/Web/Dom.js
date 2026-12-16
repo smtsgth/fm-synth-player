@@ -145,3 +145,5 @@ const downloadBlob = (name, blob) => {
 export const downloadText = (name) => (text) => (type) => () => { downloadBlob(name, new Blob([text], { type: `${type};charset=utf-8` })); };
 export const downloadBytes = (name) => (bytes) => (type) => () => { downloadBlob(name, new Blob([new Uint8Array(bytes)], { type })); };
 export const downloadBlobImpl = (name) => (blob) => () => { downloadBlob(name, blob); };
+export const textBlobUrl = (text) => (type) => () => URL.createObjectURL(new Blob([text], { type }));
+export const bufferBlob = (buf) => (type) => new Blob([buf], { type });

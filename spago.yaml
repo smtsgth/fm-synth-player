@@ -1,12 +1,18 @@
 package:
   name: fm-synth-player
   dependencies:
+    - aff
+    - argonaut-core
+    - arraybuffer
+    - arraybuffer-types
     - arrays
     - control
     - effect
     - either
     - exceptions
+    - float32
     - foldable-traversable
+    - foreign-object
     - functions
     - integers
     - maybe
