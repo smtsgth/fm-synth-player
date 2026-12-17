@@ -20,7 +20,8 @@ import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colCurRow, colCursor, colGhost, colLine, colNote, colOther, colPlay, colRest, colSel, curKeyOf, curLen, drumHeadOf, drumPos, flatPos, getView, glyphFont, gutterOf, headOff, header, log2i, ls, noteLabel, rowTop, shape3, shapesOf, sharpPos, songEnd, staffBottom, staffH, tpq, whole, xOf, yOfPos)
+import Score.Editor.Font as F
+import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colCurRow, colCursor, colGhost, colLine, colNote, colOther, colPlay, colRest, colSel, curKeyOf, curLen, drumHeadOf, drumPos, flatPos, getView, gutterOf, headOff, header, log2i, ls, noteLabel, rowTop, shape3, shapesOf, sharpPos, songEnd, staffBottom, staffH, tpq, whole, xOf, yOfPos)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
 import Util (at, clampI, clampN, divF, fmtNum, modP, toN, truncI)
@@ -209,31 +210,27 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
     C.fillRect c 52.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
     C.fillRect c 58.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
   else do
+    C.setFont c (F.glyphFontSpec ls)
     C.setTextBaseline c "alphabetic"
-    C.setTextAlign c "center"
-    if clef == "treble" then do
-      C.setFont c (fmtNum (ls * 6.2) <> "px " <> glyphFont)
-      C.fillText c "\x1D11E" 56.0 (sb + ls * 0.95)
-    else do
-      C.setFont c (fmtNum (ls * 4.4) <> "px " <> glyphFont)
-      C.fillText c "\x1D122" 56.0 (sb - ls * 0.95)
+    C.setTextAlign c "left"
+    -- 音部記号 (SMuFL では原点が G 線 / F 線)
+    if clef == "treble" then C.fillText c F.gClef 46.5 (sb - ls)
+    else C.fillText c F.fClef 45.0 (sb - 3.0 * ls)
     -- 調号
     let shift = if clef == "bass" then -2 else 0
-    C.setFont c (fmtNum (ls * 2.3) <> "px " <> glyphFont)
-    C.setTextBaseline c "middle"
     forE 0 (if k < 0 then -k else k) \i -> do
       let pos = (if k > 0 then at 0 i sharpPos else at 0 i flatPos) + shift
-      C.fillText c (if k > 0 then "♯" else "♭") (74.0 + toN i * 7.0) (sb - toN pos * (ls / 2.0) + (if k > 0 then 0.5 else -2.0))
+      C.fillText c (if k > 0 then F.sharpG else F.flatG) (70.5 + toN i * 7.0) (sb - toN pos * (ls / 2.0))
   -- 拍子記号
   let
     ka = if clef == "perc" then 0 else if k < 0 then -k else k
     tx = 72.0 + toN ka * 7.0 + 10.0
+  C.setFont c (F.glyphFontSpec ls)
   C.setTextAlign c "center"
-  C.setTextBaseline c "middle"
-  C.setFont c ("bold " <> fmtNum (ls * 2.2) <> "px Georgia, \"Times New Roman\", serif")
+  C.setTextBaseline c "alphabetic"
   C.setFill c colNote
-  C.fillText c (show st.score.meter.num) tx (sb - 3.0 * ls)
-  C.fillText c (show st.score.meter.den) tx (sb - 1.0 * ls)
+  C.fillText c (F.digitsG st.score.meter.num) tx (sb - 3.0 * ls)
+  C.fillText c (F.digitsG st.score.meter.den) tx (sb - 1.0 * ls)
   C.setTextAlign c "left"
 
 -- 横: 曲全体 (全パートの音の並び)。縦: パートの一覧。どちらも今見えている範囲を枠で示し、クリック・ドラッグでそこへ移動する。
@@ -806,9 +803,9 @@ drawChord c v r it up beamed b1 = do
     else drumHead c (x + dx) y h.kind h.color hollow
     when (sh.dots > 0) $ dot c (x + 8.5 + maxDx) (y - (if modP h.pos 2 == 0 then ls / 2.0 else 0.0)) h.color
   -- 臨時記号 (近いものは列をずらす)
-  C.setFont c (fmtNum (ls * 2.2) <> "px " <> glyphFont)
+  C.setFont c (F.glyphFontSpec ls)
   C.setTextAlign c "right"
-  C.setTextBaseline c "middle"
+  C.setTextBaseline c "alphabetic"
   colsRef <- Ref.new ([] :: Array (Array Int))
   foreachE (A.reverse (A.filter (\q -> q.h.acc /= "") hs)) \{ h } -> do
     cols <- Ref.read colsRef
@@ -820,8 +817,7 @@ drawChord c v r it up beamed b1 = do
     Ref.write (if ci < A.length cols then fromMaybe cols (A.modifyAt ci (_ `A.snoc` h.pos) cols) else A.snoc cols [ h.pos ]) colsRef
     C.setFill c h.color
     let ax = x - 5.5 + leftMost - toN ci * 8.0
-    if h.acc == "♮" then natural c ax (yOfPos v r h.pos) h.color
-    else C.fillText c h.acc ax (yOfPos v r h.pos + (if h.acc == "♭" then -1.5 else 0.5))
+    C.fillText c (if h.acc == "♮" then F.naturalG else if h.acc == "♭" then F.flatG else F.sharpG) ax (yOfPos v r h.pos)
   C.setTextAlign c "left"
   -- タイ
   when it.tieOut do
@@ -905,43 +901,28 @@ drawRests c v r s e = void $ A.foldM (\t sh -> do
 
 restGlyph :: C.Ctx -> View -> Number -> Int -> Shape -> Effect Unit
 restGlyph c v x r sh = do
-  let ymid = yOfPos v r 4
+  let
+    -- SMuFL の休符の原点: 全休符は第 4 線 (ぶら下がる)、2 分休符は第 3 線 (乗る)、他は中央の線
+    y = case sh.typ of
+      1 -> yOfPos v r 6
+      2 -> yOfPos v r 4
+      _ -> yOfPos v r 4
+    ymid = yOfPos v r 4
   C.setFill c colRest
-  C.setStroke c colRest
-  C.setLineWidth c 1.6
-  if sh.typ == 1 then C.fillRect c (x - 1.0) (yOfPos v r 6) 9.0 (ls / 2.0)
-  else if sh.typ == 2 then C.fillRect c (x - 1.0) (ymid - ls / 2.0) 9.0 (ls / 2.0)
-  else if sh.typ == 4 then do
-    C.beginPath c
-    C.moveTo c (x + 1.0) (ymid - ls * 1.5)
-    C.lineTo c (x + 5.0) (ymid - ls * 0.7)
-    C.lineTo c (x + 1.5) ymid
-    C.lineTo c (x + 5.0) (ymid + ls * 0.7)
-    C.quadTo c x (ymid + ls * 0.4) (x + 3.0) (ymid + ls * 1.4)
-    C.stroke c
-  else do
-    let k = log2i sh.typ - 2 -- 8 分 = 1, 16 分 = 2 …
-    C.beginPath c
-    C.moveTo c (x + 6.0) (ymid - ls + 1.0)
-    C.lineTo c (x + 2.0) (ymid + ls * (if k > 1 then 1.5 else 1.0))
-    C.stroke c
-    forE 0 k \i -> do
-      C.beginPath c
-      C.arc c (x + 2.0 - toN i) (ymid - ls + 2.0 + toN i * ls * 0.9) 1.8 0.0 (N.pi * 2.0)
-      C.fill c
+  C.setFont c (F.glyphFontSpec ls)
+  C.setTextAlign c "left"
+  C.setTextBaseline c "alphabetic"
+  C.fillText c (F.restG sh.typ) (x - 1.0) y
   when (sh.dots > 0) $ dot c (x + 10.0) (ymid - ls / 2.0) colRest
   when sh.tri $ tri c x (yOfPos v r 10) colRest
-  C.setLineWidth c 1.0
 
+-- | 符頭 (SMuFL の符頭。原点は左端・音の高さ)
 noteHead :: C.Ctx -> Number -> Number -> String -> Effect Unit
 noteHead c x y kind = do
-  C.beginPath c
-  C.ellipse c x y (if kind == "whole" then 5.2 else 4.4) 3.3 (if kind == "whole" then 0.0 else -0.35)
-  if kind == "filled" then C.fill c
-  else do
-    C.setLineWidth c (if kind == "whole" then 1.8 else 1.4)
-    C.stroke c
-    C.setLineWidth c 1.0
+  C.setFont c (F.glyphFontSpec ls)
+  C.setTextAlign c "center"
+  C.setTextBaseline c "alphabetic"
+  C.fillText c (if kind == "whole" then F.headWhole else if kind == "filled" then F.headBlack else F.headHalf) x y
 
 drumHead :: C.Ctx -> Number -> Number -> String -> String -> Boolean -> Effect Unit
 drumHead c x y kind color hollow = do
@@ -989,40 +970,14 @@ ledger c v x r minPos maxPos color right left = do
   when (minPos <= -2) $ forE 1 (divF (-minPos) 2 + 1) \i -> C.fillRect c x0 (yOfPos v r (-2 * i)) w 1.0
   when (maxPos >= 10) $ forE 5 (divF maxPos 2 + 1) \i -> C.fillRect c x0 (yOfPos v r (2 * i)) w 1.0
 
+-- | 符尾 (x は符幹の右端 (下向きは左端)、y は符幹の先)
 flags :: C.Ctx -> Number -> Number -> Int -> Number -> String -> Effect Unit
-flags c x y typ dir color = do
-  let n = if typ >= 8 then log2i typ - 2 else 0
-  C.setStroke c color
-  C.setLineWidth c 1.6
-  forE 0 n \i -> do
-    let yy = y + dir * toN i * 5.0
-    C.beginPath c
-    C.moveTo c x yy
-    C.bezierTo c (x + 1.0) (yy + dir * 5.0) (x + 8.0) (yy + dir * 6.0) (x + 6.0) (yy + dir * 13.0)
-    C.stroke c
-  C.setLineWidth c 1.0
-
--- | ナチュラル (文字だと小さく細いので線で描く)。xr は右端、y は音の高さ
-natural :: C.Ctx -> Number -> Number -> String -> Effect Unit
-natural c xr y color = do
-  let
-    w = 6.4
-    xl = xr - w
-    s = 0.48 * ls
-    d = 1.2
-    t = 2.5
-    l = 1.8 * ls
+flags c x y typ dir color = when (typ >= 8) do
   C.setFill c color
-  C.fillRect c (xl - 0.6) (y - l) 1.5 (l + s + d + t / 2.0) -- 左の縦線 (上へ長い)
-  C.fillRect c (xr - 0.9) (y - s - d - t / 2.0) 1.5 (l + s + d + t / 2.0) -- 右の縦線 (下へ長い)
-  for_ [ y - s, y + s ] \yy -> do -- 右上がりの太い横線 2 本
-    C.beginPath c
-    C.moveTo c xl (yy + d - t / 2.0)
-    C.lineTo c xr (yy - d - t / 2.0)
-    C.lineTo c xr (yy - d + t / 2.0)
-    C.lineTo c xl (yy + d + t / 2.0)
-    C.closePath c
-    C.fill c
+  C.setFont c (F.glyphFontSpec ls)
+  C.setTextAlign c "left"
+  C.setTextBaseline c "alphabetic"
+  C.fillText c (F.flagG typ (dir > 0.0)) (x - 0.6) y
 
 dot :: C.Ctx -> Number -> Number -> String -> Effect Unit
 dot c x y color = do

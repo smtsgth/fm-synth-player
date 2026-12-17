@@ -102,6 +102,8 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Score/Editor/Panel.purs` | パネル (パート一覧・設定・ツールバー) の組み立て |
 | `src/Presets.purs` | プリセット音色 |
 | `src/Songs.purs` | サンプル曲 |
+| `src/Songs/Classic.purs` | クラシック名曲 100 曲あまり (パブリックドメインの曲の主題を旋律と伴奏に編曲) |
+| `src/Score/Editor/Font.purs` / `.js` / `glyphs.txt` | 楽譜の記号用フォント (Bravura の必要な記号だけを抜き出して埋め込み。ライセンスは `fonts/Bravura-OFL.txt`) |
 | `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
 | `src/Common.purs` / `src/Util.purs` | 共有の補助 (トラックの色・音名・数値の書式など) |
 | `src/Web/Dom.purs` / `src/Web/Canvas.purs` / `src/Web/Audio.purs` | DOM・Canvas 2D・Web Audio API への薄い接続 (FFI。1 つの API を呼ぶだけで、判断や計算は PureScript 側) |

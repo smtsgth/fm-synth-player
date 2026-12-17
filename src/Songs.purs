@@ -8,6 +8,7 @@ import Prelude
 import Data.Array as A
 import Data.Foldable (foldMap)
 import Data.Maybe (fromMaybe)
+import Songs.Classic (classicSongs)
 import Presets (drumFirst, extFirst, patchFamilies, presetBank)
 
 type SongEntry = { group :: String, name :: String, mml :: String }
@@ -42,8 +43,12 @@ extPatchesTour = song test "拡張音色めぐり" $
   "; 拡張音色 @128〜@159 を順番に鳴らします (和音と単音)\nA t160 q7 v12 l8\n"
     <> foldMap (\i -> family i <> "A @" <> show i <> " o4 'ceg'4 c e g >c< r4  ; @" <> show i <> " " <> patchName i <> "\n") (A.range extFirst (drumFirst - 1))
 
+-- | オリジナル → クラシック・民謡 → クラシック名曲 → テスト の順に並べる
 sampleSongs :: Array SongEntry
-sampleSongs =
+sampleSongs = A.filter (_.group >>> (_ /= test)) baseSongs <> classicSongs <> A.filter (_.group >>> (_ == test)) baseSongs
+
+baseSongs :: Array SongEntry
+baseSongs =
   [ song orig "Night Drive"
       """; Night Drive (オリジナル) — A マイナーのドライブ曲
 A t132 @4 v12 q7 o4 l8

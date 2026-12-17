@@ -24,6 +24,7 @@ import Data.Set as Set
 import Effect (Effect)
 import Effect.Ref as Ref
 import Score.Editor.Base (Env)
+import Score.Editor.Font as F
 import Score.Editor.Draw (fitCanvas, render, setupMap)
 import Score.Editor.Edit (changed, pushUndo)
 import Score.Editor.Input (onKeyDown, onPointerDown, onPointerMove, onPointerUp, tickLoop)
@@ -130,6 +131,7 @@ init api = do
         pushUndo env
         loadFromMML env text true
     Ref.write t timer
+  F.loadGlyphFont (Ref.write true env.mapDirty *> render env)
   fitCanvas env
   D.requestAnimationFrame \_ -> tickLoop env
   -- テスト用
