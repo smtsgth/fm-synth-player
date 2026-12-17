@@ -1,0 +1,33 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 374 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g d g g& | g a2 r | a b-8 > c8 d d-& | d- d2 < b-
+A  b- > c c d& | d < b-2 r | > d c c c | < a8 r8 > d c < b-
+A  a g r a& | a b- a g8 r8 | g- g2 a& | a r > d < b-
+A  b- b- > d c | < b- a g a& | a g2 r | g d g g&
+A  g a2 r | a b-8 > c8 d d-& | d- d2.& | d r2.
+B  @19 v10 p64 q7 l8 o4 d c < b- > c d4. c16 < b-16 | a g > d2 r4 | g-4 g4 a4 a4& | a4 a2 g a
+B  b-4 b-4 a4 b-4& | b- a- g2 r4 | b-4 a g f e f g | a4 a r4 a4 r
+B  r4.. g-16 g4 d4& | d4 d e f g- g4 | r1 | r2 g-4 r4
+B  g4 f4. g16 f16 e g- | g4. g- g4 g4 | g-4 r2. | r1
+B  r4 d2 r4 | g-4 g4 a e e g- | g4 g-2.& | g-4
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r o4 g r g- g r4 g&
+C  g g- g4. < g r4 | r2.. > e- | d4. c d < b- > d4& | d4 r2 d4
+C  r1 | r1 | r4 d2 r4 | d4 d4 d4. c16 < b-16
+C  a g
+D  @19 v10 p64 q7 l8 o3 b- a g a b-4. a16 g16 | > c4 < g-2 r4 | > d4 d e f4 e d | e16 g-16 g g-2 d4
+D  f4 g4 f4 f4 | f4 e-2 r4 | f4 f < b- a g a b- | > c4. < b-4 a b-16 > c16 d
+D  d8. c16 < b- > d4 c < g-4& | g-4 g4 > c4 d c16 < b-16 | a4 g d g2 | g-4 r4 a4 g a
+D  b- > c d e- d < b- g a | b-16 > c16 d e- d16 c16 < b- > c16 d16 e-4 | d8. c16 < b-2 r4 | b- a g a b- a g4&
+D  g > c < g-2 r4 | > d4 d4 < a b- a4 | r4 a2.& | a4
+E  @19 v10 p64 q7 l8 o2 g a b- a g4 > e-4& | e-4 d2 r4 | d4 g4 f g a4& | a4 d2 g f
+E  e- d e- c f < f b- > c | d < b- > e-2 r4 | < b-4 > f g a b- a g | f e g- d e g- g4
+E  d4 e-2 d4& | d4 < g4 a4 b- > c | d c < b- a b- g > d4& | d4 r4 d4 g f
+E  e-4 d c < b-4. a | g b- > c d e- d c < a | > d4 < g2 r4 | g a b- a g f e-4&
+E  e-4 d2 r4 | > d4 g4 f g a4& | a4
+F  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | o2 a > d2.& | d

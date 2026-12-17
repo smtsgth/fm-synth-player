@@ -1,0 +1,13 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 255 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 c < b a g | g a b > c | d c < b a | b8 > c8 < a2 g
+A  > c < b > c d | d e d8 c8 d | < g a b > c8 d8 | e8 f8 d2 c
+B  @19 v10 p64 q7 l4 o4 g g f+ d | e8 d8 c d e | g4. f+8 g f+ | g2 f+ d
+B  g f g g | g g f+ g | g d d c& | c8 a8 g4. f8 e
+C  @19 v10 p64 q7 l4 o4 e d4. c8 < b | > c8 < a+8 a8 g8 f g | b > c d d | d e d8 c8 < b
+C  > c d e < b | b > c8 r8 c < b | > c c < b > e8 f8 | g8 c8 c < b g
+D  @19 v10 p64 q7 l4 o3 c g d < g | > c f8 e8 d c | < g a b8 > c8 d | g c d < g
+D  > e d c g | g > c
+E  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+E  r1 | r4. o3 b8 a g | e f+ g+ a | g8 f8 g < g > c

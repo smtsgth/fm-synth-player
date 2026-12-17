@@ -1,0 +1,33 @@
+#meter 4/4
+#key -3   ; 変ホ長調 / ハ短調
+; コラール BWV 402 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g e- f g8 f8 | e- g a b- | b- a- g f | e-8 f8 g a b-
+A  > c < b- a- g | a- f2 e- | g e- f g8 f8 | e- g a b-
+A  b- a- g f | e-8 f8 g a b- | > c < b- a- g | a- f2 e-
+A  > e- e- e- d | < b- > c c < g | > e- e- e- d | < b- > c c < b-
+A  g8 a-8 b- > c < b- | g a-2 g | f g a- b- | b- a- g f
+A  b- > c d e- | d c c < b- | e- f g a- | g f2 e-
+B  @19 v10 p64 q7 l4 o3 b- > c4. < b16 > c16 d& | d8 c16 d16 e-4. d8 d | g4. f e- d8 | c8 d8 e-8 d8 e- d
+B  f f8 e-16 d16 e-8 < b- > e-16 d16 | e-4. d16 c16 d < b- | b- > c4. < b16 > c16 d& | d8 c16 d16 e-4. d8 d
+B  g4. f e- d8 | c8 d8 e-8 d8 e- d | f f8 e-16 d16 e-8 < b- > e-16 d16 | e-4. d16 c16 d < b-
+B  > b-8 a-8 g f f | e- e-8 d-8 e- e- | g f f f | f g f8 e-8 d
+B  e-8 f8 g a- g | g4. f16 e-16 f8 d8 e- | f e- e- f | g c8 d8 e-4. d8
+B  f f f g8 a8 | b-2 a g | e- d e- f8 d8 | < b-8 > e- d16 c16 d < b-
+C  @19 v10 p64 q7 l4 o3 g a-8 r8 a- g | g > c8 < b-8 a g | > d e-8 < b-8 b- > c8 < g8 | g > c8 < b-8 > c < b-
+C  a- a-8 g f8 e-8 r8 | r8 b-8 > c8 < a-8 f8 b-8 g | g a-8 r8 a- g | g > c8 < b-8 a g
+C  > d e-8 < b-8 b- > c8 < g8 | g > c8 < b-8 > c < b- | a- a-8 g f8 e-8 r8 | r8 b-8 > c8 < a-8 f8 b-8 g
+C  g8 a-8 b- > c4. < b-16 a-16 | g a- a- b- | > c c8 < b-8 a b-8 a8 | b-4. a16 g16 a b-
+C  b- > e- e- e-8 d-8& | d-8 c8 c d8 f8 c | < a- b- > c d | < d8 e8 f b- b-
+C  > d c < b-4. > c8 | d < g > d d | c < b- b-4. f8 | g8 b-8 > c8 < a-8 f8 b-16 a-16 g
+D  @19 v10 p64 q7 l8 o3 e-4 a-4 r2 | r1 | g4 r2. | r1
+D  f e- d r c d e-4& | e- r4. < b-4 r4 | > e-4 a-4 r2 | r1
+D  g4 r2. | r1 | f e- d r c d e-4& | e- r4. < b-4 r4
+D  r2 a4 b- > c | d-4 c < b- r4 > e-4 | c < b- a r4. b- > c | d4 e-4 f4 r4
+D  e-4. d- c d e-4 | e4 f4 r2 | r1 | r1
+D  b-4 a4 a-4 g4& | g f e4 g-4 g4 | a-4 a- g f e- d r | e-
+E  @19 v10 p64 q7 l8 r4. o3 g f4 < b4 | > c2 < g-4 g4 | r4 > c d e-4 < a b | > c2 < f4 b-4
+E  r4. b- r4. > d | c < b- a- f r4 e-4 | r4. > g f4 < b4 | > c2 < g-4 g4
+E  r4 > c d e-4 < a b | > c2 < f4 b-4 | r4. b- r4. > d | c < b- a- f r4 e-4
+E  e- f g4 r2 | r2 a-4 r4 | r4. g f4 r4 | r2. b-4
+E  r1 | r2 b4 > c4 | d-2 c4 < b- a- | g4 f4 g a- b-4
+E  r1 | r1 | r2.. b- | r g a-4 b-4 e-4

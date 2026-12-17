@@ -1,0 +1,27 @@
+#meter 3/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 266 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 e e e | b2 b | a b g8 a8 | b a a
+A  b2 g | f+ g a | b a g | g2 f+
+A  g2 a | b2 b | a2 a | g2 g
+A  f+2. | e f+ d+ | e2 e | a2 a
+A  b2 b | g2 g | f+2. | e8 f+8 g8 a8 b
+A  b2 a | b2.& | b
+B  @19 v10 p64 q7 l4 o3 b b b | > f+2 g& | g f+ e | f+ e8 g8 f+8 e8
+B  f+2 < b8 > c+8 | d2 e8 f+8 | g4. f+ e8 | e8 d8 c d
+B  d2 f+ | g2 g | f+8 e8 f+ d+ | e8 d+8 e2&
+B  e d+2 | e c < b | b2 b | > e d c
+B  d e f+& | f+ e8 d+8 e | e d+2 | < b > e f+
+B  e4. g8 f+8 e8 | d+2.& | d+
+C  @19 v10 p64 q7 l4 o3 g g g | f+ > d+ e | e < b b | b > c8 e8 d+8 e8
+C  d+2 e | < a b > c | d4. c8 < b | > c4. < b8 a
+C  b2 > d | d2 e8 d8 | c < b b | b2 b
+C  b2. | g a f+ | g2 g& | g f+ f+
+C  g b2 | b2 b | b2. | g b b8 a8
+C  g8 f+8 e8 d+8 e | f+2.& | f+
+D  @19 v10 p64 q7 l4 o3 e g e | d+ < b > e | c+ d+ e | d c8 < b8 > c
+D  < b2 > e | d8 c8 < b a | g > d e | c < a > d
+D  < g2 > d | g f+ e& | e d+ < b | > e g e
+D  < b2. | > c < a b | > e2 e | c+ d8 c8 < b8 a8
+D  g > g8 f+8 e8 d+8 | e < e8 f+8 g8 a8 | b2. | e > e d+
+D  e8 d8 c8 < b8 > c | < b2.& | b

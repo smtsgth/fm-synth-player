@@ -75,11 +75,24 @@ setSongText env text = do
   ls <- Ref.read env.songLoaded
   foreachE ls identity
 
-loadSong :: Env -> Int -> Effect Unit
-loadSong env i = do
+-- | 曲を読み込む。sampleSongs の後ろの番号は songs/ のファイルの曲 (選んだときに取得する)
+loadSong :: Env -> Ref.Ref (Array BJ.LibSong) -> Int -> Effect Unit
+loadSong env lib i = do
   Ref.write false env.songDirty
-  for_ (A.index sampleSongs i) \s -> setSongText env s.mml
-  saveSongSoon env
+  let n = A.length sampleSongs
+  if i < n then do
+    for_ (A.index sampleSongs i) \s -> setSongText env s.mml
+    saveSongSoon env
+  else do
+    songs <- Ref.read lib
+    for_ (A.index songs (i - n)) \s -> D.fetchText ("songs/" <> s.file)
+      (\text -> do
+        -- 取得している間に別の曲に変えていたら読み込まない
+        sel <- D.getValue =<< D.qs "#songSelect"
+        when (sel == show i) do
+          setSongText env text
+          saveSongSoon env)
+      (\err -> showErrors [ "曲を読み込めませんでした (" <> s.file <> "): " <> err <> " ※ファイルを直接開いた場合は読み込めません" ])
 
 -- | MIDI に書き出すときの GM の楽器番号 (拡張音色は近い GM 楽器、ドラム音色は 0)
 gmOf :: Array Patch -> Int -> Int
@@ -109,6 +122,22 @@ init = do
         Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
         pure g
     D.addOption g s.name (show i)
+  -- songs/index.json にある曲 (全曲版) を一覧に足す
+  lib <- Ref.new ([] :: Array BJ.LibSong)
+  D.fetchText "songs/index.json"
+    (\text -> do
+      let songs = BJ.parseLibrary text
+      Ref.write songs lib
+      forWithIndex_ songs \k s -> do
+        gs <- Ref.read groups
+        g <- case A.find (\(Tuple n _) -> n == s.group) gs of
+          Just (Tuple _ g) -> pure g
+          Nothing -> do
+            g <- D.addOptGroup songSel s.group
+            Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
+            pure g
+        D.addOption g s.name (show (A.length sampleSongs + k)))
+    (\_ -> pure unit)
   saved <- readSavedSong <<< fromMaybe "null" <<< toMaybe <$> D.lsGet songKey
   if saved.ok && S.trim saved.text /= "" then do
     Ref.write saved.dirty env.songDirty
@@ -122,7 +151,7 @@ init = do
     setSongText env saved.text
   else do
     D.setValue songSel "0"
-    loadSong env 0
+    loadSong env lib 0
   D.on songSel "change" \_ -> do
     v <- D.getValue songSel
     let i = fromMaybe (-1) (Int.fromString v)
@@ -134,7 +163,7 @@ init = do
       if not ok then D.setValue songSel last
       else do
         Ref.write v env.lastSel
-        loadSong env i
+        loadSong env lib i
   D.on mml "input" \_ -> do
     Ref.write "-1" env.lastSel
     markEdited env

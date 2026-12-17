@@ -1,0 +1,19 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 365 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g e a b | > c c < b2 | a8 b8 > c < g e | f e d2
+A  c1 | g e a b | > c c < b2 | a8 b8 > c < g e
+A  f e d2 | c1 | e f+ g+ a | b b a2
+A  b > c d e | d4. c8 c2
+B  @19 v10 p64 q7 l4 o4 e c8 d8 e e | e a2 g+ | a g8 e8 d4. < g8 | > c8 d c8 c < b
+B  g1 | > e c8 d8 e e | e a2 g+ | a g8 e8 d4. < g8
+B  > c8 d c8 c < b | g1 | > c d4. f8 e8 c8 | f8 d8 < b8 > e16 d16 c2
+B  g g g g | a8 f8 d8 g16 f16 e2
+C  @19 v10 p64 q7 l4 o4 c < g > c < b | a > e e2 | c4. < g b8 g8 e8 | a8 g8 g a g8 f8
+C  e1 | > c < g > c < b | a > e e2 | c4. < g b8 g8 e8
+C  a8 g8 g a g8 f8 | e1 | g a b8 > d8 c8 < a8 | a4. g+8 a2
+C  > d e d c | c < b g2
+D  @19 v10 p64 q7 l8 o3 c4 c < b a4 g+4 | a b > c d e2 | f4 e4 < b g > c4 | < a b > c4 < f4 g4
+D  c1 | > c4 c < b a4 g+4 | a b > c d e2 | f4 e4 < b g > c4
+D  < a b > c4 < f4 g4 | c1 | > c < c > c4 < b4 > c f | d < b > e4 < a2
+D  > g f e d c < b > c e | f d g4 c2

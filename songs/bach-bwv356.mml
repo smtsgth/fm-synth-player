@@ -1,0 +1,42 @@
+#meter 3/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 356 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g2 a | b- > c d | c2 < b- | a2 g
+A  > d e- f | < b- > c d | c2 c | < b-2.
+A  g2 a | b- > c d | c2 < b- | a2 g
+A  > d e- f | < b- > c d | c2 c | < b-2.
+A  a2 g | a b- > c | < b-2 a | g2 f
+A  b-2 a | b- > c d | d2 c | d2.
+A  < a2 > d | < g a b- | a2 a | g2.&
+A  g
+B  @19 v10 p64 q7 l8 o4 d2 a4& | a g f e- d4 | g4 a4. g | g4 g-4 d4
+B  b-4 a g f4 | g4 f e- d4 | g4 e- g f e- | d2.
+B  d2 a4& | a g f e- d4 | g4 a4. g | g4 g-4 d4
+B  b-4 a g f4 | g4 f e- d4 | g4 e- g f e- | d2.
+B  f2 g4& | g f e d c4 | f4 g4. f | f4 e4 c4
+B  f4 g4 d4& | d g f e- d4 | g g- g b- a g | g-2.
+B  g-2 g-4 | g4 d4 d4 | e-4 c4 d c | < b2.&
+B  b4
+C  @19 v10 p64 q7 l4 o3 b-2 > d | d c < b- | r a b-8 > d8 | e-8 < a8 > d8 c8 < b-
+C  > f e- d& | d c < b-& | b- a8 g8 a | b-2.
+C  b-2 > d | d c < b- | r a b-8 > d8 | e-8 < a8 > d8 c8 < b-
+C  > f e- d& | d c < b-& | b- a8 g8 a | b-2.
+C  > c2 c | c < b- a | r g a8 > c8 | d8 < g8 > c8 < b-8 a
+C  > d c2 | < b-8 > e-8 d8 c8 < b- | r8 a8 b- > e- | < a2.
+C  > d2 d | d < a g | g2 g- | d2.&
+C  d
+D  @19 v10 p64 q7 l4 o2 g > g g- | g a b-& | b- r2 | r2.
+D  r2. | r2. | r2 f | r2.
+D  r g g- | g a b-& | b- r2 | r2.
+D  r2. | r2. | r2 f | r2.
+D  r f e | f g a& | a r2 | r2.
+D  d e g- | g a b-& | b-8 r2&8 | r2.
+D  r d8 c8 < b-8 a8 | b-8 a8 g8 g-8 g | > c < a > d
+E  @19 v10 p64 q7 l4 r2. | r2. | o3 e g- g | c d < g
+E  b- > c d | < g a b- | > e- c r | < b-2.
+E  g r2 | r2. | > e g- g | c d < g
+E  b- > c d | < g a b- | > e- c r | < b-2.
+E  f r2 | r2. | > d e f | < b- > c < f
+E  r2. | r2. | > e-2. | d2.
+E  d8 < d8 r2 | r2. | r2. | g2.&
+E  g

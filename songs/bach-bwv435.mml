@@ -1,0 +1,21 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 435 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b b a g& | g f+ g a | g f+ f+ e | f+ g a b&
+A  b a > c c | < b a a g | a a a a | f+ g a b&
+A  b a f+ g | a b b a | g8 f+8 f+2 e
+B  @19 v10 p64 q7 l8 o4 e d+ e < b > c+ d+ e d+ | e4 e d+ e4. d+ | e4 e4 d+4 < b4 | > d+4 e4 d c < b > d
+B  g4 f+4 e4 d4 | d4 e4 d c < b4 | > d4 d c+ d e f+4 | d4 d e f+4 g4
+B  d4 d4 f+4 < b > e | d c < b4 > e r4 d+ | e4 e4 d+4 < b4
+C  @19 v10 p64 q7 l8 o3 g a b > e4 < a b4& | b4 b4 b4 a b16 > c16 | < b4 > c+ < f+ b a g4 | b4 b > c < b a g b
+C  > d4 d4 c < b a f+ | g r g4 f+4 g4 | f+ g a4 a4 > d4 | < a4 b4 > c4 d4
+C  < g4. f+ b a g4 | > d4. f e4.
+D  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r2&8 o4 d8 c | c+ < b r8 a8 g+
+E  @19 v10 p64 q7 l8 o3 e f+ g4. f+ e f+ | g e < b4 > e4 f+4 | g e < a+4 b4 e4 | b4 > e4 f+4 g4
+E  < g b > d4 a g f+ d | g4 r4 d4 r4 | d e f+ g f+ e d e | d c < b > c < b a r a
+E  b > c d4 d+4 e4 | f+4 g4 g+4 a4 | a+4 b4.
+F  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+F  r1 | r o2 b > c < a r4 g4 | r1 | r2. g r
+F  r1 | r1 | r2 b4 > e4

@@ -1,0 +1,23 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 308 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b- b- a8 g8 f | b- > c d < b- | f b- > c d | e- c8 < b-8 > c < b-
+A  b- b- a8 g8 f | b- > c d < b- | f b- > c d | e- c8 < b-8 > c < b-
+A  b- g a b-8 a8 | g f e f | f b- > c d | e- d c d
+A  c d e- f8 e-8 | d c8 < b-8 > c < b-
+B  @19 v10 p64 q7 l4 o4 f f e- d | d e- f e- | c f f f | g f2 f
+B  f f e- d | d e- f e- | c f f f | g f2 f
+B  f e f2 | e8 d8 c8 r8 c c | c f8 g8 a b- | > c4. < b- a8 b-
+B  f8 r8 f g a | f f2 f
+C  @19 v10 p64 q7 l4 o4 d d c4. < b-8 | b-4. a8 b-8 a-8 g | a b- > e- d8 c8 | < b-4. a16 g16 a > d
+C  d d c4. < b-8 | b-4. a8 b-8 a-8 g | a b- > e- d8 c8 | < b-4. a16 g16 a > d
+C  d c c d | < g8 a16 b-16 > c r2 | r2 e- f | g8 f8 f f f
+C  f r2. | r2. d
+D  @19 v10 p64 q7 l16 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r4. o3 b- a g8 a b- a4 | a4 b-4 r2 | r1
+D  r8 > e-8 d8 c8 < b-4 > c4& | c8 < b-4 a g a4
+E  @19 v10 p64 q7 l4 o2 b- b- > c d | g f < b- > e- | e- d < a b- | > e- f2 < b-
+E  b- b- > c d | g f < b- > e- | e- d < a b- | > e- f2 < b-
+E  b-2 a g | > c8 < b-8 a8 b-8 > c < f | > f8 e-8 d8 e-8 d8 c8 < b-8 > b-8& | b-8 a8 b- f < b-
+E  > a b-8 a8 g f | b- f2 < b-

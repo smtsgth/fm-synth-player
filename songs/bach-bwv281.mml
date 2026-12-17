@@ -1,0 +1,15 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 281 (music21 コーパスより)
+A  t90 @19 v10 p64 q7 l4 o4 f a g a | b- > c2 < a | > d c < b- a | g a2 r
+A  > c d e f | e d2 c | < a b- a g | g f2.&
+A  f
+B  @19 v10 p64 q7 l4 o4 c f g f | f e8 f8 g8 e8 f | f f4. e8 f& | f8 e8 f2 r
+B  a4. g > c16 < b-16 a | a a g g | f4. e8 f f | e c2.&
+B  c
+C  @19 v10 p64 q7 l4 o3 a > c c c | d < g > c c | < b- > c d8 < b-8 > c | c c2 r
+C  f f e4. d8 | c2 < b > e | c < b- > c d | c8. < b-16 a2.&
+C  a
+D  @19 v10 p64 q7 l4 o2 f > f e e- | d c8 d8 e8 c8 f | < b- a g f8 a8 | > c < f2 r
+D  > a < b > c d8 f8 | a8 g8 f8 d8 g c | < f g a b- | > c < f2.&
+D  f

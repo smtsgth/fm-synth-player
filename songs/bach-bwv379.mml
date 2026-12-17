@@ -1,0 +1,19 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 379 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b b b > d | c c < b2 | b b a b | > c < b a2
+A  g1 | b b b > d | c c < b2 | b b a b
+A  > c < b a2 | g1 | b b a a | g g f+2
+A  > e d c < b | a a g2
+B  @19 v10 p64 q7 l4 o4 g g8 a8 g g& | g8 f+16 e16 f+ g2 | g g4. f+8 g | a4. g f+16 e16 f+
+B  d1 | g g8 a8 g g& | g8 f+16 e16 f+ g2 | g g4. f+8 g
+B  a4. g f+16 e16 f+ | d1 | g g g f+& | f+ e d+2
+B  e8 f+8 g4. f+8 g& | g8 f+16 e16 f+ d2
+C  @19 v10 p64 q7 l8 o4 d4 e f+ e4 d4 | e c < a > d d2 | d4 d4 d4 d4 | e d d4 e < a > d c
+C  < b1 | > d4 e f+ e4 d4 | e c < a > d d2 | d4 d4 d4 d4
+C  e d d4 e < a > d c | < b1 | > d4 d4 d4. c | < b4 b4 b2
+C  > g a d4 e c d4 | e < a > d c < b2
+D  @19 v10 p64 q7 l8 o3 g f+ e d+ e d c < b | a4 > d4 < g2 | g a b > c d4 g4& | g f+ g < b > c4 d4
+D  < g1 | > g f+ e d+ e d c < b | a4 > d4 < g2 | g a b > c d4 g4&
+D  g f+ g < b > c4 d4 | < g1 | g a b > c d e f+ d+ | e f+ g a b2
+D  c > c4 < b < a > a4 g | c4 d4 < g2

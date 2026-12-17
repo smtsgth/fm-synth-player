@@ -1,0 +1,18 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 421 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a a8 b8 > c < b | > e d c < b | > c8 < b8 a > e d | e < a8 b8 > c+ d
+A  c < b > e d | c < b2. | a8 b8 > c c d | d e e c
+A  e d c < b | a8 b8 > c < b a
+B  @19 v10 p64 q7 l4 o4 e e r8 a8 a8 g+8 | g f f+ < b | > e f g g | g f e f
+B  e e e8 f+8 g+ | a g+2. | a8 g+8 a a8 g8 f | a+ a+ a8 g8 a
+B  > c < b a8 g8 f+8 g+8 | a a g+ e
+C  @19 v10 p64 q7 l8 o4 c d e4. r4. | r1 | r1 | r1
+C  r1 | r d e2. | e d r4 d+4 d4 | g4 g4 f e f4
+C  g4 g f e4 d4 | r d e4. d c+4
+D  @19 v10 p64 q7 l4 r2 o3 a b | a+ a a g+ | a a > c c8 < b16 a16 | b8 > c+8 d < a a
+D  a g+ a b | > c8 r2.. | r c r2 | r1
+D  r1 | c8
+E  @19 v10 p64 q7 l4 o3 a8 b8 > c < a e | c+ d d+ e | < a > d c g | e f8 g8 a d
+E  a e c < b | a > e2. | > c8 < b8 a8 g8 f a+8 a8 | g > c < c f
+E  > c < g a d8 e8 | f c8 d8 e < a

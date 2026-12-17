@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 372 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g g- g | a b- a2 | g2 g g | g- g a b-
+A  a2 g2 | b- a g b- | a g g-2 | f e- d g
+A  g g- g2 | b- > c d d | c < b- > c2 | < b-2 b- > c
+A  d d c < b- | > c2 < b-2 | b- a g b- | a g g-2
+A  f e- d g | g g- g2
+B  @19 v10 p64 q7 l4 o4 d d d d | e-8 d8 d8 g8 g g- | d2 d d | d d e-8 d8 d8 g8
+B  g g- d2 | g g8 g-8 g g8 f8 | e-8 d8 e d2 | < a8 b-8 > c < b-8 > c8 d
+B  e- d d2 | g a b- b-8 a-8 | g8 f8 f g f8 e-8 | d2 f f
+B  f f f8 e-8 d | g f8 e-8 d2 | d d8 c8 < b- > e-8 d8 | c8 d8 d d2
+B  d d8 c16 < b-16 a > d | e- d d2
+C  @19 v10 p64 q7 l4 o3 b- b- a b- | > c < b-8 > d8 e- d8 c8 | < b-2 b- b- | a b- > c < b-8 > d8
+C  e- d8 c8 < b-2 | > d d8. c16 < b-8 > c8 d | c < b-8 a8 a2 | f f f b-
+C  a&16 b-16 > c8 < b-2 | > d f f f | e-8 c8 d8 < b- a16 g16 a | b-2 > d c
+C  c8 < b-16 a16 b- a b- | b- a f2 | g g- g g | a b- a2
+C  g g g- g8 b-8 | a4. > c8 < b2
+D  @19 v10 p64 q7 l8 o2 g a b- > c d c < b- g | g-4 g4 > c4 d4 | < g2 g a b- > c | d c < b- g g-4 g4
+D  > c4 d4 < g2 | > g4 d4 e-4 < b-4 | > c4 d-4 d2 | d c < b- a b- a g b-
+D  > c < a > d4 < g2 | > g4 f e- d c < b-4& | b- a b- > d e- c f4 | < b-2 b-4. a
+D  b- > f b-4 f4 g f | e-4 f4 < b-2 | g4 > d4 e-4. e | f g- g < g > d2
+D  < b4 > c4 c < b-16 a16 b- g | > c < a > d4 < g2

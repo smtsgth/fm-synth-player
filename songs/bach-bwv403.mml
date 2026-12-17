@@ -1,0 +1,30 @@
+#meter 3/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 403 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g g | g2 e- | d8 r4. d | a2 b-
+A  a2 g | f2 e | d2 d | g2 g
+A  g-2 g- | g2 g | a2 a | a2 a
+A  b-2 b- | a2. | > d2 c | < b-2 a
+A  g a b | > c2 < a | b-2 a | g2 g-
+A  g2.& | g
+B  @19 v10 p64 q7 l4 o4 d8 c8 d < b | > c < b > c8 < a8 | > d2 d | d2 d
+B  d- r2 | r8 d-8 d4. d-8 | < a2 a | r2.
+B  r2. | r4. b-8 r | g-2
+C  @19 v10 p64 q7 l4 r2. | r2. | r8 o4 c8 d r | r2.
+C  r d e | e8 r2&8 | r2. | d2 d
+C  d e- d | d c8 r8 c | r2 g- | g-2 g-
+C  g2 g | g g-8 e8 g- | g-8 g8 a2& | a g d
+C  g f2 | g2 g- | g f e- | e-4. e-8 d
+C  d2.& | d
+D  @19 v10 p64 q7 l8 o3 b- a g4. f | e- f g4 g-4 | g a b-4 b-4 | a2 g4
+D  a2 a4 | a4 b- a g a | g-2 g-4 | g a b-2
+D  a b- > c4 < a4 | g4. b- a g | > d2 d4 | d2 d4
+D  d2 d4 | d2. | < a4 > d2 | d2 c4&
+D  c4 c4 d4 | e-2 d4 | d2 c4 | c < b- a4. > c
+D  < b2.& | b4
+E  @19 v10 p64 q7 l8 o2 g a b-4 g4 | > c d e-4 c4 | < b- a g4 > g4 | g-2 g4&
+E  g4 f e d d- | d4 < g4 a4 | d2 > d c | < b-4 g a b- > c
+E  d4 < a b- > c < a | b-4 > e- d e-4 | d2 < d4 | > d e- d c < b- a
+E  g g- g a b- > c | d2. | d e g- e g- d | g g- g a g f
+E  e- d e- f e- d | c2 d4 | g < g a b- > c d | e- d c4 d4
+E  < g2.& | g4

@@ -1,0 +1,18 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 264 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 d g a b | a g2 r | a b > c < b | a g2 r
+A  b > d d c | < b a2 r | b g > c < b | a g2 a
+A  a b > c < b | a g2.& | g
+B  @19 v10 p64 q7 l4 o3 b > e8 g f+8 g8 f+16 e16 | f+ d2 r | f+ g g8 a g8& | g8 f+8 d2 r
+B  g g g4. f+8 | g2 f+ r | f+4. e8 g8 a g8& | g8 f+8 g2 f+
+B  f+ g g g& | g8 f+8
+C  @19 v10 p64 q7 l16 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r2&8 o4 f+ e r4
+C  r1 | r4 d2.& | d4
+D  @19 v10 p64 q7 l4 o3 g b > d d | d8 c8 < b2 r | > d d e d& | d8 d16 c16 < b2 r
+D  > d d < b > c | d d2 r | < b b > e8 d8 d& | d8 d16 c16 < b8 a8 b8 > c+8 d
+D  d d c8 e8 d | d8. c16 < b2.& | b
+E  @19 v10 p64 q7 l4 o3 g e d g | d < g2 r | > d g c d | < d g2 r
+E  g b g a | b8 > c8 d2 r | d+ e4. f+8 g | d e2 d
+E  d g e8 c8 d | < d g2.& | g

@@ -1,0 +1,19 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 382 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 d a a g | > d c < b a | > c < b a b& | b a2.
+A  b > c < b > c | < a g8 f8 e d | a2 g f8 e8 | d c2 a
+A  f > c < a g8 f8 | g a g f8 e8 | d c f e8 d8& | d8 c+8 d2.&
+A  d r2.
+B  @19 v10 p64 q7 l8 o3 a4 > d4 f4 e4 | f+ g+ a4. g+ e4 | a4. g+ a4 f4 | e d c2.
+B  g4 g4 g4 g4 | f4 e d c+4 < a4 | > e d e c+ d e < a4 | a+4 a2 > e4
+B  d4 c g4 f e d | c+ d e4 e4 d c | < b4 a b > c+ d e f | g2 f+ e f+4&
+B  f+4
+C  @19 v10 p64 q7 l8 o3 f g a4 > d c < b4 | a b > c d16 e16 f e c4 | e4 f e16 d16 c16 < b16 a4 > d16 < b16 | g+4 a2.
+C  > d4 e4 d4 c4& | c d c+ d < a g f4 | a4 g f4 e f4& | f4 f2 a4
+C  a4 g4 > c d e f | e d c+4 < a4 a g | f4 e4 a2& | a4 a+4 a g a4&
+C  a4
+D  @19 v10 p64 q7 l8 o3 d e f e f d e d | c < b a > c d e < a4 | > a4 d e f e d < b | > e4 < a2.
+D  > g f e f g f e c | f d a+ g a4 d4 | c+ < b > c+ < a b > c+ d c | d e f2 c+4
+D  d4 e4 f4 g a | a+4 a4 c+4 d4 | < g+4 a4. b > c+ d | < a4 d2.&
+D  d4

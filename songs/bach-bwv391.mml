@@ -1,0 +1,27 @@
+#meter 3/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 391 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g a | b g2 | a a b | > c2 < b
+A  > c2. | < b b > c+ | d < a2 | b > c+ d
+A  d2 c+ | d2. | < a a b | > c d e
+A  d2 c | < b2 a | > e4. d8 c | d4. c8 < b
+A  > c c < b | a2 g | > e4. d8 c | d4. c8 < b
+A  > c c < b | a2 g
+B  @19 v10 p64 q7 l4 o4 d e f+ | g8 f8 e2 | f2 f | g2 g
+B  g2. | g g g | f+ f+2 | g g f+8 g8
+B  a g8 f+8 g8 e8 | f+2. | f+ f+ g+ | a4. g+8 a8 g8
+B  f+ g+ a | a g+ e | e8 f+8 g a | a8 g8 f+ g
+B  g a g | g f+ d | e8 f+8 g a | a8 g8 f+ g
+B  g a g | g f+ d
+C  @19 v10 p64 q7 l4 o3 b b > d | d c2 | c2 d | e2 d8 f8
+C  e2. | d d e | < a > d2 | d < a > d&
+C  d8 c8 < b a | a2. | > d d d | e d c8 < b8
+C  a b > c8 e8 | f e8 d8 c | g c8 d8 e | d2 d
+C  e d d | e d8 c8 < b | > g c8 d8 e | d2 d
+C  e d d | e d8 c8 < b
+D  @19 v10 p64 q7 l4 o3 g8 f+8 e d | < g > c2 | f4. e8 d | c e g
+D  c2. | g g8 f+8 e | d2 d | g a b
+D  f+ g a | d2. | d c < b | a b > c&
+D  c < b a | > d e < a | o4 c4. < b8 a8 g8 | f+8 e8 d g8 f+8
+D  e f+ g | c d < g | o4 c4. < b8 a8 g8 | f+8 e8 d g8 f+8
+D  e f+ g | c d < g

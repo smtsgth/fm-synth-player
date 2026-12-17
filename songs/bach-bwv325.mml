@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 325 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 c < a g2 | f2 > c d | c2 f f | e e d4. c8
+A  c2 c d | c < b- a2 | r g a8 b8 > c | c < b > c2
+A  c d < b- b- | a b- a g | f2 r a | g2 f > c
+A  c < b > c f | f e d2 | c2 c d8 c8 | < b- b- a b-8 a8
+A  g2 f2
+B  @19 v10 p64 q7 l4 o4 f f4. e16 d16 e | c2 g g | g2 f g | g e8 f16 g16 a4. g16 f16
+B  e2 f f | e d8 c8 c2 | r e8 g8 f e | a8 g16 f16 g g2
+B  a a4. g16 f16 g& | g8 f16 e16 f4. e16 d16 e | c2 r f | f e d g
+B  a g8 f8 e f | g g a g8 f8 | e2 f f8 e8 | d c c8 d16 e16 f&
+B  f8 e16 d16 e c2
+C  @19 v10 p64 q7 l4 o3 a8 b-8 > c4. < g8 > c8 < b-8 | a2 > c4. < b8 | > e2 < a > d& | d8 c16 < b16 > c4. < b16 a16 b
+C  g2 a b-8 a8 | g f8 g8 a2 | r > c c c | d4. e16 f16 e2
+C  f f d c | c < b-8 > d8 c4. < b-8 | a2 r > c | c4. < b-8 a g
+C  > d d c c | d d8 c < b16 a16 b | g2 a a | b-8 a8 g f8 a8 > d&
+C  d8 < b-8 g8 > c16 < b-16 a2
+D  @19 v10 p64 q7 l8 o2 f g a b- > c2 | < f2 > e c g < g | > c2 d c < b g | > c e a g f d g < g
+D  > c2 f4 < b-4 | > c4 d e f2 | r4 c e f g a g | f d g < g > c2
+D  f e d f g f e c | f e d < b- > c4 < c4 | f2 r4 > f4 | c2 d4 e4
+D  f4 g4 a4 a4 | b4 > c4 < f4 g4 | c2 f e d f | g f e c f e d c
+D  < b- g > c4 < f2

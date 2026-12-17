@@ -1,0 +1,23 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; コラール BWV 302 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 d d d < a8 b8 | > c+ d8 c+8 < b a | > d c+ < b a | b g8 f+8 e d
+A  > d d d < a8 b8 | > c+ d8 c+8 < b a | > d c+ < b a | b g8 f+8 e d
+A  d a b a | g+ a2 d8 r8 | a b > c+ d | c+ d8 c+8 < b a
+A  b b a b8 a8 | g f+ > d c+ | < b a b8 a8 g | f+ e2 d
+B  @19 v10 p64 q7 l4 o4 a d d8 e8 f+ | g a g+ e | b e d c+ | < b > c+8 d c+8 d
+B  a d d8 e8 f+ | g a g+ e | b e d c+ | < b > c+8 d c+8 d
+B  d c+ d e8 d8 | < b > c+2 d | r2 e r | r2. e
+B  r2 d+8 e8 r | e d+ r4. e8 | d8 e8 r8 e8 d e8 < a8 | r2. a
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r2.. o4 e8 | f+ g8 f+8 r f+ | f+ f+16 g+16 a g+8 r
+C  g g r f+ | r2 f+ f+8 r8 | r f+8 r2&8 | d2 c+
+D  @19 v10 p64 q7 l4 o4 f+ f+ < b8 > c+8 d | e f+4. e16 d16 c+ | < f+8 g+8 a+ b > f+8 e8 | d e8 < a g8 f+
+D  > f+ f+ < b8 > c+8 d | e f+4. e16 d16 c+ | < f+8 g+8 a+ b > f+8 e8 | d e8 < a g8 f+
+D  f+8 g8 a g+8 f+8 e8 f+8 | e e2 a | > d d < a a | a b8 > e8 f+8 e8 c+
+D  e d8 e8 f+ < b | b b b a | b8 > c+8 d < g8 f+8 e | f+16 g16 a8 b a8 g8 f+
+E  @19 v10 p64 q7 l4 o4 d8 c+8 < b a8 g8 f+ | e d e < a | b > c+ d8 e8 f+ | g8 f+8 e8 d8 < a > d
+E  > d8 c+8 < b a8 g8 f+ | e d e < a | b > c+ d8 e8 f+ | g8 f+8 e8 d8 < a > d
+E  d8 e8 f+ e8 d8 c+8 d8 | e < a2 > f+ | e8 d8 g a d | f+ < b8 > c+8 d8 e8 < a
+E  > e8 f+8 g f+8 e8 d+ | e < b b > f+ | g d8 c+8 < b > c+ | d < g a d

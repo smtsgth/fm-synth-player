@@ -1,0 +1,23 @@
+#meter 4/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; コラール BWV 385 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a b b a | f+ e f+8 g+8 a | b a2. | > c+8 d8 e f+ e
+A  c+ < a f+8 g+8 a | b a2 > c+ | c+ c+ < b > c+& | c+ < a2 r
+A  a b b > c+& | c+ < a2 b | b > c+8 < b8 a8 g+8 f+ | b b a8 g+8 f+&
+A  f+ e2 f+ | g+ a b a
+B  @19 v10 p64 q7 l4 o4 e e e e | d8 c+8 < b > c+8 d8 e | e e2. | a b8 > c+8 d8 c+8 < b
+B  a a d c+ | f+8 e8 c+2 a | b a8 g+8 f+ f+ | f c+2 r
+B  f+ g+ g+ a8 f+8 | g f+2 f+ | g+ a8 g+8 f+8 e8 d | d c+8 g+8 f+8 e8 e
+B  d+ < b2 > d | d e e8 d8 c+
+C  @19 v10 p64 q7 l4 o4 c+ < b8 a8 g+ a | a g+ a8 b8 e8 a8& | a8 g+8 > c+2. | e2 < a b
+C  > c+8 d8 e < a a | r8 g+8 e2 > e | g+ f+ < f+8 g+8 a | g+ f+2 r
+C  > c+ e e e& | e d2 d8 c+8 | < b a8 > c+8 d8 e8 < a | g+8 f+8 e f+8 g+8 > c+
+C  < b8 a8 g+2 a | b e8 a g+8 e
+D  @19 v10 p64 q7 l8 o3 a4 g+ f+ e d c+4 | d2 c+ < b > c+ < a | > e4 < a2. | > a4 g+4 f+4 g+4
+D  a4 c+4 d e f+ a& | a r2&8 a g+ | f+ f f+ e d4 c+4& | c+4 f+2 r4
+D  f+4 e d c+ < b r4 | r4 > d2 r4 | e4 r2. | r2 d+ e r4
+D  r4 e2 d4 | c+ r c+ r4. < a4
+E  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+E  r1 | o3 d8 e8 < a2 r | r1 | r1
+E  r2. a& | a r2 b | r a b8 > c+8 d | < b > c+ r < a
+E  b r2. | r8 b8 r8 a8 e

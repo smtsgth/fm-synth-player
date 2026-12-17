@@ -1,0 +1,23 @@
+#meter 3/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 326 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b- b-2 | a g2 | f b- > c& | c d2
+A  d d2 | d c2 | d e- d& | d c2
+A  < b- > c2 | d c2 | < b- g a& | a b-2
+A  > f d2 | < b- > c2 | e- d c& | c < b-2
+B  @19 v10 p64 q7 l4 o4 f g2 | f e-2 | d d g | f f2
+B  a g2 | g g f | f f f& | f f2
+B  g f2 | f8 b-8 g f8 e-8 | d g g | g- g2
+B  f f2 | g f2 | f f g | f8 e-8 d2
+C  @19 v10 p64 q7 l4 o4 d d2 | d < b-2 | b-8 r8 b-2 | a b-2
+C  a b-2 | b- b- a | b- > c < b-& | b- a2
+C  > d c2 | < b-8 r8 b- a | b- b-8 > d8 e- | d d2
+C  c d2 | d < a2 | a b-2 | a f2
+D  @19 v10 p64 q7 l8 o2 b- a g a b- > c | d < b- > e- f g a | b-4 r2 | r2.
+D  r2 g f | r2 f e- | d r2 c | d e- f2
+D  g4 a f g a | b-4 r2 | r2. | r2.
+D  a4 b- > c < b- a | g f e- g f e- | d c < b- > d e- c | f
+E  @19 v10 p64 q7 l8 r2. | r2. | r o3 a g f e- d | e- f < b-2
+E  g-4 g > d r4 | e- d e- c r4 | r c < b- a b- r | r2.
+E  r2. | r > g e- d e- f | g d e- < b- > c < a | > d < d g2
+E  r2. | r2. | r2. | r f b-2

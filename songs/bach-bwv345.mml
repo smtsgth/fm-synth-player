@@ -1,0 +1,19 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 345 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l8 o4 g4 a4 a b-16 > c16 < b- g | > d4. c16 < b-16 a g g-4 | a4 b-4 > c d16 e-16 d < b- | > f4. e16 d16 c < b- a4
+A  > d4 d-4 d4 e f16 g16 | f e e2 d4 | < g4 a4 a b-16 > c16 < b- g | > d4. c16 < b-16 a g g-4
+A  a4 b-4 > c d16 e-16 d < b- | > f4. e16 d16 c < b- a4 | > d4 d-4 d4 e f16 g16 | f e e2 d4
+A  d4 < b- a b > d g e- | c4 d f e- d e-4 | < a4 > d4 < g4 > c d16 e-16 | d c < b-4 a g g4
+B  @19 v10 p64 q7 l4 o4 d e- d d& | d8 d8 g g-8 g8 d | g- g f f& | f8 f8 b- > c8 < e8 f
+B  f g f e | d e8 f8 g g- | d e- d d& | d8 d8 g g-8 g8 d
+B  g- g f f& | f8 f8 b- > c8 < e8 f | f g f e | d e8 f8 g g-
+B  a g g g& | g8 e-8 a- g g | g- g8 f8 e g-8 g8 | a a8 g8 g- d
+C  @19 v10 p64 q7 l4 o3 b- > c8 < b-8 a g& | g8 a8 b- > c8 < b-8 a | > d d c < b-& | b-8 > c8 d < g8 > c8 c
+C  < b- b- a a | a8 > d8 d8 d-16 < b16 > d- < a | b- > c8 < b-8 a g& | g8 a8 b- > c8 < b-8 a
+C  > d d c < b-& | b-8 > c8 d < g8 > c8 c | < b- b- a a | a8 > d8 d8 d-16 < b16 > d- < a
+C  > d d d c& | c8 c8 c < b > c | d d c c8 < b-8 | a8 > d8 d c8 < b-8 b-
+D  @19 v10 p64 q7 l4 o3 g g g- g& | g8 f8 e-8 d8 e-8 c8 d | d g a b-& | b-8 a8 g8 f8 e8 c8 f
+D  b- e f d- | d a < a > d | g g g- g& | g8 f8 e-8 d8 e-8 c8 d
+D  d g a b-& | b-8 a8 g8 f8 e8 c8 f | b- e f d- | d a < a > d
+D  g- g f e-& | e-8 a-8 f8 d8 g c | > c < b-8 a8 b-8 > c8 < a8 g8 | g- g d < g

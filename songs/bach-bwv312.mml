@@ -1,0 +1,43 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 312 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b > c < b a | b8 > c8 d e d | c < b2 r | > d c < b > c8 < b8
+A  a g f e | b > c < b a | b8 > c8 d e d | c < b2 r
+A  > d c < b > c8 < b8 | a g f e | g f e d | e8 d8 c8 d8 d e
+A  b > c < b8 a8 g | a8 b8 > c d < b | > e d8 c8 < b8 > c8 d | < a g f e
+A  d g a b8 > c8 | d c < b a | > c < b8 r8 a g8 f8 | e8 f8 g f e
+A  r1 | r
+B  @19 v10 p64 q7 l8 o4 g+4 a e f e r d | g4. f g e f4 | e d+ e2 r4 | f4 e f+ g4 g4
+B  f4 e4. d16 c16 < b4 | > g+4 a e f e r d | g4. f g e f4 | e d+ e2 r4
+B  f4 e f+ g4 g4 | f4 e4. d16 c16 < b4 | > d e c d4 c < a g& | g g+ a4. b > c < b
+B  > e4 e a g f e r | d4 c e a4 a g+ | g f+ g4 g4 g4& | g f e r4 d d c+
+B  < a b > c4 c4 < b > e | d e e a4 g+ a4 | g a b4 r2 | g f f e e r4 e&
+B  e1
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r4. o4 g e f < b > d | r2&8 d d r16 d16
+C  c4 < b2.& | b4
+D  @19 v10 p64 q7 l8 o4 e4 e c d e4 r | r1 | r1 | r2 d4 e d
+D  r1 | e4 e c d e4 r | r1 | r1
+D  r2 d4 e d | r1 | < b4 r4. a r4 | r2 a4 a g+
+D  g4 a16 b16 > c4 d e4 | r2&8 f e4 | r2 d4 d4 | d4 e4. r4.
+D  r1 | r4. e f e r4 | e4 d4 c+ d e r | r4 d r2&8
+D  < a4 a4 g+ f+ g+4
+E  @19 v10 p64 q7 l4 r2. o3 a | g a a+ a8 g+8 | a a g+ r | a8 b8 > c r2
+E  c < a+8 a b8 g+ | r2. a | g a a+ a8 g+8 | a a g+ r
+E  a8 b8 > c r2 | c < a+8 a b8 g+ | r a8 g r8 f | e e r2
+E  r2.. e8 | f+8 g+8 a r2 | g8 a8 b8 > c8 r2 | r4. < a8 a a
+E  f e4. f+8 g | a8 b8 > c8 r4. c | r2.. < b8 | > c r8 < a8 a8 b e8
+F  @19 v10 p64 q7 l8 o3 e4 a4. g f4& | f e d4. c+ d4 | < a4 > e2 r4 | d4 a4 g f e4
+F  f e d c+ d4 e4 | e4 a4. g f4& | f e d4. c+ d4 | < a4 > e2 r4
+F  d4 a4 g f e4 | f e d c+ d4 e4 | e4 < a b > c4. < b | > c < b a g f4 e4
+F  > e4 < a4. b > c4& | c < b a > a4 r4. | r4 g4 r2 | r1
+F  d4 c < b r4 > e4 | f+ g+ a
+G  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r1
+G  r1 | r2 o3 f d e4 | c4 r4 < g a b > c | d4 d c+ d4 < a4
+G  r2 a4 r4 | r4. > c d e f4 | e f+ g4. f e d | c < a b > c+ d < g+ a b
+G  > c d e2.& | e4

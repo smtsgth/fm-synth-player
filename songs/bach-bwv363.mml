@@ -1,0 +1,21 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 363 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 e b b a | b e8 f+8 g g | g f+ e2 | g g g e
+A  g a b a | g f+ e2 | g g8 r8 g e | g a b a
+A  g2 r > d | e d8 c8 < b8 a8 g8 a8 | b a g f+ | e1
+B  @19 v10 p64 q7 l4 o3 b b > e8 d+8 e | d+ e8 d+8 e e8 r8 | e4. d+8 < b2 | > e e d c
+B  d e8 f+8 g4. f+8& | f+8 e d+8 < b2 | > e g r2 | e8 d8 e8 f+8 g4. f+8
+B  r2. g8 f8 | e f+ g8 r4. | r8 g f+ e d+8
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r4. o4 f+ e4 c4 | r1
+C  d2 r2 | r2&8 d+ e d& | d r2.. | < b1
+D  @19 v10 p64 q7 l8 o3 g4 f+4 g4 f+ e | f+4 b a b4 > e4 | r4. < b16 a16 r2 | b4 > c4 r2
+D  r8. < b16 > c4 d e16 d16 c16 < b16 > c | < b4.. r2&16 | b > c d4 c4 r4 | r4 c4 d4.. c16
+D  < b2 r4 > d4 | c < b a4 r > c < b a | r > d e
+E  @19 v10 p64 q7 l8 r1 | r2.. o4 d+ | c+4 < f+ r g2 | r2 g4 g4
+E  g a16 r2.&16 | r4.. a16 g2 | r2. g4 | g4 r2.
+E  r1 | r2 g r4. | g r4 b b4 > c < b16 a16 | g+1
+F  @19 v10 p64 q7 l8 o3 e4. d c2 | < b > a g f+ e d c < b | a+4 b4 e2 | > e d c4 < b4 > c4&
+F  c < b a4 g4 a4 | b2 > e2 | e4 < b4 > c d e d | c < b a4 g4 > d4
+F  < g2 r4 b4 | > c4 d4 e4. f+ | g < b > c+ d+ e < g a b | e1

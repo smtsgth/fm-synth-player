@@ -1,0 +1,13 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 332 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g b > d < b | a b > c+ d | e d8 c8 < b a | g8 a8 b a g
+A  a b b a | > d d c+ d | < b > c < b a | g g f+ g
+B  @19 v10 p64 q7 l4 o4 d g a4. g8& | g8 f+8 g g f+ | a a4. g f+8 | e8 d8 d d d
+B  f+ g g g | f+ e e f+ | d e d8 g f+8& | f+8 e8 d d d
+C  @19 v10 p64 q7 l4 o3 b > d d d | d d e < a | > c d d e8 < b8& | b8 a g f+8 b
+C  > d d d d | < a8 > d8 < b8 g8 a8 r8 a | g8 r8 g8 a8 b > e8 < b8 | b b a b
+D  @19 v10 p64 q7 l8 o2 g4 g4 f+4 g b | > d4 g f+ e4 d4 | a g f+4 g4 c+ d+ | e f+ g4 d4 < g4
+D  > d4 < g a b > c+ d e | f+ b g e a4 r4 | g4 r f+ g4
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+E  r1 | r2&8 o2 a > d4 | r f e r4. c+ d+ | e4 < b > c d4 < g4

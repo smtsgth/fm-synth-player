@@ -1,0 +1,22 @@
+#meter 4/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; コラール BWV 393 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 c+ < a b > c+8 d8 | e d2 c+ | c+8 d8 e e < b | > c+ < a2 g+
+A  e8 r8 a b > c+8 d16 e16 | d8 c+8 < b2. | > c+ < a b > c+8 d8 | e d2 c+
+A  c+8 d8 e e < b | > c+ < a2 g+ | e a b > c+ | d c+ < b a&
+A  a r2.
+B  @19 v10 p64 q7 l4 o4 g+ f+ e e | e f+ e e | a a8 g+8 a g+8 f+8& | f+8 e8 e d+ e
+B  e r e e | a g+2. | g+4. f+ e8 e | f+ f+2 f+
+B  e e8 f+8 g+ f+ | e f+2 e | g+ a4. g+8 a | a a4. g+8
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r o4 d c+4 r2 | r1 | r1 | r1
+C  r1 | r1 | r1 | r2. e4&
+C  e4
+D  @19 v10 p64 q7 l4 o4 c+ c+ < b a | a a g+ a | > e e e e | < g+ f+8 g+8 a b
+D  g+ > c+ < b a | > f+ < b2. | g+ > c+ < b a8 b8 | > c+ c+ < b a+
+D  a b b b8 a8 | g+ > c+ < b b | b > e d e | d e8 f+8 < b16 > c+16 d8 c+&
+D  c+
+E  @19 v10 p64 q7 l4 o3 f f+ g+ a | c+ < b > e < a | > a c+ c+8 d8 e | c+ f+2 e
+E  e f+ g+ a | d e2. | f f+ g+ a | a+ b2 f+
+E  a g+ f+8 e8 d+ | e e d+ e | e8 d8 c+ < b a8 > g8& | g8 f+8 e8 d+8 e < a&
+E  a

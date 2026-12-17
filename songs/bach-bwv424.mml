@@ -1,0 +1,19 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 424 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 r o5 e c4. < b8 | a > e f e8 d8 | c d e e | r e c4. < b8
+A  a > e f e8 d8 | c d e e | r c d4. < g8 | g2 r > d
+A  e4. c8 c2 | r e f e | d c < b4. a8 | g+8 > e8 d8 c8 < b2
+A  a2 r2
+B  @19 v10 p64 q7 l4 r o4 a a g+ | e a a g+ | e a g+ g+ | r a a g+
+B  e a a g+ | e a g+ g+ | r a g f& | f e r g
+B  g g f2 | r g f8 a8 g+ | a8 d8 e f e | d a2 g+
+B  e2
+C  @19 v10 p64 q7 l4 r o4 c8 d8 e e8. d16 | c c < b b | a8 > c8 < b8 a8 b b | r > c8 d8 e e8. d16
+C  c c < b b | a8 > c8 < b8 a8 b b | r > e d d | c2 r d
+C  c c8 < a+8 a2 | r > c+ d4. c8 | c8 < b a g+ a8 | b > e e e8 d8
+C  c+2
+D  @19 v10 p64 q7 l4 r o2 a > a e | < a > e d e | a f e e | r < a > a e
+D  < a > e d e | a f e e | r < a b2 | > c2 r < b
+D  > c e f2 | r e d e | f e d c | < b a > e < e
+D  a2

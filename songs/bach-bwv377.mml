@@ -1,0 +1,15 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; コラール BWV 377 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 d8 e8 f+ g a | a g f+ e | a b > c+ d | c+ < b2 a
+A  d8 e8 f+ g a | a g f+ e | a b > c+ d | c+ < b2 a
+A  a > d c+ < b | a g f+ e | a g f+ e8 f+8 | g f+ e d
+B  @19 v10 p64 q7 l4 o3 a > d d e | d8 c+8 < b8 > c+8 d c+ | e f+8 g+8 a b | a2 g+ e
+B  < a > d d e | d8 c+8 < b8 > c+8 d c+ | e f+8 g+8 a b | a2 g+ e
+B  e f+ e d8 e8 | f+ e < a8 b8 > c+ | f+8 e8 d8 e d c+8 | d d c+ < a
+C  @19 v10 p64 q7 l4 o3 f+8 g8 a g8 f+8 e | f+ g a a | a > d e e | e f+ e8 d8 c+
+C  < f+8 g8 a g8 f+8 e | f+ g a a | a > d e e | e f+ e8 d8 c+
+C  c+8 < b8 a8 f+8 g8 a8 b | b b8 > c+8 d < a | > c+ < b8 a8 a a | g a4. g8 f+
+D  @19 v10 p64 q7 l4 o3 d d8 c+8 < b > c+ | d e f+8 g8 a | > c+ < b a g+ | a d e < a
+D  > d d8 c+8 < b > c+ | d e f+8 g8 a | > c+ < b a g+ | a d e < a
+D  > a8 g8 f+8 d8 e8 f+8 g8 f+8 | e8 d+8 e f+8 g+8 a | f+ < b8 > c+8 d < a | b a8 g8 a d

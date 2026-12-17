@@ -1,0 +1,19 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; コラール BWV 303 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 d d d < a8 b8 | > c+ d8 c+8 < b a | > d c+ < b a | b8 a8 g8 f+8 e d
+A  > d d d < a8 b8 | > c+ d8 c+8 < b a | > d c+ < b a | b8 a8 g8 f+8 e d
+A  d a b a | g+ a d a | b8 > c+8 d c+ d8 c+8 | < b8 b8 a b b
+A  a b8 a8 g f+ | > d c+ < b a | b8 a8 g8 f+8 e d
+B  @19 v10 p64 q7 l8 o4 a4 a g f+ g a f+ | g a f+ e d e c+4 | f+4 e f+ g4 f+ e | d4 d4 c+4 < a4
+B  > a4 a g f+ g a f+ | g a f+ e d e c+4 | f+4 e f+ g4 f+ e | d4 d4 c+4 < a4
+B  > d4 c+ f+ e4 c+ d | < b4 a4 > d4 d4 | g g f+4 f+4 f+16 g+16 a | a g+ a4 g4 g4
+B  f+4 f+4 e4 d+4 | f+ g+ a4 g4 g4 | f+ e d4 c+4 < a4
+C  @19 v10 p64 q7 l8 o4 f+ e d4 c < b > d4 | e4 < a4 a g+ a4 | f+ g+ a4 > e d c+4 | < b > c+ d4 < a g f+4
+C  > f+ e d4 c < b > d4 | e4 < a4 a g+ a4 | f+ g+ a4 > e d c+4 | < b > c+ d4 < a g f+4
+C  f+ g+ a > d c+ < b > e f+ | e d c+4 < f+ g a4 | > e e d4 < a4 b > e | f+ e c+4 < b > c+ d4
+C  d c < b4 b4 b4 | b4 > e4 e4 e4 | d < a b4 e a f+4
+D  @19 v10 p64 q7 l8 o4 d c+ < b4 a g f+4 | e4 d4 e4 < a4 | b4 > c+ d e4 f+4 | g a b g a < a > d4
+D  > d c+ < b4 a g f+4 | e4 d4 e4 < a4 | b4 > c+ d e4 f+4 | g a b g a < a > d4
+D  d e f+4 g+4 a d | e4 < a4 b4 > f+4 | e < a > d4 f+4 < b > c+ | d e < a4 > e4 b > c+
+D  < d4 d+4 e4 < b4 | b4 > c+ d e d c+ < a | > d c+ < b g a4 > d4

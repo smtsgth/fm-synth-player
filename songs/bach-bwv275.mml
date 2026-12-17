@@ -1,0 +1,19 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 275 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 d d e f& | f e2 a | b > c d8 c8 < b& | b a2 r
+A  > c < b a g | g a g f | f e2 f | e e f g&
+A  g e2 a | b > c d8 c8 < b& | b a2 r | f+ g g g
+A  f+ g2 r | e f g e& | e d2.& | d
+B  @19 v10 p64 q7 l4 o3 a a > e e | d c+2 e | e a r a | g+ e2 r
+B  a4. g8 f8 e8 d | g4. f e d8 | c8 d8 c2 c | c+8 d8 e4. d c8
+B  d8 < b8 > c2 a | a4. g+8 a a | g+ e2 r | c d d d+
+B  d d2 r | c+ d d2 | c+ < a2.& | a
+C  @19 v10 p64 q7 l4 o3 f8 g8 a a a& | a a2 a | > e e d8 e8 f | e8 d8 c2 r
+C  e f8 e16 d16 c < b | > c c c < a | a g8 a8 a+ a | a a a g&
+C  g g2 > e | f e d8 e8 f | e8 d8 c2 r | < a g4. f8 d+8 a+8
+C  a8 > c8 < a+2 r | a a g8 a+8 a8 e8 | a8 g8 f+2.& | f+
+D  @19 v10 p64 q7 l8 o3 d e f e d c+ d e | f d < a2 > c < b | a g+ a > c f e d < b | > e4 < a2 r4
+D  a4 > d e f4 f4 | e4 f4 c4 d4 | < a a+ > c2 < f4 | a4 > c+4 d c < b a
+D  b g > c2 c4 | d4 e4 f e d4 | e4 < a2 r4 | a4 a+4 b4 > c4
+D  d4 < g2 r4 | a4 > d c < a+ g a4& | a4 > d2.& | d4

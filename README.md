@@ -102,7 +102,9 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Score/Editor/Panel.purs` | パネル (パート一覧・設定・ツールバー) の組み立て |
 | `src/Presets.purs` | プリセット音色 |
 | `src/Songs.purs` | サンプル曲 |
-| `src/Songs/Classic.purs` | クラシック名曲 100 曲あまり (パブリックドメインの曲の主題を旋律と伴奏に編曲) |
+| `src/Songs/Classic.purs` | クラシック名曲 98 曲の主題 (パブリックドメインの曲を旋律と伴奏に編曲した抜粋) |
+| `songs/` | 全曲版の MML 239 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
+| `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |
 | `src/Score/Editor/Font.purs` / `.js` / `glyphs.txt` | 楽譜の記号用フォント (Bravura の必要な記号だけを抜き出して埋め込み。ライセンスは `fonts/Bravura-OFL.txt`) |
 | `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
 | `src/Common.purs` / `src/Util.purs` | 共有の補助 (トラックの色・音名・数値の書式など) |
@@ -110,3 +112,21 @@ R l8 [BH H SH H BH BH SH H]2
 | `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |
+
+## 全曲版の曲 (`songs/`)
+
+バッハのコラール 189 曲・平均律前奏曲、ベートーヴェン・モーツァルト・ハイドンの弦楽四重奏曲などを、
+[music21](https://github.com/cuthbertLab/music21) に同梱の楽譜データ (コーパス) から変換して入れています。
+music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としています (商用利用に制限のある符号化が含まれる場合があります。
+詳しくは music21 の `corpus/license.txt` を参照)。
+
+作り直すには (music21 が必要):
+
+```sh
+pip install music21
+python3 tools/corpus_to_midi.py /tmp/mid          # コーパス → MIDI
+npm run build
+node tools/midi_to_mml.mjs /tmp/mid songs         # MIDI → MML と songs/index.json
+```
+
+`songs/` の曲は `fetch` で読み込むため、`index.html` をファイルとして直接開いた場合は一覧に出ません (サーバー経由か GitHub Pages で使います)。

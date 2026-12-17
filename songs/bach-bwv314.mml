@@ -1,0 +1,18 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; コラール BWV 314 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a a a b | a > d e d& | d c+8 d8 e f+ | e8 d8 c+ < b a
+A  a > d c+8 d8 e | < b a8 g+8 f+ e | e b b b | > c+ d8 c+8 < b a8 b8
+A  > c+ < b2 a | a a2 a
+B  @19 v10 p64 q7 l8 o4 c+ d e4 f+4 f+ e | e4 a4 a g f+4& | f+4 e f+ g4 a f+ | b4 b a a g+ e4
+B  f+4 f+ g a4 a4 | g+4 f+ e e d+ < b4 | > c+4 d+4 d+4 e4 | e4 d4. e f+4
+B  e f+ g+2 f+4 | e r e d16 e16 f+4 e4
+C  @19 v10 p64 q7 l4 o3 a a > d d | c+ d8 e16 f+16 c+ < a& | a a b > c+8 d8 | e e e c+
+C  d d8 e8 f+ e | e8 < b8 b b g+ | a8 g+8 f+ b8 a8 g+ | a+ b8 a8 g f+8 g+8
+C  a > e2 c+8 d8 | e r d c+
+D  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r o3 g f+ a
+E  @19 v10 p64 q7 l4 o3 f+ c+ d g& | g8 f+16 e16 f+8 d8 a d& | d a g f+ | g+ a e < a
+E  > d8 c+8 < b > f+ c+8 d8 | e d+8 e8 < b > e | a a g+8 f+8 e8 d8 | c+ < b4. > c+8 d
+E  c+8 d+8 e2 f+ | c+ d2 < a

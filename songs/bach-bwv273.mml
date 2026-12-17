@@ -1,0 +1,15 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 273 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g b- a | g b- > c d | d d d8 e-8 f8 e-8 | d c c < b-
+A  b- b- > d c | < a b- > c d | d d d c | c < b-4. a16 g16 f
+A  f b-8 > c8 d c | d < b- a g
+B  @19 v10 p64 q7 l4 o4 d d8 e8 f8 g8 f8 e-8 | d g8 f8 e-8 f8 f | f f g a | b-4. a16 g16 a f
+B  g g8 a8 b- b-8 a16 g16 | f f f f | f f f f8. e-16 | d2 e d
+B  d g8 a8 b- b- | a a8 g g-8 d
+C  @19 v10 p64 q7 l8 o3 b-4 b-4 > d c c4 | < b- a g16 a16 b-4 a b-4 | b- > c d c < b-4 > c4 | < b- > d g4 f e- d4
+C  d4 e-4 f4 f4 | c4 < b-4. a b-4 | b-4 b-4 b-4. a | a4. g g a16 b-16 a4
+C  b- > c d c < b- a g4 | > d4 d e- < a > d < b-4
+D  @19 v10 p64 q7 l8 o2 g4 > g4 d e f g- | g f e- d c f < b-4 | b-4 > b- a g4 f4 | g f e-4 f4 < b-4
+D  > g f e- d c < b- > f4& | f e- d < b- > f4 < b-4 | b-4 b- > c d e- f4 | g- d g4 d-4 d4
+D  < b- a g4 > g f e4 | g-4 g c d4 < g4

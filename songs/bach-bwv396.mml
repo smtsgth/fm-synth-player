@@ -1,0 +1,15 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 396 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 e < a b > c | c d d e | e d e c | c < b2 r
+A  > e c < b > c | < a g+ a b | > e d c < b& | b8 b8 a2.&
+A  a
+B  @19 v10 p64 q7 l4 o4 a e e e8 f8 | g a g g | g a e e | e e2 r
+B  b b8 a8 g+ a8 g8 | f4. e8 e8 f+8 g+ | a a8 g+8 a a | g+ e2.&
+B  e
+C  @19 v10 p64 q7 l4 o4 c c < b4. a8 | g8 > c < b16 a16 b > c | c2 < b2 | a2 g+ r
+C  > e e e e | d d8 < b8 > c < b | a > d e f8 d8 | < b8 > e16 d16 c+2.&
+C  c+
+D  @19 v10 p64 q7 l8 o2 a b > c < b a g+ a4 | e4 f4 g4 > c4 | c4 < f+4 g+4 a b | > c d e2 r4
+D  < g+4 a4 > e d c4 | d c < b > e c < a > e4 | c4 < b4 a4 > d4 | e4 < a2.&
+D  a4

@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 412 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b- > d4. c8 < b- | > d c < b- b- | a b-2 r | > d f4. e-8 d
+A  d8 c8 < b-8 a8 g8 r8 a& | a8 g8 g- d r | a > c4. < b-8 a | b- b- a g&
+A  g8 g8 a2 r | a b- > c d | d8 e16 f16 e4. d8 d- | d d4. d-8 d
+A  < g- g a b- | g8 a16 b-16 a4. g8 g- | g g4. g-8 g
+B  @19 v10 p64 q7 l4 o4 g a8 g8 a g | g g f e-8 d8 | e- d2 r | f f4. f8 f
+B  d d g g | r1 | f g8 f8 g f8 a8 | g8 f8 e f2&
+B  f8 e8 f2 r | f f f f | f b-8 a8 b- a | a a a a
+B  r1 | g8 f8 r e
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r2&8 o4 f8 r | e- d < a r | r1 | r1
+C  r1 | r1 | r1 | r1
+C  > d d d d | r e-8 d8 r d | d d d d
+D  @19 v10 p64 q7 l4 o4 d d d d | < b- > c d < g | f8 e-8 f2 r | b- > c8 < b-8 > c < b-
+D  a g8 a8 b- > e-8 d8 | c8 < b-8 a g- r | > d c c c | d < g a8 b-8 > c&
+D  c8 c8 c2 r | c d c < b- | > d g8 f8 e e | f e8 d8 e g-
+D  < a b- a g | b- > c8 < b-8 a a | b- a8 g8 a b
+E  @19 v10 p64 q7 l8 o3 g4 g-4. g- g4 | g f e-4 d4 c4& | c c < b-2 r4 | > b-4 a4. a b-4
+E  g-4 g f e- d c4 | c4 d4 < d4 r4 | > d4 e4. e f4 | < b-4 > c4 f4 c4&
+E  c c < f2 r4 | > f e- d c < b- a b-4 | b- a g4 a-4 a4 | > d4 < a2 > d4
+E  d c < b- a g g- g4 | > e- d c4 d-4 d c | < b- g > d2 < g4

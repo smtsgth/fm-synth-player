@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 358 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a a g f | e2 d2 | a b > c < a | > d2 d-2
+A  d8 e8 f e e | d1 | < a a g f | e2 d2
+A  a b > c < a | > d2 d-2 | d8 e8 f e e | d1
+A  < a a b- a | g g f2 | a b > c8 < b8 a | > d c8 < b8 b2
+A  a2 a a | g f e2 | d1
+B  @19 v10 p64 q7 l4 o4 d d e d | d d- < a2 | > d < g > g8 f8 e | a b a2
+B  g a8 b-8 g8 b-8 a8 g8 | f1 | d d e d | d d- < a2
+B  > d < g > g8 f8 e | a b a2 | g a8 b-8 g8 b-8 a8 g8 | f1
+B  f f8 e-8 d8 e8 f | f e c2 | c f e8 d8 c | f e8 f8 e4. d8
+B  d-2 d4. d-8 | d8 e d d-16 < b16 > d- | < a1
+C  @19 v10 p64 q7 l8 o3 f g a4 b- a a4 | b-4 a g f2 | > f e d4 c4 d-4 | d e f4 e2
+C  d4 d4 d4 d-4 | < a1 | f g a4 b- a a4 | b-4 a g f2
+C  > f e d4 c4 d-4 | d e f4 e2 | d4 d4 d4 d-4 | < a1
+C  > d4 c4 < b- > c d4 | d4 c < b- a2 | a4 g f g4 a4 | a a- a2 a-4
+C  a2 f g a4 | d a a4 b e a g | g-1
+D  @19 v10 p64 q7 l8 o3 d e f4 d-4 d4 | < g4 a4 d2 | > d e f4 e f g4 | g- a- a-4 a2
+D  b-4 a g a4 < a4 | > d1 | d e f4 d-4 d4 | < g4 a4 d2
+D  > d e f4 e f g4 | g- a- a-4 a2 | b-4 a g a4 < a4 | > d1
+D  d e f4 g4 d c | < b- g > c4 < f2 | > f4 e d e4 f4 | < b4 > c d e2
+D  < a2 > d e f4 | < b > d- d4 < a-4 a4 | d1

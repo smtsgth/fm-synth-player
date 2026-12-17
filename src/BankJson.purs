@@ -8,6 +8,8 @@ module BankJson
   , encodePatch
   , stringifyBank
   , parseBank
+  , LibSong
+  , parseLibrary
   ) where
 
 import Prelude
@@ -16,7 +18,7 @@ import Data.Argonaut.Core (Json)
 import Data.Argonaut.Core as J
 import Data.Argonaut.Parser (jsonParser)
 import Data.Array as A
-import Data.Either (hush)
+import Data.Either (Either(..), hush)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Number as N
 import Data.String as S
@@ -65,6 +67,22 @@ stringifyBank pretty ps = (if pretty then J.stringifyWithIndent 1 else J.stringi
 
 -- ------------------------------------------------------------------ 読み込み
 -- | JSON の文字列 → 音色の配列 (配列でなければ Nothing、要素が null なら Nothing)
+-- | songs/index.json: 外のファイルにある曲の一覧
+type LibSong = { group :: String, name :: String, file :: String }
+
+parseLibrary :: String -> Array LibSong
+parseLibrary s = case jsonParser s >>= \j -> maybe (Left "") Right (J.toArray j) of
+  Right arr -> A.mapMaybe one arr
+  Left _ -> []
+  where
+  one j = do
+    o <- J.toObject j
+    let str k = O.lookup k o >>= J.toString
+    group <- str "group"
+    name <- str "name"
+    file <- str "file"
+    pure { group, name, file }
+
 parseBank :: String -> Maybe (Array (Maybe LoosePatch))
 parseBank s = do
   json <- hush (jsonParser s)

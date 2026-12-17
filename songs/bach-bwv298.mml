@@ -1,0 +1,15 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 298 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g g g | g g8 a8 b > c | c d d c | < g g8 a8 b > c
+A  c d d c | < g a g f | g a b > c& | c < a+8 a8 g8 a8 a+
+A  a g g g& | g r2.
+B  @19 v10 p64 q7 l4 o4 d e f e | e d4. e16 f16 e | f8 g8 a8 g8 f f& | f8 e8 d g8 f8 e
+B  f f f f | e e8 f8 e d | e f f8 e8 e& | e f+ g8 d8 d
+B  f f e d& | d
+C  @19 v10 p64 q7 l4 o3 b > c d d | c < b8 a8 g g | a8 > c8 f < a8 b8 > c | c < b8 a8 g g
+C  a a > d < g | > c8 < a+8 a a+8 a8 a | > c c8 d8 d c& | c d8 c8 < a+8 a8 g
+C  a > d4. c8 c8 < b16 a16 | b
+D  @19 v10 p64 q7 l8 o3 g f e d c < b > c d | e f g4 < g4 > c4 | f e d e f g a b | > c4 < g f e d c4
+D  f e d c4 < b > c d | e d c+ d4 c+ d4 | c < b a > a4 g+ a4& | a4 d4 e f+ g4
+D  d c < b g > c4 < g4& | g4

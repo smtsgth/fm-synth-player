@@ -1,0 +1,23 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 313 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 d d d d | c < b-2 a | > d d8 e-8 f e- | d c2 d
+A  d d d d | c < b-2 a | > d d8 e-8 f e- | d c2 d
+A  d c < b- a | g a b- a | > d < b- b- > c | d e- d c
+A  c d4. c8 < b
+B  @19 v10 p64 q7 l8 o4 g g- g4 g- g a g& | g g- g g- g4 g-4 | f4 g4 f4 > c4& | c < b- b-4 a4 b-4
+B  g g- g4 g- g a g& | g g- g g- g4 g-4 | f4 g4 f4 > c4& | c < b- b-4 a4 b-4
+B  b- a g4 g4. g- | g4 c a d e g-4 | a2 g f r e- | a- g g4 g4 a4
+B  a g g- g4 g- g4
+C  @19 v10 p64 q7 l8 o3 b- > c d c16 < b-16 a4. b- | > c d d4 d4 d4 | d c < b-4 b-4. a16 g16 | f > f g4 f4 f4
+C  < b- > c d c16 < b-16 a4. b- | > c d d4 d4 d4 | d c < b-4 b-4. a16 g16 | f > f g4 f4 f4
+C  f4 e- d e4 < a > d16 c16 | < b- > c16 < b-16 a > d16 c16 < b-16 a16 g > d4 | d4 d4 e- f4 r | f d4 c d e r < a
+C  r4.. b-16 a
+D  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r2. o4 g4 | r2. g- r
+D  d e- d c16 r8. d d4
+E  @19 v10 p64 q7 l8 o2 g a b- > c d e g- g | a d g a b- > c d4 | < b- a g f e- d c f | < b- > d e- c f4 < b-4
+E  g a b- > c d e g- g | a d g a b- > c d4 | < b- a g f e- d c f | < b- > d e- c f4 < b-4
+E  b-4 > c4. d- d4 | e- e f g- g d- d4 | g-4 g f e- d c4& | c < b- > c > c4 < b- a g
+E  g- g d2 g4

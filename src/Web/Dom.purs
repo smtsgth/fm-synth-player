@@ -134,6 +134,7 @@ foreign import insertTab :: Element -> Effect Unit
 foreign import fileName :: File -> String
 foreign import readFileBytes :: File -> (Array Int -> Effect Unit) -> Effect Unit
 foreign import decodeUtf8 :: Array Int -> String
+foreign import fetchText :: String -> (String -> Effect Unit) -> (String -> Effect Unit) -> Effect Unit
 foreign import downloadText :: String -> String -> String -> Effect Unit
 foreign import downloadBytes :: String -> Array Int -> String -> Effect Unit
 foreign import downloadBlobImpl :: String -> Blob -> Effect Unit

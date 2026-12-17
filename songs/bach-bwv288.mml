@@ -1,0 +1,21 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 288 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a a g8 f8 e | a g e f | a a g8 f8 e | a g e8 r8 f
+A  a b > c+ d | < a8 b8 > c < b a | b > c < b a | a g8 f8 e f
+A  g g a g8 f8 | e f f e | b > c < b a | e a a g+
+B  @19 v10 p64 q7 l4 o4 e f e8 d8 c+ | d d8 e8 d8 c+8 d | d d2&8 c8 | c8 f e16 d16 e r
+B  f f8 e8 e8 r4. | r8 d8 e4. d8 c+ | d e d r8 d8 | d+ d e d
+B  d8 e16 f16 e d8 r8 d | e4. r2&8 | f+ e8 f+8 g+8 a16 b16
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r2&8 o4 c+ d4
+C  r2&8 d d4 | c r2.. | r2. c r | r1
+C  r2&8 c r4 | r4. c+ d4 c+4 | r2. e4& | e e e4 d+4 e4
+D  @19 v10 p64 q7 l8 o4 c+4 d c < a+ g4 r | r f d r2&8 | f4 f d r4. e | f r2..
+D  r2 a4 a g+ | a4 a4 g+4 e4 | f4 g e f g a a+ | > c4 < a+ a a+ a a4
+D  g4 r e f+ g16 a16 d4
+E  @19 v10 p64 q7 l8 r2. o3 a4 | a r4 a+ a4 a4 | r2 g4. r | r a > c < a+ a+ a a4
+E  > d4 d4 r2 | r1 | r1 | r1
+E  r4 c r2&8 | < a4 a4 a4 a4 | a4 g+ a b4 > c d | c < b > c < a f+ b b4
+F  @19 v10 p64 q7 l8 o3 a g f d g4 r e | f d < a+ g a4 > d4 | d c < a+4 b4 > c4& | c4. e c+ < a > d4
+F  > d4 < g+4 g4 f+4 | f4 e d e4 < a4 | > d4 c4 d e f4 | f+4 g4 c+4 d4
+F  < b4 > c4. < a b4 | > c+4 d e f g a4 | d+4 e4. d c < b | a g f+4 b4 > e4

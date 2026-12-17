@@ -1,0 +1,27 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 410 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g a b- b- | > c < b- a a | b- > c d d | e- d8 c8 c2
+A  < b-2 > d c | d d c < b- | > c c c d | e- e- d c8 d8
+A  d2 c2 | < g a b- b- | > c c d d | d d e- d
+A  c8 r8 < b-8 a8 a2 | g1
+B  @19 v10 p64 q7 l4 o4 d d d d | g8 g-8 g g g- | g f f f | e-8 f8 g f2
+B  f2 f f | f b- b-8 a8 b- | b- a a g | g g g8 f8 e-
+B  a- g8 f8 e-2 | e- d d8 e-8 f | g f f f | d g g8 > c < b8
+B  > c
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r8 o4 g-8 g g g- | d1
+D  @19 v10 p64 q7 l4 o3 b- a4. g r8 | g8 a8 b-8 r8 > d d | d c4. < b- r8 | b- b- b- a
+D  r2 b- > c& | c < b- r2 | r1 | r > c < b > c
+D  c < b g2 | r1 | r1 | r2&8 a-16 g16 f
+D  g8
+E  @19 v10 p64 q7 l4 r2&8. o3 g-16 g | r4. g8 r2 | r2&8. a16 b- | r1
+E  > d2 r2 | r2 g8 e-8 f | f f f f | e-8 d8 r2.
+E  r1 | c c < b- b-& | b- a b- b- | a8 > c8 c8 < b- r4.
+E  r8 a8 b-8 > e-8 d4. c8 | < b1
+F  @19 v10 p64 q7 l4 o3 g g- g r8 f8 | e- d8 c8 d d | g a b- r8 a8 | g e- f < f
+F  b-2 > b- a | b-8 a8 g8 f8 e-8 c8 d8 < b-8 | > f < f > f < b | > c8 d8 e-8 f8 g a-8 g8
+F  f g c2 | > c < g- g d | e- f < b-2 | g- g > c d
+F  e- d8 c8 d < d | g1

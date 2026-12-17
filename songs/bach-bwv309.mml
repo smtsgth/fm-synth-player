@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 309 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g b- g g- | g a2 b- | b- a b- > c | < a b-2 a
+A  b- a g g | g- g2. | g b- g g- | g a2 b-
+A  b- a b- > c | < a b-2 a | b- a g g | g- g2.
+A  b- b- b- a | b- g2 g- | b- b- b- a | b- g2 g-
+A  g a8 b8 > c c | < b > c < a b- | a g g- g
+B  @19 v10 p64 q7 l4 o4 d g d d8 c8 | < b- > e- d d | g4. g-8 g4. e8 | d8 g-8 d e g-
+B  g4. g-8 e d& | d d2. | d g d d8 c8 | < b- > e- d d
+B  g4. g-8 g4. e8 | d8 g-8 d e g- | g4. g-8 e d& | d d2.
+B  g g g4. f8 | f4. e-16 d16 c d | d e8 f8 g f | f4. e-16 d16 e- d
+B  g f g8 a-8 g | g g g g-8 a-8 | a d8 e-8 d d
+C  @19 v10 p64 q7 l4 o3 b- > d < b- a | g g4. g-8 g | > d d d e8 c8 | d8 c8 < b-8 a8 g > d
+C  d e-8 < a8 b-4. a16 g16 | a b-2. | b- > d < b- a | g g4. g-8 g
+C  > d d d e8 c8 | d8 c8 < b-8 a8 g > d | d e-8 < a8 b-4. a16 g16 | a b-2.
+C  > d d d d | d4. c16 < b-16 a8 g8 a | g8 a8 b-8 > d8 c c | d < b- a a
+C  > c c8 d8 e- d8 c8 | d e- e d& | d8 c8 < b- a8 > c8 < b
+D  @19 v10 p64 q7 l8 o2 g4 g a b- > c d4 | e- d c4 d4 < g4 | > g4 d4 g f e a | g- d g4 d-4 d4
+D  < g4 > c4 d-4 d4 | < d4 g2. | g4 g a b- > c d4 | e- d c4 d4 < g4
+D  > g4 d4 g f e a | g- d g4 d-4 d4 | < g4 > c4 d-4 d4 | < d4 g2.
+D  g4 g a b- > c d4 | < b-4 > e-2 d4 | g4. f e c f e- | d < b- > e- d c < a > d4
+D  e4 f4 e- f g4 | < g4 > c4 d-4 d e | g-4 g c d4 < g4

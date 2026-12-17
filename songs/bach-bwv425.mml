@@ -1,0 +1,51 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 425 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a d4. e8 f | g a8 b8 > c < b | a a g+ a | a g g > c
+A  < a a+8 a8 g8 f8 g& | g8 f8 f2 r | a d8 r8 e f | g a8 b8 > c < b&
+A  b8 a8 a2 r | a g g > c | < a a+8 a8 g8 f8 e& | e8 d8 d2 r
+A  a g8 a8 f8 g8 e& | e8 d8 d2 r | a a b > c | c < b2 a
+A  a g g > c | < a a+8 a8 g8 f8 g& | g8 f8 f2 r | a d e f8 g8
+A  a d2 r | e f e f | g a b > c8 < b8 | a8 r8 > d c < a+8 a8
+A  g8 f8 e4. d8 d& | d r2.
+B  @19 v10 p64 q7 l8 o3 a4 a4 b > c+ d f& | f e f g g a g f | e4 f4 e4 e4 | e f4 e16 d16 e f g e
+B  f4 f4 e f4 e16 d16 | e4 c2 r4 | d4 d4 r4. d& | d c+ d4 g f4 d
+B  r e16 d16 r2. | f4. e16 d16 e f g e | f a g f e d d c+16 r16 | c+4 r2.
+B  f4 e4 d4. c+16 < b16 | > c+4 d2 r4 | c4 c d16 e16 f e16 d16 g f16 g16 | a4. g+16 f+16 g+4 e4
+B  f4 f4 f e16 d16 e4 | f4 f16 e16 f e f4 e16 d16 | e4 r2. | r1
+B  r1 | r1 | r4. d16 e16 f e16 d16 e f16 g16 | a4 r4 a
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r4. o3 a a+ a4 r | r1
+C  b r > c2 r4 | r1 | r2..&16 < b16 | r4 a2 r4
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r4 > c2 r4 | c4 < b4 > c+4 d4
+C  c+4 d2 r4 | c+4 d4 c+4 d c | < a+ > c c r2&8 | r g f+ g r f+ d4
+C  e d4 c+16 < b16 > c+4 < a4& | a4
+D  @19 v10 p64 q7 l8 o3 f g a4 g4 a4 | > c4 c d e4 d4& | d c < b4. > d c4 | c4 d < g > c4 c4
+D  c4 d < a > c4 d < a+ | g > c16 < a+16 a2 r4 | f g a4 g4 f a+& | a+4 a g g a4 g+16 f+16
+D  g+4 e2 r4 | > c4 d < g > c4 c4 | c f d c+4 d < a+ g& | g a16 g16 f2 r4
+D  > d c < a+ a a g16 a16 a+ g | e a16 g16 f2 r4 | f g a b16 > c16 d < b g > c16 < b16 | a > c f d < b > e16 d16 c+4
+D  d4 d c16 < b16 > c4 c4& | c d16 c16 < a+ > c c16 < a+16 a g16 a16 a+& | a+ > c16 < a+16 a2 r4 | f4 g4. f16 g16 a4&
+D  a g f2 r4 | a4 a4 a r a4 | > d c r < b16 > c16 d r4 d | c4. < a+ a > d4 c
+D  < a+ b
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r8. o3 a+16 a r4 b g r | r1
+E  r4 e4&16 f16 g f+4& | f+4
+F  @19 v10 p64 q7 l8 o3 d e f g f e d4 | c4 f4 e f+ g g+ | a c d < b > e4 < a4 | a4 b4 > c d e c
+F  f d+ d c < a+ a a+ g | > c4 < f2 r4 | > d e f4 c+4 d4 | e4 f g r2
+F  e4 r2. | r2&8 d e r | f r g a a+ a g r | a r2..
+F  r1 | r1 | f4 f e d g e a16 g16 | f e d r e4 r4
+F  d c < b r > c < a+ a r | r4 g a16 a+16 > c d < a+ r | > c r2.. | f2 e4 d4
+F  r1 | r4 d f a4 r4 | r2&8 g r4 | r2 f+ r g4&
+F  g g+ a4
+G  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r4.. o3 f16 e f16 e16 d < b
+G  r4 a2 r4 | a4 b4 > c r4 c | r d r2&8 e | r < a > d2 r4
+G  d4. c+ d < a+ g e | a4 a+2 r4 | r1 | r4. b r4 a4
+G  r4. g r4. g | f4 r2&8 g | r c f2 r4 | r1
+G  a4 a+2 r4 | a4 r4. > g f4& | f e f e d r c d16 e16 | f e d e r d r4
+G  r2 < a4 > d4& | d4

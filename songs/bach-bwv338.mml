@@ -1,0 +1,23 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 338 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a > c < b a | a g f e | e f+ g+ a | > c < b2 a
+A  a > c < b a | a g f e | e f+ g+ a | > c < b2 a
+A  b b b b | g a b > c | < b b b > c | < b a a g+
+A  g+ a b > c | d < b2 a
+B  @19 v10 p64 q7 l4 o4 e a a8 g8 f | f4. e d8 c+ | e d8. e16 f8 e8 e8 f+16 g+16 | a a g+ e
+B  e a a8 g8 f | f4. e d8 c+ | e d8. e16 f8 e8 e8 f+16 g+16 | a a g+ e
+B  g f+ g f+& | f+8 e d16 r8. e8 e | e f+16 g16 a g+8 a& | a8 g f16 e16 d e
+B  e e e4. a16 g+16 | a4. g+16 f+16 g+ e
+C  @19 v10 p64 q7 l4 o4 c e e8. d16 c | d4. < a8 a a | a a > d8 c16 < b16 > c8 d8 | e f8 d8 < b8 > e16 d16 c
+C  c e e8. d16 c | d4. < a8 a a | a a > d8 c16 < b16 > c8 d8 | e f8 d8 < b8 > e16 d16 c
+C  e d+ e < b | b8 > c d r4. | r < b > e e | e8. d16 c < b8 a8 b
+C  b > c < b a& | a8 > f8 e8 r8 e8 d8 c+
+D  @19 v10 p64 q7 l16 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r4.. o4 c < b a b8 a4 | g4 r2. | r1
+D  r1 | r4. b8
+E  @19 v10 p64 q7 l8 o2 a4 > a4 e4 f e | d c < b > c+ d4 < a4 | > c4. d16 c16 < b > e c < b | a > c d < b > e4 < a4
+E  a4 > a4 e4 f e | d c < b > c+ d4 < a4 | > c4. d16 c16 < b > e c < b | a > c d < b > e4 < a4
+E  > e4 b a g f+ e d+ | e4 f+4 g+4 a4 | e4 d+4 d4 c d | e4 f e f4 e4
+E  e d c < b a g+ a4 | > f d e2 < a4

@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 301 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 d < a > d d | e c < b2 | a2 f a | g f e4. d8
+A  d1 | > d < a > d d | e c < b2 | a2 f a
+A  g f e4. d8 | d1 | f g a a | b- a g2
+A  f2 f g | a a b- a | g2 f2 | a b > c < a
+A  > d d d-2 | d8 e8 f e d | d d- d2
+B  @19 v10 p64 q7 l4 o4 f a a a-8 a8 | b8 e8 e f e8 d8 | d-2 d d8 c8 | d8 e d8 d d-
+B  < a1 | > f a a a-8 a8 | b8 e8 e f e8 d8 | d-2 d d8 c8
+B  d8 e d8 d d- | < a1 | > d e f f | f8 g f8 f d
+B  c2 d4. c8& | c8 f8 a4. g f8& | f8 e16 d16 e c2 | f f g4. f8
+B  f f8 e8 e2 | f8 g8 a g f | e e g-2
+C  @19 v10 p64 q7 l4 o3 a > f8 e8 d8 c8 < b& | b4. a8 a a- | e2 a a | d8 a8 a b- a8. g16
+C  f1 | a > f8 e8 d8 c8 < b& | b4. a8 a a- | e2 a a
+C  d8 a8 a b- a8. g16 | f1 | a > c c c | d8 c8 c d8 < b-8 g8 > c16 < b-16
+C  a2 a g | f8 a8 > d8 e-8 d c | d c8 < b-8 a2 | > c d c c
+C  d8 c8 < b a2 | a > d8 c8 < b- a | b- a a2
+D  @19 v10 p64 q7 l8 o3 d4. c < b4. a | a-4 a4 > d4 e4 | < a2 > d e f4 | < b > d- d4 < g4 a4
+D  > d1 | d4. c < b4. a | a-4 a4 > d4 e4 | < a2 > d e f4
+D  < b > d- d4 < g4 a4 | > d1 | d4 c < b- a g f e | d e f4 b-4 > c4
+D  < f2 > d4 e4 | f4 g-4 g4 a4 | b-4 > c4 < f2 | f e d4 e c f4
+D  b- a a-4 a2 | f e d4. d- d f | g e a4 d2

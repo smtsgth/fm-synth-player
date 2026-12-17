@@ -1,0 +1,39 @@
+#meter 3/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 299 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l8 o4 f4 b-4 > d c | d < b- > g4 e-4& | e-4 f4 < b-4 | > e-4 c2
+A  < b-4 > c4 e-4 | d4 c4 d c | d < b- a b- b-4& | b- > c c2
+A  < f4 b-4 > d c | d < b- > g4 e-4& | e-4 f4 < b-4 | > e-4 c2
+A  < b-4 > c4 e-4 | d4 c4 d c | d < b- a b- b-4& | b- > c c2
+A  < a4 b-4 > c4 | d4 < g4 > g e- | d < b > c d d4& | d e- e-2
+A  c4 < a4 b-4& | b-2&8 b- | r2. | > c < b-2&8
+B  @19 v10 p64 q7 l8 r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r4 o4 b-4. a | g f > f4. r | g4 g f 'de-'4 | r4 < b-4
+C  @19 v10 p64 q7 l4 o4 d f b-8 a8 | b- b- g& | g f g8 a8 | b- b- a
+C  f f f& | f8 g8 a b-8 a8 | b- e- f8 e-8 | f8 e8 f2
+C  d f b-8 a8 | b- b- g& | g f g8 a8 | b- b- a
+C  f f f& | f8 g8 a b-8 a8 | b- e- f8 e-8 | f8 e8 f2
+C  f f2 | f e-4. g8 | e-8 d8 e- a- | g g2
+C  g f g | a b-2 | b-2 b-& | b-
+D  @19 v10 p64 q7 l2 r2. | r2. | r2. | r2.
+D  r2. | r2. | r2. | r2.
+D  r2. | r2. | r2. | r2.
+D  r2. | r2. | r2. | r2.
+D  r2. | r2. | r2. | r2.
+D  r2. | r&8 o4 b-8& | b-4 b- | a4 f
+E  @19 v10 p64 q7 l4 o3 b- b- > f8 e-8 | f e- < b-8 a8 | b-8 > c8 d2 | g f4. e-8
+E  d c8 < b-8 > c8 < a8 | b- > c < f | f > c < b- | f8 g8 a2
+E  b- b- > f8 e-8 | f e- < b-8 a8 | b-8 > c8 d2 | g f4. e-8
+E  d c8 < b-8 > c8 < a8 | b- > c < f | f > c < b- | f8 g8 a2
+E  > c < f a | b- b-4. b-8 | > c4. c8 c | < b > c2
+E  c c2 | c d4. d8 | e- < b- > f | e-8 d8 d2
+F  @19 v10 p64 q7 l8 o3 b-4 d4 c4 | < b-4 > e-4 g f | g e- b- a g4 | e-4 f2
+F  < b-4 > a g a f | b-4 f4 e-4 | d4 c4 d c | d < b- f2
+F  > b-4 d4 c4 | < b-4 > e-4 g f | g e- b- a g4 | e-4 f2
+F  < b-4 > a g a f | b-4 f4 e-4 | d4 c4 d c | d < b- f2
+F  > f e- d4 e- d | c < b- > e-4. e- | a-4. g f4 | g4 c2
+F  e-4 f2 | e-4 d4 g f | e- d e-4 f4 | < f4 b-2

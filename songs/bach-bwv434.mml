@@ -1,0 +1,29 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 434 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 e a b > c | < b a8 r8 b g+& | g+8 f+8 e g g | f e a a8 b8
+A  g+ a2. | e a b > c | < b a8 r8 b g+& | g+8 f+8 e g g
+A  f e a a8 b8 | g+ a2. | b > c d e | e d8 e16 f16 d c
+A  e d c < b | a8 b8 > c8 < b8 b a
+B  @19 v10 p64 q7 l8 o4 c d e4 e4 e f+ | g+4 a4 r2 | r2 e4 e4 | d r d c+ d d+ e f+
+B  e4 e2. | r d e4 e4 e f+ | g+4 a4 r2 | r2 e4 e4
+B  d r d c+ d d+ e f+ | e4 e2. | g+4 a4 g4 g4 | a4 a4 g f e4
+B  e4 f+ g+ a4 g f | e4 f+4 e d c+4
+C  @19 v10 p64 q7 l4 r1 | r4. o4 g8 f e& | e < b r2 | r1
+C  r1 | > c8 r2.. | r4. g8 f e& | e < b
+D  @19 v10 p64 q7 l8 o3 a b > c < b a g+ a4 | d4 e > e d c < b4& | b a g+4 b4 > c4 | d4 r2.
+D  r8. d16 r2. | r1 | r4. e d c < b4& | b a g+4 b4 > c4
+D  d4 r2. | r8. d16 r2. | e4 e4 d4 r4 | r1
+D  r4. e e d+ d4 | c < b
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r o4 c < b a a b > c < b&
+E  b > c16 r16 c2. | < a b > c < b a g+ a4 | d4 e r2&8 | r1
+E  r > c < b a a b > c < b& | b > c16 r16 c2. | r2. c r | c4 c4 < b4 g4
+E  a4 a r2&8 | r4 a4 g+4 e4
+F  @19 v10 p64 q7 l4 o3 a c e < a | b > c d e& | e e e a | b8 a8 g+8 g8 f+8 f8 e8 d+8
+F  e < a2. | > a c e < a | b > c d e& | e e e a
+F  b8 a8 g+8 g8 f+8 f8 e8 d+8 | e < a2. | > e a b > c | r2 < g r
+F  r2&8 f+8 g8 g+8 | a
+G  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r1
+G  r1 | r1 | r2.. o3 b | a g f d r4 c4
+G  c+4 d e f r4. | r4 d+4 e4 < a4

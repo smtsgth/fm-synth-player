@@ -1,0 +1,42 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 433 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 r o4 g g a | b2 r b | > c < b a2 | r a g a
+A  b a g2 | a a b a | g g f+2 | g1&
+A  g g g a | b2 r b | > c < b a2 | r a g a
+A  b a g2 | a a b a | g g f+2 | g1&
+A  g b > c < b | a2 r a | g g f+2 | r f+ g f+
+A  e e d+2 | e2 r g | g f+ g2 | r b > c < b
+A  a2 r a | g a b a | g2 a a | b a g g
+A  f+2 g2
+B  @19 v10 p64 q7 l8 r4 o4 d4 e g4 f+ | g2 r4 g4& | g f+ g4 g4 f+4 | r4 f+4. e4 d
+B  d4 d4 d4 c+4 | d4 d r d e f+4& | f+ e d e d2 | d1&
+B  d4 d4 e g4 f+ | g2 r4 g4& | g f+ g4 g4 f+4 | r4 f+4. e4 d
+B  d4 d4 d4 c+4 | d4 d r d e f+4& | f+ e d e d2 | d1&
+B  d4 g4 g a4 g& | g f+16 e16 f+4 r4 f+4& | f+4 e2 d+4 | r4 f+4 < b > e d+4
+B  e4 < b > c < b2 | b2 r4 b > c | d e d4 d2 | r4 g4 a4. g
+B  g4 f+4 r4 f+4 | g4 d4 d e f+ e | d c d e f+4 a4& | a g4 f+4 e d e
+B  d2 d2
+C  @19 v10 p64 q7 l4 r o3 b b > d | d2 r d | c d d2 | r d8 c8 < b a&
+C  a8 g f+8 g8 b8 a8 g8 | f+ > d r8 c+8 d8 r8 | r1 | r1
+C  r2. d | d2 r d | r d d2 | r d8 r2&8
+C  r2&8 < b8 a8 r8 | r > d r8 c+8 d8 r8 | r1 | r1
+C  r d e8 d8 d | d2 r2 | r1 | r2&8 c < b8&
+C  b8 a8 r2 a | r2.. a8 | b8 a8 a16 b16 > c8 c < b | r > d8 e d8 d
+C  d2 r d | d4. c8 < b8 > c8 d | r2. d | d d
+D  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r4. o4 c < b r4 > c | < b4 b a a b > c4 | < b1&
+D  b4 b4 b4 r4 | r1 | > c4 r2. | r4. c < b4 a4&
+D  a g4 f+ g r4 g | f+4 r > c < b r4 > c | < b4 b a a b > c4 | < b1&
+D  b4 r2. | r2. b4 | b4 b4 b2 | r4 b a g r4.
+D  r4 g f+ f+ g r4 | g2 r4 g r | r1 | r1
+D  r1 | r1 | g a b > c16 < b16 a4 r4 | r2 b4. a
+D  a b > c4 < b2
+E  @19 v10 p64 q7 l4 r o3 g8 f+8 e d | g2 r < g | a b8 > c8 d2 | r d e f+
+E  g d e2 | d f+ g d | e < b8 > c8 d2 | < g1&
+E  g > g8 f+8 e d | g2 r < g | a b8 > c8 d2 | r d e f+
+E  g d e2 | d f+ g d | e < b8 > c8 d2 | < g1&
+E  g > g8 f+8 e8 f+8 g | d2 r d+8 < b8 | > e8 f+8 g8 a8 b2 | r d+ e < b
+E  > c < g8 a8 b2 | > e2 r e | < b8 > c8 d < g2 | r > g4. f+8 g
+E  d2 r c | < b f+ g > d8 c8 | < b8 a8 g > d f+ | g d e < b8 > c8
+E  d2 < g2

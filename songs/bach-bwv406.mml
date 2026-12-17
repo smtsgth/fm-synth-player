@@ -1,0 +1,18 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 406 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 d < a > c d8 e8 | f e d c | < b-2 a2 | > f d c < a8 b-8
+A  > c4. c8 < a b- | g2 f a | g f e2 | d2 a > c
+A  d < a8 r8 > c < a | g f e2 | d1
+B  @19 v10 p64 q7 l8 o4 f g a4 e4 f g | a4 a8. g16 f4 f4 | d < b- > c4 c2 | f4 f d g e c4
+B  f4 e4 f a g f& | f e16 d16 e4 c4 f4 | f e4 d4 d-16 < b16 > d-4 | d2 c d e4
+B  f g a4 g
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r4. o4 f8 r8 e8 f | e d d d- | < a1
+D  @19 v10 p64 q7 l8 o3 a4 > d4 c < b- b-4 | > d4. c4 < b-4 a& | a g f e f2 | > c < a > d < b- g4 f g
+D  a4 g4 f > c d4 | c < g > c < b- a4 > c4 | c8. < b-16 a4 b- e a g | f2 f4 g4
+D  a4 > d4 c4 c4 | < b-4 a b- b- g e a16 g16 | g-1
+E  @19 v10 p64 q7 l8 o3 d e f g a g f e | d4 a4 b-4 f4 | g4 c4 f2 | a f b-4 e c f4&
+E  f < a b- > c d c < b-4 | > c4 < c4 f4 > f4 | c4 d4 < g4 a4 | b-2 > f4 e4
+E  d e f d e c f e | d d- d < b- g e a4 | d1

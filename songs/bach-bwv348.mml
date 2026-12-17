@@ -1,0 +1,27 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; コラール BWV 348 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b- b- b- b- | > c < a- g f | > c d c < b- | a8 g8 a g f
+A  b- b- b- b- | > c < a- g f | > c d c < b- | a8 g8 a g f
+A  > f e- d c | < b-8 r8 b-8 > c8 d c | d e- d c | < b > c2.
+A  < f b- > c d | e- f e-8 d8 c | e- d c f | < b-8 > c8 d c < b-
+B  @19 v10 p64 q7 l4 o4 f g a- g | g g8 f e8 f | f f e f | c r8 f e8 c
+B  f g f g | g g8 f e8 f | f f e f | c r8 f e8 c
+B  b-8 a8 g f8 g8 a | b- r2. | r2 a-8 g f8 | g g2.
+B  r f g8 a8 b- | a8 g8 f g a | b- a- g f | f8 g8 f8 e- d8 d
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r8 o4 a-8 g f f | f e- r2 | r1
+C  c
+D  @19 v10 p64 q7 l4 o4 d d8 e-8 f e-8 d8 | c c < b- a | > c < b-8 a8 g f | > c4. r8 < b- a
+D  b- b-8 r2&8 | > c c < b- a | r b-8 a8 g f | r > c < b- a
+D  r b-8 r2&8 | r b-2 a | b > c4. < b8 > c | d d2.
+D  < a b- e- f8 r8 | r1 | b- b-4. > c8 < a | b- b- a f
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r4 o4 c4 r2
+E  r4. c d4 e- d | r1 | c4 r2. | c4. r2&8
+E  d c r c d e- f4 | f4 r2. | r1 | r1
+E  r2.. f | e-4. d c < b- > f4
+F  @19 v10 p64 q7 l4 o3 b-8 a8 g d e- | e f c < f | a b- > c d | e f c < f
+F  > d e- < b- > e- | e f c < f | a b- > c d | e f c < f
+F  > d g b- e- | d e- < b- > f | d c f8 g8 a- | g c2.
+F  e- d c < b- | > c d e- f | g f e-2 | d8 e-8 f < f b-

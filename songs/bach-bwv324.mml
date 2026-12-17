@@ -1,0 +1,17 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 324 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b2 > d2 | < b b b b | > c2 < b2 | a2 a2
+A  g1 | b2 > d2 | < a a a a | a a a a
+A  e2 g2 | f+2 e2& | e2 r2
+B  @19 v10 p64 q7 l4 o4 e2 d2 | d d+ e f+ | e d2 d | e2 d2
+B  d1 | d1 | d d d d | d d d d
+B  e2 e2 | d+2 < b2& | b2
+C  @19 v10 p64 q7 l4 o3 g2 a2 | b a g f+ | g a2 g | g2 f+2
+C  b1 | g2 r2 | f+ f+ f+ f+ | f+ f+ f+ f+
+C  a2 b2& | b a g2& | g2
+D  @19 v10 p64 q7 l4 o3 e2 f+2 | g f+ e d+ | e f+ g e | c < a > d2
+D  < g1 | > g1
+E  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+E  r1 | r2 o2 b2 | > d d d d | d d d d
+E  c2 < b a | b2 e2& | e2

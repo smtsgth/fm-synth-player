@@ -1,0 +1,21 @@
+#meter 4/4
+#key -3   ; 変ホ長調 / ハ短調
+; コラール BWV 285 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g8 r8 g b- | g b- b > c | d e-8 d8 c8 d8 e- | d c c < b
+A  g > c8 d8 e- d | c < b2 > c | < g g a b- | a- g f e-
+A  e- b- b- > c | d e- d e- | e- f e- d | c c < b > c
+B  @19 v10 p64 q7 l4 o4 e-8 f8 g r f& | f8 r8 g f r | g g g g | g g g8 f8 g
+B  r g g a-8 g8 | g8 f8 g8 a-8 g8 f8 r | r8 f8 g f f8 g8& | g8 f r2&8
+B  r e-8 f8 g r | f g f g | g8 a- g8 g f8 a-8 | g8 f8 r4. f e8
+C  @19 v10 p64 q7 l4 r4. o4 f8 e- r | r8 e-8 r2 e- | r1 | r1
+C  d r2. | r2. e- | e-8 r2.. | r4. e- d8 e-
+C  c r2 e- | r1 | r1 | r e-8 d16 c16 d8
+D  @19 v10 p64 q7 l4 o4 c d4. c8 < b- | b- b-8 > c8 d < g | > d c8 d8 e-8 d8 c | < b > c8 < b8 > c d
+D  < b > c c4. < b8 | > c d < g g | > c c8 < g8 > c d8 c8& | c8 d16 c16 < b-8 > c8 < f8 b-16 a-16 g
+D  g8 a-8 b-8 a-8 b-8 > d-8 c8 < b-8 | a- b- b- b- | > c d4. c < b8 | > c8 < a-8 g r g
+E  @19 v10 p64 q7 l8 o3 c4 < b4 > c4 d4 | e-2 d4 c4 | < b4 > c2&8 e- | g f e-4 a-4 g4
+E  g f e- d c4 f g | a-4 g4 < g4 > c4 | c d e-4. f16 e-16 d e- | f4 g a- b- < b- > c4
+E  c4 < g f e-4 a- g | f4 e- g b-4 > e-4 | c4. < b > c4 d4 | e- f g2
+F  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r2 o2 g > c

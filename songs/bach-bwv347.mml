@@ -1,0 +1,37 @@
+#meter 4/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; コラール BWV 347 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a a a a | b g f+ e | b > c+ < b a | g+8 f+8 g+ f+ e
+A  a a a a | b g f+ e | b > c+ < b a | g+8 f+8 g+ f+ e
+A  > e d c+ < b | a8 r8 a8 b8 > c+ < b | > c+ d c+ < b | a+ b2.
+A  e8 r8 a b > c+ | d e d8 c+8 < b | > d c+ < b > e& | e8 d8 c+8 < b8 a r
+A  b a2.& | a
+B  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r2&8 o4 b > c+4
+C  @19 v10 p64 q7 l4 o4 e f+ e f+ | f+ e d+ < b | > g+ a g+8 f+8 e& | e2 d+ < b
+C  > e f+ e f+ | f+ e d+ < b | > g+ a g+8 f+8 e& | e2 d+ < b
+C  o5 c+8 < b8 a a g+ | a r8 g+8 a g+ | a+ b8 a8 r2 | r1
+C  r8 d8 c+ d r | r2. e | r2 f+ e | f+8 r2..
+C  r e2.& | e
+D  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r o4 g f+ r2&8 | r2 g4 f+ e | e4 f+2.
+D  e4 r2 e4 | f+ g+ a2 r4 | b4 a g+ r2 | r g+ a2 a4
+D  g+4
+E  @19 v10 p64 q7 l4 o4 c+ c+ c+8 < b8 a8 g+8 | f+ b4. a8 g+ | > e e d+ c+ | r < b r8 a8 g+
+E  > c+ c+ c+8 < b8 a8 g+8 | f+ b4. a8 g+ | > e e d+ c+ | r < b r8 a8 g+
+E  g+ a8 b8 > c+8 d8 e | e d e e | e f+8 < b a+8 b | > c+ d2.
+E  < g+ a g+8 f+8 e8 > e8 | d c+8 d8 e8 f+8 g+ | f+ f+8 e8 d8 c+8 < b | > c+8 d8 e4. d8 c+8 f+8
+E  < b8 > e16 d16 c+2.& | c+
+F  @19 v10 p64 q7 l4 o3 a8 g+8 f+ c+ d | d+ e < b e | > e a b > c+& | c+ < b4. r4.
+F  a8 g+8 f+ r2 | r1 | e a b > c+& | c+ < b4. r4.
+F  r f+8 g+8 a r | r1 | r2.. g8 | f+ r2.
+F  r f+ e8 r4. | r2. e | r f+8 g+8 a g+8 e8 | a4. g+8 f+ e8 d8
+F  e
+G  @19 v10 p64 q7 l4 r1 | r1 | r1 | o3 b8 a8 r < b > e
+G  r2 c+ d | d+ e < b e | r1 | > b8 a8 r < b > e
+G  c+ r2 e | c+8 < a8 > d c+8 d8 e | c+ < b > c+ d8 r8 | r < b2.
+G  > c+ r4. d8 c+ | < b a8 b8 > c+8 d8 r | < b r2. | r1
+G  r a2.& | a

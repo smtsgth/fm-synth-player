@@ -1,0 +1,28 @@
+#meter 4/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; コラール BWV 339 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 r o4 a g+ a | b b a b | > c+2 r d | c+ < b a g+8 a8
+A  b2 a2 | r a g+ a | b b a b | > c+2 r d
+A  c+ < b a g+8 a8 | b2 a2 | r a b8 > c+8 d | c+8 < b8 a b8 a8 g+
+A  f+2 r g+ | e8 r8 e b > c+ | d8 c+8 < b a2 | r > e c+ c+
+A  < b a g+ a | b2 a2
+B  @19 v10 p64 q7 l4 r o4 e d e | f+ c+ c+ f+ | f2 r f+ | e8 c+8 d+8 f8 f+ e
+B  f+ e8 d8 c+2 | r e d e | f+ c+ c+ f+ | f2 r f+
+B  e8 c+8 d+8 f8 f+ e | f+ e8 d8 c+2 | r e f+ f8 f+8 | g+ c+ f+4. f8
+B  c+2 r d+ | e r d+8 e8 e | r8 f+8 g g f+ | r b4. a16 g+16 a&
+B  a8 g+16 f+16 e e e | e4.
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r o4 d4 c+ r2 | d r2.. | r1
+C  r1 | r4. d c+2
+D  @19 v10 p64 q7 l4 r o4 c+ < b a | a g+ a g+8 f+8 | g+2 r a | a b > c+ < b8 a8
+D  a g+ e2 | r > c+ < b a | a g+ a g+8 f+8 | g+2 r a
+D  a b > c+ < b8 a8 | a g+ e2 | r > c+ d8 c+8 < b8 a8 | g+ a8 g+8 f+ > c+8 < b8
+D  a2 r g+ | g+ a f+8 g+8 g8 f+8& | f+8 d8 > d d2 | r e e c+8 d16 e16
+D  f+8 e8 < a > d8 < b8 a | a g+ e2
+E  @19 v10 p64 q7 l8 r4 o2 a4 b4 > c+4 | d+4 f4 f+ e d4 | c+2 r4 f+ g+ | a4. g+ f+ e d c+
+E  d < b > e4 < a2 | r4 a4 b4 > c+4 | d+4 f4 f+ e d4 | c+2 r4 f+ g+
+E  a4. g+ f+ e d c+ | d < b > e4 < a2 | r4 > a2 g+ f+ | f4 f+ e d < b > c+4
+E  < f+2 r4 > c4 | c+ < b a4. g+ a+4 | b4. > c+ d2 | r4 < g+4 a > c+ f+ e
+E  d4. c+ < b > e c+ < a | > e4 < e4 a2

@@ -1,0 +1,26 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 300 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g g g | a b2 r | b b > d < g8 a8 | b a2 g
+A  b a b g | a f+2 r | g g g a | g f+2 e
+A  f+ f+ f+ f+ | g a2 r | a a b > c | c < b2 r
+A  b b > d c | < b a2 r | a b a g | f+ e2.&
+A  e
+B  @19 v10 p64 q7 l4 o4 e d e d | e8 f+8 g2 r | g g g8 f+8 e8 f+8 | g g f+ d
+B  g f+ f+4. e8& | e8 f+8 d+2 r | e e d e8 d+8 | e2 d+ < b
+B  > d d e d | c+ d2 r | f+ f+ g g | f+ g2 r
+B  g g g4. f+8 | g f+2 r | f+4. e8 f+4. e8& | e8 d+8 < b2.&
+B  b
+C  @19 v10 p64 q7 l4 o3 b b8 a8 g8 a8 b | > c d2 r | d e d c | d4. < a8 > d8 c8 < b
+C  > d d d+ < b | > c < b2 r | b > c < g > c | c+ < f+8 b a8 g
+C  b b > c+4. < b8 | a8 g8 f+2 r | > d d8 r8 d e | d d2 r
+C  d e d e8 d8 | d d2 r | d8 c8 < b2. | b8. a16 g2.&
+C  g
+D  @19 v10 p64 q7 l4 o3 e < b > c < b | a g2 r | > g8 f+8 e < b > c | < b8 > c8 d2 < g
+D  > g d8 c8 < b > e | < a b2 r | > e8 d8 c8 d8 c8 < b8 a | a+ b2 > e
+D  < b8 > c+8 d < a+ b | > e d2 r | d > d
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r4. o4 c < b4 a4 | d4 g2 r4
+E  g f+ e d c < b a4 | g4 > d2 r4 | d4 d+ c+ d+ < b > e4 | < b4 e2.&
+E  e4

@@ -1,0 +1,23 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 401 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 f f f > c | c d2 c | c < f g a | b- a g8 f8 f
+A  f f f > c | c d2 c | c < f g a | b- a g8 f8 f
+A  a a a g | a f8 e8 d c | > c d c c | < a8 b-8 > c < b- a
+A  > d c8 < b-8 a g | a > c < a g& | g f2.& | f
+B  @19 v10 p64 q7 l4 o4 c c16 d16 e-8 e-8 d8 e8 c8 | f8 e8 a g8 f8 e | e4. d c8 c8 d16 e16 | f4. e16 d16 e c
+B  c c16 d16 e-8 e-8 d8 e8 c8 | f8 e8 a g8 f8 e | e4. d c8 c8 d16 e16 | f4. e16 d16 e c
+B  f f f f | e d8 c < b8 g | > e- d8 e8 f8 g16 a16 g | f a4. g g-8
+B  g g f g& | g8 f16 e16 f f2 | e c2.& | c
+C  @19 v10 p64 q7 l4 o3 a8 b-8 > c4. < b-16 a16 g | > c2 < b g | a a g f8 r8 | r8 > d8 c c8. < b-16 a
+C  a8 b-8 > c4. < b-16 a16 g | > c2 < b g | a a g f8 r8 | r8 > d8 c c8. < b-16 a
+C  > c c d d | < a a8 g8 a8 g16 f16 e | f f8 g8 a8 b-8 > c& | c8 d8 e- d d
+C  d8 f8 e4. d c8 | c c8 < a8 f8 a8 > d | c8 < b-8 a2.& | a
+D  @19 v10 p64 q7 l4 o2 f8 g8 a b-2 | a8 g8 f g > c | < a > d e f& | f8 r2..
+D  r1 | r2. c | r d e f& | f8 r2..
+D  f f8 e8 d8 c8 < b | > d- d8 e8 f8 g8 c | < a b- > f4. e8 | f f8 g-8 g8 r8 d
+D  r2 d e | f
+E  @19 v10 p64 q7 l8 r1 | r1 | r2.. o3 e | d < b- > c4 < c4 f4
+E  f g a4 b-2 | a g f4 g4 r4 | a4 r2&8 > e | d < b- > c4 < c4 f4
+E  r1 | r1 | r1 | r2&8 g r4
+E  b- b > c4 r2 | r4 < a b-16 > c16 d c < b-4 | > c4 < f2.& | f4

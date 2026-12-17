@@ -1,0 +1,17 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 420 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a a8 b8 > c < b | > e d c < b | > c8 < b8 a > e d | e < a8 b8 > c+ d
+A  c < b > e e8 d8 | c < b2. | a8 b8 > c c d | d e e8 d8 c
+A  e d c < b | a8 b8 > c < b a
+B  @19 v10 p64 q7 l4 o4 e e e e& | e8 f+8 g+ a g+ | a8 g+8 a a a | g4. f8 e f
+B  e e e8 b8 > c8 < b8& | b8 a8 g+2. | e e f8 g8 a8 f8 | g g g a
+B  g8 a8 b a g+ | a a8 f+8 g+ e
+C  @19 v10 p64 q7 l8 o4 c4 c < b a4 g+4 | a4 b4 > c d e4 | e d c < b > c+4 d c | < a+ a a4 a4 a4
+C  a4 g+4 a g+ a b | > c d e2. | c < b a r a4 a b16 > c16 | < b4 > c4 c4 c4
+C  c4 f e e4 d4 | c f e < a b > d c+4
+D  @19 v10 p64 q7 l8 o2 a4 > a g+ a4 e d | c4 < b4 a4 > e4 | < a4 > a4. g f e | d c+ d4 < a4 d4
+D  a4 > e d c e f+ g+ | a4 e2. | < a4 > a4 r2 | g r2&8 f4
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+E  r1 | r1 | r4. o3 g f e f e | r f e d c4 r4
+E  c < b a g+ a g f e | f d e2 a4

@@ -1,0 +1,33 @@
+#meter 2/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; 詩人の恋 第 2 曲 (music21 コーパスより)
+A  t50 @52 v7 p64 q7 l16 r o5 c+8 c+8. c+ c+& | c+ c+8 d4 c+& | c+8 c+ < b8 b > c+ < a& | a a > c+ < b8 r8.
+A  r > c+8 c+8. c+ c+& | c+ c+8 d4 c+& | c+8 c+ < b8. > c+ < a& | a8 > c+ < b8 r8.
+A  r b8 b8 b b b& | b b8 > c+4 c+& | c+8. < f+ f+ f+ f+ b& | b8 b g+4 r
+A  r > c+ c+ c+8. c+ c+& | c+32 < b > c+16. d4 c+& | c+8 c+ < b8. > c+ < a& | a8 > c+ < b4&16&
+A  b8. r4&16 | r2
+B  @0 v4 p64 q7 l8 r16 v7 o4 'a>c+'4 v8 'a>c+' 'a>c+'16& | 'a>c+'16 'a>c+' 'f+a>d'4 v7 'ea>c+'16& | 'ea>c+'16 r v8 'dg+b'8. v7 > c+16 < 'c+a'16& | 'c+a'8. v4 'dg+b'8. > c+16 < 'c+a'16&
+B  'c+a'16 v7 'a>c+'4 v8 'a>c+' 'a>c+'16& | 'a>c+'16 'a>c+' 'f+a>d'4 v7 'ea>c+'16& | 'ea>c+'16 r v8 'dg+b'8. v7 > c+16 < 'c+a'16& | 'c+a'8. v4 'dg+b'8. > c+16 < 'c+a'16&
+B  'c+a'16 v7 'eg+b' 'eg+b'4&16& | 'eg+b'8. 'e>c+'4&16& | 'e>c+'8. r4&16 | r2
+B  r v5 'ega>c+'16 v4 'ega>c+'8. 'ega>c+'16 'ega>c+'16& | 'ega>c+' 'ega>c+'16 f+ f 'ea>c+'16& | 'ea>c+'16 r v6 'dg+b'8. r16 v4 'c+a'16& | 'c+a'8. 'dg+b'4&16&
+B  'dg+b' r16 'c+a'4
+C  @0 v7 p64 q7 l8 r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r8. o4 g+ g f+16& | f+16 e 'df+' r v8 'f+b'16& | 'f+b'16 r 'fg+'8. v7 'f+b'16 'fg+'16&
+C  'fg+'16 v5 'ega>c+'16 r4. | r8. v4 'a>d'4 r16 | r4. > c+16 r16 | r2
+C  r c+16
+D  @0 v10 p64 q7 l8 r16 o4 a4 g+ f+16& | f+16 e d4 < a16& | a16 r > e8. < e16 a16& | a8. > e4 r16
+D  r4.. f+16& | f+16 e d4 < a16& | a16 r > e4&16& | e8. e8. < e16 'a>ea'16&
+D  'a>ea'16 r4.. | r2 | r2 | r2
+D  r2 | r8. a4&16& | a16 r > e8. < e16 a16& | a8. r4&16
+D  r e16 a4
+E  @0 v10 p64 q7 l8 r2 | r2 | r8. o4 e4&16& | e8. e8. < e16 'a>ea'16&
+E  'a>ea'16 > a4 g+ r16 | r2 | r8. e8. < e16 a16& | a8. > e4 r16
+E  r16 e4 d+ c+16& | c+16 < b a+4&16& | a+8. b r 'g+>d'16& | 'g+>d'16 r > c+8. < 'g+>d'16 > c+16&
+E  c+16 < a16 a16 a8. a16 a16& | a a16 d4 a16& | a16 r > e4&16& | e8. e4&16&
+E  e4..
+F  @0 v10 p64 q7 l2 r | r | r | r
+F  r | r | r | r
+F  r | r | r | r
+F  r | r | r | r
+F  r8. o4 e4&16& | e8.

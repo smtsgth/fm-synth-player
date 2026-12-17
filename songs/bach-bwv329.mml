@@ -1,0 +1,23 @@
+#meter 4/4
+#key -3   ; 変ホ長調 / ハ短調
+; コラール BWV 329 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 e- e- b- b- | > c d e-2 | d4. e-8 f < b- | > e- d c2
+A  < b-2 > e- e- | < b- b- a- a- | g2 b- b- | a- g f2
+A  e-2 f f | g8 a8 b- b- a | b-2 > c d | e-2 < b- b-
+A  a- g f2 | e-1
+B  @19 v10 p64 q7 l4 o3 b- b- > e- g8 f8 | e- f g2 | f b-4. a-8 g& | g8 f8 f g f8 e-8
+B  d2 g g | f f8 g c8 f8 e-16 d16 | e-2 f e- | f4. e-8 e- d
+B  < b-2 > d d | e- f8 g8 f f | f2 f8 a- g8 | g2 f8 a- g8
+B  f4. e-8 e-8 d16 c16 d | < b-1
+C  @19 v10 p64 q7 l8 o3 g4 g a- b- > e-4 d- | c < b- a-4 b-2 | b- r b-4 b-4 b-4& | b- a b-2 a4
+C  f2 b-4 b- > c | d4. c c4 < b-4 | b-2 > d c < b-4 | b-4 b-4 > c < f b- a-
+C  g2 b- r4 a- | b- > c d4 c d e-4 | d2 c f d4 | c2 f4. e-&
+C  e- d16 c16 < b-4 > c4 < b- a- | g1
+D  @19 v10 p64 q7 l8 o3 e-4. f g4 e-4 | a- g f4 e-2 | b-4 r2. | r f r d e- r f4
+D  r1 | r2 f r4. | e-2 b- a- g f | e- d e-4 r2
+D  r2 b-4. r | r1 | r2 a-4 r4 | r1
+D  r4 g4 a-4 b-
+E  @19 v10 p64 q7 l8 r1 | r1 | r o3 a- g4 d4 e- d | c r < b- r4 > c r4
+E  < b-2 e- f g a- | b- > c d e- r e- d < b- | r1 | r2 a-4 b-4
+E  e-2 r > a- g f | e-4 d e- f2 | < b-2 r4 b4 | > c2 d4 e-4
+E  f4 r2&8 < b- | > e-1

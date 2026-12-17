@@ -1,0 +1,23 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 352 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 e e < b > c | d c8 < b8 b a | > c c < b a | g+ a b2
+A  > e e < b > c | d c8 < b8 b a | > c c < b a | g+ a b2
+A  b > c d8 c8 < b | > c < b8 a8 a g | > c d e8 d8 c | f e d c
+A  < b > c d e | d c < b2 | a8 r8 b > c8 < b8 > d | c < b8 a8 a2
+B  @19 v10 p64 q7 l8 o4 a b > c4 < b4 a g+ | a b a4. g+ e4 | e4 a g f e4 d | d e16 f16 e f+ g+2
+B  a b > c4 < b4 a g+ | a b a4. g+ e4 | e4 a g f e4 d | d e16 f16 e f+ g+2
+B  g+4 a4 a4 g4 | g f+ g4 f+4 d4 | c4 g4 g4 a g | a b > c4 < b4 g4
+B  g4 f e d4 g a | b4 a4 g+2 | a4
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r o4 g f e e f e d | e4.. d16 c+2
+D  @19 v10 p64 q7 l8 o4 c < b a4 > e4 e4 | d < b > c d e4 c4 | c < b a4. g+ a4 | b > c16 d16 c e16 d+16 e2
+D  c < b a4 > e4 e4 | d < b > c d e4 c4 | c < b a4. g+ a4 | b > c16 d16 c e16 d+16 e2
+D  e4 e4 d4 d4 | c d e4 d c < b4 | > e4 < b4 > c < b a4 | > d4 < g4 > g f e4
+D  d4 c4 g f e4 | f4 e4 e2 | e4 d4 c d < g+ a | a4 g+4 e2
+E  @19 v10 p64 q7 l8 o2 a4 > a4 g+4 f+ e | f+ g+ a4 e4 < a4 | > a g f e d e f4 | < b4 > c < a > e2
+E  < a4 > a4 g+4 f+ e | f+ g+ a4 e4 < a4 | > a g f e d e f4 | < b4 > c < a > e2
+E  e4 a g f+ d g f+ | e4 d c d4 < g4 | > a4 g f e4 f e | d4 e f g4 c4
+E  g4 a4 b4 > c < b | a g+ a4 e2 | c < b a g+ a > d e f | e d e4 < a2

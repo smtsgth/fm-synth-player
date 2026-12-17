@@ -1,0 +1,23 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 399 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b b > e d | c16 < b16 > c8 < b2. | b8 > c8 d < g a | b a2 g
+A  b b > e d | c16 < b16 > c8 < b2. | b8 > c8 d < g a | b a2 g
+A  a a b > c8 e8 | d8 c8 < b2. | b a > d8 e16 f+16 e | d8 c+8 d2.
+A  d d < b > c | d e2. | < a b8 > c16 d16 c8 < b8 b | a8 g8 g2.&
+A  g
+B  @19 v10 p64 q7 l4 o4 g f+ g8 f+8 g | f+ g2. | g g8 f+8 e8 f+16 g16 f+ | g4. e8 f+ d
+B  g f+ g8 f+8 g | f+ g2. | g g8 f+8 e8 f+16 g16 f+ | g4. e8 f+ d
+B  e d f+ g | a g2. | g8 f+8 e8 d16 c+16 d g8 b8 | a8 g8 f+2.
+B  a g g g | g g2. | f+ g g g | f+ d2.&
+B  d
+C  @19 v10 p64 q7 l8 o3 g a b4. a b > e | d4 d2. | d c < b a g4 > d4 | d4 d4. c < b4
+C  g a b4. a b > e | d4 d2. | d c < b a g4 > d4 | d4 d4. c < b4
+C  > c+4 d4 d4 c < b | a > d d2. | d4 c+ < a g f+ b > g | f+ e d2.
+C  f+4 g4 d4 e4 | f4 e2. | d4 d4 d e d4 | c4 < b2.&
+C  b4
+D  @19 v10 p64 q7 l8 o3 e4. d4 c < b > c | d4 < g2. | g a b4 > c4. < b | a g > d2 < g4
+D  > e4. d4 c < b > c | d4 < g2. | g a b4 > c4. < b | a g > d2 < g4
+D  > g4. f+ e d e4 | f+4 g2. | < g4 > g f+ b a g e | a4 d2.
+D  > d c < b a g f e d | c < b > c2. | d4 < g a b > c d4 | d4 < g2.&
+D  g4

@@ -1,0 +1,31 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 418 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 e a b > c | d < b4. a8 g | g a a b | b e2.
+A  e a b > c | d8 c8 < b4. a8 g | g a a b | b e2.
+A  > e d c c | < b > c2. | < b > c d e | e d4. c8 < b
+A  b > c < b a | a b4. a8 g | g8 f8 e a a8 b8 | g+ a2.&
+A  a
+B  @19 v10 p64 q7 l8 o4 c d e4 e4 e4 | d4 d e f+4 e4 | e4 e4 d4 d f | e d c2.
+B  < b4 > e4 f+ g+ a4 | a g f e d4 e4 | d4 e4 e4 d e | f+4 < b2.
+B  > c4 a4 a4 g4 | g4 g2. | g f e4 d4 c r | e4 a g a f+ g4
+B  g4 g f g e c r | c4 < b > c+ d+4 e4 | d4 d c c d e f | e4 e2.&
+B  e4
+C  @19 v10 p64 q7 l4 o3 g8 a8 > c < b a8 r8 | a b2 b | > c c8 < b8 a g8 a8 | b a2.
+C  g+ a > d e | < a4. g+8 a b | b a8 b8 a8 g8 f+8 g8 | a g+2.
+C  a8 r8 a > d d8 e8 | f8 d8 e2. | d c g g | c8 < b8 a > d d
+C  d < g > c c | r2. < b | r2 a8 b8 > c8 d8 | < b > c+2.&
+C  c+
+D  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r2.. o3 b | a g f+ g a4 r4 | g4 g4
+E  @19 v10 p64 q7 l4 o2 a > a g+ a | r1 | r f f+ g | g+ a2.
+E  r2.. g8 | f8 e8 d8 e8 f e | r1 | d+ e2.
+E  a r2. | r1 | g a b > c | r2. < g
+E  g8 f8 e8 r8 e8 r8 f8 g8 | f8 e8 d+8 e8 f+ e | r2 f e8 d8 | e8
+F  @19 v10 p64 q7 l4 r2.. o3 g8 | f+ g d+ e | c r2. | r1
+F  e8 d8 c < b a8 r8 | r1 | b > c c+ d | r1
+F  r8 g8 f f+ g | < g > c2. | r2.. b8 | a8 g8 f+8 e8 f+8 d8 r
+F  r4. d8 r8 c8 r | r1 | < b > c r2 | r8 < e8 a2.&
+F  a

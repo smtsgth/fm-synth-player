@@ -1,0 +1,39 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 250 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 d g a b | > c8 d16 e16 d c8 < b8 b | > e d c < b | a16 b16 > c8 < b a8 g8 g
+A  d g a b | > c8 d16 e16 d c8 < b8 b | > e d c < b | a16 b16 > c8 < b a8 g8 g
+A  > d e e < a | a > d d < g | b a g d | > d2 c+ d
+A  d c < b a | b8 > c8 < a2 g
+B  @19 v10 p64 q7 l8 o3 g r b4 > d4 g4 | g4 g16 a16 b a d g4 | g16 a16 b a d g d < g4 | r4. > d4 d < b4
+B  g r2.. | r2&8 > d r4 | r4. d r d < g4 | r4.. b16 > d4 < b4
+B  r1 | r1 | r1 | r > d r2.
+B  r2. d4 | r2 d16 < b16 > d < b4
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r4.. o3 b16 > d r
+C  r < b > d g | g g16 a16 b8 a8 r8 g | g16 a16 b8 a8 r8 g8 r4. | r4. d d8 r
+C  r1 | r1 | r2.. a8 | b8 r8 g a a
+C  b4. a g8 r | r4. g8
+D  @19 v10 p64 q7 l4 o4 d g a b | > c8 d16 e16 d c8 < b8 b | > e d c < b | a8 b16 > c16 < a a8 g8 g
+D  d g a b | > c8 d16 e16 d c8 < b8 b | > e d c < b | a8 b16 > c16 < a a8 g8 g
+D  > d e e < a | a > d d < g | b a g f+ | g8 f+8 e2 d
+D  > d c < b a | b8 > c8 < a2 g
+E  @19 v10 p64 q7 l4 o3 b8 > c8 d d g | g g8 e8 f+ d | c8 < b8 a > e d | e d r d
+E  < b8 > c8 d d g | g g8 e8 f+ d | c8 < b8 a > e d | e d r d
+E  g g a8 g8 f+ | f+ g8 a8 g8 f8 e | g g8 f+8 e e8 d8 | d d c+ < a
+E  b8 a8 g8 a8 b8 > c8 d | d8 e8 e d d
+F  @19 v10 p64 q7 l4 o3 g r a r | r8 > c8 < b8 g8 a g | g f+ g8 a8 b8 a8 | g g f+ b
+F  g r a r | r8 > c8 < b8 g8 a g | g f+ g8 a8 b8 a8 | g g f+ b
+F  b > c8 < b8 a r | r1 | r4. a8 b8 a8 a | g8 a8 b a8 g8 f+
+F  r2. a | g8 r8 g f+ b
+G  @19 v10 p64 q7 l4 r8 o3 a8 b r > e | e8 r2.. | r1 | r1
+G  r8 < a8 b r > e | e8 r2.. | r1 | r1
+G  r2. d | d d8 c8 d c | d d8 r2&8 | r1
+G  f+ e d8 e8
+H  @19 v10 p64 q7 l4 o2 g > g f+ e8 d8 | c d d < g | > c d e8 f+8 g | c d2 < g
+H  g > g f+ e8 d8 | c d d < g | > c d e8 f+8 g | c d2 < g
+H  > g c c+ d | d8 c8 < b8 a8 b > c | < g > d d8 c+8 d8 f+8 | b8 a8 g8 e8 a d
+H  < b > e8 f+8 g g8 f+8 | g r d
+I  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+I  r1 | r1 | r1 | r1
+I  r1 | r1 | r1 | r1
+I  r1 | r o3 e c < a r4 g4

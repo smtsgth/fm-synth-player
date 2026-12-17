@@ -1,0 +1,33 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 389 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 c c < b a | g > c d e | e e8 d8 e e | d c8 d8 d c
+A  c c < b a | g > c d e | e e8 d8 e e | d c8 d8 d c
+A  c c8 d8 e d | e c < b a | a > d8 c8 < b > c8 < b8 | a g g > c
+A  c d d e8 d8 | e c c f | f e8 d8 e d | d e e f
+A  f g8 f16 e16 f8 g8 c | e d8 c8 < b > c8 < b8 | a g g > c | < b a g > d
+A  e d e f | e d c8 d8 e | d c2.& | c
+B  @19 v10 p64 q7 l4 o4 g a g g8 f8 | e8 f8 g a8 g8 g | g g8 a8 b a& | a8 g8 g8 a8 g8 f8 e
+B  g a g g8 f8 | e8 f8 g a8 g8 g | g g8 a8 b a& | a8 g8 g8 a8 g8 f8 e
+B  e f > c < g8 f8 | e e2 e | e d d g8 e8 | f+ d d g8 f8
+B  e a8 f8 g g8 f8 | g f g f8 g8 | a a+ e f | g g a a
+B  a+ a+ a8 g8 f | g a g g8 e8 | f+ d d a | d8 e8 f g a&
+B  a8 b16 > c16 < g b a | g8 a8 b > c2 | < b g2.& | g
+C  @19 v10 p64 q7 l8 o4 e4 e4 e d c4 | c4 c4. < b > c4 | c d e f e d c4& | c < b > c4 < b4 g4
+C  > e4 e4 e d c4 | c4 c4. < b > c4 | c d e f e d c4& | c < b > c4 < b4 g4
+C  g4 a4 g a b4 | b4 b a4 g+ > c4 | c < b a4 g r g4 | > d c < b4 b a g4
+C  > c4 c4 < b4 > c4 | < a+4 a4 > c4 d e | f4 g4 c+4 < a4 | b4 > c r c4 d4
+C  d4 e d c < a+ a4 | > c < b a4 > d4 < g4 | > d c < b4 b4 e f+ | g4 > d4 d c c < b
+C  > c4 < b4 > e d c d | e f g f e f g4& | g f e2.& | e4
+D  @19 v10 p64 q7 l8 o4 c < b a4 e4 f4 | c d e4 f g c4 | c4 > c4 < g+4 a g | f g e f g4 c4
+D  > c < b a4 e4 f4 | c d e4 f g c4 | c4 > c4 < g+4 a g | f g e f g4 c4
+D  c4 f4 e f g4 | g+4 a4 e4 < a4 | > a g f+4 g4 r4 | r2 g f e4
+D  a g f d g4 r4 | r1 | > d4 r2. | r4 c4 r2
+D  r1 | c4 r2. | r1 | r1
+D  r2.. < b | > c4
+E  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r2&8 o3 f+8 e8 c8 | d < g r2
+E  r2. > c& | c8 d16 e16 f e d | r g8 a+8 a d | g r8 b8 a8 g8 f8 e8
+E  d c d8 e8 f | r f+ g e8 c8 | d < g g a | b8 > c8 d e f
+E  f+ g g+ a8 r8 | r f8 g8 a g8 f8 | g c2.& | c

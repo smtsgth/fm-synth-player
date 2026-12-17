@@ -1,0 +1,19 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 373 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 b a8 g8 a > d | < b g a2 | g g g g | a b a2
+A  g1 | b a8 g8 a > d | < b g a2 | g g g g
+A  a b a2 | g1 | d d e f+ | g a f+ d
+A  g g g g | a b a2 | g1
+B  @19 v10 p64 q7 l4 o4 d d d f+ | d d8 e8 f+2 | e f e d | e8 f+8 g g f+
+B  d1 | d d d f+ | d d8 e8 f+2 | e f e d
+B  e8 f+8 g g f+ | d1 | < b a b8 > c+8 d | e e d < a
+B  > d8 < b8 > c8 d8 e e | e8 f+8 g g f+ | d1
+C  @19 v10 p64 q7 l4 o3 g8 a8 b a a | b8 > c8 d d2 | < b b > c < g | > c d e8 c8 < a8 > d16 c16
+C  < b1 | g8 a8 b a a | b8 > c8 d d2 | < b b > c < g
+C  > c d e8 c8 < a8 > d16 c16 | < b1 | g a g a | b a a f+
+C  g4. f8 e8 f+8 g8 a16 b16 | > c d d4. c8 | < b1
+D  @19 v10 p64 q7 l8 o2 g4 > g4. f+ e d | g a b g d2 | < e > e4 d < c > c4 < b | a4 g b > c < a > d4
+D  < g1 | g4 > g4. f+ e d | g a b g d2 | < e > e4 d < c > c4 < b
+D  a4 g b > c < a > d4 | < g1 | g > g4 f+ e4 d4 | d4 c+4 d4 d4
+D  < b g a b > c d c < b | a4 g b > d2 | < g1

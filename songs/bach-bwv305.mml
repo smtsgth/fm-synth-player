@@ -1,0 +1,35 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 305 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 e g g a | b > c < b a | g > c < b > c | < a g f e
+A  e g g a | b > c < b a | g > c < b > c | < a g f e
+A  e a a g | > c < b a g | g > c < g a | e a8 g8 f e
+A  e a a g8 f8 | e f d c | c g2 a | b > c < g8 r8 a
+A  g f4. f8 e
+B  @19 v10 p64 q7 l8 o3 b4 > e4 e4 e4 | f e e a4 g+ e4 | e f g a a g16 f16 g4& | g f4 e4 d16 c16 < b4
+B  b4 > e4 e4 e4 | f e e a4 g+ e4 | e f g a a g16 f16 g4& | g f4 e4 d16 c16 < b4
+B  > c4 f4 f4 f e16 d16 | e f+ g16 d16 g4 f+ d4 | e4 e4 e d c < b | > c+ d e4. d4 c+
+B  c4 c d+4 d d4 | c r c4. < b g4 | g4 > d4 e d c4 | d4 e f g4
+C  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r2&8 o4 e8 f&
+C  f8 e d c8 < b
+D  @19 v10 p64 q7 l4 o3 g b b > c | d c8 e8 f8 e16 d16 c | < b > e f8 e16 d16 c | c c8. < a+16 a8 b16 a16 g+
+D  g b b > c | d c8 e8 f8 e16 d16 c | < b > e f8 e16 d16 c | c c8. < a+16 a8 b16 a16 g+
+D  a8 r8 > c d4. c8 | < g8 a8 d8 > d8 e8 d16 c16 < b | > c c c8 < a+8 a | a a a a
+D  a8 r8 a8 > c < b16 a16 b | > c r2. | r2 c8 d8 e8 f8 | g
+E  @19 v10 p64 q7 l4 r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r8 o3 b8 a g8. f16 e | e g r2 | r g > c c
+E  c8. < a+16 a8 b16 > c16 < b8 a8 g+
+F  @19 v10 p64 q7 l8 o3 e4. f e d c a& | a g+ a c d e < a4 | > e d c4 d g e c | f4 c4 d4 e4
+F  e4. f e d c a& | a g+ a c d e < a4 | > e d c4 d g e c | f4 c4 d4 e4
+F  a4 r2. | r1 | r1 | r1
+F  a4 r2. | a r4. g8.
+G  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r1
+G  r o3 g f e d c < b > c | < b a g b > c d < g4 | > c < b a b > c < e f g | a b > c+ < a > d4 < a4
+G  r > g f4 f+4 g4 | r g f d r < g > c4 | c4 < b4 > c < b a4 | g f e d e c f a
+G  > c4 d2 e4

@@ -1,0 +1,19 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 257 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o5 c c8 < b8 a8 b8 > c8 d8 | e d d c | c < b a8 b8 > c | d < b2 a
+A  > c c8 < b8 a8 b8 > c8 d8 | e d d c | c < b a8 b8 > c | d < b2 a
+A  > d e e < b8 > c8 | d c c < b | > c d < a8 b8 > c | < b a a g
+A  > c < b a8 b8 > c | d8 c8 < b2 a
+B  @19 v10 p64 q7 l4 o4 a g f e8 d8 | c d8 e8 f e | f+ g f+8 g+8 a | a8 g8 f e8 d8 c
+B  a g f e8 d8 | c d8 e8 f e | f+ g f+8 g+8 a | a8 g8 f e8 d8 c
+B  g g g d& | d8 e8 f+8 g+8 a g+ | a a8 g8 f+ e | d8 e8 f f e
+B  a g a g+8 b8 | a8 g8 f e8 d8 c+
+C  @19 v10 p64 q7 l4 o4 e e8 d8 c c8 < b8 | a8 g8 a b > c | c d d e | < a a g+ a
+C  > e e8 d8 c c8 < b8 | a8 g8 a b > c | c d d e | < a a g+ a
+C  g > c < g8 a8 b | a8 b8 > c8 d8 e e | e d d < g8 a8 | b > c8 < b8 > c8 d8 e
+C  d+ d d e | < a a g+ e
+D  @19 v10 p64 q7 l8 o3 a4 e4 f g a b | > c4 < f4 g4 c4 | a4 g4 > d4 < a g | f e d4 e4 < a4
+D  > a4 e4 f g a b | > c4 < f4 g4 c4 | a4 g4 > d4 < a g | f e d4 e4 < a4
+D  b4 > c d e f g4 | f+ g+ a b > c d e4 | < a g f+ e d4 e f+ | g4 a g a b > c4
+D  < f+4 g4 f4 e c | f e d < b > e4 < a4

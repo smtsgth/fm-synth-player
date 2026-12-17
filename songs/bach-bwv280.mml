@@ -1,0 +1,23 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 280 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 d8 e8 f g a | g > c < b8 a8 a | g > c < b a | g f e d
+A  d8 e8 f g a | g > c < b8 a8 a | g > c < b a | g f e d
+A  d g g e | a a g+ a | a > d d e8 d8 | c d8 c8 < b a
+A  b > c < b a | g a8 g8 f e | d8 e8 f g a8 g8 | f g8 f8 e d
+A  > d d d e | d c < b a
+B  @19 v10 p64 q7 l4 o3 a > d e f | e e e e | e e e f8 e8 | d < a8 > d c+8 < a
+B  a > d e f | e e e e | e e e f8 e8 | d < a8 > d c+8 < a
+B  a > d c8 < b8 > c8 d8 | e e e e | e a g g | a8 g8 f < b8 > c16 d16 c
+B  e e d c8 d8 | e < a > d c+ | < a > d e e8 c+8 | d e8 d8 c+ < a
+B  > a g g g | a8 d8 e4. d8 c+
+C  @19 v10 p64 q7 l8 o3 f g a b > c4 c4 | c < b a4 g+4 > c4 | < b4 a4 b > c+ d4 | < d e f g a4 f4
+C  f g a b > c4 c4 | c < b a4 g+4 > c4 | < b4 a4 b > c+ d4 | < d e f g a4 f4
+C  f e d4 g4 g4 | > c4 < b a b4 > c4 | c4 c4 < b4 > c < b | a4 b a g+4 e4
+C  g+4 a g f g a b | > c+ d e4 < a4 a4 | f e d f a+4 a4 | a+2 e f16 g16 f4
+C  d4 b > c d < b > c < b | a4 a4 g+4 e4
+D  @19 v10 p64 q7 l4 o3 d d c f | c c8 d8 e < a | > e a g f | < b8 > c+8 d < a > d
+D  d d c f | c c8 d8 e < a | > e a g f | < b8 > c+8 d < a > d
+D  d8 c8 < b8 a8 g > c | < b8 a8 > e < e a | > a8 g8 f+ g c | f8 e8 d e < a
+D  > e a d8 e8 f | e8 d8 c+ d < a | > d8 c8 < a+8 a8 g f | a+8 a8 g a d
+D  > f+ g8 a8 b8 g8 c | f e8 d8 e < a

@@ -1,0 +1,13 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; コラール BWV 432 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 g g a b | a8 b8 > c8 < b8 a g | b > c < b a | g f+8 g8 g8. f+32 g32 a
+A  > d c < b a | g8 f+8 e8. f+32 g32 e d | b > c < b a | g8 a8 b a g
+B  @19 v10 p64 q7 l4 o4 d e4. d8 d8 e8 | f+ e8 g16 f+16 e8 f+8 d | g g8 a g8 f+8 e16 d+16 | e d d d
+B  f+ e d8 c+16 d16 e8 f+16 e16 | d d c+ d | f+ e d e8 f+8 | g g f+ d
+C  @19 v10 p64 q7 l4 o3 b b a8 f+8 g | a a8 > d8 c8 < b16 a16 b | > d e8 d+ e8 c | < b a b f+
+C  b8 a8 g8 a8 b > c+ | < b8 r8 b8 g8 a f+ | f+ g8 a8 b e8 b8& | b8 > c8 d c16 < b16 > c8 < b
+D  @19 v10 p64 q7 l8 o3 g f+ e d c d < g4 | > d4 < a b > c d < g4 | > g f+ e4 e4 e4& | e d c < b a g > d4
+D  < b4 > e f+ g4. f+ | b4 r4 a4
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+E  r1 | r o3 a g e r4 d4 | d+4 e f+ g4 c+ d+ | e d16 c16 < b > c d4 < g4

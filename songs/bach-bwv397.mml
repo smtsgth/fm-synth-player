@@ -1,0 +1,33 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; コラール BWV 397 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 f4. g8 a b- | > c c d e | f2 < f4. g8 | a b- > c c
+A  < b- a g2 | a2 f f | b- a g2 | f1
+A  f4. g8 a b- | > c c d e | f2 < f4. g8 | a b- > c c
+A  < b- a g2 | a2 f f | b- a g2 | f1
+A  > c2 < g a | b- b- a4. g8 | g2 > c2 | d e f < a
+A  g4. g8 f2
+B  @19 v10 p64 q7 l8 o4 c4 d e f4 f4 | f g a4 a g b- a | f2 d4. e | f4 g4 g- g a4
+B  a g g f c2 | c2 d e f4 | f e f4 f4 e4 | c1
+B  c4 d e f4 f4 | f g a4 a g b- a | f2 d4. e | f4 g4 g- g a4
+B  a g g f c2 | c2 d e f4 | f e f4 f4 e4 | c1
+B  f2 f e e- d | d4 g4 g4 g-4 | d2 f4. e | d f b-4 a g f4
+B  f4 e4 c2
+C  @19 v10 p64 q7 l4 o3 a b- > c d | c f f8 g8 g8 d-8 | d2 < a b- | a > d e- d
+C  d c8 d8 e2 | f e- d d8 c8 | < b-8 > c8 d d c8 < b-8 | a1
+C  a b- > c d | c f f8 g8 g8 d-8 | d2 < a b- | a > d e- d
+C  d c8 d8 e2 | f e- d d8 c8 | < b-8 > c8 d d c8 < b-8 | a1
+C  a8 b-8 > c2 c | < b- b- > e- d8. c16 | < b-2 a8 > c8 f& | f e f8 e8 d8 r8
+C  d c8 < b-8 a2
+D  @19 v10 p64 q7 l8 o2 f4 > f2 d4 | < a4 > a4 b4 > d- < a | > d2 < d2 | > d4 c < b- a g g- d
+D  g4 a b- > c2 | < f2 b- > c < b- a | g4 < b- a b-4 > c4 | < f1
+D  f4 > f2 d4 | < a4 > a4 b4 > d- < a | > d2 < d2 | > d4 c < b- a g g- d
+D  g4 a b- > c2 | < f2 b- > c < b- a | g4 < b- a b-4 > c4 | < f1
+D  > a4. b- > c4 < g-4 | g f e- d c4 d4 | < g2 a2 | b- > b- a g > d < d > d4
+D  r4 c
+E  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r2.. o4 c
+E  < b- g r c f2

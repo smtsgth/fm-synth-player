@@ -1,0 +1,23 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 331 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a e a b | > c d < b2 | a2 > c < b | a b > c d
+A  e1 | < a e a b | > c d < b2 | a2 > c < b
+A  a b > c d | e1 | e f g c | f e d2
+A  c2 d d | e < a > d c | < b2 a2
+B  @19 v10 p64 q7 l4 o4 e e e d | e a a g+ | e2 a g+ | a e8 r8 e a
+B  g+1 | e e e d | e a a g+ | e2 a g+
+B  a e8 r8 e a | g+1 | a a g a | a8 g+8 g g4. f8
+B  e2 g g | g f+8 e8 f+8 g+8 a | a g+ e2
+C  @19 v10 p64 q7 l4 o4 c c c8 < a b16 a16 | g+ a > e4. d8 | c2 e d | e e r2
+C  r1 | r1 | r2 e4. d8 | c2 e d
+C  e e r2 | r1 | r d d8 r4. | r1
+C  r2 < b b | > c8 r8 d d e | e4. d8 c+2
+D  @19 v10 p64 q7 l4 r1 | r1 | r1 | r4. o4 d8 c8 < b8 a
+D  b1 | > c c c8 < a b16 a16 | g+ a r2 | r1
+D  r4. > d8 c8 < b8 a | b1 | > c r4. c8 c | c8 < b8 > c c < b
+D  g2 r2 | r8 g8
+E  @19 v10 p64 q7 l8 o2 a4 > a g f+4 f4 | e4 f d e2 | < a2 > a4 b4 | > c4 < g+4 a b f4
+E  e1 | < a4 > a g f+4 f4 | e4 f d e2 | < a2 > a4 b4
+E  > c4 < g+4 a b f4 | e1 | a4 g f e4 f e | d4 e f g2
+E  c2 g f e d | c e d c < b4 a4 | > e2 < a2

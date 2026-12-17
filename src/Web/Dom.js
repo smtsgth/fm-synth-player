@@ -147,3 +147,8 @@ export const downloadBytes = (name) => (bytes) => (type) => () => { downloadBlob
 export const downloadBlobImpl = (name) => (blob) => () => { downloadBlob(name, blob); };
 export const textBlobUrl = (text) => (type) => () => URL.createObjectURL(new Blob([text], { type }));
 export const bufferBlob = (buf) => (type) => new Blob([buf], { type });
+
+// テキストファイルを取得する (成功: onOk 本文、失敗: onErr 理由)
+export const fetchText = (url) => (onOk) => (onErr) => () => {
+  fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)))).then((t) => onOk(t)(), (e) => onErr(String(e && e.message ? e.message : e))());
+};

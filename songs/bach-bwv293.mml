@@ -1,0 +1,11 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; コラール BWV 293 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a g d f | g a a g | a g d f | g a a g
+A  a b > c < a | g g f e | f g d f | g a a g
+B  @19 v10 p64 q7 l4 o4 d d8 c < b16 > c+16 d8 c8 | < b > e d8 c8 < b | > d4. c < b16 > c+16 d8 c8 | < b > e d d
+B  f f4. e d8 | d e4. d8 c+ | d8 c8 < b8 > c < b16 > c+16 d8 c8 | < b > e d8 c8 < b
+C  @19 v10 p64 q7 l4 o3 f g g a | g2 f+ d | f g g a | g2 f+8 > c8 < b
+C  > c d < g a16 b16 > c8& | c8 < b8 > c8 < a+8 a a | a g g a | g2 f+ d
+D  @19 v10 p64 q7 l4 o3 d e g d | e8 d8 c d < g | > d e g d | e8 d8 c d < g
+D  > f8 e8 d c f8 f+8 | g c8 c+8 d < a | > d e g d | e8 d8 c d < g

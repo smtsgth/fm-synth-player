@@ -1,0 +1,23 @@
+#meter 4/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; コラール BWV 430 (music21 コーパスより)
+A  t120 @19 v10 p64 q7 l4 o4 a e f+ g+ | a b > c+ < a | > c+8 d8 e e c+8 d8 | e d2 c+
+A  c+ d c+ < b | a8 b8 > c+ c+ < a | > c+8 d8 e e c+8 d8 | e d2 c+
+A  c+ d c+ < b | a8 b8 > c+ c+ < a | b > c+ c+ < f+ | g+ a8 g+8 f+ e
+A  e a b > c+& | c+8 < b16 > c+16 d c+ < b& | b a2.& | a
+B  @19 v10 p64 q7 l4 o4 c+8 d8 e < b b | a > e e d | e e e e | f+ f+8 f8 f+8 g+8 a
+B  a b a g+ | f+ f+4. f8 c+ | f+ e8 f+8 g+ a& | a8 g+8 a8 g+16 f+16 g+ a
+B  a a8 g+8 a e& | e8 f+16 g+16 a g f+ | e e8 g+8 f+8 e8 d+ | e f+8 e d+8 e
+B  < b > e e e8 d16 e16 | f+4. g+8 a4. g+16 f+16 | g+ e2.& | e
+C  @19 v10 p64 q7 l8 o3 e4 a4 g+ f+ > c+4 | c+4 < b4 a g f+4 | a r g+ a b4 a b | > c+4 < b > c+ d e f+4
+C  e4 f+ e4 d4 c+ | c+ < b a4 g+4 f+4 | a4 b a b > e e4& | e e f+ d < b > e e4
+C  e4 f+ < b > c+ d e4& | e d e4 e4 d4 | < b4 a g+ a > c+ < b4 | b4 b4 > c+ < f+ g+4
+C  g+ a16 b16 e4 b4 a4& | a g+16 a16 b b > c+ d16 e16 f+ d | < b > e c+2.& | c+4
+D  @19 v10 p64 q7 l4 o2 a8 b8 > c+ d+ f | f+ g+ a d | a r8 b8 a8 g+8 a | a+ b < b > f+
+D  a4. g+ f+ f8 | f+8 d8 < a8 b8 > c+ < f+ | r1 | > c+ < b > e < a
+D  r1 | r4. a b16 > c+16 d | < g+ a8 r2&8 | r2. > e
+D  e8 d8 c+8 < b8 a8 g+8 a8 b16 > c+16 | d4. c+16 < b16 r4. b8 | r a2.& | a
+E  @19 v10 p64 q7 l8 r1 | r1 | r o3 b > c+ r2&8 | r1
+E  r1 | r1 | < f+4 g+ f+ e4 a4 | r1
+E  a2.. g+ | > c+ < b a r2&8 | r4. e a4. g+ | f+ e d+ e a b r4
+E  r1 | r2 f+ e d r | e4
