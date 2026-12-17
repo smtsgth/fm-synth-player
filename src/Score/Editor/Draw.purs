@@ -224,8 +224,8 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
   -- 拍子記号
   let
     ka = if clef == "perc" then 0 else if k < 0 then -k else k
-    tx = 72.0 + toN ka * 7.0 + 10.0
-  C.setFont c (F.glyphFontSpec ls)
+    tx = 72.0 + toN ka * 7.0 + 15.0
+  C.setFont c (F.glyphFontSpec (ls * 0.78)) -- 小さめ (調号との間をあける)
   C.setTextAlign c "center"
   C.setTextBaseline c "alphabetic"
   C.setFill c colNote

@@ -247,7 +247,7 @@ posOfNote :: Int -> Part -> SNote -> Int
 posOfNote k p n = if p.rhythm then drumPos n.drum else (SM.spell n.note k).d - clefRef (clefOf p)
 
 gutterOf :: Int -> Number
-gutterOf k = 72.0 + toN (abs k) * 7.0 + 24.0
+gutterOf k = 72.0 + toN (abs k) * 7.0 + 30.0
   where
   abs x = if x < 0 then -x else x
 
