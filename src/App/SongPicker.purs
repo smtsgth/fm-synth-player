@@ -352,6 +352,18 @@ newPicker sel = do
             for_ [ up, down, rm ] (D.appendChild row)
             D.appendChild list row
       else do
+        -- いま見えている曲 (タブの曲、または検索結果) を、まだ入っていないものだけ一括で曲リストに加える
+        let fresh = A.filter (\e -> not (A.elem (keyOf e) ks)) shown
+        unless (A.null shown) do
+          tools <- D.createElement "div"
+          D.setClass tools "pltools" true
+          addAll <- small
+            (if A.null fresh then "✓ すべて曲リストに入っています" else "＋ " <> (if q == "" then "このタブの曲" else "検索結果") <> "を全て曲リストに追加 (" <> show (A.length fresh) <> ")")
+            "まだ曲リストに入っていない曲を、表示順にすべて加えます"
+            (changeKeys (\arr -> arr <> map keyOf fresh))
+          D.setDisabled addAll (A.null fresh)
+          D.appendChild tools addAll
+          D.appendChild list tools
         for_ shown \e -> songRow e (if q == "" then e.name else e.composer <> " / " <> e.name)
         when (A.null shown) do
           p <- D.createElement "p"
