@@ -41,9 +41,8 @@ import Data.Array.NonEmpty as NEA
 import Data.Tuple (Tuple(..))
 import Mml as Mml
 import Score.Model as SM
-import Util (clampI, clampN, fromCharCodes, sortWithImpl, toN, truncI)
+import Util (clampI, clampN, fromCharCodes, sortWithImpl, toN, truncI, utf8Bytes)
 
-foreign import utf8Bytes :: String -> Array Int
 
 tpq :: Number
 tpq = toN Mml.tpq

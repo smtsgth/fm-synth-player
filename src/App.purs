@@ -35,7 +35,7 @@ import Presets (Patch, drumFirst, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
 import Songs.Readings (composerOf, readingOf)
-import Util (fromCharCodes, jsonStringify)
+import Util (fromCharCodes, jsonStringify, readSavedSong)
 import Web.Dom as D
 
 frame :: Env -> Scope -> Effect Unit
@@ -105,8 +105,6 @@ gmOf bank patch
       _ -> case A.index presetBank patch of
         Just p | p.gm >= 0 -> p.gm
         _ -> 0
-
-foreign import readSavedSong :: String -> { ok :: Boolean, text :: String, dirty :: Boolean }
 
 init :: Effect AppApi
 init = do

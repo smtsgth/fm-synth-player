@@ -31,7 +31,6 @@ import Score.Editor.Input (onKeyDown, onPointerDown, onPointerMove, onPointerUp,
 import Score.Editor.Panel (setupPanel)
 import Score.Editor.Status (updateStatus)
 import Score.Model as SM
-import Score.Model (Score)
 import Util (clampI, clampN, fmtNum)
 import Web.Canvas as C
 import Web.Dom as D
@@ -51,7 +50,6 @@ loadFromMML env text keepView = do
   changed env true
   updateStatus env
 
-foreign import setScoreGlobal :: Effect Score -> Effect Unit
 
 init :: AppApi -> Effect Unit
 init api = do
@@ -135,4 +133,4 @@ init api = do
   fitCanvas env
   D.requestAnimationFrame \_ -> tickLoop env
   -- テスト用
-  setScoreGlobal (_.score <$> Ref.read st)
+  D.setScoreGlobal (_.score <$> Ref.read st)

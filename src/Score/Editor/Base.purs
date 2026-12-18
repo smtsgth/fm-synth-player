@@ -58,9 +58,6 @@ colRest = "#4a5568" :: String
 colBand = "#f3f5f8" :: String
 colBandLine = "#d5dae1" :: String
 
-glyphFont :: String
-glyphFont = "\"Segoe UI Symbol\", \"Noto Music\", \"Apple Symbols\", \"Bravura\", serif"
-
 -- | 打楽器の五線上の位置 (ト音記号の第 1 線 = 0、1 つ上の間 = 1 …)
 drumPosOf :: String -> Int
 drumPosOf k = case k of

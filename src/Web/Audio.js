@@ -1,3 +1,7 @@
+// 別に束ねた音源ワークレット (output-es/fm-worklet.txt) をビルド時に文字列として埋め込む
+import source from '../fm-worklet.txt';
+export const workletSource = source;
+
 // Web Audio API への薄い接続 (1 つの API を呼ぶだけ。判断や計算は PureScript 側)
 export const newAudioContext = () => new AudioContext({ latencyHint: 'interactive' });
 export const newOfflineContext = (channels) => (length) => (rate) => () => new OfflineAudioContext(channels, length, rate);

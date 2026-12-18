@@ -1,5 +1,5 @@
 -- | オーディオグラフと音源ワークレット (Synth.Worklet) への接続
--- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Synth.Source)、Blob URL から読み込む。
+-- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Web.Audio)、Blob URL から読み込む。
 -- | こうすると index.html をファイルとして直接開いた (file://) 場合でも動く。
 module Audio
   ( EngineEvent
@@ -44,7 +44,6 @@ import Effect.Unsafe (unsafePerformEffect)
 import Partial.Unsafe (unsafePartial)
 import Presets (Patch)
 import Synth.Buf (loop, toIdx)
-import Synth.Source (workletSource)
 import Synth.Types (Msg(..))
 import Synth.Types as T
 import Unsafe.Coerce (unsafeCoerce)
@@ -75,7 +74,7 @@ getWorkletUrl :: Effect String
 getWorkletUrl = Ref.read workletUrl >>= case _ of
   Just u -> pure u
   Nothing -> do
-    u <- D.textBlobUrl workletSource "text/javascript"
+    u <- D.textBlobUrl W.workletSource "text/javascript"
     Ref.write (Just u) workletUrl
     pure u
 

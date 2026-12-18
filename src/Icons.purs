@@ -13,6 +13,7 @@ module Icons
   , svgFile
   , draw
   , family
+  , exposeIcons
   ) where
 
 import Prelude
@@ -258,3 +259,13 @@ draw c k0 x y size = do
         C.setLineWidth c (u * l.w)
         C.strokePath c p
   C.restore c
+
+foreign import exposeIconsImpl
+  :: Array String
+  -> (C.Ctx -> String -> Number -> Number -> Number -> Effect Unit)
+  -> (String -> Int -> Int -> String)
+  -> Effect Unit
+
+-- | 開発用ツール (tools/make-icons.js) からアイコンを描けるように window.FMIcons に出す
+exposeIcons :: Effect Unit
+exposeIcons = exposeIconsImpl iconNames draw svgFile

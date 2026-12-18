@@ -122,7 +122,7 @@ if __name__ == '__main__':
     q = lambda s: '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
     with open('src/Songs/Readings.purs', 'w') as f:
         f.write('-- | 組み込みの曲名の読み (ひらがな)。tools/make_readings.py で作る。曲を足したら表を直して作り直す\n'
-                'module Songs.Readings (readingOf, composerOf) where\n\nimport Prelude\n\nimport Data.Map as Map\nimport Data.Maybe (fromMaybe)\nimport Data.Tuple (Tuple(..))\n\n'
+                'module Songs.Readings (readingOf, composerOf) where\n\nimport Data.Map as Map\nimport Data.Maybe (fromMaybe)\nimport Data.Tuple (Tuple(..))\n\n'
                 'readingOf :: String -> String\nreadingOf n = fromMaybe "" (Map.lookup n table)\n\n-- | 組み込みの曲の作曲者 (曲選択画面で作曲者ごとにまとめる)\ncomposerOf :: String -> String\ncomposerOf n = fromMaybe "その他" (Map.lookup n composers)\n\n'
                 'table :: Map.Map String String\ntable = Map.fromFoldable\n  [ ')
         f.write('\n  , '.join('Tuple %s %s' % (q(k), q(v)) for k, v in rows))

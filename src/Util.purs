@@ -7,7 +7,6 @@ import Data.Array as A
 import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Number as N
-import Effect (Effect)
 
 -- | i 番目の文字コード (範囲外なら -1)
 foreign import codeAt :: Int -> String -> Int
@@ -15,13 +14,11 @@ foreign import parseFloatImpl :: String -> Number
 foreign import toFixedImpl :: Int -> Number -> String
 foreign import isFiniteNum :: Number -> Boolean
 -- | 安定ソート (数値のキー)
-foreign import sortByNumImpl :: forall a. (a -> Number) -> Array a -> Array a
 -- | 安定ソート (比較関数が負・0・正の数を返す)
 foreign import sortWithImpl :: forall a. (a -> a -> Number) -> Array a -> Array a
 foreign import jsonStringify :: forall a. a -> String
 foreign import jsonStringifyPretty :: forall a. a -> String
 foreign import fromCharCodes :: Array Int -> String
-foreign import unsafeLog :: forall a. a -> Effect Unit
 
 parseNum :: String -> Maybe Number
 parseNum s = let x = parseFloatImpl s in if isFiniteNum x then Just x else Nothing
@@ -29,8 +26,6 @@ parseNum s = let x = parseFloatImpl s in if isFiniteNum x then Just x else Nothi
 toFixed :: Int -> Number -> String
 toFixed = toFixedImpl
 
-sortOnNum :: forall a. (a -> Number) -> Array a -> Array a
-sortOnNum = sortByNumImpl
 
 clampI :: Int -> Int -> Int -> Int
 clampI lo hi x = max lo (min hi x)
@@ -67,3 +62,9 @@ at d i xs = fromMaybe d (A.index xs i)
 
 -- | JS の String(x) と同じ書き方
 foreign import numStr :: Number -> String
+
+-- | 文字列を UTF-8 のバイト列にする
+foreign import utf8Bytes :: String -> Array Int
+
+-- | 自動保存した曲 ({ text, dirty } の JSON) を読む。壊れていれば ok: false
+foreign import readSavedSong :: String -> { ok :: Boolean, text :: String, dirty :: Boolean }

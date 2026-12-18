@@ -51,3 +51,6 @@ addModule ctx url = fromEffectFnAff (addModuleImpl ctx url)
 -- | OfflineAudioContext で描く
 startRendering :: Context -> Aff AudioBuffer
 startRendering = fromEffectFnAff <<< startRenderingImpl
+
+-- | 音源ワークレットのソース (Synth.Worklet を別に束ねた JS)。ビルド時に文字列として埋め込まれる
+foreign import workletSource :: String

@@ -1,8 +1,6 @@
 -- | 組み込みの曲名の読み (ひらがな)。tools/make_readings.py で作る。曲を足したら表を直して作り直す
 module Songs.Readings (readingOf, composerOf) where
 
-import Prelude
-
 import Data.Map as Map
 import Data.Maybe (fromMaybe)
 import Data.Tuple (Tuple(..))

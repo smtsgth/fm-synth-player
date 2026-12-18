@@ -21,7 +21,6 @@ module Presets
   , bankSize
   , patchFamilies
   , offOp
-  , defaultPatch
   ) where
 
 import Prelude
@@ -100,9 +99,6 @@ defLfo = lfoOf 5.0 0.0 0.0
 
 defPitch :: Pitch
 defPitch = { start: 0.0, time: 0.05 }
-
-defaultPatch :: Patch
-defaultPatch = mk "Init" 7 0 [ o8 31 0 0 7 0 0 0 1, offOp, offOp, offOp ] defLfo defPitch
 
 up :: Int -> Int -> Int
 up a b = min 31 (a + b)
