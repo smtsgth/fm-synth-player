@@ -91,6 +91,19 @@ playlistJson name es ks = jsonStringifyPretty
         _ -> { composer: "", group: "", name: k }
   }
 
+-- | 書き出した曲リストの JSON から曲 (グループ名と曲名) の並びを取り出す
+parsePlaylist :: String -> Maybe (Array { group :: String, name :: String })
+parsePlaylist s = do
+  j <- hush (jsonParser s)
+  o <- J.toObject j
+  arr <- O.lookup "songs" o >>= J.toArray
+  traverse one arr
+  where
+  one j = do
+    o <- J.toObject j
+    name <- O.lookup "name" o >>= J.toString
+    pure { group: fromMaybe "" (O.lookup "group" o >>= J.toString), name }
+
 -- | i 番目の曲を t 番目の位置へ移す
 moveItem :: forall a. Int -> Int -> Array a -> Array a
 moveItem i t arr = case A.index arr i of
@@ -363,7 +376,41 @@ newPicker sel = do
             file = (if nm == "" then "曲リスト" else fileSafe nm) <> ".json"
           D.downloadText file (playlistJson nm es cur') "application/json"
         D.setDisabled ex (A.null ks)
+        imp <- D.createElement "label"
+        D.setClass imp "filebtn" true
+        D.setClass imp "mini" true
+        D.setTitle imp "書き出した JSON ファイルを読み込んで、曲リストを置き換える"
+        D.setText imp "JSON を読み込む"
+        inp <- D.createElement "input"
+        D.setAttr inp "type" "file"
+        D.setAttr inp "accept" ".json,application/json"
+        D.setHidden inp true
+        D.appendChild imp inp
+        D.on inp "change" \e -> do
+          let files = D.evFiles e
+          D.setValue inp ""
+          for_ (A.head files) \f -> D.readFileBytes f \bytes ->
+            case parsePlaylist (D.decodeUtf8 bytes) of
+              Nothing -> D.alert "曲リストの JSON として読み込めませんでした。このアプリの「JSON で書き出す」で作ったファイルを選んでください。"
+              Just songs -> do
+                es' <- Ref.read entries
+                cur' <- Ref.read keys
+                let
+                  resolve x = case A.find (\en -> en.group == x.group && en.name == x.name) es' of
+                    Just en -> keyOf en
+                    -- グループ名が変わっていても、同じ曲名の曲が 1 つだけならそれを使う
+                    Nothing -> case A.filter (\en -> en.name == x.name) es' of
+                      [ en ] -> keyOf en
+                      _ -> x.group <> "\t" <> x.name
+                  newKeys = A.nub (map resolve songs)
+                  missing = A.length (A.filter (\k -> not (A.any (\en -> keyOf en == k) es')) newKeys)
+                ok <- if A.null cur' || cur' == newKeys then pure true
+                      else D.confirm ("いまの曲リストを、ファイルの " <> show (A.length newKeys) <> " 曲で置き換えます。よろしいですか?\n(いまの曲リストは、先に名前を付けて保存すると残せます)")
+                when ok do
+                  changeKeys (const newKeys)
+                  when (missing > 0) $ D.alert (show missing <> " 曲は、このアプリに見つからなかったため「読み込めません」と表示されます。")
         for_ [ pick, ld, dl, sv2, ex ] (D.appendChild bar)
+        D.appendChild bar imp
         D.appendChild list bar
         if A.null ks then do
           p <- D.createElement "p"
