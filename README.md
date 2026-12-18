@@ -117,7 +117,9 @@ R l8 [BH H SH H BH BH SH H]2
 
 ## 全曲版の曲 (`songs/`)
 
-取り込んだ曲の出典・権利は [CREDITS.md](CREDITS.md) にまとめています。
+取り込んだ曲の出典・権利は [CREDITS.md](CREDITS.md) にまとめています (画面の「曲の出典」ボタンでも見られます)。
+`node tools/midi_to_mml.mjs` で曲を追加すると、最後に `tools/make_credits.py` が走り、CREDITS.md と画面の曲数が自動で更新されます
+(MML の先頭コメント「(… より)」から出典を判定します。手で MML を足したときは `python3 tools/make_credits.py` を実行します)。
 
 バッハのコラール 189 曲・平均律前奏曲、ベートーヴェン・モーツァルト・ハイドンの弦楽四重奏曲などを、
 [music21](https://github.com/cuthbertLab/music21) に同梱の楽譜データ (コーパス) から変換して入れています。

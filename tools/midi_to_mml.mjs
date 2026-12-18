@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { spawnSync } from 'child_process';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const Midi = await import(root + '/output-es/Midi/index.js');
@@ -42,3 +43,5 @@ for (const m of JSON.parse(fs.readFileSync(listFile, 'utf8'))) {
 }
 fs.writeFileSync(indexPath, JSON.stringify(index));
 console.log('songs', index.length);
+// 出典の一覧 (CREDITS.md と画面のダイアログ) も作り直す
+spawnSync('python3', [path.join(path.dirname(fileURLToPath(import.meta.url)), 'make_credits.py')], { stdio: 'inherit' });

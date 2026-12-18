@@ -1,14 +1,14 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 319 曲) の出典と権利についての一覧です。この一覧は `songs/index.json` と各 MML の先頭コメントから作っています。
+`songs/` の曲 (全 319 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
-| 出典 | 内容 | ライセンス・権利 |
-|---|---|---|
-| [music21](https://github.com/cuthbertLab/music21) コーパス | バッハのコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | インヴェンション、シンフォニア、平均律クラヴィーア曲集 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
-| 本アプリ内蔵曲 | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
+| 出典 | 曲数 | 内容 | ライセンス・権利 |
+|---|---|---|---|
+| [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 81 | インヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
 ## 取り込まなかったもの
 
@@ -57,6 +57,26 @@
 | シンフォニア 第14番 BWV 800 | `songs/bach-bwv800.mml` |
 | シンフォニア 第15番 BWV 801 | `songs/bach-bwv801.mml` |
 
+### バッハ シンフォニア (定位つき) — Mutopia Project (15 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| シンフォニア 第1番 BWV 787 (定位つき) | `songs/bach-bwv787-pan.mml` |
+| シンフォニア 第2番 BWV 788 (定位つき) | `songs/bach-bwv788-pan.mml` |
+| シンフォニア 第3番 BWV 789 (定位つき) | `songs/bach-bwv789-pan.mml` |
+| シンフォニア 第4番 BWV 790 (定位つき) | `songs/bach-bwv790-pan.mml` |
+| シンフォニア 第5番 BWV 791 (定位つき) | `songs/bach-bwv791-pan.mml` |
+| シンフォニア 第6番 BWV 792 (定位つき) | `songs/bach-bwv792-pan.mml` |
+| シンフォニア 第7番 BWV 793 (定位つき) | `songs/bach-bwv793-pan.mml` |
+| シンフォニア 第8番 BWV 794 (定位つき) | `songs/bach-bwv794-pan.mml` |
+| シンフォニア 第9番 BWV 795 (定位つき) | `songs/bach-bwv795-pan.mml` |
+| シンフォニア 第10番 BWV 796 (定位つき) | `songs/bach-bwv796-pan.mml` |
+| シンフォニア 第11番 BWV 797 (定位つき) | `songs/bach-bwv797-pan.mml` |
+| シンフォニア 第12番 BWV 798 (定位つき) | `songs/bach-bwv798-pan.mml` |
+| シンフォニア 第13番 BWV 799 (定位つき) | `songs/bach-bwv799-pan.mml` |
+| シンフォニア 第14番 BWV 800 (定位つき) | `songs/bach-bwv800-pan.mml` |
+| シンフォニア 第15番 BWV 801 (定位つき) | `songs/bach-bwv801-pan.mml` |
+
 ### バッハ 平均律クラヴィーア曲集 第1巻 — Mutopia Project (30 曲)
 
 | 曲名 | ファイル |
@@ -102,26 +122,6 @@
 | 第2番 プレリュード BWV 871 | `songs/bach-wtc2-02-prelude.mml` |
 | 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
 | 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
-
-### バッハ シンフォニア (定位つき) — Mutopia Project (元曲から派生) (15 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| シンフォニア 第1番 BWV 787 (定位つき) | `songs/bach-bwv787-pan.mml` |
-| シンフォニア 第2番 BWV 788 (定位つき) | `songs/bach-bwv788-pan.mml` |
-| シンフォニア 第3番 BWV 789 (定位つき) | `songs/bach-bwv789-pan.mml` |
-| シンフォニア 第4番 BWV 790 (定位つき) | `songs/bach-bwv790-pan.mml` |
-| シンフォニア 第5番 BWV 791 (定位つき) | `songs/bach-bwv791-pan.mml` |
-| シンフォニア 第6番 BWV 792 (定位つき) | `songs/bach-bwv792-pan.mml` |
-| シンフォニア 第7番 BWV 793 (定位つき) | `songs/bach-bwv793-pan.mml` |
-| シンフォニア 第8番 BWV 794 (定位つき) | `songs/bach-bwv794-pan.mml` |
-| シンフォニア 第9番 BWV 795 (定位つき) | `songs/bach-bwv795-pan.mml` |
-| シンフォニア 第10番 BWV 796 (定位つき) | `songs/bach-bwv796-pan.mml` |
-| シンフォニア 第11番 BWV 797 (定位つき) | `songs/bach-bwv797-pan.mml` |
-| シンフォニア 第12番 BWV 798 (定位つき) | `songs/bach-bwv798-pan.mml` |
-| シンフォニア 第13番 BWV 799 (定位つき) | `songs/bach-bwv799-pan.mml` |
-| シンフォニア 第14番 BWV 800 (定位つき) | `songs/bach-bwv800-pan.mml` |
-| シンフォニア 第15番 BWV 801 (定位つき) | `songs/bach-bwv801-pan.mml` |
 
 ### ウェーバー — music21 コーパス (1 曲)
 
