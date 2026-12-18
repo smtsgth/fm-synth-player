@@ -9,6 +9,7 @@ import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupPcKeys, updat
 import App.PatchEditor (buildEditor, drawPatchVisuals, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
 import App.Scope (Scope, drawScope, newScope)
+import App.SongPicker as SP
 import Audio as Au
 import BankJson as BJ
 import Common (AppApi)
@@ -112,6 +113,7 @@ init = do
   songSel <- D.qs "#songSelect"
   mml <- D.qs "#mml"
   D.addOption songSel "編集中の曲 (自動保存)" "-1"
+  pk <- SP.newPicker songSel
   groups <- Ref.new ([] :: Array (Tuple String D.Element))
   forWithIndex_ sampleSongs \i s -> do
     gs <- Ref.read groups
@@ -122,6 +124,7 @@ init = do
         Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
         pure g
     D.addOption g s.name (show i)
+    SP.addEntry pk s.group s.name (show i)
   -- songs/index.json にある曲 (全曲版) を一覧に足す
   lib <- Ref.new ([] :: Array BJ.LibSong)
   D.fetchText "songs/index.json"
@@ -136,7 +139,8 @@ init = do
             g <- D.addOptGroup songSel s.group
             Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
             pure g
-        D.addOption g s.name (show (A.length sampleSongs + k)))
+        D.addOption g s.name (show (A.length sampleSongs + k))
+        SP.addEntry pk s.group s.name (show (A.length sampleSongs + k)))
     (\_ -> pure unit)
   saved <- readSavedSong <<< fromMaybe "null" <<< toMaybe <$> D.lsGet songKey
   if saved.ok && S.trim saved.text /= "" then do

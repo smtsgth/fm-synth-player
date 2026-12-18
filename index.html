@@ -29,6 +29,7 @@
       <div class="panel-head">
         <h2>プレイヤー</h2>
         <div class="transport">
+          <button id="btnPickSong" title="曲を一覧から選ぶ (タブで分類)">曲を選ぶ…</button>
           <select id="songSelect" title="サンプル曲を読み込む"></select>
           <button id="btnPlay" class="primary" title="Ctrl+Enter">▶ 再生</button>
           <button id="btnStop" title="Esc">■ 停止</button>
@@ -223,6 +224,18 @@
       <div class="kbd-wrap"><div id="keyboard" class="keyboard"></div></div>
     </section>
   </main>
+
+  <div id="songDlg" class="dlg" hidden>
+    <div class="dlg-box" role="dialog" aria-label="曲の選択">
+      <div class="dlg-head">
+        <strong>曲を選ぶ</strong>
+        <input type="text" id="songFilter" placeholder="曲名で絞り込み (全グループから探します)">
+        <button id="songDlgClose">閉じる</button>
+      </div>
+      <div id="songTabs" class="tabs"></div>
+      <div id="songList" class="songlist"></div>
+    </div>
+  </div>
 
   <!-- PureScript (src/) から作った本体。作り直すには npm run build -->
   <script src="dist/app.js"></script>

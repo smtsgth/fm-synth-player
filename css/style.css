@@ -287,3 +287,16 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
   .patch-tools input[type="text"] { flex: 1; }
 }
 [hidden] { display: none !important; }
+
+/* 曲選択画面 */
+.dlg { position: fixed; inset: 0; z-index: 50; background: rgba(20, 28, 38, 0.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.dlg-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; width: min(920px, 100%); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
+.dlg-head { display: flex; align-items: center; gap: 10px; }
+.dlg-head input { flex: 1; min-width: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; max-height: 30vh; overflow-y: auto; }
+.tabs .tab { padding: 4px 10px; border-radius: 14px; font-size: 13px; }
+.tabs .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.songlist { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; align-content: start; min-height: 120px; }
+.songlist .song { text-align: left; background: var(--field); }
+.songlist .song.cur { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.songlist .empty { color: var(--dim); grid-column: 1 / -1; }
