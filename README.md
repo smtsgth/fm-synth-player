@@ -128,7 +128,7 @@ music21 は「各曲は米国で著作権が切れているか、利用を許諾
 pip install music21
 python3 tools/corpus_to_midi.py /tmp/mid          # コーパス → MIDI
 npm run build
-node tools/midi_to_mml.mjs /tmp/mid songs         # MIDI → MML と songs/index.json
+node tools/midi_to_mml.mjs /tmp/mid/manifest.json /tmp/mid songs --reset --credit "music21 コーパスより"   # MIDI → MML と songs/index.json
 ```
 
 ### Mutopia Project の曲
@@ -136,7 +136,7 @@ node tools/midi_to_mml.mjs /tmp/mid songs         # MIDI → MML と songs/index
 バッハのインヴェンション 15 曲 (BWV 772–786)、シンフォニア 15 曲 (BWV 787–801)、平均律クラヴィーア曲集 (第 1 巻・第 2 巻のうち Mutopia にある 36 曲)
 は、[Mutopia Project](https://www.mutopiaproject.org/) の MIDI から変換しています (パブリックドメイン)。
 平均律は Mutopia に揃っていない曲は入っていません。追加するには MIDI を取得して一覧 JSON を作り、
-`node tools/add_midi_dir.mjs list.json <MIDI のディレクトリ> songs` を実行します (`index.json` に追記します)。
+`node tools/midi_to_mml.mjs list.json <MIDI のディレクトリ> songs --credit "Mutopia Project より"` を実行します (`index.json` に追記します。`--reset` を付けると作り直します)。
 
 シンフォニア 15 曲は、各パートを平均音高の高い順に右から左へ振り分けた「定位つき」版も別の曲として入れています
 (元の MML は変更していません。`songs/bach-bwv787-pan.mml` のように `-pan` が付きます)。
