@@ -1,0 +1,412 @@
+# 外部から取り込んだ曲の出典
+
+`songs/` の曲 (全 319 曲) の出典と権利についての一覧です。この一覧は `songs/index.json` と各 MML の先頭コメントから作っています。
+
+## 出典
+
+| 出典 | 内容 | ライセンス・権利 |
+|---|---|---|
+| [music21](https://github.com/cuthbertLab/music21) コーパス | バッハのコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
+| [Mutopia Project](https://www.mutopiaproject.org/) | インヴェンション、シンフォニア、平均律クラヴィーア曲集 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| 本アプリ内蔵曲 | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
+
+## 取り込まなかったもの
+
+- suzumidi.com の MIDI: 「鈴ちゃんの許可なしで再配布しないでください」とあるため取り込んでいない。
+- IMSLP の平均律連弾版: 一度取り込んだが、方針により `songs/` と git 履歴から削除した。
+
+## 曲ごとの一覧
+
+### バッハ インヴェンション — Mutopia Project (15 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| インヴェンション 第1番 BWV 772 | `songs/bach-bwv772.mml` |
+| インヴェンション 第2番 BWV 773 | `songs/bach-bwv773.mml` |
+| インヴェンション 第3番 BWV 774 | `songs/bach-bwv774.mml` |
+| インヴェンション 第4番 BWV 775 | `songs/bach-bwv775.mml` |
+| インヴェンション 第5番 BWV 776 | `songs/bach-bwv776.mml` |
+| インヴェンション 第6番 BWV 777 | `songs/bach-bwv777.mml` |
+| インヴェンション 第7番 BWV 778 | `songs/bach-bwv778.mml` |
+| インヴェンション 第8番 BWV 779 | `songs/bach-bwv779.mml` |
+| インヴェンション 第9番 BWV 780 | `songs/bach-bwv780.mml` |
+| インヴェンション 第10番 BWV 781 | `songs/bach-bwv781.mml` |
+| インヴェンション 第11番 BWV 782 | `songs/bach-bwv782.mml` |
+| インヴェンション 第12番 BWV 783 | `songs/bach-bwv783.mml` |
+| インヴェンション 第13番 BWV 784 | `songs/bach-bwv784.mml` |
+| インヴェンション 第14番 BWV 785 | `songs/bach-bwv785.mml` |
+| インヴェンション 第15番 BWV 786 | `songs/bach-bwv786.mml` |
+
+### バッハ シンフォニア — Mutopia Project (15 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| シンフォニア 第1番 BWV 787 | `songs/bach-bwv787.mml` |
+| シンフォニア 第2番 BWV 788 | `songs/bach-bwv788.mml` |
+| シンフォニア 第3番 BWV 789 | `songs/bach-bwv789.mml` |
+| シンフォニア 第4番 BWV 790 | `songs/bach-bwv790.mml` |
+| シンフォニア 第5番 BWV 791 | `songs/bach-bwv791.mml` |
+| シンフォニア 第6番 BWV 792 | `songs/bach-bwv792.mml` |
+| シンフォニア 第7番 BWV 793 | `songs/bach-bwv793.mml` |
+| シンフォニア 第8番 BWV 794 | `songs/bach-bwv794.mml` |
+| シンフォニア 第9番 BWV 795 | `songs/bach-bwv795.mml` |
+| シンフォニア 第10番 BWV 796 | `songs/bach-bwv796.mml` |
+| シンフォニア 第11番 BWV 797 | `songs/bach-bwv797.mml` |
+| シンフォニア 第12番 BWV 798 | `songs/bach-bwv798.mml` |
+| シンフォニア 第13番 BWV 799 | `songs/bach-bwv799.mml` |
+| シンフォニア 第14番 BWV 800 | `songs/bach-bwv800.mml` |
+| シンフォニア 第15番 BWV 801 | `songs/bach-bwv801.mml` |
+
+### バッハ 平均律クラヴィーア曲集 第1巻 — Mutopia Project (30 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 第1番 フーガ BWV 846 | `songs/bach-wtc1-01-fugue.mml` |
+| 第1番 プレリュード BWV 846 | `songs/bach-wtc1-01-prelude.mml` |
+| 第2番 プレリュード BWV 847 | `songs/bach-wtc1-02-prelude.mml` |
+| 第2番 フーガ BWV 847 | `songs/bach-wtc1-02-fugue.mml` |
+| 第3番 プレリュード BWV 848 | `songs/bach-wtc1-03-prelude.mml` |
+| 第3番 フーガ BWV 848 | `songs/bach-wtc1-03-fugue.mml` |
+| 第4番 プレリュード BWV 849 | `songs/bach-wtc1-04-prelude.mml` |
+| 第4番 フーガ BWV 849 | `songs/bach-wtc1-04-fugue.mml` |
+| 第5番 プレリュード BWV 850 | `songs/bach-wtc1-05-prelude.mml` |
+| 第5番 フーガ BWV 850 | `songs/bach-wtc1-05-fugue.mml` |
+| 第6番 フーガ BWV 851 | `songs/bach-wtc1-06-fugue.mml` |
+| 第6番 プレリュード BWV 851 | `songs/bach-wtc1-06-prelude.mml` |
+| 第8番 プレリュード BWV 853 | `songs/bach-wtc1-08-prelude.mml` |
+| 第8番 フーガ BWV 853 | `songs/bach-wtc1-08-fugue.mml` |
+| 第10番 プレリュード BWV 855 | `songs/bach-wtc1-10-prelude.mml` |
+| 第10番 フーガ BWV 855 | `songs/bach-wtc1-10-fugue.mml` |
+| 第11番 フーガ BWV 856 | `songs/bach-wtc1-11-fugue.mml` |
+| 第11番 プレリュード BWV 856 | `songs/bach-wtc1-11-prelude.mml` |
+| 第12番 フーガ BWV 857 | `songs/bach-wtc1-12-fugue.mml` |
+| 第12番 プレリュード BWV 857 | `songs/bach-wtc1-12-prelude.mml` |
+| 第15番 フーガ BWV 860 | `songs/bach-wtc1-15-fugue.mml` |
+| 第15番 プレリュード BWV 860 | `songs/bach-wtc1-15-prelude.mml` |
+| 第16番 フーガ BWV 861 | `songs/bach-wtc1-16-fugue.mml` |
+| 第16番 プレリュード BWV 861 | `songs/bach-wtc1-16-prelude.mml` |
+| 第17番 フーガ BWV 862 | `songs/bach-wtc1-17-fugue.mml` |
+| 第17番 プレリュード BWV 862 | `songs/bach-wtc1-17-prelude.mml` |
+| 第20番 フーガ BWV 865 | `songs/bach-wtc1-20-fugue.mml` |
+| 第20番 プレリュード BWV 865 | `songs/bach-wtc1-20-prelude.mml` |
+| 第24番 プレリュード BWV 869 | `songs/bach-wtc1-24-prelude.mml` |
+| 第24番 フーガ BWV 869 | `songs/bach-wtc1-24-fugue.mml` |
+
+### バッハ 平均律クラヴィーア曲集 第2巻 — Mutopia Project (6 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 第1番 フーガ BWV 870 | `songs/bach-wtc2-01-fugue.mml` |
+| 第1番 プレリュード BWV 870 | `songs/bach-wtc2-01-prelude.mml` |
+| 第2番 フーガ BWV 871 | `songs/bach-wtc2-02-fugue.mml` |
+| 第2番 プレリュード BWV 871 | `songs/bach-wtc2-02-prelude.mml` |
+| 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
+| 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
+
+### バッハ シンフォニア (定位つき) — Mutopia Project (元曲から派生) (15 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| シンフォニア 第1番 BWV 787 (定位つき) | `songs/bach-bwv787-pan.mml` |
+| シンフォニア 第2番 BWV 788 (定位つき) | `songs/bach-bwv788-pan.mml` |
+| シンフォニア 第3番 BWV 789 (定位つき) | `songs/bach-bwv789-pan.mml` |
+| シンフォニア 第4番 BWV 790 (定位つき) | `songs/bach-bwv790-pan.mml` |
+| シンフォニア 第5番 BWV 791 (定位つき) | `songs/bach-bwv791-pan.mml` |
+| シンフォニア 第6番 BWV 792 (定位つき) | `songs/bach-bwv792-pan.mml` |
+| シンフォニア 第7番 BWV 793 (定位つき) | `songs/bach-bwv793-pan.mml` |
+| シンフォニア 第8番 BWV 794 (定位つき) | `songs/bach-bwv794-pan.mml` |
+| シンフォニア 第9番 BWV 795 (定位つき) | `songs/bach-bwv795-pan.mml` |
+| シンフォニア 第10番 BWV 796 (定位つき) | `songs/bach-bwv796-pan.mml` |
+| シンフォニア 第11番 BWV 797 (定位つき) | `songs/bach-bwv797-pan.mml` |
+| シンフォニア 第12番 BWV 798 (定位つき) | `songs/bach-bwv798-pan.mml` |
+| シンフォニア 第13番 BWV 799 (定位つき) | `songs/bach-bwv799-pan.mml` |
+| シンフォニア 第14番 BWV 800 (定位つき) | `songs/bach-bwv800-pan.mml` |
+| シンフォニア 第15番 BWV 801 (定位つき) | `songs/bach-bwv801-pan.mml` |
+
+### ウェーバー — music21 コーパス (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| クラリネット小協奏曲 | `songs/weber-concertino.mml` |
+
+### クララ・シューマン — music21 コーパス (4 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ポロネーズ 第 1 番 作品 1 | `songs/clara-polonaise1.mml` |
+| ポロネーズ 第 2 番 作品 1 | `songs/clara-polonaise2.mml` |
+| ポロネーズ 第 3 番 作品 1 | `songs/clara-polonaise3.mml` |
+| ポロネーズ 第 4 番 作品 1 | `songs/clara-polonaise4.mml` |
+
+### シューベルト — music21 コーパス (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 菩提樹 (冬の旅) | `songs/schubert-lindenbaum.mml` |
+
+### シューマン — music21 コーパス (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 詩人の恋 第 2 曲 | `songs/schumann-dichterliebe2.mml` |
+| 詩人の恋より 作品 48-2 | `songs/schumann-op48no2.mml` |
+
+### ジョプリン — music21 コーパス (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| メイプル・リーフ・ラグ | `songs/joplin-maple.mml` |
+
+### ハイドン 弦楽四重奏曲 — music21 コーパス (7 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 弦楽四重奏曲 opus1no1 第 1 楽章 | `songs/haydn-opus1no1-m1.mml` |
+| 弦楽四重奏曲 opus1no1 第 2 楽章 | `songs/haydn-opus1no1-m2.mml` |
+| 弦楽四重奏曲 opus1no1 第 3 楽章 | `songs/haydn-opus1no1-m3.mml` |
+| 弦楽四重奏曲 opus1no1 第 4 楽章 | `songs/haydn-opus1no1-m4.mml` |
+| 弦楽四重奏曲 opus1no1 第 5 楽章 | `songs/haydn-opus1no1-m5.mml` |
+| 弦楽四重奏曲 opus74no1 第 1 楽章 | `songs/haydn-opus74no1-m1.mml` |
+| 弦楽四重奏曲 opus74no1 第 2 楽章 | `songs/haydn-opus74no1-m2.mml` |
+
+### バッハ 4 声のコラール — music21 コーパス (189 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| コラール BWV 250 | `songs/bach-bwv250.mml` |
+| コラール BWV 251 | `songs/bach-bwv251.mml` |
+| コラール BWV 252 | `songs/bach-bwv252.mml` |
+| コラール BWV 253 | `songs/bach-bwv253.mml` |
+| コラール BWV 254 | `songs/bach-bwv254.mml` |
+| コラール BWV 255 | `songs/bach-bwv255.mml` |
+| コラール BWV 256 | `songs/bach-bwv256.mml` |
+| コラール BWV 257 | `songs/bach-bwv257.mml` |
+| コラール BWV 258 | `songs/bach-bwv258.mml` |
+| コラール BWV 259 | `songs/bach-bwv259.mml` |
+| コラール BWV 260 | `songs/bach-bwv260.mml` |
+| コラール BWV 261 | `songs/bach-bwv261.mml` |
+| コラール BWV 262 | `songs/bach-bwv262.mml` |
+| コラール BWV 263 | `songs/bach-bwv263.mml` |
+| コラール BWV 264 | `songs/bach-bwv264.mml` |
+| コラール BWV 265 | `songs/bach-bwv265.mml` |
+| コラール BWV 266 | `songs/bach-bwv266.mml` |
+| コラール BWV 267 | `songs/bach-bwv267.mml` |
+| コラール BWV 268 | `songs/bach-bwv268.mml` |
+| コラール BWV 269 | `songs/bach-bwv269.mml` |
+| コラール BWV 270 | `songs/bach-bwv270.mml` |
+| コラール BWV 271 | `songs/bach-bwv271.mml` |
+| コラール BWV 272 | `songs/bach-bwv272.mml` |
+| コラール BWV 273 | `songs/bach-bwv273.mml` |
+| コラール BWV 274 | `songs/bach-bwv274.mml` |
+| コラール BWV 275 | `songs/bach-bwv275.mml` |
+| コラール BWV 276 | `songs/bach-bwv276.mml` |
+| コラール BWV 277 | `songs/bach-bwv277.mml` |
+| コラール BWV 278 | `songs/bach-bwv278.mml` |
+| コラール BWV 279 | `songs/bach-bwv279.mml` |
+| コラール BWV 280 | `songs/bach-bwv280.mml` |
+| コラール BWV 281 | `songs/bach-bwv281.mml` |
+| コラール BWV 282 | `songs/bach-bwv282.mml` |
+| コラール BWV 283 | `songs/bach-bwv283.mml` |
+| コラール BWV 284 | `songs/bach-bwv284.mml` |
+| コラール BWV 285 | `songs/bach-bwv285.mml` |
+| コラール BWV 286 | `songs/bach-bwv286.mml` |
+| コラール BWV 287 | `songs/bach-bwv287.mml` |
+| コラール BWV 288 | `songs/bach-bwv288.mml` |
+| コラール BWV 289 | `songs/bach-bwv289.mml` |
+| コラール BWV 290 | `songs/bach-bwv290.mml` |
+| コラール BWV 291 | `songs/bach-bwv291.mml` |
+| コラール BWV 292 | `songs/bach-bwv292.mml` |
+| コラール BWV 293 | `songs/bach-bwv293.mml` |
+| コラール BWV 294 | `songs/bach-bwv294.mml` |
+| コラール BWV 295 | `songs/bach-bwv295.mml` |
+| コラール BWV 296 | `songs/bach-bwv296.mml` |
+| コラール BWV 297 | `songs/bach-bwv297.mml` |
+| コラール BWV 298 | `songs/bach-bwv298.mml` |
+| コラール BWV 299 | `songs/bach-bwv299.mml` |
+| コラール BWV 300 | `songs/bach-bwv300.mml` |
+| コラール BWV 301 | `songs/bach-bwv301.mml` |
+| コラール BWV 302 | `songs/bach-bwv302.mml` |
+| コラール BWV 303 | `songs/bach-bwv303.mml` |
+| コラール BWV 304 | `songs/bach-bwv304.mml` |
+| コラール BWV 305 | `songs/bach-bwv305.mml` |
+| コラール BWV 306 | `songs/bach-bwv306.mml` |
+| コラール BWV 307 | `songs/bach-bwv307.mml` |
+| コラール BWV 308 | `songs/bach-bwv308.mml` |
+| コラール BWV 309 | `songs/bach-bwv309.mml` |
+| コラール BWV 310 | `songs/bach-bwv310.mml` |
+| コラール BWV 311 | `songs/bach-bwv311.mml` |
+| コラール BWV 312 | `songs/bach-bwv312.mml` |
+| コラール BWV 313 | `songs/bach-bwv313.mml` |
+| コラール BWV 314 | `songs/bach-bwv314.mml` |
+| コラール BWV 315 | `songs/bach-bwv315.mml` |
+| コラール BWV 316 | `songs/bach-bwv316.mml` |
+| コラール BWV 317 | `songs/bach-bwv317.mml` |
+| コラール BWV 318 | `songs/bach-bwv318.mml` |
+| コラール BWV 319 | `songs/bach-bwv319.mml` |
+| コラール BWV 320 | `songs/bach-bwv320.mml` |
+| コラール BWV 321 | `songs/bach-bwv321.mml` |
+| コラール BWV 322 | `songs/bach-bwv322.mml` |
+| コラール BWV 323 | `songs/bach-bwv323.mml` |
+| コラール BWV 324 | `songs/bach-bwv324.mml` |
+| コラール BWV 325 | `songs/bach-bwv325.mml` |
+| コラール BWV 326 | `songs/bach-bwv326.mml` |
+| コラール BWV 327 | `songs/bach-bwv327.mml` |
+| コラール BWV 328 | `songs/bach-bwv328.mml` |
+| コラール BWV 329 | `songs/bach-bwv329.mml` |
+| コラール BWV 330 | `songs/bach-bwv330.mml` |
+| コラール BWV 331 | `songs/bach-bwv331.mml` |
+| コラール BWV 332 | `songs/bach-bwv332.mml` |
+| コラール BWV 333 | `songs/bach-bwv333.mml` |
+| コラール BWV 334 | `songs/bach-bwv334.mml` |
+| コラール BWV 335 | `songs/bach-bwv335.mml` |
+| コラール BWV 336 | `songs/bach-bwv336.mml` |
+| コラール BWV 337 | `songs/bach-bwv337.mml` |
+| コラール BWV 338 | `songs/bach-bwv338.mml` |
+| コラール BWV 339 | `songs/bach-bwv339.mml` |
+| コラール BWV 340 | `songs/bach-bwv340.mml` |
+| コラール BWV 341 | `songs/bach-bwv341.mml` |
+| コラール BWV 342 | `songs/bach-bwv342.mml` |
+| コラール BWV 343 | `songs/bach-bwv343.mml` |
+| コラール BWV 344 | `songs/bach-bwv344.mml` |
+| コラール BWV 345 | `songs/bach-bwv345.mml` |
+| コラール BWV 346 | `songs/bach-bwv346.mml` |
+| コラール BWV 347 | `songs/bach-bwv347.mml` |
+| コラール BWV 348 | `songs/bach-bwv348.mml` |
+| コラール BWV 349 | `songs/bach-bwv349.mml` |
+| コラール BWV 350 | `songs/bach-bwv350.mml` |
+| コラール BWV 351 | `songs/bach-bwv351.mml` |
+| コラール BWV 352 | `songs/bach-bwv352.mml` |
+| コラール BWV 353 | `songs/bach-bwv353.mml` |
+| コラール BWV 354 | `songs/bach-bwv354.mml` |
+| コラール BWV 355 | `songs/bach-bwv355.mml` |
+| コラール BWV 356 | `songs/bach-bwv356.mml` |
+| コラール BWV 357 | `songs/bach-bwv357.mml` |
+| コラール BWV 358 | `songs/bach-bwv358.mml` |
+| コラール BWV 359 | `songs/bach-bwv359.mml` |
+| コラール BWV 360 | `songs/bach-bwv360.mml` |
+| コラール BWV 361 | `songs/bach-bwv361.mml` |
+| コラール BWV 362 | `songs/bach-bwv362.mml` |
+| コラール BWV 363 | `songs/bach-bwv363.mml` |
+| コラール BWV 364 | `songs/bach-bwv364.mml` |
+| コラール BWV 365 | `songs/bach-bwv365.mml` |
+| コラール BWV 366 | `songs/bach-bwv366.mml` |
+| コラール BWV 367 | `songs/bach-bwv367.mml` |
+| コラール BWV 368 | `songs/bach-bwv368.mml` |
+| コラール BWV 369 | `songs/bach-bwv369.mml` |
+| コラール BWV 370 | `songs/bach-bwv370.mml` |
+| コラール BWV 371 | `songs/bach-bwv371.mml` |
+| コラール BWV 372 | `songs/bach-bwv372.mml` |
+| コラール BWV 373 | `songs/bach-bwv373.mml` |
+| コラール BWV 374 | `songs/bach-bwv374.mml` |
+| コラール BWV 375 | `songs/bach-bwv375.mml` |
+| コラール BWV 376 | `songs/bach-bwv376.mml` |
+| コラール BWV 377 | `songs/bach-bwv377.mml` |
+| コラール BWV 378 | `songs/bach-bwv378.mml` |
+| コラール BWV 379 | `songs/bach-bwv379.mml` |
+| コラール BWV 380 | `songs/bach-bwv380.mml` |
+| コラール BWV 381 | `songs/bach-bwv381.mml` |
+| コラール BWV 382 | `songs/bach-bwv382.mml` |
+| コラール BWV 383 | `songs/bach-bwv383.mml` |
+| コラール BWV 384 | `songs/bach-bwv384.mml` |
+| コラール BWV 385 | `songs/bach-bwv385.mml` |
+| コラール BWV 386 | `songs/bach-bwv386.mml` |
+| コラール BWV 387 | `songs/bach-bwv387.mml` |
+| コラール BWV 388 | `songs/bach-bwv388.mml` |
+| コラール BWV 389 | `songs/bach-bwv389.mml` |
+| コラール BWV 390 | `songs/bach-bwv390.mml` |
+| コラール BWV 391 | `songs/bach-bwv391.mml` |
+| コラール BWV 392 | `songs/bach-bwv392.mml` |
+| コラール BWV 393 | `songs/bach-bwv393.mml` |
+| コラール BWV 394 | `songs/bach-bwv394.mml` |
+| コラール BWV 395 | `songs/bach-bwv395.mml` |
+| コラール BWV 396 | `songs/bach-bwv396.mml` |
+| コラール BWV 397 | `songs/bach-bwv397.mml` |
+| コラール BWV 398 | `songs/bach-bwv398.mml` |
+| コラール BWV 399 | `songs/bach-bwv399.mml` |
+| コラール BWV 400 | `songs/bach-bwv400.mml` |
+| コラール BWV 401 | `songs/bach-bwv401.mml` |
+| コラール BWV 402 | `songs/bach-bwv402.mml` |
+| コラール BWV 403 | `songs/bach-bwv403.mml` |
+| コラール BWV 404 | `songs/bach-bwv404.mml` |
+| コラール BWV 405 | `songs/bach-bwv405.mml` |
+| コラール BWV 406 | `songs/bach-bwv406.mml` |
+| コラール BWV 407 | `songs/bach-bwv407.mml` |
+| コラール BWV 408 | `songs/bach-bwv408.mml` |
+| コラール BWV 409 | `songs/bach-bwv409.mml` |
+| コラール BWV 410 | `songs/bach-bwv410.mml` |
+| コラール BWV 411 | `songs/bach-bwv411.mml` |
+| コラール BWV 412 | `songs/bach-bwv412.mml` |
+| コラール BWV 413 | `songs/bach-bwv413.mml` |
+| コラール BWV 414 | `songs/bach-bwv414.mml` |
+| コラール BWV 415 | `songs/bach-bwv415.mml` |
+| コラール BWV 416 | `songs/bach-bwv416.mml` |
+| コラール BWV 417 | `songs/bach-bwv417.mml` |
+| コラール BWV 418 | `songs/bach-bwv418.mml` |
+| コラール BWV 419 | `songs/bach-bwv419.mml` |
+| コラール BWV 420 | `songs/bach-bwv420.mml` |
+| コラール BWV 421 | `songs/bach-bwv421.mml` |
+| コラール BWV 422 | `songs/bach-bwv422.mml` |
+| コラール BWV 423 | `songs/bach-bwv423.mml` |
+| コラール BWV 424 | `songs/bach-bwv424.mml` |
+| コラール BWV 425 | `songs/bach-bwv425.mml` |
+| コラール BWV 426 | `songs/bach-bwv426.mml` |
+| コラール BWV 427 | `songs/bach-bwv427.mml` |
+| コラール BWV 428 | `songs/bach-bwv428.mml` |
+| コラール BWV 429 | `songs/bach-bwv429.mml` |
+| コラール BWV 430 | `songs/bach-bwv430.mml` |
+| コラール BWV 431 | `songs/bach-bwv431.mml` |
+| コラール BWV 432 | `songs/bach-bwv432.mml` |
+| コラール BWV 433 | `songs/bach-bwv433.mml` |
+| コラール BWV 434 | `songs/bach-bwv434.mml` |
+| コラール BWV 435 | `songs/bach-bwv435.mml` |
+| コラール BWV 436 | `songs/bach-bwv436.mml` |
+| コラール BWV 437 | `songs/bach-bwv437.mml` |
+| コラール BWV 438 | `songs/bach-bwv438.mml` |
+
+### ベートーヴェン 弦楽四重奏曲 — music21 コーパス (18 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 弦楽四重奏曲 opus18no1 第 1 楽章 | `songs/beethoven-opus18no1-m1.mml` |
+| 弦楽四重奏曲 opus18no1 第 2 楽章 | `songs/beethoven-opus18no1-m2.mml` |
+| 弦楽四重奏曲 opus18no1 第 3 楽章 | `songs/beethoven-opus18no1-m3.mml` |
+| 弦楽四重奏曲 opus18no1 第 4 楽章 | `songs/beethoven-opus18no1-m4.mml` |
+| 弦楽四重奏曲 opus59no1 第 1 楽章 | `songs/beethoven-opus59no1-m1.mml` |
+| 弦楽四重奏曲 opus59no1 第 2 楽章 | `songs/beethoven-opus59no1-m2.mml` |
+| 弦楽四重奏曲 opus59no1 第 3 楽章 | `songs/beethoven-opus59no1-m3.mml` |
+| 弦楽四重奏曲 opus59no1 第 4 楽章 | `songs/beethoven-opus59no1-m4.mml` |
+| 弦楽四重奏曲 opus59no2 第 1 楽章 | `songs/beethoven-opus59no2-m1.mml` |
+| 弦楽四重奏曲 opus59no2 第 2 楽章 | `songs/beethoven-opus59no2-m2.mml` |
+| 弦楽四重奏曲 opus59no2 第 3 楽章 | `songs/beethoven-opus59no2-m3.mml` |
+| 弦楽四重奏曲 opus59no2 第 4 楽章 | `songs/beethoven-opus59no2-m4.mml` |
+| 弦楽四重奏曲 opus59no3 第 1 楽章 | `songs/beethoven-opus59no3-m1.mml` |
+| 弦楽四重奏曲 opus59no3 第 2 楽章 | `songs/beethoven-opus59no3-m2.mml` |
+| 弦楽四重奏曲 opus59no3 第 3 楽章 | `songs/beethoven-opus59no3-m3.mml` |
+| 弦楽四重奏曲 opus59no3 第 4 楽章 | `songs/beethoven-opus59no3-m4.mml` |
+| 弦楽四重奏曲 opus133 | `songs/beethoven-opus133.mml` |
+| 弦楽四重奏曲 opus74 | `songs/beethoven-opus74.mml` |
+
+### モーツァルト — music21 コーパス (14 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 弦楽四重奏曲 / ソナタ k155 第 1 楽章 | `songs/mozart-k155-m1.mml` |
+| 弦楽四重奏曲 / ソナタ k155 第 2 楽章 | `songs/mozart-k155-m2.mml` |
+| 弦楽四重奏曲 / ソナタ k155 第 3 楽章 | `songs/mozart-k155-m3.mml` |
+| 弦楽四重奏曲 / ソナタ k156 第 1 楽章 | `songs/mozart-k156-m1.mml` |
+| 弦楽四重奏曲 / ソナタ k156 第 2 楽章 | `songs/mozart-k156-m2.mml` |
+| 弦楽四重奏曲 / ソナタ k156 第 3 楽章 | `songs/mozart-k156-m3.mml` |
+| 弦楽四重奏曲 / ソナタ k156 第 4 楽章 | `songs/mozart-k156-m4.mml` |
+| 弦楽四重奏曲 / ソナタ k458 第 3 楽章 | `songs/mozart-k458-m3.mml` |
+| 弦楽四重奏曲 / ソナタ k458 第 4 楽章 | `songs/mozart-k458-m4.mml` |
+| 弦楽四重奏曲 / ソナタ k545 第 1 楽章 | `songs/mozart-k545-m1.mml` |
+| 弦楽四重奏曲 / ソナタ k80 第 1 楽章 | `songs/mozart-k80-m1.mml` |
+| 弦楽四重奏曲 / ソナタ k80 第 2 楽章 | `songs/mozart-k80-m2.mml` |
+| 弦楽四重奏曲 / ソナタ k80 第 3 楽章 | `songs/mozart-k80-m3.mml` |
+| 弦楽四重奏曲 / ソナタ k80 第 4 楽章 | `songs/mozart-k80-m4.mml` |
+
+### ヴェルディ — music21 コーパス (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 女心の歌 (リゴレット) | `songs/verdi-donna.mml` |
