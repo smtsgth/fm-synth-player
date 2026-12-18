@@ -339,3 +339,8 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 /* タブのボタンはラベルの途中で折り返さない (入りきらないときはボタンごと次の行へ) */
 .tabs button { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .tabs { align-content: flex-start; }
+@media (max-width: 700px) {
+  .tabs button { min-height: 0; }
+  .tabs .tab { padding: 4px 10px; }
+  .tabs .cat { padding: 3px 9px; }
+}
