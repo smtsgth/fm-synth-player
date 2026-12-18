@@ -33,6 +33,19 @@ def composer_reading(text):
             out.append(v)
     return ' '.join(out)
 
+# 作曲者 (曲選択画面で作曲者ごとにまとめる)
+def composer_of_sample(group, name):
+    if group == 'オリジナル曲': return 'オリジナル・テスト'
+    if group == 'テスト': return 'オリジナル・テスト'
+    m = re.search(r'\(([^()]*)\)(?: — 主題)?$', name)
+    c = m.group(1) if m else ''
+    if re.search(r'民謡|古謡|賛美歌', c): return '民謡・賛美歌'
+    c = re.split(r'[「/]', c)[0].strip()
+    return c or 'その他'
+GROUP_COMPOSER_NAME = ['バッハ','ベートーヴェン','モーツァルト','ハイドン','シューベルト','ヴェルディ','ジョプリン','ウェーバー','クララ・シューマン','シューマン']
+def composer_of_lib(group):
+    return next((k for k in GROUP_COMPOSER_NAME if group.startswith(k)), 'その他')
+
 # 曲名 (組み込み) の読み。「 — 主題」と括弧の作曲者は除いた部分で引く
 TITLES = {
  'Night Drive':'ないと どらいぶ','Pixel Quest':'ぴくせる くえすと','Neon Highway':'ねおん はいうぇい','Rainy Café':'れいにー かふぇ',
@@ -102,16 +115,21 @@ if __name__ == '__main__':
     import subprocess, json as J
     names = J.loads(subprocess.check_output(['node', '-e',
       "import('./output-es/Songs/index.js').then(m=>console.log(JSON.stringify(m.sampleSongs.map(e=>e.name))))"]).decode().strip().split('\n')[-1])
+    pairs = J.loads(subprocess.check_output(['node', '-e',
+      "import('./output-es/Songs/index.js').then(m=>console.log(JSON.stringify(m.sampleSongs.map(e=>[e.group,e.name]))))"]).decode().strip().split('\n')[-1])
+    comp_rows = sorted({n: composer_of_sample(g, n) for g, n in pairs}.items())
     rows = sorted({n: sample_reading(n) for n in names}.items())
     q = lambda s: '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
     with open('src/Songs/Readings.purs', 'w') as f:
         f.write('-- | 組み込みの曲名の読み (ひらがな)。tools/make_readings.py で作る。曲を足したら表を直して作り直す\n'
-                'module Songs.Readings (readingOf) where\n\nimport Prelude\n\nimport Data.Map as Map\nimport Data.Maybe (fromMaybe)\nimport Data.Tuple (Tuple(..))\n\n'
-                'readingOf :: String -> String\nreadingOf n = fromMaybe "" (Map.lookup n table)\n\n'
+                'module Songs.Readings (readingOf, composerOf) where\n\nimport Prelude\n\nimport Data.Map as Map\nimport Data.Maybe (fromMaybe)\nimport Data.Tuple (Tuple(..))\n\n'
+                'readingOf :: String -> String\nreadingOf n = fromMaybe "" (Map.lookup n table)\n\n-- | 組み込みの曲の作曲者 (曲選択画面で作曲者ごとにまとめる)\ncomposerOf :: String -> String\ncomposerOf n = fromMaybe "その他" (Map.lookup n composers)\n\n'
                 'table :: Map.Map String String\ntable = Map.fromFoldable\n  [ ')
         f.write('\n  , '.join('Tuple %s %s' % (q(k), q(v)) for k, v in rows))
+        f.write('\n  ]\n\ncomposers :: Map.Map String String\ncomposers = Map.fromFoldable\n  [ ')
+        f.write('\n  , '.join('Tuple %s %s' % (q(k), q(v)) for k, v in comp_rows))
         f.write('\n  ]\n')
     idx = J.load(open('songs/index.json'))
-    for e in idx: e['reading'] = lib_reading(e['group'], e['name'])
+    for e in idx: e['reading'] = lib_reading(e['group'], e['name']); e['composer'] = composer_of_lib(e['group'])
     open('songs/index.json', 'w').write(J.dumps(idx, separators=(',', ':'), ensure_ascii=False))
-    print(len(rows), len(idx)); print(rows[:3]); print([e['reading'] for e in idx[::60]])
+    print(len(rows), len(idx)); print(sorted(set(v for _, v in comp_rows))); print([e['reading'] for e in idx[::60]])

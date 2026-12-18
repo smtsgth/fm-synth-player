@@ -306,3 +306,12 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .tabs.subtabs .tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 600; }
 .songlist .song { display: flex; flex-direction: column; gap: 1px; }
 .songlist .song .yomi { font-size: 11px; font-weight: 400; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* タブの行は縮ませず、曲の一覧だけをスクロールさせる (曲が多い組でも下段のタブが隠れない) */
+.dlg-head, .tabs { flex: 0 0 auto; }
+.tabs.cats { max-height: 26vh; }
+.tabs.subtabs { max-height: 18vh; }
+.songlist { flex: 1 1 0; min-height: 120px; }
+.tabs .cat { padding: 3px 9px; font-size: 12.5px; font-weight: 500; border-radius: 14px; }
+.tabs.cats { max-height: 20vh; gap: 4px; }
+.tabs.cats .cat.on { font-weight: 600; }
+.dlg-box { height: min(88vh, 760px); }
