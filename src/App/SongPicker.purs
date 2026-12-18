@@ -6,14 +6,16 @@ import Prelude
 
 import Data.Array as A
 import Data.Foldable (for_)
-import Data.Maybe (Maybe(..))
+import Data.Enum (fromEnum, toEnum)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String as S
-import Data.String.Pattern (Pattern(..))
+import Data.String.CodeUnits as SCU
+import Data.String.Pattern (Pattern(..), Replacement(..))
 import Effect (Effect)
 import Effect.Ref as Ref
 import Web.Dom as D
 
-type Entry = { group :: String, name :: String, value :: String }
+type Entry = { group :: String, name :: String, value :: String, reading :: String }
 
 type Picker = { entries :: Ref.Ref (Array Entry) }
 
@@ -38,8 +40,16 @@ subLabel g = case S.stripPrefix (Pattern "バッハ ") g of
   Just r -> r
   Nothing -> g
 
-addEntry :: Picker -> String -> String -> String -> Effect Unit
-addEntry pk group name value = Ref.modify_ (_ `A.snoc` { group, name, value }) pk.entries
+addEntry :: Picker -> String -> String -> String -> String -> Effect Unit
+addEntry pk group name reading value = Ref.modify_ (_ `A.snoc` { group, name, value, reading }) pk.entries
+
+-- | カタカナをひらがなにして小文字にそろえる (読みでの絞り込み用)
+normalize :: String -> String
+normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
+  where
+  kana c =
+    let n = fromEnum c
+    in if n >= 0x30A1 && n <= 0x30F6 then fromMaybe c (toEnum (n - 0x60)) else c
 
 newPicker :: D.Element -> Effect Picker
 newPicker sel = do
@@ -63,7 +73,7 @@ newPicker sel = do
       es <- Ref.read entries
       cur <- D.getValue sel
       a <- Ref.read active
-      q <- S.toLower <$> Ref.read filt
+      q <- normalize <$> Ref.read filt
       D.setHTML cats ""
       D.setHTML tabs ""
       D.setHTML list ""
@@ -94,13 +104,21 @@ newPicker sel = do
         D.appendChild tabs b
       D.setHidden tabs (q /= "" || A.length sub <= 1)
       let
-        hit e = S.contains (Pattern q) (S.toLower e.name) || S.contains (Pattern q) (S.toLower e.group)
+        words = A.filter (_ /= "") (S.split (Pattern " ") (S.replaceAll (Pattern "\x3000") (Replacement " ") q))
+        hit e =
+          let hay = normalize e.name <> " " <> normalize e.group <> " " <> e.reading
+          in A.all (\w -> S.contains (Pattern w) hay) words
         shown = if q == "" then A.filter (\e -> e.group == a) es else A.filter hit es
       for_ shown \e -> do
         b <- D.createElement "button"
         D.setClass b "song" true
         D.setClass b "cur" (e.value == cur)
         D.setText b (if q == "" then e.name else e.group <> " / " <> e.name)
+        when (e.reading /= "") do
+          y <- D.createElement "span"
+          D.setText y e.reading
+          D.setClass y "yomi" true
+          D.appendChild b y
         D.on b "click" \_ -> do
           D.setValue sel e.value
           D.dispatch sel "change"

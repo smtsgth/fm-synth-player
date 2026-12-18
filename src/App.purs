@@ -34,6 +34,7 @@ import Mml as Mml
 import Presets (Patch, drumFirst, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
+import Songs.Readings (readingOf)
 import Util (fromCharCodes, jsonStringify)
 import Web.Dom as D
 
@@ -124,7 +125,7 @@ init = do
         Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
         pure g
     D.addOption g s.name (show i)
-    SP.addEntry pk s.group s.name (show i)
+    SP.addEntry pk s.group s.name (readingOf s.name) (show i)
   -- songs/index.json にある曲 (全曲版) を一覧に足す
   lib <- Ref.new ([] :: Array BJ.LibSong)
   D.fetchText "songs/index.json"
@@ -140,7 +141,7 @@ init = do
             Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
             pure g
         D.addOption g s.name (show (A.length sampleSongs + k))
-        SP.addEntry pk s.group s.name (show (A.length sampleSongs + k)))
+        SP.addEntry pk s.group s.name s.reading (show (A.length sampleSongs + k)))
     (\_ -> pure unit)
   saved <- readSavedSong <<< fromMaybe "null" <<< toMaybe <$> D.lsGet songKey
   if saved.ok && S.trim saved.text /= "" then do

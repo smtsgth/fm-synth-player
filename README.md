@@ -82,7 +82,8 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/App/Player.purs` | MML プレイヤー (先読みスケジューラ・トラックモニタ)、WAV 書き出し |
 | `src/App/PatchEditor.purs` | 音色エディタ (パラメータ、アルゴリズム図、エンベロープ図) |
 | `src/App/Scope.purs` | オシロスコープ (大きさが変わったときだけ測り、無音が続く間は描き直さない) |
-| `src/App/SongPicker.purs` | タブ付きの曲選択画面 (「曲を選ぶ…」ボタン。上段はカテゴリ、下段はグループのタブ、曲名での絞り込み) |
+| `src/App/SongPicker.purs` | タブ付きの曲選択画面 (「曲を選ぶ…」ボタン。上段はカテゴリ、下段はグループのタブ。曲名・読み (ひらがな/カタカナ)・作曲者で絞り込み) |
+| `src/Songs/Readings.purs`, `tools/make_readings.py` | 曲名の読み。`make_readings.py` が表から作り、`songs/index.json` の曲にも `reading` を書く |
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
 | `src/Audio.purs` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む) |
 | `src/BankJson.purs` | 音色バンクの JSON 読み書き (argonaut) |

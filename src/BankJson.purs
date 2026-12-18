@@ -68,7 +68,7 @@ stringifyBank pretty ps = (if pretty then J.stringifyWithIndent 1 else J.stringi
 -- ------------------------------------------------------------------ 読み込み
 -- | JSON の文字列 → 音色の配列 (配列でなければ Nothing、要素が null なら Nothing)
 -- | songs/index.json: 外のファイルにある曲の一覧
-type LibSong = { group :: String, name :: String, file :: String }
+type LibSong = { group :: String, name :: String, file :: String, reading :: String }
 
 parseLibrary :: String -> Array LibSong
 parseLibrary s = case jsonParser s >>= \j -> maybe (Left "") Right (J.toArray j) of
@@ -81,7 +81,7 @@ parseLibrary s = case jsonParser s >>= \j -> maybe (Left "") Right (J.toArray j)
     group <- str "group"
     name <- str "name"
     file <- str "file"
-    pure { group, name, file }
+    pure { group, name, file, reading: fromMaybe "" (str "reading") }
 
 parseBank :: String -> Maybe (Array (Maybe LoosePatch))
 parseBank s = do
