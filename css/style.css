@@ -324,3 +324,6 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .songlist.pl { grid-template-columns: 1fr; }
 .songlist .plrow .num { flex: 0 0 28px; align-self: center; text-align: right; color: var(--dim); font-size: 12px; }
 .songlist .clear { justify-self: start; }
+.songlist .plrow .grip { flex: 0 0 22px; align-self: center; text-align: center; cursor: grab; color: var(--dim); font-size: 18px; line-height: 1; touch-action: none; user-select: none; }
+.songlist .plrow.drag { opacity: 0.55; }
+.songlist .plrow.over { box-shadow: 0 -3px 0 0 var(--accent); }

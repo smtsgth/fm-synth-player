@@ -50,6 +50,12 @@ loadKeys = do
 saveKeys :: Array String -> Effect Unit
 saveKeys ks = void (D.lsSet storeKey (jsonStringify ks))
 
+-- | i 番目の曲を t 番目の位置へ移す
+moveItem :: forall a. Int -> Int -> Array a -> Array a
+moveItem i t arr = case A.index arr i of
+  Just x -> fromMaybe arr (A.deleteAt i arr >>= A.insertAt t x)
+  Nothing -> arr
+
 swapAt :: forall a. Int -> Int -> Array a -> Array a
 swapAt i j arr = case A.index arr i, A.index arr j of
   Just a, Just b -> fromMaybe arr (A.updateAt i b arr >>= A.updateAt j a)
@@ -269,6 +275,42 @@ newPicker sel = do
             D.setClass num "num" true
             D.setText num (show (i + 1))
             D.appendChild row num
+            -- つかんでドラッグすると並べ替えられる (マウス・タッチ両方)
+            grip <- D.createElement "span"
+            D.setClass grip "grip" true
+            D.setText grip "⠿"
+            D.setTitle grip "つかんで上下にドラッグすると並べ替えられます"
+            dragTo <- Ref.new i
+            let
+              clearMarks = do
+                rows <- D.qsa "#songList .plrow"
+                for_ rows \r -> do
+                  D.setClass r "over" false
+                  D.setClass r "drag" false
+            D.on grip "pointerdown" \e -> do
+              D.preventDefault e
+              D.setPointerCapture grip (D.evPointerId e)
+              Ref.write i dragTo
+              D.setClass row "drag" true
+            D.on grip "pointermove" \e -> do
+              held <- D.hasPointerCapture grip (D.evPointerId e)
+              when held do
+                rows <- D.qsa "#songList .plrow"
+                rs <- traverse D.rect rows
+                let
+                  y = D.evY e
+                  idx = fromMaybe (A.length rs - 1) (A.findIndex (\r -> y < r.top + r.height) rs)
+                Ref.write idx dragTo
+                forWithIndex_ rows \j r -> D.setClass r "over" (j == idx && j /= i)
+            D.on grip "pointerup" \e -> do
+              held <- D.hasPointerCapture grip (D.evPointerId e)
+              when held do
+                D.releasePointerCapture grip (D.evPointerId e)
+                t <- Ref.read dragTo
+                clearMarks
+                when (t /= i) (changeKeys (moveItem i t))
+            D.on grip "pointercancel" \_ -> clearMarks
+            D.appendChild row grip
             b <- D.createElement "button"
             D.setClass b "song" true
             case A.find (\e -> keyOf e == k) es of
