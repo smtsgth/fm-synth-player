@@ -377,6 +377,16 @@ newPicker sel = do
       Ref.write true isOpen
       D.setHidden dlg false
       D.focus fin
+  -- 読みの表示 (ブラウザに保存)
+  yomi <- D.qs "#songYomi"
+  saved <- D.lsGet "fmShowYomi"
+  let showYomi = toMaybe saved /= Just "0"
+  D.setChecked yomi showYomi
+  D.setClass dlg "noyomi" (not showYomi)
+  D.on yomi "change" \_ -> do
+    on <- D.getChecked yomi
+    D.setClass dlg "noyomi" (not on)
+    void (D.lsSet "fmShowYomi" (if on then "1" else "0"))
   D.on' "#btnPickSong" "click" open
   D.on' "#songDlgClose" "click" close
   D.on dlg "click" \e -> when (D.isSameEl (D.evTarget e) dlg) close

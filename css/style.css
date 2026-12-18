@@ -331,3 +331,5 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .songlist .pltools button.mini { padding: 4px 12px; font-size: 13px; }
 .songlist .song .yomi { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; }
 .songlist .song { overflow-wrap: anywhere; }
+.dlg.noyomi .yomi { display: none; }
+.dlg-head .check { white-space: nowrap; }
