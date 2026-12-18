@@ -15,7 +15,7 @@ import Data.Enum (fromEnum, toEnum)
 import Data.FoldableWithIndex (forWithIndex_)
 import Data.Nullable (toMaybe)
 import Data.Traversable (traverse)
-import Util (jsonStringify)
+import Util (jsonStringify, jsonStringifyPretty)
 import Data.Foldable (for_)
 import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe)
@@ -71,6 +71,25 @@ loadSaved = do
 
 storeSaved :: Array Saved -> Effect Unit
 storeSaved xs = void (D.lsSet savedStoreKey (jsonStringify xs))
+
+-- | ファイル名に使えない文字を除く
+fileSafe :: String -> String
+fileSafe s0 = S.trim (A.foldl (\s c -> S.replaceAll (Pattern c) (Replacement "_") s) s0 [ "/", "\\", ":", "*", "?", "\"", "<", ">", "|" ])
+
+-- | 曲リストを JSON のテキストにする (曲はグループ名・曲名・作曲者で書く)
+playlistJson :: String -> Array Entry -> Array String -> String
+playlistJson name es ks = jsonStringifyPretty
+  { app: "fm-synth-player"
+  , type: "playlist"
+  , version: 1
+  , name
+  , count: A.length ks
+  , songs: ks <#> \k -> case A.find (\e -> keyOf e == k) es of
+      Just e -> { composer: e.composer, group: e.group, name: e.name }
+      Nothing -> case S.split (Pattern "\t") k of
+        [ g, n ] -> { composer: "", group: g, name: n }
+        _ -> { composer: "", group: "", name: k }
+  }
 
 -- | i 番目の曲を t 番目の位置へ移す
 moveItem :: forall a. Int -> Int -> Array a -> Array a
@@ -334,7 +353,17 @@ newPicker sel = do
                 Ref.write nm selSaved
                 renderKeep unit
         D.setDisabled sv2 (A.null ks)
-        for_ [ pick, ld, dl, sv2 ] (D.appendChild bar)
+        ex <- small "JSON で書き出す" "いまの曲リストを JSON ファイルに書き出す" do
+          cur' <- Ref.read keys
+          let
+            named = A.find (\s -> s.name == selN && s.keys == cur') sv
+            nm = case named of
+              Just s -> s.name
+              Nothing -> ""
+            file = (if nm == "" then "曲リスト" else fileSafe nm) <> ".json"
+          D.downloadText file (playlistJson nm es cur') "application/json"
+        D.setDisabled ex (A.null ks)
+        for_ [ pick, ld, dl, sv2, ex ] (D.appendChild bar)
         D.appendChild list bar
         if A.null ks then do
           p <- D.createElement "p"
