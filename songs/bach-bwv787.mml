@@ -1,0 +1,26 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; シンフォニア 第1番 BWV 787 (Mutopia Project より)
+A  t70 @0 v13 p64 q7 l16 o3 c4 r8 > c8 < b8 g8 a8 b8 | > c4 r8 < b8 a8 g8 a8 d8 | < g > g a b > c d e f g f g a f a g f | e f e d c < b a g f g f e f d e f
+A  e < g a b > c d e f g f g a f a g f | e2. d4 | c d c < b a g f+ e d r4.. | e r2 d e r4&16
+A  r2..&16 o4 d | c d c8 c8 < b > c < b4&16 b a g | f+8 f+ e d c < b a g 'a>>d' r 'f>>f' o4 e4& | e r2&16 < 'ga'8 'fb'8 'e>c+'8
+A  > d d r4.. g f e d c < a+ a | g r4 g a a+ > c < a+ > c d < a+ > d c < a+ | a g a b > c d e f g f g a f a g f | e4 r4&16 > c < b a g f e d
+A  c d c < a+ > c < a a+ > c r2 | r < a g f e d c < a+ a > a+ a g f e d c | < b r a b > c d e f g f g a f a g f | e8 f g a8 r4. g8 r8
+A  r1
+B  @0 v13 p64 q7 l16 r1 | r1 | r1 | r1
+B  r1 | r4&16 o3 b a g f g f8 f8 e f | e4 r4&16 e d c < b a g f+ | r > f e d c < b a g f+ r8 f+ g a b > c
+B  d c d e c e d c < b4 > b4& | b4 a4 e8 d8 c4 | d g r2 < 'g>>e' r g e f g | c+8 > d8 c+8 < b8 a8 r4.
+B  > d8 r2.. | r c d e f r2&8. | r1 | r1
+B  r2 f g f e d c < b a | g r2..&16 | r g r2.. | r4. > c8 d8 e f r8 < g8
+B  > c1
+C  @0 v13 p64 q7 l16 r o4 g a b > c d e f g f g a f a g f | e2. f+4 | r8 d4 c4. < b4& | b4 r > d c < b a4. a8
+C  g8 f8 e4 d2& | d f e d c r2&8. | r4. e8 f+4 r > c < b a | g4&16 g > c < b > c4 < b4
+C  a2&16 > c < b a g 'f+>g' r8 | > e f+ e f+ f+8. e32 f+32 g a g f+ e d c < b | a b a g a f+ g a b4&16 g a a+ | a e f g a b > c+ d e d e f e r8.
+C  f r < 'e>f' 'f>e' 'g>d' 'a>c+' 'b>d' > 'c+e' d c+ d e c d+ d c | < a+ a a+ > c < a > c < a+ a g4. g8 | f4 e8 r2&8 | r f g a b > 'ca' r8 a4 b4
+C  > c4 < a+4 a4 r e d c | < b > d e8 r f e d c d c < a+ a4& | a8 > d4 c4 < b a b > c8 < b | g4 r a+ a g f g f e f d e f
+C  'e>c'1
+D  @0 v13 p64 q7 l16 r1 | r o4 c d e f g a b > c < b > c d c e d c | < 'b>g'8 > f8 e4 d8 e f d4& | d8 g f e4. e8 d4&
+D  d4. c4 < b a b > c d < b | g4&16 > c d e < a b a b b8. a32 b32 | > c8 < g8 > c4. < b a > d4& | d < b > c d e4. a4 g8&
+D  g8 f+ e f+ g a f+ d4&16 r < 'e>a' > b | r1 | r1 | r2.&16 a+ a g
+D  r g r4. f4 f+4 | g4 f4. e d e4& | e8 d4 c4 < b a b8 > d8 | g4&16 r 'df' 'eg' f e f g f a g f
+D  e8 a4 g8. c d e f4& | f4 g2&16 c f e | f4 e4 d2& | d f e d c2 < b4

@@ -103,7 +103,7 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Presets.purs` | プリセット音色 |
 | `src/Songs.purs` | サンプル曲 |
 | `src/Songs/Classic.purs` | クラシック名曲 98 曲の主題 (パブリックドメインの曲を旋律と伴奏に編曲した抜粋) |
-| `songs/` | 全曲版の MML 239 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
+| `songs/` | 全曲版の MML 304 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
 | `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |
 | `src/Score/Editor/Font.purs` / `.js` / `glyphs.txt` | 楽譜の記号用フォント (Bravura の必要な記号だけを抜き出して埋め込み。ライセンスは `fonts/Bravura-OFL.txt`) |
 | `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
@@ -128,5 +128,12 @@ python3 tools/corpus_to_midi.py /tmp/mid          # コーパス → MIDI
 npm run build
 node tools/midi_to_mml.mjs /tmp/mid songs         # MIDI → MML と songs/index.json
 ```
+
+### Mutopia Project の曲
+
+バッハのインヴェンション 15 曲 (BWV 772–786)、シンフォニア 15 曲 (BWV 787–801)、平均律クラヴィーア曲集 (第 1 巻・第 2 巻のうち Mutopia にある 36 曲)
+は、[Mutopia Project](https://www.mutopiaproject.org/) の MIDI から変換しています (パブリックドメイン)。
+平均律は Mutopia に揃っていない曲は入っていません。追加するには MIDI を取得して一覧 JSON を作り、
+`node tools/add_midi_dir.mjs list.json <MIDI のディレクトリ> songs` を実行します (`index.json` に追記します)。
 
 `songs/` の曲は `fetch` で読み込むため、`index.html` をファイルとして直接開いた場合は一覧に出ません (サーバー経由か GitHub Pages で使います)。

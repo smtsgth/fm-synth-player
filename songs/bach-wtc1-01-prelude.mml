@@ -1,30 +1,30 @@
 #meter 4/4
 #key 0   ; ハ長調 / イ短調
-; 平均律クラヴィーア曲集 第 1 巻 第 1 番 前奏曲 BWV 846 (music21 コーパスより)
-A  t72 @0 v10 p64 q7 l2 o4 c c | c c | < b b | > c c
+; 第1番 プレリュード BWV 846 (Mutopia Project より)
+A  t60 @0 v10 p64 q7 l2 o4 c c | c c | < b b | > c c
 A  c c | c c | < b b | b b
 A  a a | d d | r16 b4.. r16 b4.. | r16 a+4.. r16 a+4..
 A  r16 a4.. r16 a4.. | r16 g+4.. r16 g+4.. | r16 g4.. r16 g4.. | r16 f4.. r16 f4..
 A  r16 f4.. r16 f4.. | r16 d4.. r16 d4.. | c c | c c
 A  < f f | f+ f+ | g+ g+ | g g
 A  g g | g g | g g | g g
-A  g g | g g | c c | c > c
-A  < c t66 b | 'c>c'1
+A  g g | g g | g g | c c
+A  c1 | c1 | 'c>c'1
 B  @0 v10 p64 q7 l4.. r16 o4 e r16 e | r16 d r16 d | r16 d r16 d | r16 e r16 e
 B  r16 e r16 e | r16 d r16 d | r16 d r16 d | r16 c r16 c
 B  r16 c r16 c | r16 < a r16 a | g2 g2 | g2 g2
 B  f2 f2 | f2 f2 | e2 e2 | e2 e2
 B  d2 d2 | < g2 g2 | r16 > e r16 e | r16 g r16 g
 B  r16 f r16 f | r16 c r16 c | r16 f r16 f | r16 f r16 f
-B  r16 e r16 e | r16 d r16 d | r16 d+ r16 d+ | r16 e r16 e
-B  r16 d r16 d | r16 d r16 d | r16 c r16 c | r16 c2..&16
-B  r16 < b2..&16
+B  r16 e r16 e | r16 d r16 d | r16 d r16 d | r16 d+ r16 d+
+B  r16 e r16 e | r16 d r16 d | r16 d r16 d | r16 c r16 c
+B  r16 c2..&16 | r16 < b2..&16
 C  @0 v10 p64 q7 l16 r8 o4 g > c e < g > c e r8 < g > c e < g > c e | r8 < a > d f < a > d f r8 < a > d f < a > d f | r8 < g > d f < g > d f r8 < g > d f < g > d f | r8 < g > c e < g > c e r8 < g > c e < g > c e
 C  r8 < a > e a < a > e a r8 < a > e a < a > e a | r8 < f+ a > d < f+ a > d r8 < f+ a > d < f+ a > d | r8 < g > d g < g > d g r8 < g > d g < g > d g | r8 < e g > c < e g > c r8 < e g > c < e g > c
 C  r8 < e g > c < e g > c r8 < e g > c < e g > c | r8 < d f+ > c < d f+ > c r8 < d f+ > c < d f+ > c | r8 < d g b d g b r8 d g b d g b | r8 e g > c+ < e g > c+ r8 < e g > c+ < e g > c+
 C  r8 < d a > d < d a > d r8 < d a > d < d a > d | r8 < d f b d f b r8 d f b d f b | r8 c g > c < c g > c r8 < c g > c < c g > c | r8 o3 a > c f < a > c f r8 < a > c f < a > c f
 C  r8 < a > c f < a > c f r8 < a > c f < a > c f | r8 < g b > f < g b > f r8 < g b > f < g b > f | r8 < g > c e < g > c e r8 < g > c e < g > c e | r8 < a+ > c e < a+ > c e r8 < a+ > c e < a+ > c e
 C  r8 < a > c e < a > c e r8 < a > c e < a > c e | r8 < a > c d+ < a > c d+ r8 < a > c d+ < a > c d+ | r8 < b > c d < b > c d r8 < b > c d < b > c d | r8 < g b > d < g b > d r8 < g b > d < g b > d
-C  r8 < g > c e < g > c e r8 < g > c e < g > c e | r8 < g b > f < g b > f r8 < g b > f < g b > f | r8 < a > c f+ < a > c f+ r8 < a > c f+ < a > c f+ | r8 < g > c g < g > c g r8 < g > c g < g > c g
-C  r8 < g > c f < g > c f r8 < g > c f < g > c f | r8 < g b > f < g b > f r8 < g b > f < g b > f | r8 < g a+ > e < g a+ > e r8 < g a+ > e < g a+ > e | r8 < f a > c f c < a > c < a f a f d f d
-C  r8 > g b > d f d < b > d < b g t48 b d t30 f e d | 'eg>c'1
+C  r8 < g > c e < g > c e r8 < g > c e < g > c e | r8 < g > c f < g > c f r8 < g > c f < g > c f | r8 < g b > f < g b > f r8 < g b > f < g b > f | r8 < a > c f+ < a > c f+ r8 < a > c f+ < a > c f+
+C  r8 < g > c g < g > c g r8 < g > c g < g > c g | r8 < g > c f < g > c f r8 < g > c f < g > c f | r8 < g b > f < g b > f r8 < g b > f < g b > f | r8 < g a+ > e < g a+ > e r8 < g a+ > e < g a+ > e
+C  r8 < f a > c f c < a > c < a f a f d f d | r8 > g b > d f d < b > d < b g b d f e d | 'eg>c'1

@@ -1,0 +1,15 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; インヴェンション 第1番 BWV 772 (Mutopia Project より)
+A  t80 @0 v13 p64 q7 l16 r o4 c d e f d e c g8 > c8 < b8 > c8 | d < g a b > c < a b g > d8 g8 f8 g8 | e a g f e g f a g f e d c e d f | e d c < b a > c < b > d c < b a g f+ a g b
+A  a8 d8 > c8. d < b a g f+ e g f+ a | g b a > c < b > d c e d < b32 > c32 d g < b8 a g | g8 r4.. g a b > c < a b g | f+8 r4.. a b > c d < b > c < a
+A  b8 r4.. > d c < b a > c < b > d | c8 r4.. e d c < b > d c+ e | d8 c+8 d8 e8 f8 < a8 b8 > c+8 | d8 < f+8 g+8 a8 b8 > c8 d4&
+A  d < e f+ g+ a f+ g+ e > e d c e d c < b > d | c a g+ b a e f d < g+ > f e d c8 < b a | a > a g f e g f a g2& | g e f g a f g e f2&
+A  f g f e d f e g f2& | f d e f g e f d e2& | e c d e f d e c d e f g a f g e | f g a b > c < a b g > c8 < g8 e8 d c
+A  c < a+ a g f a g a+ a b > c < e d > c < f b | 'eg>c'1
+B  @0 v13 p64 q7 l16 r2&16 o3 c d e f d e c | g8 < g8 r4&16 > g a b > c < a b g | > c8 < b8 > c8 d8 e8 < g8 a8 b8 | > c8 < e8 f+8 g8 a8 b8 > c4&
+B  c < d e f+ g e f+ d g8 < b8 > c8 d8 | e8 f+8 g8 e8 < b8. > c d8 < d8& | d g a b > c < a b g > d8 g8 f+8 g8 | a d e f+ g e f+ d a8 > d8 c8 d8
+B  < g > g f e d f e g f8 e8 f8 d8 | e a g f e g f a g8 f8 g8 e8 | f a+ a g f a g a+ a g f e d f e g | f e d c < b > d c e d c < b a g+ b a > c
+B  < b8 e8 > d8. e c < b a g f+ a g+ b | a > c < b > d c e d f e8 < a8 > e8 < e8 | a8 < a8 r4&16 o4 e d c < b > d c+ e | d2&16 < a b > c d < b > c < a
+B  b2&16 > d c < b a > c < b > d | c2&16 < g a a+ > c < a a+ g | a8 a+8 a8 g8 f8 > d8 c8 < a+8 | a8 > f8 e8 d8 e < d e f g e f d
+B  e8 c8 d8 e8 f d e f g8 < g8 | 'c>c'1
