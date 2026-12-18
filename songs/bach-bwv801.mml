@@ -1,7 +1,7 @@
 #meter 9/16
 #key 2   ; ニ長調 / ロ短調
 ; シンフォニア 第15番 BWV 801 (Mutopia Project より)
-A  t60 @0 v13 p64 q7 l16 o4 b f+ f+ g f+ f+ b f+ f+ | > c+ < f+ f+ g f+ f+ > c+ < f+ f+ | > d32 < b32 > d32 f+32 b32 f+32 d32 f+32 d32 < b32 > d32 < b32 f+32 b32 f+32 d32 f+32 d32 | < b r8. > b > c+ d c+ < b
+A  t60 @19 v13 p64 q7 l16 o4 b f+ f+ g f+ f+ b f+ f+ | > c+ < f+ f+ g f+ f+ > c+ < f+ f+ | > d32 < b32 > d32 f+32 b32 f+32 d32 f+32 d32 < b32 > d32 < b32 f+32 b32 f+32 d32 f+32 d32 | < b r8. > b > c+ d c+ < b
 A  a+4 b > c+ < b > c+ < a+ | b32 f+32 b32 > d32 f+32 d32 < b32 > d32 < b32 f+32 b32 f+32 d32 f+32 d32 < b32 > d32 < b32 | > b f+ f+ g f+ f+ b f+ f+ | g+2&16
 A  a e e f+ e e a e e | f+2&16 | g r32 g32 r32 g32 e8. r8. | r16. f+32 r32 f+32 d8. r8.
 A  r16. e32 r32 e32 c+32 e32 c+32 < a32 > c+32 < a32 r8. | > d < a a b a a r a a | r a a b a a r a a | r4. b32 r32 b32 r16.
@@ -11,7 +11,7 @@ A  e r4&16 f+ r8 | r16. f+32 r32 f+32 b32 r32 b32 > d32 < b32 > d32 g8. | r4. f+
 A  e r4&16 e r8 | d2&16& | d < b b > c < b b > g < b b | r2&16
 A  r32 b32 > d32 r f+32 d32 f+32 d32 < b32 > d32 < b32 f+32 b32 f+32 d32 f+32 d32 | b2&16& | b2&16 | a+8. r 'a+>c+' 'b>d' > 'c+e' < 'b>d' 'a+>c+'
 A  b4. a+8. | r2&16 | r2&16
-B  @0 v13 p64 q7 l32 r2&16 | r2&16 | r2&16 | r2&16
+B  @19 v13 p64 q7 l32 r2&16 | r2&16 | r2&16 | r2&16
 B  r2&16 | r2&16 | o5 d2&16& | d16 < b16 b16 > c+16 < b16 b16 > e16 < b16 b16
 B  > c+2&16& | c+16 < a16 a16 b16 a16 a16 > d16 < a16 a16 | b > d < b r b r8.. > e g e c+ e c+ | < a > c+ < a r a r8.. > d f+ d < b > d < b
 B  g b g r g r8.. a16 f+16 g16 | f+8. r8. d16 r8 | e16 r4&16 e16 r8 | f+ d f+ a > d < b g+ b g+ e g+ e r e r8
@@ -21,7 +21,7 @@ B  r16 > c+16 c+16 d16 c+16 c+16 r16 c+16 c+16 | d < b > d r d r16 f+ r4&16 | c+
 B  r16 f+16 f+16 g16 f+16 f+16 r16 f+16 f+16 | f+16 < b16 b16 > d16 < b16 b16 > f+16 < b16 b16 | > g2&16 | 'f+a+'8. 'a+>f+'4.&
 B  'a+>f+' r16 > f+ b r4.&32 | d2&16& | d16 c+16 c+16 g+16 c+16 c+16 d16 c+16 c+16 | e16 c+16 c+16 a+16 r4&16
 B  f+16 g16 e16 d8. c+8 < b16 | b2&16& | b4..
-C  @0 v13 p64 q7 l16 o2 b4 > b > c+ d c+ < b | a+4 b > c+ < b > c+ < a+ | b4 r4&16 | b f+ f+ g f+ f+ b f+ f+
+C  @19 v13 p64 q7 l16 o2 b4 > b > c+ d c+ < b | a+4 b > c+ < b > c+ < a+ | b4 r4&16 | b f+ f+ g f+ f+ b f+ f+
 C  > c+ < f+ f+ g f+ f+ > c+ < f+ f+ | > d32 < b32 > d32 f+32 b32 f+32 d32 f+32 d32 < b32 > d32 < b32 f+32 b32 f+32 d32 f+32 d32 | < b4 > b > c+ d c+ < b | > e4 < e f+ g+ f+ e
 C  a4 < a b > c+ < b a | > d4 < d e f+ e d | g8. > g32 b32 g32 e32 g32 e32 c+32 e32 c+32 < a32 > c+32 < a32 | f+8. > f+32 a32 f+32 d32 f+32 d32 < b32 > d32 < b32 g32 b32 g32
 C  e8. > e32 g32 e32 c+32 e32 c+32 < a32 > c+32 < a32 f+32 a32 f+32 | d4 d e f+ e d | c+4 a b > c+ < b a | > d4 e f+ e f+ d
@@ -31,7 +31,7 @@ C  > a+2&16 | b r4&16 b32 r32 b32 > e32 r32 e32 | a8. r4. | g32 b32 g32 r32 g32 
 C  r2&16 | r2&16 | r2&16 | r2&16
 C  r2&16 | < b32 g32 b32 > d32 g32 d32 < b32 > d32 < b32 g32 b32 g32 r32 g32 r8 | r2&16 | r4 e f+ g f+ e
 C  d8 e f+8 e f+8
-D  @0 v13 p64 q7 l32 r2&16 | r2&16 | r2&16 | r2&16
+D  @19 v13 p64 q7 l32 r2&16 | r2&16 | r2&16 | r2&16
 D  r2&16 | r2&16 | r2&16 | r2&16
 D  r2&16 | r2&16 | r2&16 | r2&16
 D  r2&16 | r2&16 | r2&16 | r4..&32 o3 g+ b g+

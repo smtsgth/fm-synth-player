@@ -1,7 +1,7 @@
 #meter 3/8
 #key 0   ; ハ長調 / イ短調
 ; シンフォニア 第13番 BWV 799 (Mutopia Project より)
-A  t55 @0 v13 p64 q7 l16 o4 a4 b8 | > c4 d8 | c8 < b4 | a b > c d e f+
+A  t55 @19 v13 p64 q7 l16 o4 a4 b8 | > c4 d8 | c8 < b4 | a b > c d e f+
 A  < e4 f+8 | g4 a8 | g8 f+4 | e f+ g a b > c+
 A  d4.& | d e d c < b a | g+4. | 'a>c' r 'e>c' 'db' 'ca' < 'b>g+'
 A  > c < b > c d e f | e d c r8. | r4. | r8 e8 a8&
@@ -18,7 +18,7 @@ A  r8 e a8 g+ | a e r4 | r8 e a g+ a | < a16. > b32 a > c < g > c
 A  < f+ b32 a32 g+ b f+ b | e4.& | e8 d4& | d e32 d32 c e < b > e
 A  < a8 > a8 'g+>d'8 | r8 b4& | b8 > c e < b > e | 'c+a'4.&
 A  'c+a'8
-B  @0 v13 p64 q7 l16 r4. | r4. | r4. | r4.
+B  @19 v13 p64 q7 l16 r4. | r4. | r4. | r4.
 B  o5 g f+ g a b > c | < b a g f+ e d+ | e f+ d+8. e | e4 g8&
 B  g a+ a g f e | f4.& | f f e d c < b | r 'f>d' r4
 B  a4.& | a8. b > c d | e f e d c < b | > c4.
@@ -34,7 +34,7 @@ B  a > c e a8 g+ | a e c < a8 g+ | a > c e a g+ b | e8 < a8 b8
 B  > c4 d8 | e4 f8 | e8 d4 | c8 e4&
 B  e8 d4& | d e32 d32 c e < b > e | < a > d32 c32 < b > d < a > d | < g+8 a8 b8
 B  > c4 r8 | < 'a>c'8 d4& | d > e32 d32 a8 g+8
-C  @0 v13 p64 q7 l16 o2 a8 > a8 g+8 | a8 e8 f8 | d8 e8 < e8 | a8 > a b > c < a
+C  @19 v13 p64 q7 l16 o2 a8 > a8 g+8 | a8 e8 f8 | d8 e8 < e8 | a8 > a b > c < a
 C  > e8 < e8 > d+8 | e8 < b8 > c8 | < a8 b8 < b8 | > e4 r8
 C  r4. | r4. | r4. | r4.
 C  < a4 b8 | > c4 d8 | c8 < 'b>g+'4 | a b > c d e f+
@@ -51,7 +51,7 @@ C  a4 b8 | > c4 d8 | c8 < b4 | a8 > c8 < a8
 C  > d8 < b8 a8 | g+8 a8 g8 | f+8 f8 r8 | r4.
 C  r4. | a r8. > e r | c8 d8 e8 | < a4.&
 C  a8
-D  @0 v13 p64 q7 l16 r4. | r4. | r4. | r4.
+D  @19 v13 p64 q7 l16 r4. | r4. | r4. | r4.
 D  r4. | r4. | r4. | r4.
 D  r4. | r4. | r4. | r4.
 D  r4. | r8. o3 b a g+ | a b r4 | a8 r4
