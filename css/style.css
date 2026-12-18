@@ -300,3 +300,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .songlist .song { text-align: left; background: var(--field); }
 .songlist .song.cur { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .songlist .empty { color: var(--dim); grid-column: 1 / -1; }
+.tabs.cats { max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.tabs .cat { padding: 5px 12px; font-weight: 600; }
+.tabs .cat.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tabs.subtabs .tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 600; }

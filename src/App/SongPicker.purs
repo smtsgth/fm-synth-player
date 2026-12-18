@@ -17,6 +17,27 @@ type Entry = { group :: String, name :: String, value :: String }
 
 type Picker = { entries :: Ref.Ref (Array Entry) }
 
+-- | グループをまとめるカテゴリ (上段のタブ)。並びはこの配列の順
+categories :: Array String
+categories = [ "オリジナル", "クラシック名曲・民謡", "バッハ", "古典派 (ベートーヴェン・モーツァルト・ハイドン)", "ロマン派・その他" ]
+
+categoryOf :: String -> String
+categoryOf g
+  | g == "オリジナル曲" || g == "テスト" = "オリジナル"
+  | startsWith "クラシック" g = "クラシック名曲・民謡"
+  | startsWith "バッハ" g = "バッハ"
+  | g == "ベートーヴェン 弦楽四重奏曲" || g == "モーツァルト" || g == "ハイドン 弦楽四重奏曲" = "古典派 (ベートーヴェン・モーツァルト・ハイドン)"
+  | otherwise = "ロマン派・その他"
+
+startsWith :: String -> String -> Boolean
+startsWith p g = S.take (S.length p) g == p
+
+-- | 下段のタブに出すグループ名 (カテゴリ名と重なる部分は省く)
+subLabel :: String -> String
+subLabel g = case S.stripPrefix (Pattern "バッハ ") g of
+  Just r -> r
+  Nothing -> g
+
 addEntry :: Picker -> String -> String -> String -> Effect Unit
 addEntry pk group name value = Ref.modify_ (_ `A.snoc` { group, name, value }) pk.entries
 
@@ -27,6 +48,7 @@ newPicker sel = do
   filt <- Ref.new ""
   isOpen <- Ref.new false
   dlg <- D.qs "#songDlg"
+  cats <- D.qs "#songCats"
   tabs <- D.qs "#songTabs"
   list <- D.qs "#songList"
   fin <- D.qs "#songFilter"
@@ -42,19 +64,35 @@ newPicker sel = do
       cur <- D.getValue sel
       a <- Ref.read active
       q <- S.toLower <$> Ref.read filt
+      D.setHTML cats ""
       D.setHTML tabs ""
       D.setHTML list ""
-      for_ (A.nub (map _.group es)) \g -> do
+      let
+        groups = A.nub (map _.group es)
+        cat = categoryOf a
+        count f = A.length (A.filter f es)
+      for_ (A.filter (\c -> A.any (\g -> categoryOf g == c) groups) categories) \c -> do
         b <- D.createElement "button"
-        D.setText b (g <> " (" <> show (A.length (A.filter (\e -> e.group == g) es)) <> ")")
-        D.setClass b "tab" true
-        D.setClass b "on" (q == "" && g == a)
+        D.setText b (c <> " (" <> show (count (\e -> categoryOf e.group == c)) <> ")")
+        D.setClass b "cat" true
+        D.setClass b "on" (q == "" && c == cat)
         D.on b "click" \_ -> do
-          Ref.write g active
+          for_ (A.find (\g -> categoryOf g == c) groups) \g -> Ref.write g active
           Ref.write "" filt
           D.setValue fin ""
           render unit
+        D.appendChild cats b
+      let sub = A.filter (\g -> categoryOf g == cat) groups
+      when (q == "" && A.length sub > 1) $ for_ sub \g -> do
+        b <- D.createElement "button"
+        D.setText b (subLabel g <> " (" <> show (count (\e -> e.group == g)) <> ")")
+        D.setClass b "tab" true
+        D.setClass b "on" (g == a)
+        D.on b "click" \_ -> do
+          Ref.write g active
+          render unit
         D.appendChild tabs b
+      D.setHidden tabs (q /= "" || A.length sub <= 1)
       let
         hit e = S.contains (Pattern q) (S.toLower e.name) || S.contains (Pattern q) (S.toLower e.group)
         shown = if q == "" then A.filter (\e -> e.group == a) es else A.filter hit es
