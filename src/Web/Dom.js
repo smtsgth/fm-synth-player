@@ -152,3 +152,5 @@ export const bufferBlob = (buf) => (type) => new Blob([buf], { type });
 export const fetchText = (url) => (onOk) => (onErr) => () => {
   fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)))).then((t) => onOk(t)(), (e) => onErr(String(e && e.message ? e.message : e))());
 };
+
+export const random = () => Math.random();

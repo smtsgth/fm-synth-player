@@ -16,6 +16,7 @@ import Data.Nullable (toMaybe)
 import Data.Traversable (traverse)
 import Util (jsonStringify)
 import Data.Foldable (for_)
+import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String as S
 import Data.String.CodeUnits as SCU
@@ -55,6 +56,17 @@ moveItem :: forall a. Int -> Int -> Array a -> Array a
 moveItem i t arr = case A.index arr i of
   Just x -> fromMaybe arr (A.deleteAt i arr >>= A.insertAt t x)
   Nothing -> arr
+
+-- | 並びをランダムに入れ替える (Fisher-Yates)
+shuffle :: forall a. Array a -> Effect (Array a)
+shuffle arr0 = go (A.length arr0 - 1) arr0
+  where
+  go i arr
+    | i <= 0 = pure arr
+    | otherwise = do
+        r <- D.random
+        let j = Int.floor (r * Int.toNumber (i + 1))
+        go (i - 1) (swapAt i j arr)
 
 swapAt :: forall a. Int -> Int -> Array a -> Array a
 swapAt i j arr = case A.index arr i, A.index arr j of
@@ -262,11 +274,19 @@ newPicker sel = do
           D.setClass p "empty" true
           D.appendChild list p
         else do
+          tools <- D.createElement "div"
+          D.setClass tools "pltools" true
+          shuf <- small "🔀 シャッフル" "曲リストの順番をランダムに入れ替える" do
+            ks' <- Ref.read keys
+            sh <- shuffle ks'
+            changeKeys (const sh)
           clr <- small "リストを空にする" "曲リストの曲をすべて外す" do
             ok <- D.confirm "曲リストの曲をすべて外します。よろしいですか?"
             when ok (changeKeys (const []))
-          D.setClass clr "clear" true
-          D.appendChild list clr
+          D.setDisabled shuf (A.length ks < 2)
+          D.appendChild tools shuf
+          D.appendChild tools clr
+          D.appendChild list tools
           forWithIndex_ ks \i k -> do
             row <- D.createElement "div"
             D.setClass row "songrow" true
