@@ -117,8 +117,8 @@ foreign import lsGet :: String -> Effect (Nullable String)
 foreign import lsSet :: String -> String -> Effect Boolean
 foreign import confirm :: String -> Effect Boolean
 foreign import random :: Effect Number
-foreign import alert :: String -> Effect Unit
 foreign import prompt :: String -> String -> Effect (Nullable String)
+foreign import alert :: String -> Effect Unit
 foreign import observeResize :: Element -> Effect Unit -> Effect Unit
 foreign import setGlobal :: forall a. String -> a -> Effect Unit
 foreign import isTouchDevice :: Effect Boolean

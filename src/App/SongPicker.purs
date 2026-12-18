@@ -9,6 +9,7 @@ import Prelude
 import Data.Array as A
 import Data.Argonaut.Core as J
 import Data.Argonaut.Parser (jsonParser)
+import Foreign.Object as O
 import Data.Either (hush)
 import Data.Enum (fromEnum, toEnum)
 import Data.FoldableWithIndex (forWithIndex_)
@@ -50,6 +51,26 @@ loadKeys = do
 
 saveKeys :: Array String -> Effect Unit
 saveKeys ks = void (D.lsSet storeKey (jsonStringify ks))
+
+-- | 名前を付けて保存した曲リスト
+type Saved = { name :: String, keys :: Array String }
+
+savedStoreKey :: String
+savedStoreKey = "fmPlaylists"
+
+loadSaved :: Effect (Array Saved)
+loadSaved = do
+  v <- D.lsGet savedStoreKey
+  pure (fromMaybe [] (toMaybe v >>= \s -> hush (jsonParser s) >>= J.toArray >>= traverse one))
+  where
+  one j = do
+    o <- J.toObject j
+    name <- O.lookup "name" o >>= J.toString
+    keys <- O.lookup "keys" o >>= J.toArray >>= traverse J.toString
+    pure { name, keys }
+
+storeSaved :: Array Saved -> Effect Unit
+storeSaved xs = void (D.lsSet savedStoreKey (jsonStringify xs))
 
 -- | i 番目の曲を t 番目の位置へ移す
 moveItem :: forall a. Int -> Int -> Array a -> Array a
@@ -155,6 +176,8 @@ newPicker sel = do
   entries <- Ref.new ([] :: Array Entry)
   keys <- loadKeys >>= Ref.new
   pending <- Ref.new false
+  savedR <- loadSaved >>= Ref.new
+  selSaved <- Ref.new ""
   let pk = { entries, keys, pending, sel }
   activeC <- Ref.new ""
   activeG <- Ref.new ""
@@ -268,6 +291,51 @@ newPicker sel = do
           in A.all (\w -> S.contains (Pattern w) hay) words
         shown = if q == "" then A.filter (\e -> e.composer == ac && e.group == ag) es else A.filter hit es
       if q == "" && ac == listTab then do
+        sv <- Ref.read savedR
+        selN0 <- Ref.read selSaved
+        let selN = if A.any (\s -> s.name == selN0) sv then selN0 else ""
+        bar <- D.createElement "div"
+        D.setClass bar "pltools" true
+        pick <- D.createElement "select"
+        D.setTitle pick "名前を付けて保存した曲リスト"
+        D.addOption pick "(保存した曲リストを選ぶ)" ""
+        for_ sv \s -> D.addOption pick (s.name <> " (" <> show (A.length s.keys) <> "曲)") s.name
+        D.setValue pick selN
+        D.on pick "change" \_ -> do
+          v <- D.getValue pick
+          Ref.write v selSaved
+          renderKeep unit
+        ld <- small "読み込む" "選んだ曲リストに置き換える" do
+          for_ (A.find (\s -> s.name == selN) sv) \s -> do
+            ok <- if A.null ks || ks == s.keys then pure true
+                  else D.confirm ("いまの曲リストを「" <> s.name <> "」で置き換えます。よろしいですか?\n(いまの曲リストは、先に名前を付けて保存すると残せます)")
+            when ok (changeKeys (const s.keys))
+        D.setDisabled ld (selN == "")
+        dl <- small "削除" "選んだ保存済みの曲リストを削除する" do
+          ok <- D.confirm ("保存した曲リスト「" <> selN <> "」を削除します。よろしいですか?")
+          when ok do
+            let sv' = A.filter (\s -> s.name /= selN) sv
+            Ref.write sv' savedR
+            storeSaved sv'
+            Ref.write "" selSaved
+            renderKeep unit
+        D.setDisabled dl (selN == "")
+        sv2 <- small "名前を付けて保存" "いまの曲リストに名前を付けて保存する (同じ名前なら上書き)" do
+          r <- toMaybe <$> D.prompt "曲リストの名前を入れてください" selN
+          for_ r \raw -> do
+            let nm = S.trim raw
+            when (nm /= "") do
+              cur' <- Ref.read keys
+              ok <- if A.any (\s -> s.name == nm) sv then D.confirm ("「" <> nm <> "」はすでにあります。上書きします。よろしいですか?") else pure true
+              when ok do
+                let sv' = A.filter (\s -> s.name /= nm) sv `A.snoc` { name: nm, keys: cur' }
+                Ref.write sv' savedR
+                storeSaved sv'
+                Ref.write nm selSaved
+                renderKeep unit
+        D.setDisabled sv2 (A.null ks)
+        for_ [ pick, ld, dl, sv2 ] (D.appendChild bar)
+        D.appendChild list bar
         if A.null ks then do
           p <- D.createElement "p"
           D.setText p "曲リストは空です。曲の右にある ＋ を押すと加わります。「リスト再生」を入れると、この順に続けて再生します。"

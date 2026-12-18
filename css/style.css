@@ -334,3 +334,5 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .dlg.noyomi .yomi { display: none; }
 .dlg-head .check { white-space: nowrap; }
 .songlist .pltools { grid-column: 1 / -1; }
+.songlist .pltools select { padding: 3px 8px; font-size: 13px; max-width: 100%; min-width: 0; flex: 1 1 140px; }
+.songlist .pltools { flex-wrap: wrap; align-items: center; }

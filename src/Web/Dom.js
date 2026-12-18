@@ -154,3 +154,4 @@ export const fetchText = (url) => (onOk) => (onErr) => () => {
 };
 
 export const random = () => Math.random();
+
