@@ -336,3 +336,6 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .songlist .pltools { grid-column: 1 / -1; }
 .songlist .pltools select { padding: 3px 8px; font-size: 13px; max-width: 100%; min-width: 0; flex: 1 1 140px; }
 .songlist .pltools { flex-wrap: wrap; align-items: center; }
+/* タブのボタンはラベルの途中で折り返さない (入りきらないときはボタンごと次の行へ) */
+.tabs button { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tabs { align-content: flex-start; }

@@ -195,6 +195,10 @@ subLabel composer g
 addEntry :: Picker -> String -> String -> String -> String -> String -> Effect Unit
 addEntry pk composer group name reading value = Ref.modify_ (_ `A.snoc` { composer, group, name, value, reading }) pk.entries
 
+-- | 文字列のおおよその幅 (em)。全角は 1、半角の英数字・記号は 0.58
+emWidth :: String -> Number
+emWidth s = A.foldl (\w c -> w + (if fromEnum c < 0x250 then 0.58 else 1.0)) 0.0 (SCU.toCharArray s)
+
 -- | カタカナをひらがなにして小文字にそろえる (読みでの絞り込み用)
 normalize :: String -> String
 normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
@@ -251,6 +255,7 @@ newPicker sel = do
       D.setHTML tabs ""
       D.setHTML list ""
       D.setClass list "pl" (q == "" && ac == listTab)
+      D.setStyle list "grid-template-columns" ""
       let
         count f = A.length (A.filter f es)
         groupsOf c = A.nub (map _.group (A.filter (\e -> e.composer == c) es))
@@ -520,7 +525,12 @@ newPicker sel = do
           D.setDisabled addAll (A.null fresh)
           D.appendChild tools addAll
           D.appendChild list tools
-        for_ shown \e -> songRow e (if q == "" then e.name else e.composer <> " / " <> e.name)
+        let
+          labelOf e = if q == "" then e.name else e.composer <> " / " <> e.name
+          -- 曲名の一番長いものが折り返さない幅にそろえる (＋ ボタンと余白で 4.4em)
+          colEm = min 38.0 (max 11.0 (A.foldl (\m e -> max m (emWidth (labelOf e))) 0.0 shown + 4.4))
+        D.setStyle list "grid-template-columns" ("repeat(auto-fill, minmax(min(100%, " <> show colEm <> "em), 1fr))")
+        for_ shown \e -> songRow e (labelOf e)
         when (A.null shown) do
           p <- D.createElement "p"
           D.setText p "該当する曲がありません"
