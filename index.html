@@ -21,6 +21,7 @@
       <button id="audioState" class="badge" title="クリックで音声を開始">音声: 未開始</button>
       <label class="inline">音量 <input type="range" id="masterVol" min="0" max="100" value="70"></label>
       <button id="btnPanic" title="全ての音を止める">全消音</button>
+      <button id="btnCredits" title="取り込んだ曲の出典を表示">曲の出典</button>
     </div>
   </header>
 
@@ -242,7 +243,39 @@
     </div>
   </div>
 
+  <div id="creditsDlg" class="dlg" hidden>
+    <div class="dlg-box credits" role="dialog" aria-label="曲の出典">
+      <div class="dlg-head">
+        <strong>取り込んだ曲の出典</strong>
+        <span style="flex:1"></span>
+        <button id="creditsClose">閉じる</button>
+      </div>
+      <div class="credits-body">
+        <h3>music21 コーパス (238 曲)</h3>
+        <p>バッハの 4 声のコラール、ベートーヴェン・ハイドンの弦楽四重奏曲、モーツァルト・シューベルト・シューマンなどの曲。
+          <a href="https://github.com/cuthbertLab/music21" target="_blank" rel="noopener">music21</a> に同梱の楽譜データから変換しました。
+          music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としています (商用利用に制限のある符号化を含む場合があります)。</p>
+        <h3>Mutopia Project (81 曲)</h3>
+        <p>バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集。
+          <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a> の MIDI から変換しました (パブリックドメイン)。</p>
+        <h3>本アプリ内蔵曲</h3>
+        <p>名曲の主題の抜粋などを、このプロジェクトで入力したものです。</p>
+        <p>曲ごとの一覧は <a href="https://github.com/smtsgth/fm-synth-player/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a> にあります。</p>
+      </div>
+    </div>
+  </div>
+
   <!-- PureScript (src/) から作った本体。作り直すには npm run build -->
   <script src="dist/app.js"></script>
+  <script>
+    (function () {
+      var d = document.getElementById("creditsDlg");
+      function show(v) { d.hidden = !v; }
+      document.getElementById("btnCredits").addEventListener("click", function () { show(true); });
+      document.getElementById("creditsClose").addEventListener("click", function () { show(false); });
+      d.addEventListener("click", function (e) { if (e.target === d) show(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) show(false); });
+    })();
+  </script>
 </body>
 </html>
