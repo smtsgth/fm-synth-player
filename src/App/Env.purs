@@ -68,6 +68,8 @@ type Env =
   , saveSongTimer :: Ref.Ref Int
   , lastSel :: Ref.Ref String
   , songLoaded :: Ref.Ref (Array (Effect Unit))
+  -- 曲が最後まで鳴り終わったときに呼ぶ (曲リストの次の曲へ進む)
+  , onEnd :: Ref.Ref (Effect Unit)
   }
 
 newEnv :: Effect Env
@@ -98,9 +100,10 @@ newEnv = do
   saveSongTimer <- Ref.new 0
   lastSel <- Ref.new "0"
   songLoaded <- Ref.new []
+  onEnd <- Ref.new (pure unit)
   pure
     { bank, curPatch, clipboard, saveTimer, song, playing, startTime, cursor, loopOffset, timer, uiQueue, tracks, updaters
-    , held, voiceLastUse, useCounter, kbdOctave, keyEls, pcHeld, lastKeyState, previewSeq, songDirty, saveSongTimer, lastSel, songLoaded
+    , held, voiceLastUse, useCounter, kbdOctave, keyEls, pcHeld, lastKeyState, previewSeq, songDirty, saveSongTimer, lastSel, songLoaded, onEnd
     }
 
 getPatch :: Env -> Int -> Effect (Maybe Patch)

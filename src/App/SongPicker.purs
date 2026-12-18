@@ -1,12 +1,20 @@
 -- | タブ付きの曲選択画面。#songSelect (選択の本体) はそのままで、
 -- | 「曲を選ぶ…」ボタンから開く一覧画面で選ぶと select の値を変えて change を送る。
 -- | 上段のタブは作曲者、下段のタブはその作曲者のグループ (全曲版・名曲の主題など)。
-module App.SongPicker (Entry, Picker, newPicker, addEntry) where
+-- | 先頭の「曲リスト」タブはプレイリスト (曲を足す・並べ替える・順に連続再生する)。
+module App.SongPicker (Entry, Picker, newPicker, addEntry, advance, takePending) where
 
 import Prelude
 
 import Data.Array as A
+import Data.Argonaut.Core as J
+import Data.Argonaut.Parser (jsonParser)
+import Data.Either (hush)
 import Data.Enum (fromEnum, toEnum)
+import Data.FoldableWithIndex (forWithIndex_)
+import Data.Nullable (toMaybe)
+import Data.Traversable (traverse)
+import Util (jsonStringify)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.String as S
@@ -18,7 +26,73 @@ import Web.Dom as D
 
 type Entry = { composer :: String, group :: String, name :: String, value :: String, reading :: String }
 
-type Picker = { entries :: Ref.Ref (Array Entry) }
+type Picker =
+  { entries :: Ref.Ref (Array Entry)
+  , keys :: Ref.Ref (Array String) -- 曲リスト (曲の識別子の並び)
+  , pending :: Ref.Ref Boolean -- 曲を読み込んだら再生する
+  , sel :: D.Element
+  }
+
+listTab :: String
+listTab = "★ 曲リスト"
+
+keyOf :: Entry -> String
+keyOf e = e.group <> "\t" <> e.name
+
+storeKey :: String
+storeKey = "fmPlaylist"
+
+loadKeys :: Effect (Array String)
+loadKeys = do
+  v <- D.lsGet storeKey
+  pure (fromMaybe [] (toMaybe v >>= \s -> hush (jsonParser s) >>= J.toArray >>= traverse J.toString))
+
+saveKeys :: Array String -> Effect Unit
+saveKeys ks = void (D.lsSet storeKey (jsonStringify ks))
+
+swapAt :: forall a. Int -> Int -> Array a -> Array a
+swapAt i j arr = case A.index arr i, A.index arr j of
+  Just a, Just b -> fromMaybe arr (A.updateAt i b arr >>= A.updateAt j a)
+  _, _ -> arr
+
+-- | その曲を読み込む (再生するなら読み込み後に再生)
+goTo :: Picker -> Boolean -> String -> Effect Unit
+goTo pk playAfter value = do
+  Ref.write playAfter pk.pending
+  D.setValue pk.sel value
+  D.dispatch pk.sel "change"
+  v <- D.getValue pk.sel
+  -- 編集中の曲を破棄しないことにした場合などは、選ばれていない
+  when (v /= value) (Ref.write false pk.pending)
+
+-- | 曲を読み込んだあとに呼ぶ: 再生する予定だったら true (予定は消える)
+takePending :: Picker -> Effect Boolean
+takePending pk = do
+  p <- Ref.read pk.pending
+  Ref.write false pk.pending
+  pure p
+
+-- | 曲リストの前後の曲へ進む。自動 (曲の終わり) のときは「リスト再生」が入っているときだけ、
+-- | 最後まで来たら「ループ」が入っていれば先頭に戻り、なければ止まる
+advance :: Picker -> Boolean -> Boolean -> Int -> Effect Unit
+advance pk auto playAfter delta = do
+  es <- Ref.read pk.entries
+  ks <- Ref.read pk.keys
+  li <- D.getChecked =<< D.qs "#chkList"
+  lp <- D.getChecked =<< D.qs "#chkLoop"
+  cur <- D.getValue pk.sel
+  let
+    items = A.mapMaybe (\k -> A.find (\e -> keyOf e == k) es) ks
+    n = A.length items
+    raw = case A.findIndex (\e -> e.value == cur) items of
+      Just i -> i + delta
+      Nothing -> if delta >= 0 then 0 else n - 1
+    idx
+      | raw >= n = if auto && not lp then (-1) else 0
+      | raw < 0 = n - 1
+      | otherwise = raw
+  when (n > 0 && (not auto || li) && idx >= 0) $
+    for_ (A.index items idx) \e -> goTo pk playAfter e.value
 
 -- | 作曲者のタブの並び (先頭にあるものから)。ここにない作曲者は最後に出てきた順
 composerOrder :: Array String
@@ -61,6 +135,9 @@ normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
 newPicker :: D.Element -> Effect Picker
 newPicker sel = do
   entries <- Ref.new ([] :: Array Entry)
+  keys <- loadKeys >>= Ref.new
+  pending <- Ref.new false
+  let pk = { entries, keys, pending, sel }
   activeC <- Ref.new ""
   activeG <- Ref.new ""
   filt <- Ref.new ""
@@ -76,32 +153,53 @@ newPicker sel = do
       Ref.write false isOpen
       D.setHidden dlg true
 
+    -- スクロール位置を保ったまま描き直す (曲リストの変更のとき)
+    renderKeep :: Unit -> Effect Unit
+    renderKeep _ = do
+      st <- D.scrollTop list
+      render unit
+      D.setScrollTop list st
+
+    changeKeys :: (Array String -> Array String) -> Effect Unit
+    changeKeys f = do
+      Ref.modify_ f keys
+      saveKeys =<< Ref.read keys
+      renderKeep unit
+
     render :: Unit -> Effect Unit
     render _ = do
       es <- Ref.read entries
       cur <- D.getValue sel
       ac <- Ref.read activeC
       ag <- Ref.read activeG
+      ks <- Ref.read keys
       q <- normalize <$> Ref.read filt
       D.setHTML cats ""
       D.setHTML tabs ""
       D.setHTML list ""
+      D.setClass list "pl" (q == "" && ac == listTab)
       let
         count f = A.length (A.filter f es)
         groupsOf c = A.nub (map _.group (A.filter (\e -> e.composer == c) es))
-        sub = groupsOf ac
-      for_ (orderComposers (A.nub (map _.composer es))) \c -> do
-        b <- D.createElement "button"
-        D.setText b (c <> " (" <> show (count (\e -> e.composer == c)) <> ")")
-        D.setClass b "cat" true
-        D.setClass b "on" (q == "" && c == ac)
-        D.on b "click" \_ -> do
+        sub = if ac == listTab then [] else groupsOf ac
+        tabBtn label on act = do
+          b <- D.createElement "button"
+          D.setText b label
+          D.setClass b "cat" true
+          D.setClass b "on" on
+          D.on b "click" \_ -> do
+            act
+            Ref.write "" filt
+            D.setValue fin ""
+            render unit
+          D.appendChild cats b
+      tabBtn (listTab <> " (" <> show (A.length ks) <> ")") (q == "" && ac == listTab) do
+        Ref.write listTab activeC
+        Ref.write "" activeG
+      for_ (orderComposers (A.nub (map _.composer es))) \c ->
+        tabBtn (c <> " (" <> show (count (\e -> e.composer == c)) <> ")") (q == "" && c == ac) do
           Ref.write c activeC
           for_ (A.head (groupsOf c)) \g -> Ref.write g activeG
-          Ref.write "" filt
-          D.setValue fin ""
-          render unit
-        D.appendChild cats b
       when (q == "" && A.length sub > 1) $ for_ sub \g -> do
         b <- D.createElement "button"
         D.setText b (subLabel ac g <> " (" <> show (count (\e -> e.composer == ac && e.group == g)) <> ")")
@@ -113,31 +211,91 @@ newPicker sel = do
         D.appendChild tabs b
       D.setHidden tabs (q /= "" || A.length sub <= 1)
       let
+        mkLabel b e label = do
+          D.setText b label
+          when (e.reading /= "") do
+            y <- D.createElement "span"
+            D.setText y e.reading
+            D.setClass y "yomi" true
+            D.appendChild b y
+        small txt title act = do
+          b <- D.createElement "button"
+          D.setClass b "mini" true
+          D.setText b txt
+          D.setTitle b title
+          D.on b "click" \_ -> act
+          pure b
+        -- 通常の曲の行: 曲名 (読み込む) と ＋ (曲リストへ)
+        songRow e label = do
+          row <- D.createElement "div"
+          D.setClass row "songrow" true
+          b <- D.createElement "button"
+          D.setClass b "song" true
+          D.setClass b "cur" (e.value == cur)
+          mkLabel b e label
+          D.on b "click" \_ -> do
+            D.setValue sel e.value
+            D.dispatch sel "change"
+            close
+          D.appendChild row b
+          let inList = A.elem (keyOf e) ks
+          ab <- small (if inList then "✓" else "＋") (if inList then "曲リストから外す" else "曲リストに加える")
+            (changeKeys (\arr -> if inList then A.filter (_ /= keyOf e) arr else A.snoc arr (keyOf e)))
+          D.setClass ab "in" inList
+          D.appendChild row ab
+          D.appendChild list row
         words = A.filter (_ /= "") (S.split (Pattern " ") (S.replaceAll (Pattern "\x3000") (Replacement " ") q))
         hit e =
           let hay = normalize e.name <> " " <> normalize e.composer <> " " <> normalize e.group <> " " <> e.reading
           in A.all (\w -> S.contains (Pattern w) hay) words
         shown = if q == "" then A.filter (\e -> e.composer == ac && e.group == ag) es else A.filter hit es
-      for_ shown \e -> do
-        b <- D.createElement "button"
-        D.setClass b "song" true
-        D.setClass b "cur" (e.value == cur)
-        D.setText b (if q == "" then e.name else e.composer <> " / " <> e.name)
-        when (e.reading /= "") do
-          y <- D.createElement "span"
-          D.setText y e.reading
-          D.setClass y "yomi" true
-          D.appendChild b y
-        D.on b "click" \_ -> do
-          D.setValue sel e.value
-          D.dispatch sel "change"
-          close
-        D.appendChild list b
-      when (A.null shown) do
-        p <- D.createElement "p"
-        D.setText p "該当する曲がありません"
-        D.setClass p "empty" true
-        D.appendChild list p
+      if q == "" && ac == listTab then do
+        if A.null ks then do
+          p <- D.createElement "p"
+          D.setText p "曲リストは空です。曲の右にある ＋ を押すと加わります。「リスト再生」を入れると、この順に続けて再生します。"
+          D.setClass p "empty" true
+          D.appendChild list p
+        else do
+          clr <- small "リストを空にする" "曲リストの曲をすべて外す" do
+            ok <- D.confirm "曲リストの曲をすべて外します。よろしいですか?"
+            when ok (changeKeys (const []))
+          D.setClass clr "clear" true
+          D.appendChild list clr
+          forWithIndex_ ks \i k -> do
+            row <- D.createElement "div"
+            D.setClass row "songrow" true
+            D.setClass row "plrow" true
+            num <- D.createElement "span"
+            D.setClass num "num" true
+            D.setText num (show (i + 1))
+            D.appendChild row num
+            b <- D.createElement "button"
+            D.setClass b "song" true
+            case A.find (\e -> keyOf e == k) es of
+              Just e -> do
+                D.setClass b "cur" (e.value == cur)
+                mkLabel b e e.name
+                D.on b "click" \_ -> do
+                  goTo pk true e.value
+                  close
+              Nothing -> do
+                D.setText b (fromMaybe k (A.last (S.split (Pattern "\t") k)) <> " (読み込めません)")
+                D.setDisabled b true
+            D.appendChild row b
+            up <- small "▲" "上へ" (changeKeys (swapAt i (i - 1)))
+            D.setDisabled up (i == 0)
+            down <- small "▼" "下へ" (changeKeys (swapAt i (i + 1)))
+            D.setDisabled down (i == A.length ks - 1)
+            rm <- small "✕" "曲リストから外す" (changeKeys (\arr -> fromMaybe arr (A.deleteAt i arr)))
+            for_ [ up, down, rm ] (D.appendChild row)
+            D.appendChild list row
+      else do
+        for_ shown \e -> songRow e (if q == "" then e.name else e.composer <> " / " <> e.name)
+        when (A.null shown) do
+          p <- D.createElement "p"
+          D.setText p "該当する曲がありません"
+          D.setClass p "empty" true
+          D.appendChild list p
 
     open :: Effect Unit
     open = do
@@ -167,4 +325,4 @@ newPicker sel = do
   D.onWindow "keydown" \e -> do
     o <- Ref.read isOpen
     when (o && D.evKey e == "Escape") close
-  pure { entries }
+  pure pk

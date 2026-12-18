@@ -143,6 +143,13 @@ init = do
         D.addOption g s.name (show (A.length sampleSongs + k))
         SP.addEntry pk s.composer s.group s.name s.reading (show (A.length sampleSongs + k)))
     (\_ -> pure unit)
+  -- 曲リスト: 読み込んだ曲を再生する予定なら再生し、曲が終わったら次へ進む
+  Ref.modify_ (_ `A.snoc` (do
+    go <- SP.takePending pk
+    when go (play env 0.0))) env.songLoaded
+  Ref.write (SP.advance pk true true 1) env.onEnd
+  D.on' "#btnPrev" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl (-1))
+  D.on' "#btnNext" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl 1)
   saved <- readSavedSong <<< fromMaybe "null" <<< toMaybe <$> D.lsGet songKey
   if saved.ok && S.trim saved.text /= "" then do
     Ref.write saved.dirty env.songDirty

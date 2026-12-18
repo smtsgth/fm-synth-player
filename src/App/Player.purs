@@ -62,6 +62,13 @@ toEngineEvent bank ev t
         { t, on: true, v: ev.v, note: p.note, gain: ev.gain, pan: p.pan, patch: id }
   | otherwise = { t, on: true, v: ev.v, note: ev.note, gain: ev.gain, pan: ev.pan, patch: if isJust (A.index bank ev.patch) then ev.patch else 0 }
 
+-- | 曲の繰り返し。「リスト再生」中は 1 曲を繰り返さず、曲リストの次へ進む
+loopOn :: Effect Boolean
+loopOn = do
+  l <- D.getChecked =<< D.qs "#chkLoop"
+  li <- D.getChecked =<< D.qs "#chkList"
+  pure (l && not li)
+
 compileSong :: Env -> Effect Mml.Song
 compileSong env = do
   text <- D.getValue =<< D.qs "#mml"
@@ -145,7 +152,7 @@ schedule env = do
       sr <- Au.sampleRate
       now <- Au.currentTime
       hidden <- D.docHidden
-      loop <- D.getChecked =<< D.qs "#chkLoop"
+      loop <- loopOn
       start <- Ref.read env.startTime
       c0 <- Ref.read env.cursor
       lo0 <- Ref.read env.loopOffset
@@ -156,7 +163,9 @@ schedule env = do
       Ref.write out.loopOffset env.loopOffset
       Au.postEvents (out.batch <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
       unless (A.null out.batch) $ Ref.modify_ (_ <> map (\b -> { time: b.t, ev: b.ev }) out.batch) env.uiQueue
-      when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + 0.3) $ stop env
+      when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + 0.3) do
+        stop env
+        join (Ref.read env.onEnd)
     _ -> pure unit
 
 buildTrackMonitor :: Env -> Mml.Song -> Effect Unit
@@ -219,7 +228,7 @@ updatePlayerUI env now = do
     Just song -> do
       pl <- Ref.read env.playing
       start <- Ref.read env.startTime
-      loop <- D.getChecked =<< D.qs "#chkLoop"
+      loop <- loopOn
       let
         e0 = if pl then max 0.0 (now - start) else 0.0
         e1 = if loop && song.duration > 0.0 then fmodN e0 song.duration else e0

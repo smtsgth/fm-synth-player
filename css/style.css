@@ -315,3 +315,12 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .tabs.cats { max-height: 20vh; gap: 4px; }
 .tabs.cats .cat.on { font-weight: 600; }
 .dlg-box { height: min(88vh, 760px); }
+
+/* 曲リスト */
+.songlist .songrow { display: flex; gap: 4px; align-items: stretch; }
+.songlist .songrow .song { flex: 1; min-width: 0; }
+.songlist button.mini { padding: 2px 8px; font-size: 12px; border-radius: 6px; flex: 0 0 auto; }
+.songlist button.mini.in { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.songlist.pl { grid-template-columns: 1fr; }
+.songlist .plrow .num { flex: 0 0 28px; align-self: center; text-align: right; color: var(--dim); font-size: 12px; }
+.songlist .clear { justify-self: start; }
