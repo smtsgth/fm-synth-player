@@ -231,6 +231,14 @@ setupPanel env = do
   partField "#scVol" "vol" "#scVolV"
   partField "#scPan" "pan" "#scPanV"
   partField "#scQ" "q" "#scQV"
+  partField "#scClef" "clef" ""
+  clefSel <- D.qs "#scClef"
+  clefBtns <- D.qsa "#scClefBtns button"
+  for_ clefBtns \b -> D.on b "click" \_ -> do
+    v <- D.getData b "clef"
+    D.setValue clefSel v
+    D.dispatch clefSel "input"
+    D.dispatch clefSel "change"
   where
   partField id key fmtId = do
     el <- D.qs id

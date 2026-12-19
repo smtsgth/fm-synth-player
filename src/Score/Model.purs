@@ -229,12 +229,26 @@ keyOf text = case Re.match (Re.unsafeRegex "^\\s*#key\\s+([+-]?\\d+)" Re.multili
   Just m -> clampI (-7) 7 <$> (join (NEA.index m 1) >>= \s -> Int.fromString (if S.take 1 s == "+" then S.drop 1 s else s))
   Nothing -> Nothing
 
+-- | "#clef A bass" の行 (パート名と音部記号 treble / bass) を読む
+clefsOf :: String -> Array (Tuple String String)
+clefsOf text = A.mapMaybe one (S.split (S.Pattern "\n") text)
+  where
+  one line =
+    let ws = A.filter (_ /= "") (S.split (S.Pattern " ") (S.trim line))
+    in case ws of
+      [ "#clef", nm, c ] | c == "treble" || c == "bass" -> Just (Tuple nm c)
+      _ -> Nothing
+
 importMML :: String -> { score :: Score, errors :: Array String }
 importMML text =
   let
     res = Mml.compile text
     meter = fromMaybe { num: 4, den: 4 } (meterOf text)
-    parts0 = map partOf res.tracks
+    clefs = clefsOf text
+    withClef p = case A.find (\t -> fst t == p.name) clefs of
+      Just t | not p.rhythm -> p { clef = snd t }
+      _ -> p
+    parts0 = map (withClef <<< partOf) res.tracks
     parts = if A.null parts0 then [ newPart "A" false 0 ] else parts0
     endTick = if res.endTick == 0.0 then barTicksOf meter * 8.0 else res.endTick
     key = case keyOf text of
@@ -351,7 +365,9 @@ exportMML s title =
     header =
       [ "#meter " <> show s.meter.num <> "/" <> show s.meter.den
       , "#key " <> show key <> "   ; " <> keyName key
-      , "; " <> (if title == "" then "楽譜エディタで編集した曲" else title)
+      ] <> A.mapMaybe (\p -> if p.clef == "treble" || p.clef == "bass" then Just ("#clef " <> p.name <> " " <> p.clef) else Nothing) (A.filter (not <<< _.rhythm) s.parts)
+      <>
+      [ "; " <> (if title == "" then "楽譜エディタで編集した曲" else title)
       ]
     end = foldl max s.endTick (map (\p -> foldl (\m n -> max m (n.tick + n.len)) 0.0 p.notes) s.parts)
     -- テンポ変更はどこかのパートの「音の切れ目」に書く必要があるので、置けるパートを選ぶ

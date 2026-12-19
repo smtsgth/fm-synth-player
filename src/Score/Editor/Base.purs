@@ -223,6 +223,7 @@ extendEnd st =
 clefOf :: Part -> String
 clefOf p
   | p.rhythm = "perc"
+  | p.clef == "treble" || p.clef == "bass" = p.clef
   | A.null p.notes = if p.patch >= 32 && p.patch < 40 then "bass" else "treble"
   | otherwise =
       let arr = A.sort (map _.note p.notes)
