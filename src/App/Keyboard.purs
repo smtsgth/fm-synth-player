@@ -149,7 +149,7 @@ buildDrumPads env = do
     let k = SCU.slice i (i + 1) drumKeys
     b <- D.createElement "button"
     D.setClassName b "pad"
-    D.setHTML b ("<i class=\"padico\">" <> Icons.svg (Icons.keyOfPatch (drumFirst + i)) 24 <> "</i><b class=\"mono\">" <> k <> "</b><span>" <> at "" i drumJa <> "</span>")
+    D.setHTML b ("<b class=\"mono\">" <> k <> "</b><i class=\"padico\">" <> Icons.svg (Icons.keyOfPatch (drumFirst + i)) 24 <> "</i><span>" <> at "" i drumJa <> "</span>")
     D.setTitle b ("R トラックの " <> k <> "。右クリックで音色エディタに表示")
     let id = drumFirst + i
     D.on b "pointerdown" \e -> when (D.evButton e == 0) do
