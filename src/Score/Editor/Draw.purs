@@ -155,7 +155,7 @@ draw env = do
   C.beginPath c
   C.rectPath c v.gutter 0.0 (v.w - v.gutter) header
   C.clip c
-  C.setFont c "bold 13px ui-monospace, Consolas, monospace"
+  C.setFont c "bold 16px ui-monospace, Consolas, monospace"
   C.setTextBaseline c "middle"
   let
     bw = bar * v.ppt
@@ -167,7 +167,7 @@ draw env = do
     C.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
   C.setFill c colCursor
   for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
-    C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 34.0) (header / 2.0 + 1.0)
+    C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 40.0) (header / 2.0 + 1.0)
   C.restore c
 
   -- 左の帯: パート名・音部記号・調号・拍子
@@ -471,13 +471,13 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
   let
     top = rowTop v r
     y = top + 4.0
-    h = 25.0
+    h = 29.0
     label = if p.rhythm then "ドラム" else "@" <> show p.patch <> "  " <> pname
     isCur = r == st.cur
-  C.setFont c "bold 13px system-ui, sans-serif"
+  C.setFont c "bold 15px system-ui, sans-serif"
   nw <- C.measureText c p.name
   let chipW = max 28.0 (nw + 12.0)
-  C.setFont c "13px system-ui, sans-serif"
+  C.setFont c "15px system-ui, sans-serif"
   textW <- C.measureText c label
   let w = chipW + 8.0 + (h - 4.0) + 7.0 + textW + 10.0
   C.setFill c (if isCur then "rgba(227, 244, 242, 0.92)" else "rgba(255, 255, 255, 0.88)")
@@ -491,7 +491,7 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
   roundRect c 7.0 (y + 3.0) chipW (h - 6.0) 4.0
   C.fill c
   C.setFill c "#0e1117"
-  C.setFont c "bold 13px system-ui, sans-serif"
+  C.setFont c "bold 15px system-ui, sans-serif"
   C.setTextAlign c "center"
   C.setTextBaseline c "middle"
   C.fillText c p.name (7.0 + chipW / 2.0) (y + h / 2.0 + 0.5)
@@ -499,7 +499,7 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
   Icons.draw c (partIconKey p) ix (y + 2.0) (h - 4.0)
   C.setTextAlign c "left"
   C.setFill c "#2d3748"
-  C.setFont c "13px system-ui, sans-serif"
+  C.setFont c "15px system-ui, sans-serif"
   C.fillText c label (ix + (h - 4.0) + 7.0) (y + h / 2.0 + 0.5)
 
 roundRect :: C.Ctx -> Number -> Number -> Number -> Number -> Number -> Effect Unit
