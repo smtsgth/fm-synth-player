@@ -3,7 +3,9 @@
   - 組み込みの曲 (src/Songs*.purs) → src/Songs/Readings.purs (曲名 → 読み)
   - songs/index.json の曲 → 各曲の "reading" を書き足す
 使い方: python3 tools/make_readings.py   (リポジトリのルートで。曲を足したら表を直して実行し直す)"""
-import json, re
+import json, re, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from organ_readings import P as ORGAN_P
 
 def hira(s):
     s = ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヶ' else c for c in s)
@@ -106,7 +108,7 @@ GROUP_COMPOSER = {'ドビュッシー':'どびゅっしー','サティ':'さて�
  'ジョプリン':'じょぷりん','ウェーバー':'うぇーばー','クララ・シューマン':'くらら しゅーまん','シューマン':'しゅーまん'}
 def lib_reading(group, name):
     r = name
-    for k, v in WORDS: r = r.replace(k, v)
+    for k, v in ORGAN_P + WORDS: r = r.replace(k, v)
     r = re.sub(r'\bBWV\b', 'bwv', r)
     comp = next((v for k, v in GROUP_COMPOSER.items() if group.startswith(k)), '')
     return hira(r + (' ' + comp if comp else ''))
