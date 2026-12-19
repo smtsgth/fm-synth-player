@@ -9,18 +9,19 @@ import Data.Foldable (for_)
 import Data.FoldableWithIndex (forWithIndex_)
 import Data.Int as Int
 import Data.Maybe (fromMaybe)
+import Data.Traversable (traverse)
 import Effect (Effect)
 import Effect.Ref as Ref
 import Icons as Icons
 import Presets (patchFamilies)
 import Web.Dom as D
 
-initPatchPicker :: Effect Unit
-initPatchPicker = do
+initPatchPicker :: String -> Effect Unit
+initPatchPicker selector = do
   dlg <- D.qs "#patchDlg"
   fams <- D.qs "#patchFams"
   list <- D.qs "#patchList"
-  sel <- D.qs "#scPatch"
+  sel <- D.qs selector
   active <- Ref.new 0
   isOpen <- Ref.new false
   let
@@ -35,17 +36,20 @@ initPatchPicker = do
       cur <- (\v -> fromMaybe (-1) (Int.fromString v)) <$> D.getValue sel
       D.setHTML fams ""
       D.setHTML list ""
-      forWithIndex_ (A.take 16 patchFamilies) \f fam -> do
+      opts <- D.options sel
+      vals <- traverse D.getValue opts
+      let
+        groups = A.nub (map (groupOf <<< fromMaybe (-1) <<< Int.fromString) vals)
+      forWithIndex_ allFams \f fam -> when (A.elem f groups) do
         b <- D.createElement "button"
         D.setClassName b ("tab" <> (if f == af then " on" else ""))
         D.setText b fam
         D.on b "click" \_ -> Ref.write f active *> render
         D.appendChild fams b
-      opts <- D.options sel
       for_ opts \o -> do
         v <- D.getValue o
         let i = fromMaybe (-1) (Int.fromString v)
-        when (i / 8 == af && i >= 0) do
+        when (groupOf i == af && i >= 0) do
           t <- D.textOf o
           b <- D.createElement "button"
           D.setClassName b ("song patchbtn" <> (if i == cur then " cur" else ""))
@@ -69,7 +73,7 @@ initPatchPicker = do
       off <- D.isDisabled sel
       unless off do
         cur <- (\v -> fromMaybe 0 (Int.fromString v)) <$> D.getValue sel
-        Ref.write (cur / 8) active
+        Ref.write (groupOf cur) active
         Ref.write true isOpen
         render
         D.setHidden dlg false
@@ -83,6 +87,13 @@ initPatchPicker = do
   D.onWindow "keydown" \e -> do
     o <- Ref.read isOpen
     when (o && D.evKey e == "Escape") close
+
+allFams :: Array String
+allFams = patchFamilies <> [ "ドラム" ]
+
+-- | 音色番号 → 系統の番号 (160 以上はドラム)
+groupOf :: Int -> Int
+groupOf i = if i >= 160 then A.length patchFamilies else i / 8
 
 -- | パートの追加ボタンにアイコンを付ける
 initPartButtons :: Effect Unit

@@ -113,7 +113,8 @@ init = do
   songSel <- D.qs "#songSelect"
   mml <- D.qs "#mml"
   D.addOption songSel "編集中の曲 (自動保存)" "-1"
-  initPatchPicker
+  initPatchPicker "#scPatch"
+  initPatchPicker "#patchSelect"
   initPartButtons
   pk <- SP.newPicker songSel
   groups <- Ref.new ([] :: Array (Tuple String D.Element))
