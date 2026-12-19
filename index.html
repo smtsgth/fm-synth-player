@@ -134,6 +134,7 @@
           <div class="parts-head">
             <b>パート</b> <span id="scPartCount" class="hint"></span>
             <span class="grow"></span>
+            <button id="scInspToggle" title="パートの設定 (楽器・音量・パンなど) を折りたたむ / 開く" aria-expanded="true">設定 ▾</button>
             <button id="scAddPart" title="メロディのパートを追加 (最大 32)">＋</button>
             <button id="scAddDrum" title="リズムパート (R) を追加">＋ドラム</button>
           </div>
@@ -274,6 +275,16 @@
       document.getElementById("creditsClose").addEventListener("click", function () { show(false); });
       d.addEventListener("click", function (e) { if (e.target === d) show(false); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) show(false); });
+      // パートの設定 (楽器・音量・パン…) の折りたたみ。状態は localStorage に覚える
+      var ins = document.getElementById("scInspector"), tg = document.getElementById("scInspToggle");
+      function fold(closed) {
+        ins.classList.toggle("collapsed", closed);
+        tg.textContent = closed ? "設定 ▸" : "設定 ▾";
+        tg.setAttribute("aria-expanded", closed ? "false" : "true");
+        try { localStorage.setItem("fmInspClosed", closed ? "1" : "0"); } catch (e) {}
+      }
+      try { fold(localStorage.getItem("fmInspClosed") === "1"); } catch (e) {}
+      tg.addEventListener("click", function () { fold(!ins.classList.contains("collapsed")); });
     })();
   </script>
 </body>
