@@ -375,3 +375,6 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 #scInspToggle { padding: 2px 8px; min-height: 0; font-size: 12.5px; background: rgba(255, 255, 255, 0.92); }
 .parts-col .parts-list { max-height: 220px; }
 @media (max-width: 700px) { #scInspToggle { min-height: 30px; } .parts-col .parts-list { max-height: 150px; } }
+.parts-head .grow { flex: 1 0 100%; height: 0; }
+.parts-head #scAddPart, .parts-head #scAddDrum { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; }
+.parts-head #scAddPart .patch-icon, .parts-head #scAddDrum .patch-icon { display: inline-flex; }

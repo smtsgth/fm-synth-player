@@ -1,6 +1,6 @@
 -- | パートの楽器を選ぶ画面 (系統のタブ + アイコン付きの音色ボタン)。
 -- | 値は楽譜エディタの #scPatch (select) に書き戻して change を送る。select をクリックしたときもこの画面を開く。
-module App.PatchPicker (initPatchPicker) where
+module App.PatchPicker (initPatchPicker, initPartButtons) where
 
 import Prelude
 
@@ -83,3 +83,11 @@ initPatchPicker = do
   D.onWindow "keydown" \e -> do
     o <- Ref.read isOpen
     when (o && D.evKey e == "Escape") close
+
+-- | パートの追加ボタンにアイコンを付ける
+initPartButtons :: Effect Unit
+initPartButtons = do
+  addP <- D.qs "#scAddPart"
+  D.setHTML addP ("＋ <span class=\"patch-icon\">" <> Icons.svg "piano" 18 <> "</span> パート")
+  addD <- D.qs "#scAddDrum"
+  D.setHTML addD ("＋ <span class=\"patch-icon\">" <> Icons.svg "kit" 18 <> "</span> ドラム")
