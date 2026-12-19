@@ -76,7 +76,7 @@ for k in counts:
     if k not in SOURCES:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
 o += ['| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |\n',
-      '## 作曲者\n', '生没年は Mutopia Project の作曲者表記 (頭文字と生没年) と照合済み。ウェーバーとクララ・シューマンは Mutopia に曲がないため未照合。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
+      '## 作曲者\n', '原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
 def by_year(c):
     return COMPOSERS.get(c, ('', '', '9999'))[2]
 for c, n in sorted(comp_counts.items(), key=lambda kv: by_year(kv[0])):

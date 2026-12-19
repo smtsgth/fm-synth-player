@@ -12,7 +12,7 @@
 
 ## 作曲者
 
-生没年は Mutopia Project の作曲者表記 (頭文字と生没年) と照合済み。ウェーバーとクララ・シューマンは Mutopia に曲がないため未照合。
+原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
 
 | 作曲者 | 正式名称 | 生没年 | 曲数 |
 |---|---|---|---|
