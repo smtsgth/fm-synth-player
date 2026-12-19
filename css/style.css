@@ -393,3 +393,13 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .score-tools .seg button { display: inline-flex; }
 kbd.kc { font: 600 10px/1 ui-monospace, Consolas, monospace; color: var(--dim); background: #fff; border: 1px solid #c3cad3; border-bottom-width: 2px; border-radius: 4px; padding: 1px 4px; min-width: 14px; text-align: center; }
 button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
+
+/* 鍵盤の上下の割り当てキー・パッドのアイコン */
+.kbd-inner { position: relative; min-width: 640px; }
+.kbd-inner .keyboard { min-width: 0; }
+.kbd-hints { position: relative; height: 34px; }
+.kbd-hints kbd.kh { position: absolute; transform: translateX(-50%); }
+#kbdHintsTop kbd.kh[style*="top: 17px"] { top: 17px; }
+.pad .padico { display: block; width: 24px; height: 24px; line-height: 0; }
+.pad .padico svg { width: 24px; height: 24px; }
+@media (max-width: 700px) { .kbd-inner { min-width: 760px; } }

@@ -18,6 +18,7 @@ import Data.Nullable (toMaybe)
 import Data.Number as N
 import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
+import Icons as Icons
 import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Presets (drumFirst, drumKeys)
@@ -148,7 +149,7 @@ buildDrumPads env = do
     let k = SCU.slice i (i + 1) drumKeys
     b <- D.createElement "button"
     D.setClassName b "pad"
-    D.setHTML b ("<b class=\"mono\">" <> k <> "</b><span>" <> at "" i drumJa <> "</span>")
+    D.setHTML b ("<i class=\"padico\">" <> Icons.svg (Icons.keyOfPatch (drumFirst + i)) 24 <> "</i><b class=\"mono\">" <> k <> "</b><span>" <> at "" i drumJa <> "</span>")
     D.setTitle b ("R トラックの " <> k <> "。右クリックで音色エディタに表示")
     let id = drumFirst + i
     D.on b "pointerdown" \e -> when (D.evButton e == 0) do
@@ -213,6 +214,7 @@ setOctave env o = do
   Ref.write c env.kbdOctave
   el <- D.qs "#octave"
   D.setText el ("C" <> show c)
+  updateKeyHints c
 
 updateKeyboardUI :: Env -> Effect Unit
 updateKeyboardUI env = do
@@ -236,3 +238,58 @@ updateKeyboardUI env = do
         D.setStyle el "--lit" col
       Nothing -> D.setClass el "lit" false
   Ref.write now env.lastKeyState
+
+-- | 鍵盤の上下に、割り当てキー (PC キーボード) をキーの絵で示す。上段の列は鍵盤の上、下段の列は鍵盤の下
+lowerRow :: Array (Tuple String Int)
+lowerRow =
+  [ Tuple "KeyZ" 0, Tuple "KeyS" 1, Tuple "KeyX" 2, Tuple "KeyD" 3, Tuple "KeyC" 4, Tuple "KeyV" 5, Tuple "KeyG" 6, Tuple "KeyB" 7
+  , Tuple "KeyH" 8, Tuple "KeyN" 9, Tuple "KeyJ" 10, Tuple "KeyM" 11
+  , Tuple "Comma" 12, Tuple "KeyL" 13, Tuple "Period" 14, Tuple "Semicolon" 15, Tuple "Slash" 16 ]
+
+upperRow :: Array (Tuple String Int)
+upperRow =
+  [ Tuple "KeyQ" 12, Tuple "Digit2" 13, Tuple "KeyW" 14, Tuple "Digit3" 15, Tuple "KeyE" 16, Tuple "KeyR" 17, Tuple "Digit5" 18
+  , Tuple "KeyT" 19, Tuple "Digit6" 20, Tuple "KeyY" 21, Tuple "Digit7" 22, Tuple "KeyU" 23, Tuple "KeyI" 24, Tuple "Digit9" 25
+  , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28 ]
+
+codeLabel :: String -> String
+codeLabel c = case c of
+  "Comma" -> ","
+  "Period" -> "."
+  "Semicolon" -> ";"
+  "Slash" -> "/"
+  _ -> if SCU.take 3 c == "Key" then SCU.drop 3 c else SCU.drop 5 c
+
+-- | 音 n の鍵の位置 (左端と幅、% 単位)
+keyGeom :: Int -> { left :: Number, width :: Number }
+keyGeom n =
+  let
+    whites = A.filter (not <<< isBlack) (A.range kbdLow kbdHigh)
+    ww = 100.0 / toN (A.length whites)
+    wi = toN (A.length (A.filter (\w -> w < n) whites))
+  in
+    if isBlack n then { left: wi * ww - ww * 0.32, width: ww * 0.64 } else { left: wi * ww, width: ww }
+
+updateKeyHints :: Int -> Effect Unit
+updateKeyHints oct = do
+  top <- D.qs "#kbdHintsTop"
+  bot <- D.qs "#kbdHintsBot"
+  D.setHTML top ""
+  D.setHTML bot ""
+  let
+    put box lowerStrip row = for_ row \(Tuple code semi) -> do
+      let n = (oct + 1) * 12 + semi
+      when (n >= kbdLow && n <= kbdHigh) do
+        let
+          g = keyGeom n
+          blk = isBlack n
+          -- 白鍵と黒鍵のキーが重ならないよう、2 段に分ける (鍵盤に近い側が黒鍵 / 白鍵はその外側・内側)
+          lvl = if lowerStrip then (if blk then 1 else 0) else (if blk then 1 else 0)
+        h <- D.createElement "kbd"
+        D.setClassName h "kc kh"
+        D.setText h (codeLabel code)
+        D.setStyle h "left" (numStr (g.left + g.width / 2.0) <> "%")
+        D.setStyle h "top" (if lvl == 1 then "17px" else "0px")
+        D.appendChild box h
+  put top false upperRow
+  put bot true lowerRow
