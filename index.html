@@ -240,12 +240,13 @@
   <div id="songDlg" class="dlg" hidden>
     <div class="dlg-box" role="dialog" aria-label="曲の選択">
       <div class="dlg-head">
-        <strong>曲を選ぶ</strong>
         <input type="text" id="songFilter" placeholder="曲名で絞り込み (全グループから探します)">
         <label class="check" title="曲名の下に読み (ひらがな) を表示します。表示しなくても、読みで絞り込めます"><input type="checkbox" id="songYomi" checked> 読み</label>
-        <button id="songDlgClose">閉じる</button>
       </div>
-      <div id="songCats" class="tabs cats"></div>
+      <div class="patch-top">
+        <div id="songCats" class="tabs cats"></div>
+        <button id="songDlgClose" class="xbtn" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+      </div>
       <div id="songTabs" class="tabs subtabs"></div>
       <div id="songList" class="songlist"></div>
     </div>
