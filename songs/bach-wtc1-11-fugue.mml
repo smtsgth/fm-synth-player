@@ -1,7 +1,7 @@
 #meter 3/8
 #key -1   ; ヘ長調 / ニ短調
 ; 第11番 フーガ BWV 856 (Mutopia Project より)
-A  t92 @0 v13 p64 q7 l16 o4 c8 d8 c8 | < b-8 > c8 < e f | g a b-8 > c < b- | a g a g f g
+A  t92 @19 v13 p64 q7 l16 o4 c8 d8 c8 | < b-8 > c8 < e f | g a b-8 > c < b- | a g a g f g
 A  a b- > c < b- a b- | > c d e g f e | d c < b4& | b8 > c8 < b-8
 A  a8 b- a g a | c8 d8 c8 | < b-8 > c8 < e f | g a b-8 > c < b-
 A  a g a g f g | a b- > c < b a b | > c d e r f e | d c < b4&
@@ -19,7 +19,7 @@ A  r4. | r4. | a8 b-4& | b-8. r > c < b-
 A  a r8. f e- | d r8 c r8 | r4. | r4.
 A  r4 d8 | g8. f b- a | g f g8 < b- > c | d e f4&
 A  f4. | b-4 r8 | f8 r4 | r4.
-B  @0 v13 p64 q7 l8 r4. | r4. | r4. | r4.
+B  @19 v13 p64 q7 l8 r4. | r4. | r4. | r4.
 B  r4. | r4. | r4. | r4.
 B  r4. | o3 b-16 > c16 < a4 | r4. | r4.
 B  r4. | r4. | r8. g16 r | r4.
@@ -37,7 +37,7 @@ B  b- > c d | e f g | r4. | r8. g16 r
 B  r16 g16 f16 c16 r | r16 c16 < b-16 r16 b-16 a16 | g16 f16 e4 | r f g
 B  a b-4 | r a4 | r g4 | r f g
 B  a b- > c | d e c | r < b- > c | < c f4
-C  @0 v13 p64 q7 l16 r4. | r4. | r4. | r4.
+C  @19 v13 p64 q7 l16 r4. | r4. | r4. | r4.
 C  o4 f8 a8 g8 | f8 g8 < b > c | d e f8 g f | e d e d c d
 C  e f g8 f8 | e8 f e d e | d8 e8 g8 | c8 c4&
 C  c4. | f8 e4 | a8 g4 | > c8. c < b a
@@ -55,7 +55,7 @@ C  b-8. g > c < b- | a g a4& | a8. f b- a | g f r4
 C  'eg'8 r8 'gb-'8 | r8 b-4& | b-8. g > c < b- | a g a4&
 C  a4 r8 | r b- r8 e f | g a b- a r b- | a g a g r8
 C  r4. | r8. a e8 | f4 e8& | e8
-D  @0 v13 p64 q7 l16 r4. | r4. | r4. | r4.
+D  @19 v13 p64 q7 l16 r4. | r4. | r4. | r4.
 D  r4. | r4. | r4. | r4.
 D  r4. | r4. | o4 f g a > c < b- a | g f e4&
 D  e8 f8 a8& | a8 g8 > c8& | c8 < b8 > e8& | e8 d4&

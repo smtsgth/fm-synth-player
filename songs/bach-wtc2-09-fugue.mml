@@ -1,7 +1,7 @@
 #meter 4/4
 #key 4   ; ホ長調 / 嬰ハ短調
 ; 第9番 フーガ BWV 878 (Mutopia Project より)
-A  t120 @75 v13 p64 q7 l4 o3 e1 | f+2 a2 | g+2 f+2 | e d+8 c+8 d+ < b
+A  t120 @19 v13 p64 q7 l4 o3 e1 | f+2 a2 | g+2 f+2 | e d+8 c+8 d+ < b
 A  > e f+ g+ a+ | b8 f+8 b2 a& | a g+8 f+8 g+2& | g+2 f+2
 A  g+2 a b8 a8 | g+ f+ e d+ | c+1 | < b2 f+2
 A  g+2. e | a2. f+ | b1& | b1&
@@ -23,7 +23,7 @@ A  > c+2 e2 | d+2 c+2 | < b r2. | r1
 A  r1 | r1 | b1 | > c+2 e2
 A  d+2 c+2 | < b2 a2 | g+2 f+2 | e f+ g+ a
 A  b1 | e1
-B  @75 v13 p64 q7 l4 o2 e1 | f+2 a2 | g+2 f+2 | e d+8 c+8 d+ < b
+B  @19 v13 p64 q7 l4 o2 e1 | f+2 a2 | g+2 f+2 | e d+8 c+8 d+ < b
 B  > e f+ g+ a+ | b8 f+8 b2 a& | a g+8 f+8 g+2& | g+2 f+2
 B  g+2 a b8 a8 | g+ f+ e d+ | c+1 | < b2 f+2
 B  g+2. e | a2. f+ | b1& | b1&
@@ -45,7 +45,7 @@ B  > c+2 e2 | d+2 c+2 | < b r2. | r1
 B  r1 | r1 | b1 | > c+2 e2
 B  d+2 c+2 | < b2 a2 | g+2 f+2 | e f+ g+ a
 B  b1 | e1
-C  @75 v13 p64 q7 l4 r1 | r1 | r1 | o3 b1
+C  @19 v13 p64 q7 l4 r1 | r1 | r1 | o3 b1
 C  > c+2 e2 | d+2 c+2 | < b2. b | a b > c+ d+
 C  e8 < b8 > e2 d+ | e2 < g+ f+ | g+2 e2 | f+1&
 C  f+ < b > e2& | e c+ f+2& | f+ e8 f+8 g+ a | b8 f+8 b2 a+
@@ -67,7 +67,7 @@ C  e2 r2 | r2. e | d+ b > c+ d+ | e8 < b8 > e2 d+&
 C  d+8 < g+8 > c+2 < b& | b8 e8 a2 g+ | f+1 | e g+ > c+ < f+&
 C  f+ f+ g+ a | b d+ e f+ | g+2 a2 | b r2 > c+
 C  < b2. a | 'g+b'1
-D  @74 v13 p64 q7 l4 r1 | r1 | r1 | o4 b1
+D  @19 v13 p64 q7 l4 r1 | r1 | r1 | o4 b1
 D  > c+2 e2 | d+2 c+2 | < b2. b | a b > c+ d+
 D  e8 < b8 > e2 d+ | e2 < g+ f+ | g+2 e2 | f+1&
 D  f+ < b > e2& | e c+ f+2& | f+ e8 f+8 g+ a | b8 f+8 b2 a+
@@ -89,7 +89,7 @@ D  e2 r2 | r2. e | d+ b > c+ d+ | e8 < b8 > e2 d+&
 D  d+8 < g+8 > c+2 < b& | b8 e8 a2 g+ | f+1 | e g+ > c+ < f+&
 D  f+ f+ g+ a | b d+ e f+ | g+2 a2 | b r2 > c+
 D  < b2. a | 'g+b'1
-E  @75 v13 p64 q7 l4 r1 | r1 | r1 | r1
+E  @19 v13 p64 q7 l4 r1 | r1 | r1 | r1
 E  r1 | r1 | o4 e1 | f+2 a2
 E  g+2 f+2 | e2 r < b | > e f+ g+ a+ | b8 f+8 b2 a&
 E  a g+8 f+8 g+2 | c+2. d+8 e8 | d+2 e2& | e d+ c+2
@@ -110,7 +110,7 @@ E  d+2 < b2 | > c+2 e2 | d+2 c+2 | < b2 > b2
 E  g+ e g+ a+ | b8 f+8 b2 a& | a d+ e f+ | g+ > c+ < a b
 E  g+ a f+ g+ | e f+ d+ e& | e d+8 c+8 d+2 | r e8 f+8 g+ a+
 E  b8 f+8 b2 a& | a8 d+8 g+2 f+& | f+8 < b8 > e2 d+ | e
-F  @74 v13 p64 q7 l4 r1 | r1 | r1 | r1
+F  @19 v13 p64 q7 l4 r1 | r1 | r1 | r1
 F  r1 | r1 | o5 e1 | f+2 a2
 F  g+2 f+2 | e2 r < b | > e f+ g+ a+ | b8 f+8 b2 a&
 F  a g+8 f+8 g+2 | c+2. d+8 e8 | d+2 e2& | e d+ c+2
@@ -131,7 +131,7 @@ F  d+2 < b2 | > c+2 e2 | d+2 c+2 | < b2 > b2
 F  g+ e g+ a+ | b8 f+8 b2 a& | a d+ e f+ | g+ > c+ < a b
 F  g+ a f+ g+ | e f+ d+ e& | e d+8 c+8 d+2 | r e8 f+8 g+ a+
 F  b8 f+8 b2 a& | a8 d+8 g+2 f+& | f+8 < b8 > e2 d+ | e
-G  @75 v13 p64 q7 l4 r1 | r1 | r1 | r1
+G  @19 v13 p64 q7 l4 r1 | r1 | r1 | r1
 G  r1 | r1 | r1 | r1
 G  r1 | o4 b1 | > c+2 e2 | d+2 c+2
 G  < b1& | b a8 g+8 a2& | a2 g+2 | f+2 e2
@@ -153,7 +153,7 @@ G  d+ c+8 < b8 > c+2 | < b8 r4. > e2 | f+2 a2 | g+2 f+2
 G  e2 d+2 | c+2 < b2& | b > c+ < b a | g+2 r2
 G  r2 > e2 | d+2 c+2 | < b2 a2 | g+8 f+8 g+8 a8 b 'ea'
 G  'eg+'2 'd+f+'2 | e1
-H  @74 v13 p64 q7 l4 r1 | r1 | r1 | r1
+H  @19 v13 p64 q7 l4 r1 | r1 | r1 | r1
 H  r1 | r1 | r1 | r1
 H  r1 | o5 b1 | > c+2 e2 | d+2 c+2
 H  < b1& | b a8 g+8 a2& | a2 g+2 | f+2 e2

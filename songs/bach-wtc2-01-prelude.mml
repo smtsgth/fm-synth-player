@@ -1,7 +1,7 @@
 #meter 4/4
 #key -1   ; ヘ長調 / ニ短調
 ; 第1番 プレリュード BWV 870 (Mutopia Project より)
-A  t70 @6 v10 p64 q7 l16 o2 'c>c'1& | 'c>c'1& | 'c>c'4&16 > f e d c32 d32 c32 < b32 > c e < g b- a g | f2. e8 a8
+A  t70 @19 v10 p64 q7 l16 o2 'c>c'1& | 'c>c'1& | 'c>c'4&16 > f e d c32 d32 c32 < b32 > c e < g b- a g | f2. e8 a8
 A  d4 g4 'c>c' g a b > c r < a > c | < g-8 d8 g4&16 a32 b32 > c32 d32 r < g-4 | g4. f8 e8 g8 a8 > d-8 | < d4&16 r8. a-8 e8 a8 g8
 A  f8 e8 f8 d8 e2& | e r4&16 b > d d- e < a8 > d4& | d8 < a8 b-8 > d8 < g2 | a2. a4
 A  > d2&8. c < b8. a | a-8 r8. > c f e f4&16 e f d | b-2&16 a g b- a4& | a g f a 'gb-'8 'cg'8 f2&
@@ -10,7 +10,7 @@ A  c d32 r8&32 < b4 > c4. < b8 | a8 > c8 d8 g-8 < g4&16 r8. | > d-8 < a8 > d8 c8
 A  g- a d8 g4. d8 e-8 g8 | c2 d2& | d4 d4 g2& | g8. f e8. d d-8 r4 d f
 A  < b8 r4 > c r < a4 b4 | > c4&16 r < a > c < f r4 > a > d8& | d4 e4&16 < e d c g4& | g2&8 f e d e f8&
 A  f8 e d e4 'fa'8 r4 a-8 | r1
-B  @6 v10 p64 q7 l16 r1 | r1 | r1 | r o3 c d e f8 e8 d4 e4
+B  @19 v10 p64 q7 l16 r1 | r1 | r1 | r o3 c d e f8 e8 d4 e4
 B  d2 r4&16 e r8 | r2&8. e r8 d8& | d4. r4 e4.& | e < a b > d- d f < b > d r2
 B  r1 | r < b > c d e g r4&16 g8 g f e | f2 g2& | g8. g g-8 f8 e8 d8 e8 a8&
 B  a8 b-8 a8 g8 f g a8. a- a8 | r e g- a- a4&16 a b > d- d4& | d d e g- g8. f e4&16 c f8& | f4 r8 c4&16 < a > d4&
@@ -19,7 +19,7 @@ B  r16. e32 f32 g32 a r8 g2 r8 | r8 a4.. d e g- g b e g | r1 | r2&16 e f g a > c
 B  r8. c8 c < b- a b-2 | > c2&8. c < b8 b-8 | a8 g8 a8 > d4 e-8 d8 c8 | < b- > c d8. d- d8 r < a b > d- d < a r8
 B  r g a b > c < g r e r8 a8. g d f | e f g8. e r8. c d e f4& | f a g f e g c e < g2 | > c1&
 B  c1& | c1
-C  @6 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r1
@@ -28,7 +28,7 @@ C  r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r2 o3 a2
 C  g4&16 f16 g r 'eg' 'df'4 | 'eg'1
-D  @6 v10 p64 q7 l16 r o5 c d e < g > e < f > d < e32 > c32 < b32 a32 g b- e g c b- | a32 g32 f32 e32 f a d f < a > c < b > d e f < g > f e d | e1& | e4&16 d8 r8 d g8. g f e
+D  @19 v10 p64 q7 l16 r o5 c d e < g > e < f > d < e32 > c32 < b32 a32 g b- e g c b- | a32 g32 f32 e32 f a d f < a > c < b > d e f < g > f e d | e1& | e4&16 d8 r8 d g8. g f e
 D  f4&16 f e r e2 | r4. e g r4&16 a32 g32 a r | r2 g4.. g | r4. d8. d c < b > c4&
 D  c4 d4&16 f e d c8. c | < b4. > d8. d d-8 r8 d d- | d r4&16 a > c < b-2& | b- b- a8. a8 a- a4.. g
 D  f4&16 f b-8 a8. a > d8. d& | d d c < b > c4&16 d- d e < a4& | a g- g a b-8 r8 > c4.. 'ce-' | d4&16 f8 e f8. c f a d f
@@ -37,7 +37,7 @@ D  f4&16 r8 f e4&16 g a b | > c4.. c < b4. > d-32 d32 e | < a4&16 a b- > c d32 c
 D  a8. a8 a r8. > d e g- g b-8.& | b- b- a- g a- > c < g- g g-4. g8& | g g g- e g- g a8. d c8. < b- > e-8 | d8. d g8. g8 g f e f4&
 D  f f e d e4&16 e- d c d4& | d8 'ce' < 'b>d' > c4 r8 d c d r8. | r4 c2&8. < b | > c2 r c d e f r d f
 D  r < a g f g8 e8 c4 r f d8 | 'ceg>c'1
-E  @6 v10 p64 q7 l16 r1 | r1 | r o4 c2..&16 | r4.. c < b r8 b > c4&
+E  @19 v10 p64 q7 l16 r1 | r1 | r o4 c2..&16 | r4.. c < b r8 b > c4&
 E  c c d r4 d r2 | d4&16 d r8 c4&16 r8 c | < b4&16 > d e f r e r d d- e r8 | f2 e4&16 e f g
 E  a32 g32 f32 e32 f a r > c < b a a-4&16 e a8& | a8 a8 g8 f8 e8. e8 e r8 | r a b > d- d f4 f e- d e- g d- d | d-4. d8. d d- < b > d- d e8&
 E  e < a > d d- d8. e f4&16 e f8 | e4&16 e a a- a4&16 g a f | d4&16 f e g r8 < b-8. a32 g32 a r | b-4. b-8. g a4 f8
@@ -46,7 +46,7 @@ E  d2&16 d c < b > c8 r8 | r8 e r8. d2 r8 | r1 | r1
 E  r4 d4&16 r4.. | r1 | r1 | r1
 E  r2.. g8& | g4. b-8 a4.. 'a>c' | 'gb'4 g4&16 g f e d e f8& | f f e d e g c e8 r4..
 E  b-4&16 b-8 g8 e f g a8. b
-F  @6 v10 p64 q7 l16 r1 | r1 | r8 o3 b a g2. | a2 g8. r4&16
+F  @19 v10 p64 q7 l16 r1 | r1 | r8 o3 b a g2. | a2 g8. r4&16
 F  r8. a b4 > c2& | c c < b a b4 a2& | a a g g- g8 r4 b r8. a8& | a4. r2&8
 F  r1 | r2. a4& | a r2..&16 | r1
 F  r1 | r1 | r1 | r1
