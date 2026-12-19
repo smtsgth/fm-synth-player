@@ -39,7 +39,7 @@ staffTop = 42.0
 
 -- | 上の小節番号の帯
 header :: Number
-header = 41.0
+header = 36.0
 
 -- | 拍の位置から符頭までのずれ
 headOff :: Number
