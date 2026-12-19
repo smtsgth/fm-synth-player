@@ -371,7 +371,11 @@ drawMapBases env mh mv = do
   C.fillRect cv 0.0 0.0 dv.w dv.h
   let
     vy py = (py / contentH) * dv.h
-    endT = max bar (N.ceil (songEnd s / bar) * bar)
+  sl <- D.scrollLeft env.scroller
+  cw0 <- D.clientWidth env.scroller
+  let
+    tA = max 0.0 ((sl - gutter) / ppt)
+    tSpan = max 1.0 (cw0 / ppt - (if sl < gutter then (gutter - sl) / ppt else 0.0))
   forWithIndex_ parts \r p -> do
     let
       y0 = vy (header + toN r * staffH)
@@ -384,9 +388,9 @@ drawMapBases env mh mv = do
     C.fillRect cv 0.0 y0 5.0 (max 1.0 (hgt - 1.0))
     C.setFill cv "rgba(0, 0, 0, 0.08)"
     C.fillRect cv 0.0 (y1 - 1.0) dv.w 1.0
-    -- 音の並び (横は曲全体)
+    -- 音の並び (横は今見えている範囲だけ)
     let top = if hgt >= 30.0 then y0 + 18.0 else y0 + 2.0
-    when (y1 - 3.0 > top) $ drawMiniNotes cv p 8.0 (dv.w - 3.0) top (y1 - 3.0) (\t -> 8.0 + (t / endT) * (dv.w - 11.0)) (darker col 50)
+    when (y1 - 3.0 > top) $ drawMiniNotes cv p 8.0 (dv.w - 3.0) top (y1 - 3.0) (\t -> 8.0 + ((t - tA) / tSpan) * (dv.w - 11.0)) (darker col 50)
     -- 名前とアイコン
     when (hgt >= 13.0) do
       let
@@ -410,8 +414,14 @@ drawMaps env = do
     { h: Just mh, v: Just mv } -> do
       dh <- fitMap mh
       dv <- fitMap mv
-      dirty <- Ref.read env.mapDirty
-      when dirty $ drawMapBases env mh mv
+      dirty0 <- Ref.read env.mapDirty
+      slK <- D.scrollLeft env.scroller
+      pK <- Ref.read env.ppt
+      cwK <- D.clientWidth env.scroller
+      oldK <- D.getData mv.cv "vk"
+      let newK = show slK <> "," <> show pK <> "," <> show cwK
+      D.setData mv.cv "vk" newK
+      when (dirty0 || oldK /= newK) $ drawMapBases env mh mv
       st <- Ref.read env.st
       v <- getView env
       pt <- Ref.read env.playTick
