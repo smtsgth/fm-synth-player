@@ -409,3 +409,6 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 .irow.clefrow .seg button[data-clef="treble"], .irow.clefrow .seg button[data-clef="bass"] { font-size: 20px; line-height: 1.1; padding: 1px 12px; }
 .kbd-hints, .kbd-hints:empty { position: absolute; left: 0; right: 0; top: 0; bottom: 0; height: auto; pointer-events: none; z-index: 5; }
 .kbd-hints kbd.kh { top: auto; }
+.patch-top { display: flex; align-items: flex-start; gap: 8px; }
+.patch-top .tabs { flex: 1; min-width: 0; }
+.xbtn { flex: none; width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
