@@ -273,8 +273,11 @@ keyGeom n =
 updateKeyHints :: Int -> Effect Unit
 updateKeyHints oct = do
   box <- D.qs "#kbdHintsTop"
-  modeSel <- D.qs "#kbdHintMode"
-  mode <- D.getValue modeSel
+  mode <- fromMaybe "lower" <<< toMaybe <$> D.lsGet "fmKbdHint"
+  btns <- D.qsa "#kbdHintBtns button"
+  for_ btns \b -> do
+    m <- D.getData b "mode"
+    D.setClass b "on" (m == mode)
   D.setHTML box ""
   let
     row = case mode of
@@ -298,11 +301,9 @@ updateKeyHints oct = do
 -- | キー表示の切り替え (下段 / 上段 / なし)。選択は localStorage に覚える
 setupKeyHintMode :: Env -> Effect Unit
 setupKeyHintMode env = do
-  sel <- D.qs "#kbdHintMode"
-  saved <- toMaybe <$> D.lsGet "fmKbdHint"
-  D.setValue sel (fromMaybe "lower" saved)
-  D.on sel "change" \_ -> do
-    v <- D.getValue sel
-    void (D.lsSet "fmKbdHint" v)
+  btns <- D.qsa "#kbdHintBtns button"
+  for_ btns \b -> D.on b "click" \_ -> do
+    m <- D.getData b "mode"
+    void (D.lsSet "fmKbdHint" m)
     updateKeyHints =<< Ref.read env.kbdOctave
   updateKeyHints =<< Ref.read env.kbdOctave
