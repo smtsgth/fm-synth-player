@@ -1,0 +1,23 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; G 線上のアリア (フルートとギター版) (Mutopia Project より)
+A  t72 @73 v13 p64 q7 l16 o5 f+1& | f+8 b g32 f+32 e d c+ d c+8.. < b32 a4 | > a2&16 f+ c < b > e d+ a g | g2&16 e < b a > d c+ g f+
+A  f+4. g+ a d8 d32 e32 f+8 e e d | c+ < b b32 > c+32 d8. c+ < b a2 | > c+ < b b32 > c+32 d8. c+ < b a2 | > c+4&16 d32 c+32 < b32 > c+32 < a > a4. c8
+A  < b8 > b8. a g f+ g4&32 f+32 e32 d32 c+ < b | a+ b > c+8. d e8. f+ g4 f+8 | e d c+ < b > c+ d32 e32 d8 < b2 | > d4&16 f+ e d b4. a g+
+A  f+32 e32 a < a8 b8. > c+32 d32 c+8. < b a4 | > d4. f+ e e4. g f+ | f+4. a g g2 | < a4&16 > c+ e g g e f+4&16 g32 a32
+A  d4&16 f+ a > c < b4. d8 | c+ e g4 < b8 a8 > e f+32 g16. f+8 e | d32 c+32 < b8 > c+ d8 c+ d d2
+B  @24 v13 p64 q7 l8 o4 d d c+ c+ < b b a a | g g g+ g+ a a g g | f+ f+ 'e>>c' o5 a16 c16 r2 | r e16 d16 e16 f+16 g16 e16 r2
+B  < a2&8 g+16 a16 r < 'e>g+' | 'a>ea' > 'df+' e < 'e>eg+' 'a>c+'16 b16 > c+16 d g16 f+ | < 'a>ea' > 'df+' e < 'e>eg+' 'a>ea'2 | a a g g f+ f+ e e
+B  r4 'f+>d+' 'b>b>d+' > 'b>e'2 | > c+16 d16 e16 f+16 g16 f+16 g16 e16 f+16 d16 c+16 < b16 a+16 b16 r | r < g 'e>gb' > 'f+a+'16 e16 < b b a a | 'g+>e' r f+ 'f+>a' r4 > g+16 a16 b&
+B  b a4 r4&16 d16 c+16 d16 e16 c+16 | r < f+ g g g+ g+ a a | a+ a+ b b e r4. | r2. > d4&
+B  d r < a a g g f+ f+ | e e r2&8 'g>b' | > a4 g16 f+16 r 'df+'2
+C  @24 v13 p64 q7 l8 o4 'a>d'2 b2 | 'db'4 'eb'4 'ea'2& | 'ea' > c16 < b16 r e 'd+b' d+ < b b | > 'eb' e d d 'c+ea' c+ < a a
+C  > d d c+ c+ < b b 'g+>b' r | r > a4 r 'ea'2 | r a4 r2&8 | e2 r 'd+>c'16 r b16 a16 r16
+C  f+16 g16 a16 f+16 r2. | r1 | < 'b>f+b' > 'eb'16 d16 r < f+ r2 | r 'g+>b' > a16 g+16 r4 e16 f+16 d d
+C  c+ c+ d 'eg+' 'ea'8. r4&16 | r b16 > c16 < b16 > c+16 d4 c+16 < b16 > c+16 d+16 e& | e d+16 c+16 d+16 e16 f+8. d+16 e16 < b16 e16 b16 g16 e16 | r e16 a16 r c+ d d c c
+C  < b 'b>e' > f+4 'dg'2 | e16 < b16 > e16 g16 d d c+ < a > 'da' r | < a g a 'a>g'
+D  @24 v13 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | o4 a2&16 b16 r16 e16 f+16 r g16
+D  d+ d+ r4 e e d d | c+ c+ < b b a+ b > c+ < 'a+>>c+' | r2 > f+2 | r2 < 'eb' e r4
+D  r2 a a g g | 'f+>a' r2.. | r2&8 > e d d | c+ c+ < 'a>>c+' > a4 > c+16 d16 r4
+D  r1 | r4 < b16 a16 g16 f+16 e16 > d16 c+16 < b16

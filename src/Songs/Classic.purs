@@ -28,13 +28,6 @@ A d4 d8 d8 d4 b4 | a4 g8 g8 g2 | d4 d8 d8 d4 b4 | a4 g8 g8 g2 |
 B @0 v9 q8 k-5 o3 l4
 B g d g d | g d g d | g d g d | d g d g
 """
-  , song "G 線上のアリア (バッハ) — 主題"
-      """#key 2
-A t56 @40 v13 q8 k2 o5
-A e1 | e2 d4 c4 | <b2. a4 | g+2 a2 | e1 |
-B @0 v11 q8 k2 o3
-B a4 e4 a4 e4 | f4 c4 f4 c4 | g+4 e4 g+4 e4 | a4 e4 a4 e4 | a4 e4 a4 e4
-"""
   , song "主よ、人の望みの喜びよ (バッハ) — 主題"
       """#meter 9/8
 #key 1
@@ -42,14 +35,6 @@ A t66 @68 v12 q7 k-5 o4
 A g8 a8 b8 >c4. d4. | <b8 >d8 g8 f+8 e8 d8 c4. | <b4. a4. g4.
 B @0 v10 q8 k-5 o3 l8
 B [g d g b d b g d g]3
-"""
-  , song "ゴルトベルク変奏曲 アリア (バッハ) — 主題"
-      """#meter 3/4
-#key 1
-A t60 @0 v12 q8 k-5 o5
-A d2. | b4. a8 g4 | f+4 g4 a4 | d2 r4 | g4 b4 >d4 | c+4. <b8 a4 | g2. | f+2. |
-B @0 v10 q8 k-5 o3
-B g2. | e2. | d2. | d2. | g2. | e2. | d2. | d2.
 """
   , song "小フーガ ト短調 (バッハ) — 主題"
       """#key -2
@@ -311,14 +296,6 @@ A e4 e4 e4 e4 | e2 e2 | f4 f4 f4 f4 | e2 e2 | d4 d4 d4 d4 | c1 |
 B @43 v11 q8 k-3 o3
 B a4 e4 a4 e4 | a4 e4 a4 e4 | a4 e4 a4 e4 | a4 e4 a4 e4 | g4 d4 g4 d4 | a1
 """
-  , song "月の光 (ドビュッシー) — 主題"
-      """#meter 9/8
-#key -4
-A t58 @0 v11 q8 k-4 o4
-A g4. e4. c4. | d4. f4. a4. | g4. e4. c4. | e2. r4. |
-B @46 v8 q8 k-4 o3
-B 'ceg'2. 'ceg'4. | 'dfa'2. 'dfa'4. | 'ceg'2. 'ceg'4. | 'ceg'2. r4.
-"""
   , song "夢 (ドビュッシー) — 主題"
       """#meter 4/4
 #key 3
@@ -327,35 +304,12 @@ A e2 g4 e4 | c2 e4 c4 | d2 f4 d4 | <b1 |
 B @46 v8 q8 k-3 o3 l8
 B [c g >c e< g >c< c g]3 [g >d g b< d g< g >d<]1
 """
-  , song "アラベスク 第 1 番 (ドビュッシー) — 主題"
-      """#key 4
-A t126 @0 v12 q7 k4 o5 l16
-A [e g b g e g b g e g b g e g b g | f+ a >c+ <a f+ a >c+ <a f+ a >c+ <a f+ a >c+ <a]2
-B @0 v9 q8 k4 o3 l4
-B [e e a a | g g c c]2
-"""
   , song "亜麻色の髪の乙女 (ドビュッシー) — 主題"
       """#key -4
 A t60 @73 v12 q8 k-4 o5
 A e4 g4 >c4 <g4 | e4 g4 >c4 <g4 | f4 a4 >c4 <a4 | g2 e2 |
 B @46 v8 q8 k-4 o3
 B 'ceg'1 | 'ceg'1 | 'fa>c'1 | 'ceg'1
-"""
-  , song "ジムノペディ 第 1 番 (サティ) — 主題"
-      """#meter 3/4
-#key 2
-A t66 @0 v11 q8 k2 o5
-A f+2 e4 | d2. | f+2 e4 | d2. | c+4 d4 e4 | f+2. |
-B @0 v8 q8 k2 o3
-B g4 'bdf+'4 'bdf+'4 | d4 'f+a>c+'4 'f+a>c+'4 | g4 'bdf+'4 'bdf+'4 | d4 'f+a>c+'4 'f+a>c+'4 | e4 'g+b>e'4 'g+b>e'4 | f+4 'a>c+f+'4 'a>c+f+'4
-"""
-  , song "グノシエンヌ 第 1 番 (サティ) — 主題"
-      """#meter 3/4
-#key 4
-A t60 @0 v11 q8 k-1 o4
-A e2. | f2 e4 | d2. | e2 g4 | f2. | e2 d4 | c2. | d2. |
-B @0 v8 q8 k-1 o3
-B a4 'ceg'4 'ceg'4 | a4 'ceg'4 'ceg'4 | g4 'bdg'4 'bdg'4 | a4 'ceg'4 'ceg'4 | f4 'acf'4 'acf'4 | e4 'gbe'4 'gbe'4 | d4 'fad'4 'fad'4 | e4 'g+be'4 'g+be'4
 """
   , song "ボレロ (ラヴェル) — 主題"
       """#meter 3/4
@@ -396,13 +350,6 @@ A g4 a4 b4 >c4 d4 | <g2 c4 e4 d4 | b2 g2 r4 |
 B @56 v10 q8 k-2 o3
 B g4 f4 e4 d4 c4 | b2 a2 r4 | g2 g2 r4
 """
-  , song "禿山の一夜 (ムソルグスキー) — 主題"
-      """#key -1
-A t144 @40 v13 q7 k5 o5 l8
-A [a a a a g+ a e r]4
-B @43 v12 q8 k5 o3 l4
-B [a a a a]4
-"""
   , song "韃靼人の踊り (ボロディン) — 主題"
       """#key -1
 A t110 @68 v13 q8 k5 o4
@@ -424,14 +371,6 @@ A t76 @56 v13 q8 k-4 o4
 A g2 g2 | a2 f2 | g1 | r1 | e2 e2 | f2 d2 | e1 |
 B @56 v10 q8 k-4 o3
 B c1 | f1 | c1 | r1 | c1 | g1 | c1
-"""
-  , song "乾杯の歌 (ヴェルディ「椿姫」) — 主題"
-      """#meter 3/4
-#key -3
-A t132 @69 v13 q7 k-4 o4
-A g2 g4 | >c4. <b8 a4 | g2 e4 | d2 r4 | g2 g4 | >c4. <b8 a4 | g2 e4 | c2. |
-B @0 v10 q8 k-4 o3
-B c4 'egc'4 'egc'4 | f4 'acf'4 'acf'4 | c4 'egc'4 'egc'4 | g4 'gbd'4 'gbd'4 | c4 'egc'4 'egc'4 | f4 'acf'4 'acf'4 | c4 'egc'4 'dgb'4 | c4 'egc'4 r4
 """
   , song "凱旋行進曲 (ヴェルディ「アイーダ」) — 主題"
       """#key -3
@@ -487,15 +426,6 @@ B g4 g4 g4 g4 | d4 d4 g4 g4 | g4 g4 g4 g4 | d4 d4 g4 g4
 R v10 l8
 R [B r H r S r H r]4
 """
-  , song "結婚行進曲 (メンデルスゾーン) — 主題"
-      """#key 0
-A t108 @56 v14 q7 o4
-A g4. g8 g4 g4 | c4. <b8 a4 g4 | g4 g4 g4 g4 | >c2 <b2 |
-B @56 v11 q8 o3
-B c4 g4 c4 g4 | f4 c4 c4 g4 | c4 g4 c4 g4 | g4 d4 g4 g4
-R v9 l4
-R [B H S H]4
-"""
   , song "春の歌 (メンデルスゾーン) — 主題"
       """#key -3
 A t90 @0 v12 q7 k-4 o5
@@ -509,14 +439,6 @@ A t112 @40 v14 q8 k-5 o5
 A b4. g8 e4 e4 | e4 >c4 <b4 a4 | b4. g8 e4 e4 | e4 >d4 c4 <b4 |
 B @48 v10 q8 k-5 o3
 B e4 b4 e4 b4 | a4 e4 a4 e4 | e4 b4 e4 b4 | a4 e4 b4 e4
-"""
-  , song "美しく青きドナウ (J. シュトラウス II) — 主題"
-      """#meter 3/4
-#key 2
-A t126 @40 v13 q7 k2 o4
-A d2 f+4 | a2 a4 | >d2 d4 | d2 r4 | <b2 g4 | g2 g4 | >c+2 c+4 | c+2 r4 |
-B @0 v10 q8 k2 o3
-B d4 'f+a'4 'f+a'4 | d4 'f+a'4 'f+a'4 | d4 'f+a'4 'f+a'4 | d4 'f+a'4 r4 | g4 'bd'4 'bd'4 | g4 'bd'4 'bd'4 | a4 'ce'4 'ce'4 | a4 'ce'4 r4
 """
   , song "ラデツキー行進曲 (J. シュトラウス I) — 主題"
       """#key -2

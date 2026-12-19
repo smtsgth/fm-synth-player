@@ -1,0 +1,51 @@
+#meter 3/4
+#key 2   ; ニ長調 / ロ短調
+; ジムノペディ 第 1 番 (Mutopia Project より)
+A  t60 @0 v10 p64 q7 l2. o2 g | d | g | d
+A  g | d | g | d
+A  g | d | g | d
+A  g | d | g | d
+A  f+ | < b | > e | e
+A  d | < a | > d | d
+A  d | d | d | d
+A  d | d | d | e
+A  f+ | < b | > e | e
+A  e | 'a>g' | r | r
+A  r | r | r | r
+A  r4 b4 > e4 | r | < 'da>d'& | 'da>d'4
+B  @0 v8 p64 q7 l2 r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r4 v10 o3 'gb' | r4 'b>dg'
+B  r4 'fa>d' | r4 v8 'a>ce' | r4 'gb>e' | r4 'dgb>e'
+B  r4 'cea>d' | r4 'cf+a>d' | r4 'a>cf' | r4 'a>ce'
+B  r4 'dgb>e' | r4 'cea>d' | r4 'cf+a>d' | r2.
+B  r2. | r2. | r2. | r2.
+B  r4 v10 < b4 > e4 | r2. | < 'da>d'2. | e2.
+B  e2. | e2. | e2. | e2.
+B  e2. | 'a>g'2.
+C  @0 v10 p64 q7 l4 r o3 'b>df+'2 | r 'a>c+f+'2 | r 'b>df+'2 | r 'a>c+f+'2
+C  r 'b>df+'2 | r 'a>c+f+'2 | r 'b>df+'2 | v9 > a2.
+C  r v10 f+2& | f+ f+2& | f+ f+2& | f+ r2
+C  r v7 < 'b>df+'2 | r 'a>c+f+'2 | r 'b>df+'2 | v10 > a2.
+C  v9 > c+2. | v8 f+2. | r2. | r2.
+C  r2. | r2. | e d r | v9 d r2
+C  v10 d2.& | d2 v7 d | e v8 f g | v9 a r2
+C  r2. | r2. | r2. | v7 g2.
+C  v10 f+2. | r < a b | > c+ d e | c+ d v9 e
+C  r v7 o3 'a>d' 'b>dg' | r2. | > 'df+a>d'2. | > g2.
+C  v10 f2. | r c f | e d c | e d c
+C  r v7 o3 'a>d' 'b>dg' | r2. | > 'dfa>d'2.& | 'dfa>d'
+D  @0 v7 p64 q7 l2 r2. | r2. | r2. | r2.
+D  r4 o5 f+4 a4 | v8 g4 f+4 v9 c+4 | v10 < b4 > c+4 d4 | r4 o3 'a>c+f+'
+D  v7 > f+4 v10 < 'b>d' | r4 'a>c+' | r4 'b>d' | r4 'a>c+f+'
+D  r4 v7 o5 f+4 a4 | v8 g4 f+4 v9 c+4 | < b4 v10 > c+4 d4 | r4 v7 o3 'a>c+f+'
+D  r4 'a>c+f+' | r4 'b>df+' | > e2.& | e2.&
+D  e2. | a4 b4 v8 > c4 | r v9 < b4 | r4 v10 > c4 < b4
+D  r2. | r2. | r2. | r4 > c4 d4
+D  e4 v9 d4 v8 < b4 | v7 > d2.& | d d4 | r4 o3 'b>eg'
+D  r4 'a>c+f+' | v10 > b4 v7 < 'b>df+' | r4 > 'c+ea' | r4 < 'a>c+f+a'
+D  v9 > f+2. | v7 'cea>c'2. | r2. | r4 < 'b>eg'
+D  r4 'a>dfa' | v10 > b4 v7 < 'a>cf' | r4 > 'cea' | r4 < 'a>cfa'
+D  v10 > f2. | v8 'cea>c'2.

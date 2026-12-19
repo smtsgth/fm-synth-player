@@ -1,0 +1,19 @@
+#meter 3/4
+#key 1   ; ト長調 / ホ短調
+; ゴルトベルク変奏曲 第 14 変奏 (Mutopia Project より)
+A  t60 @6 v10 p64 q7 l16 o2 g8 r8 o5 g4.. f+32 g32 | a8 r8 o3 f+4&16 a g f+ | e8 r8 o5 e8 d8 c+8 d e | < f+8 r8 < c4. c < b32 > c32
+A  < b8 g8 b8 > d8 g8 < b8 | > c8 e8 g8 > c8 < e8 g8 | f+8 a8 d8 f+8 a8 > c8 | < b8 g8 b8 > d8 g8 r8
+A  r > b32 a32 b r8 e32 d32 e r8 < a32 g32 a r | r > a32 g32 a r8 d32 c+32 d r8 < g32 f+32 g r | r > g32 f+32 g r8 < b32 a32 b r8 e32 d32 e r | r < g32 f+32 g r8 c+32 < b32 > c+ r8 < g32 f+32 g r
+A  r32 o4 d32 e32 f+32 a32 f+32 e32 d d32 e32 f+32 a32 f+32 e32 d d32 e32 f+32 a32 f+32 e32 d32 | b8 r8 < f8 r8 e8 r8 | r > e32 d32 e a32 g32 a d32 c+32 d g32 f+32 g c+32 < b32 > c+ f+32 e32 | f+ d c+ d f+32 e32 d a32 g32 f+ > d8 r8
+A  f+ a > d < a f+ a d f+ a f+ g a | d g b g d g < b > d g < b > c d | < g > c e c < a > c < f+ a > c < f+ g a | d+ f+ b f+ d+ f+ < b > d+ f+ d+ e f+
+A  < b > e g e < b > e < g b > e d+ e g | c f a f c f < a > c f e f a | d+ f+ a f+ d+ f+ < b > d+ < f+ a g f+ | g b > e < b g b e f+ g e g b
+A  > e r8 < e32 d32 e r8 > c32 < b32 > c r8 a32 g32 | a r8 < d32 c32 d r8 b32 a32 b r8 > g32 f+32 | g r8 < c32 < b32 > c r8 a32 g32 a r8 > f+32 e32 | f+ r8 > d32 c32 d r8 g32 f+32 g r8 b32 a32
+A  b8 r8 < d8 r8 f8 r8 | r32 e32 f32 g32 > c32 < g32 f32 e f+32 g32 a32 > c32 < a32 g32 f+ g32 a32 a+32 > c+32 < a+32 a32 g32 | > d c32 < b32 > c < b32 a32 b a+32 a32 a+ a32 g32 a > d32 c32 d < g32 f+32 | g32 a32 b32 > c32 d32 c32 < b32 a32 g b d g < g8 r8
+B  @6 v10 p64 q7 l16 o3 b g d g b g > d < b g b a g | > d < a f+ a > d < a > a f+ d f+ e d | g e < b > e g e b g e b a g | > d < a f+ a > d < a > a f+ d f+ e d
+B  g d < b > d g d b g d f e d | e c < g > c e c g e c d c < b | a f+ d f+ a f+ > d < a f+ a g f+ | g d < b > d g d b g > d c < b a
+B  g8. > g32 f+32 g r8 c+32 < b32 > c+ r8 < f+32 e32 | f+ r8 > f+32 e32 f+ r8 < b32 a32 b r8 e32 d32 | e r8 > e32 d32 e r8 < g32 f+32 g r8 c+32 < b32 | > c+ r8 < e32 d32 e r8 < a32 g32 a r8 f+32 e32
+B  f+8 r8 o5 d8 r8 c8 r8 | r32 o3 g32 a32 b32 > d32 < b32 a32 g g32 a32 a+32 > d32 < a+32 a32 g g+32 a32 b32 > d32 < b32 a32 g+32 | a > c+32 < b32 > c+ < f+32 e32 f+ b32 a32 b e32 d32 e a32 g32 a d32 c+32 | d32 e32 f+32 g32 a32 g32 f+32 e32 d f+ < a > d < d8 r8
+B  > d8 r8 o6 c4.. < b32 > c32 | < b8 r8 < f4&16 a g f | e8 r8 > f+8 a8 d+8 e f+ | < b8 r8 o2 a4.. g32 a32
+B  g8 e8 g8 b8 g8 e8 | a8 < a8 > a8 > c8 < b8 a8 | b8 > d+8 f+8 b8 < b8 o4 e d+ | e8 g8 b8 > e d+ e8 r8
+B  r o3 c32 < b32 > c r8 a32 g+32 a r8 > e32 d32 e r | r o2 b32 a32 b r8 > g32 f+32 g r8 > d32 c32 d r | r o2 a32 g32 a r8 > e32 d32 e r8 > c32 < b32 > c r | r a32 g32 a r8 > f+32 e32 f+ r8 a32 g32 a r
+B  r32 < g32 a32 b32 > d32 < b32 a32 g g32 a32 b32 > d32 < b32 a32 g g32 a32 b32 > d32 < b32 a32 g32 | > c8 r8 o3 a8 r8 e8 r8 | f+ a32 g32 a > d32 c32 d < g32 f+32 g > c32 < b32 > c < f+32 e32 f+ b32 a32 | b g f+ g b32 a32 g > d32 c32 < b > g8

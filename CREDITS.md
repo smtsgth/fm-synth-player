@@ -1,13 +1,13 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 451 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 491 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
 | 出典 | 曲数 | 内容 | ライセンス・権利 |
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | 213 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
 ## 取り込まなかったもの
@@ -16,6 +16,19 @@
 - IMSLP の平均律連弾版: 一度取り込んだが、方針により `songs/` と git 履歴から削除した。
 
 ## 曲ごとの一覧
+
+### J. シュトラウス II 名曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 美しく青きドナウ (ピアノ版) | `songs/strauss-blue-danube.mml` |
+
+### サティ 名曲 — Mutopia Project (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ジムノペディ 第 1 番 | `songs/satie-gymnopedie-1.mml` |
+| グノシエンヌ 第 1 番 | `songs/satie-gnossienne-1.mml` |
 
 ### シューベルト 名曲 — Mutopia Project (4 曲)
 
@@ -43,6 +56,13 @@
 | 幻想即興曲 | `songs/chopin-fantaisie-impromptu.mml` |
 | 雨だれの前奏曲 (作品 28-15) | `songs/chopin-prelude-15.mml` |
 | 前奏曲 第 7 番 作品 28-7 | `songs/chopin-prelude-7.mml` |
+
+### ドビュッシー 名曲 — Mutopia Project (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 月の光 (ベルガマスク組曲 第 3 曲) | `songs/debussy-clair-de-lune.mml` |
+| アラベスク 第 1 番 | `songs/debussy-arabesque-1.mml` |
 
 ### ハイドン 名曲 — Mutopia Project (1 曲)
 
@@ -179,6 +199,42 @@
 | Valet will ich dir geben BWV 735 | `songs/bach-org-bwv735.mml` |
 | In Dulci Jubilo BWV 751 | `songs/bach-org-bwv751.mml` |
 
+### バッハ ゴルトベルク変奏曲 — Mutopia Project (31 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ゴルトベルク変奏曲 アリア | `songs/bach-goldberg-00.mml` |
+| ゴルトベルク変奏曲 第 1 変奏 | `songs/bach-goldberg-01.mml` |
+| ゴルトベルク変奏曲 第 2 変奏 | `songs/bach-goldberg-02.mml` |
+| ゴルトベルク変奏曲 第 3 変奏 | `songs/bach-goldberg-03.mml` |
+| ゴルトベルク変奏曲 第 4 変奏 | `songs/bach-goldberg-04.mml` |
+| ゴルトベルク変奏曲 第 5 変奏 | `songs/bach-goldberg-05.mml` |
+| ゴルトベルク変奏曲 第 6 変奏 | `songs/bach-goldberg-06.mml` |
+| ゴルトベルク変奏曲 第 7 変奏 | `songs/bach-goldberg-07.mml` |
+| ゴルトベルク変奏曲 第 8 変奏 | `songs/bach-goldberg-08.mml` |
+| ゴルトベルク変奏曲 第 9 変奏 | `songs/bach-goldberg-09.mml` |
+| ゴルトベルク変奏曲 第 10 変奏 | `songs/bach-goldberg-10.mml` |
+| ゴルトベルク変奏曲 第 11 変奏 | `songs/bach-goldberg-11.mml` |
+| ゴルトベルク変奏曲 第 12 変奏 | `songs/bach-goldberg-12.mml` |
+| ゴルトベルク変奏曲 第 13 変奏 | `songs/bach-goldberg-13.mml` |
+| ゴルトベルク変奏曲 第 14 変奏 | `songs/bach-goldberg-14.mml` |
+| ゴルトベルク変奏曲 第 15 変奏 | `songs/bach-goldberg-15.mml` |
+| ゴルトベルク変奏曲 第 16 変奏 | `songs/bach-goldberg-16.mml` |
+| ゴルトベルク変奏曲 第 17 変奏 | `songs/bach-goldberg-17.mml` |
+| ゴルトベルク変奏曲 第 18 変奏 | `songs/bach-goldberg-18.mml` |
+| ゴルトベルク変奏曲 第 19 変奏 | `songs/bach-goldberg-19.mml` |
+| ゴルトベルク変奏曲 第 20 変奏 | `songs/bach-goldberg-20.mml` |
+| ゴルトベルク変奏曲 第 21 変奏 | `songs/bach-goldberg-21.mml` |
+| ゴルトベルク変奏曲 第 22 変奏 | `songs/bach-goldberg-22.mml` |
+| ゴルトベルク変奏曲 第 23 変奏 | `songs/bach-goldberg-23.mml` |
+| ゴルトベルク変奏曲 第 24 変奏 | `songs/bach-goldberg-24.mml` |
+| ゴルトベルク変奏曲 第 25 変奏 | `songs/bach-goldberg-25.mml` |
+| ゴルトベルク変奏曲 第 26 変奏 | `songs/bach-goldberg-26.mml` |
+| ゴルトベルク変奏曲 第 27 変奏 | `songs/bach-goldberg-27.mml` |
+| ゴルトベルク変奏曲 第 28 変奏 | `songs/bach-goldberg-28.mml` |
+| ゴルトベルク変奏曲 第 29 変奏 | `songs/bach-goldberg-29.mml` |
+| ゴルトベルク変奏曲 第 30 変奏 | `songs/bach-goldberg-30.mml` |
+
 ### バッハ シンフォニア — Mutopia Project (15 曲)
 
 | 曲名 | ファイル |
@@ -218,6 +274,12 @@
 | シンフォニア 第13番 BWV 799 (定位つき) | `songs/bach-bwv799-pan.mml` |
 | シンフォニア 第14番 BWV 800 (定位つき) | `songs/bach-bwv800-pan.mml` |
 | シンフォニア 第15番 BWV 801 (定位つき) | `songs/bach-bwv801-pan.mml` |
+
+### バッハ 名曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| G 線上のアリア (フルートとギター版) | `songs/bach-air-g-string.mml` |
 
 ### バッハ 平均律クラヴィーア曲集 第1巻 — Mutopia Project (30 曲)
 
@@ -286,6 +348,18 @@
 | 月光ソナタ 第 1 楽章 (ギター二重奏版) | `songs/beethoven-moonlight-1.mml` |
 | 悲愴ソナタ 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
 
+### ムソルグスキー 名曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 禿山の一夜 (ピアノ版) | `songs/mussorgsky-bald-mountain.mml` |
+
+### メンデルスゾーン 名曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 結婚行進曲 (オルガン版) | `songs/mendelssohn-wedding-march.mml` |
+
 ### モーツァルト 名曲 — Mutopia Project (9 曲)
 
 | 曲名 | ファイル |
@@ -299,6 +373,12 @@
 | きらきら星変奏曲 K.331 第 4 変奏 | `songs/mozart-k331-1-var4.mml` |
 | きらきら星変奏曲 K.331 第 5 変奏 | `songs/mozart-k331-1-var5.mml` |
 | きらきら星変奏曲 K.331 第 6 変奏 | `songs/mozart-k331-1-var6.mml` |
+
+### ヴェルディ 名曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
 
 ### ウェーバー — music21 コーパス (1 曲)
 

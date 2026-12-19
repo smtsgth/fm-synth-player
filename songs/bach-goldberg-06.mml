@@ -1,0 +1,40 @@
+#meter 3/8
+#key 1   ; ト長調 / ホ短調
+; ゴルトベルク変奏曲 第 6 変奏 (Mutopia Project より)
+A  t60 @6 v10 p64 q7 l16 o5 g4. | g8 f+ e d c | < b4. | b8 a g f+ e
+A  d4. | d8 r4 | r8 d c < b a | b4.
+A  b8 r4 | r8 > a4 | a8 g 'f+a' a+8& | a+8 a 'gb' > c8
+A  c8 < b a g f+ | e4. | e r8 e r8 | r4.
+A  > g4. | r4. | a4.& | a8 g f+ e d
+A  c+8 c4& | c8 < b a g+ f+ | e4.& | e d+ c+ e d+ c+
+A  'd+f+' 'c+e' d+ r e d+ | e d c r8. | c4.& | c < a b g b r
+A  > e4&16 e& | e c+ d < b > d r | g4&16 g | g f+ e g f+ e
+A  f+ 'eg' 'df+' 'ca' g f+ | g f+ e d c8 | r4. | g4.&
+A  g8
+B  @6 v10 p64 q7 l16 r4. | o5 a4. | a8 g f+ e d | c4.
+B  c8 < b a g f+ | e4. | e8 r4 | r4.
+B  r8 g4 | g8 f+ e d c | r d r8 e d | c+ e r8 f+ e
+B  d4. | d r4&16 | r d c+ r d c+ | d c r4
+B  r4. | d4. | r4. | > b4.&
+B  b8 a g f+ e | d+8 d4 | d8 c < b a g | f+4.
+B  r8. f+ r8 | r4. | r4. | d4&16 d&
+B  d < b > c < a > c r | f+4&16 f+ | f+ d+ e c e r | a4.&
+B  a r4&16 | r4. | > a4.
+C  @6 v10 p64 q7 l16 o2 g f+ g a b g | > d c d e f+ d | g f+ e f+ g e | a g f+ g a f+
+C  b a g a b g | > c < b 'a>c' 'gb' 'f+a' 'eg' | f+ e f+ d e f+ | 'ga' 'eg' 'db' r8.
+C  g8 'e>c' r8. | a8 r4 | 'gb' r4&16 | a g f+ g a r
+C  b a r a b a | g+8 < g+8 r8 | a8 < a8 r8 | > 'd>f+'8 r > 'ca' < 'b>g' 'a>f+'
+C  g f+ g a b g | d8 g8 b8 | > d c+ d e r d | r8 e r8 e
+C  r4&16 f+ | r4&16 g+ | r8 a r8. | a+8 < a+8 r8
+C  b8 < b8 r8 | > 'e>g'8 r8 > 'ca' < 'b>g+' | a > c e r8 e | r8 < g8 r8
+C  r8 a8 r8 | r8 b8 r8 | r8 > c8 r8 | c+8 < c+8 r8
+C  r8 d8 > b a | r4&16 'gb' | a8 r4 | b4.
+D  @6 v10 p64 q7 l16 r4. | r4. | r4. | r4.
+D  r4. | r4. | o3 a4. | r8. 'ca' < 'b>g' 'a>f+'
+D  g > 'f+a' r 'db' 'ca' < 'b>g' | > c+ < a > d e f+ d | r f+ e f+ g e | r4&16 f+
+D  r8 g r8. | r > c+ < b > d c+ < b | > c+ < b a g f+ e | r8 'db' r8.
+D  g8 r4 | f+4. | r4 f+ r | g f+ r f+ g r
+D  a g f+ g a r | b a g+ a b r | > c < b r b > c < b | r4.
+D  r8 b a g f+ | r8 e 'db' r8 | a8 r g f+ r | f+8 r4
+D  g8 r4 | a8 r4 | b8 r4 | r4 c+8
+D  d8 r8 d8 | < 'g>g'8 > g f+ e r | f+ e d e f+ d | < g8 > d8 g8
