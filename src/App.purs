@@ -9,6 +9,7 @@ import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupPcKeys, updat
 import App.PatchEditor (buildEditor, drawPatchVisuals, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
 import App.Scope (Scope, drawScope, newScope)
+import App.PatchPicker (initPatchPicker)
 import App.SongPicker as SP
 import Audio as Au
 import BankJson as BJ
@@ -112,6 +113,7 @@ init = do
   songSel <- D.qs "#songSelect"
   mml <- D.qs "#mml"
   D.addOption songSel "編集中の曲 (自動保存)" "-1"
+  initPatchPicker
   pk <- SP.newPicker songSel
   groups <- Ref.new ([] :: Array (Tuple String D.Element))
   forWithIndex_ sampleSongs \i s -> do

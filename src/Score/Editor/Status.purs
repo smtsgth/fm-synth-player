@@ -120,6 +120,11 @@ refreshInspector env = do
     dis "#scQ" p.rhythm
     field "#scClef" p.clef
     dis "#scClef" p.rhythm
+    clefBtns <- D.qsa "#scClefBtns button"
+    for_ clefBtns \b -> do
+      v <- D.getData b "clef"
+      D.setClass b "on" (v == p.clef && not p.rhythm)
+      D.setDisabled b p.rhythm
     dis "#scPartUp" (st.cur == 0)
     dis "#scPartDown" (st.cur >= A.length st.score.parts - 1)
     dis "#scPartDel" (A.length st.score.parts <= 1)

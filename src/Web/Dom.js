@@ -140,3 +140,6 @@ export const setScoreGlobal = (get) => () => {
   const g = window.FMScore || (window.FMScore = {});
   Object.defineProperty(g, 'score', { get: () => get(), configurable: true });
 };
+
+export const isDisabled = (el) => () => !!el.disabled;
+export const textOf = (el) => () => el.text !== undefined ? el.text : el.textContent;

@@ -144,7 +144,14 @@
             <label class="irow">音量 <input type="range" id="scVol" min="0" max="15" step="1"><span id="scVolV" class="mono"></span></label>
             <label class="irow">パン <input type="range" id="scPan" min="0" max="127" step="1"><span id="scPanV" class="mono"></span></label>
             <label class="irow">音の長さ <input type="range" id="scQ" min="1" max="8" step="1"><span id="scQV" class="mono"></span></label>
-            <label class="irow">音部記号 <select id="scClef"><option value="auto">自動</option><option value="treble">ト音記号</option><option value="bass">ヘ音記号</option></select></label>
+            <div class="irow clefrow">音部記号
+              <span class="seg" id="scClefBtns">
+                <button type="button" data-clef="auto" title="音域から自動で決める">自動</button>
+                <button type="button" data-clef="treble" title="ト音記号">𝄞 ト音</button>
+                <button type="button" data-clef="bass" title="ヘ音記号">𝄢 ヘ音</button>
+              </span>
+              <select id="scClef" hidden><option value="auto">自動</option><option value="treble">ト音記号</option><option value="bass">ヘ音記号</option></select>
+            </div>
             <div class="irow btns">
               <button id="scPartUp" title="上へ">↑</button>
               <button id="scPartDown" title="下へ">↓</button>
@@ -241,6 +248,18 @@
       <div id="songCats" class="tabs cats"></div>
       <div id="songTabs" class="tabs subtabs"></div>
       <div id="songList" class="songlist"></div>
+    </div>
+  </div>
+
+  <div id="patchDlg" class="dlg" hidden>
+    <div class="dlg-box patchbox" role="dialog" aria-label="楽器の選択">
+      <div class="dlg-head">
+        <strong>楽器を選ぶ</strong>
+        <span style="flex:1"></span>
+        <button id="patchDlgClose">閉じる</button>
+      </div>
+      <div id="patchFams" class="tabs"></div>
+      <div id="patchList" class="songlist patchlist"></div>
     </div>
   </div>
 

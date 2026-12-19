@@ -58,6 +58,8 @@ foreign import addOption :: Element -> String -> String -> Effect Unit
 foreign import addOptGroup :: Element -> String -> Effect Element
 foreign import setOptionText :: Element -> String -> String -> Effect Unit
 foreign import selectedText :: Element -> Effect String
+foreign import isDisabled :: Element -> Effect Boolean
+foreign import textOf :: Element -> Effect String
 foreign import getMin :: Element -> Effect Number
 foreign import getMax :: Element -> Effect Number
 foreign import dispatch :: Element -> String -> Effect Unit
