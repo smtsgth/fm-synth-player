@@ -110,6 +110,7 @@
           <span class="sep"></span>
           <button id="scSemiUp" title="選択した音を半音上げる (↑)"><svg class="kico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#fff" stroke="currentColor"/><path d="M5.5 2v7M10.5 2v7M1 9h14" stroke="currentColor" fill="none"/><rect x="4" y="2" width="3" height="7" fill="currentColor"/><rect x="9" y="2" width="3" height="7" fill="currentColor"/></svg> ♯ 半音↑</button>
           <button id="scSemiDown" title="選択した音を半音下げる (↓)"><svg class="kico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#fff" stroke="currentColor"/><path d="M5.5 2v7M10.5 2v7M1 9h14" stroke="currentColor" fill="none"/><rect x="4" y="2" width="3" height="7" fill="currentColor"/><rect x="9" y="2" width="3" height="7" fill="currentColor"/></svg> ♭ 半音↓</button>
+          <button id="scTranspose" title="選択・パート・曲全体を移調する">移調…</button>
           <button id="scDel" title="選択した音符を削除 (Delete)">削除</button>
           <span class="sep"></span>
           <button id="scUndo" title="元に戻す (Ctrl+Z)">↶</button>
@@ -249,6 +250,34 @@
       </div>
       <div id="songTabs" class="tabs subtabs"></div>
       <div id="songList" class="songlist"></div>
+    </div>
+  </div>
+
+  <div id="trDlg" class="dlg" hidden>
+    <div class="dlg-box trbox" role="dialog" aria-label="移調">
+      <div class="patch-top">
+        <strong class="trtitle">移調</strong>
+        <button id="trClose" class="xbtn" title="閉じる" aria-label="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+      </div>
+      <div class="irow trrow">対象
+        <span class="seg" id="trScope">
+          <button type="button" data-scope="sel">選択した音</button>
+          <button type="button" data-scope="part">このパート</button>
+          <button type="button" data-scope="all">曲全体</button>
+        </span>
+      </div>
+      <div class="irow trrow">半音数
+        <span class="trnum">
+          <button type="button" id="trOctDown" title="1 オクターブ下げる">−12</button>
+          <button type="button" id="trDown" title="半音下げる">−1</button>
+          <input type="number" id="trSemi" min="-48" max="48" value="0" class="num">
+          <button type="button" id="trUp" title="半音上げる">＋1</button>
+          <button type="button" id="trOctUp" title="1 オクターブ上げる">＋12</button>
+        </span>
+      </div>
+      <p id="trNote" class="hint">曲全体を移調すると、調号も一緒に移ります (ドラムは対象外)。</p>
+      <p id="trMsg" class="hint trmsg"></p>
+      <div class="trbtns"><button id="trApply" class="primary">移調する</button></div>
     </div>
   </div>
 

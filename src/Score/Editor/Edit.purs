@@ -5,11 +5,11 @@ import Prelude
 
 import Data.Array as A
 import Data.Foldable (foldl, for_, maximum, minimum)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Set as Set
 import Effect (Effect)
 import Effect.Ref as Ref
-import Score.Editor.Base (Env, Snap, curLen, curPart, extendEnd, modifyPart, selected)
+import Score.Editor.Base (Env, Snap, curKeyOf, curLen, curPart, extendEnd, modifyPart, selected)
 import Score.Editor.Draw (render, updateSize)
 import Score.Editor.Status (refreshInspector, refreshParts, refreshToolbar, updateStatus)
 import Score.Model as SM
@@ -132,6 +132,38 @@ transposeSel env semi = do
     Ref.write (modifyPart (const p2) st) env.st
     for_ (A.find (\n -> Set.member n.id st.sel) p2.notes) (preview env p2)
     changed env false
+
+-- | 移調。scope: "sel" 選択した音 / "part" 現在のパート / "all" 曲全体 (調号も移す)。
+-- | 音域 (C0〜B8) を超える音があるときは何も変えず、その旨のメッセージを返す。成功したら ""。
+transposeScope :: Env -> String -> Int -> Effect String
+transposeScope env scope semi = do
+  st <- Ref.read env.st
+  let
+    inScope :: Int -> Part -> SNote -> Boolean
+    inScope i p n = case scope of
+      "sel" -> i == st.cur && Set.member n.id st.sel
+      "part" -> i == st.cur
+      _ -> not p.rhythm
+    parts = A.mapWithIndex (\i p -> if p.rhythm then p else p { notes = map (\n -> if inScope i p n then n { note = n.note + semi } else n) p.notes }) st.score.parts
+    hit = A.length (A.filter (\n -> n.note < SM.noteMin || n.note > SM.noteMax) (A.concatMap (\p -> if p.rhythm then [] else p.notes) (A.mapWithIndex (\i p -> p { notes = A.filter (inScope i p) p.notes }) parts)))
+    anyNote = A.any (\p -> not p.rhythm && not (A.null p.notes)) st.score.parts
+    cur = A.index st.score.parts st.cur
+    rhythmCur = maybe false _.rhythm cur
+  if semi == 0 then pure "移調する半音数が 0 です"
+  else if scope == "sel" && Set.isEmpty st.sel then pure "移調する音を選択してください"
+  else if scope /= "all" && rhythmCur then pure "ドラムのパートは移調できません"
+  else if not anyNote then pure "移調する音がありません"
+  else if hit > 0 then pure ("音域 (C0〜B8) を超える音が " <> show hit <> " 個あるため、移調しませんでした")
+  else do
+    pushUndo env
+    let
+      k = curKeyOf st.score
+      -- 調号 (♯ の数): 半音 1 つで 5 度 (♯ 7 つ分) 動く。-5〜6 に収める
+      k2 = ((k + 7 * semi + 5) `mod` 12 + 12) `mod` 12 - 5
+      score2 = if scope == "all" then st.score { parts = parts, key = Just k2 } else st.score { parts = parts }
+    Ref.write st { score = score2 } env.st
+    changed env false
+    pure ""
 
 shiftSel :: Env -> Number -> Effect Unit
 shiftSel env dt0 = do

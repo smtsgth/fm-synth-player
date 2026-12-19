@@ -412,3 +412,10 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 .patch-top { display: flex; align-items: flex-start; gap: 8px; }
 .patch-top .tabs { flex: 1; min-width: 0; }
 .xbtn { flex: none; width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.dlg-box.trbox { height: auto; max-width: 440px; }
+.trtitle { flex: 1; font-size: 15px; align-self: center; }
+.trrow { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 8px; color: var(--text); }
+.trnum { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.trnum input.num { width: 4.5em; text-align: center; }
+.trmsg { color: #b91c1c; min-height: 1.4em; margin: 0; }
+.trbtns { display: flex; justify-content: flex-end; }

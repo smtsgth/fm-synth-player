@@ -19,7 +19,7 @@ import Mml as Mml
 import Presets (patchFamilies)
 import Score.Editor.Base (Env, barTicks, curPart, findLast, getView, melodicCount, modifyPart)
 import Score.Editor.Draw (render, updateSize)
-import Score.Editor.Edit (afterLenChange, changed, deleteSelection, pushUndo, redo, setBaseLen, transposeSel, undo)
+import Score.Editor.Edit (afterLenChange, changed, deleteSelection, pushUndo, redo, setBaseLen, transposeScope, transposeSel, undo)
 import Score.Editor.Input (lastPitchBefore, playFrom, restInput)
 import Score.Editor.Status (posText, selectPart, setMode, toggleChord)
 import Score.Model as SM
@@ -87,6 +87,7 @@ setupPanel env = do
   D.on' "#scDel" "click" (deleteSelection env *> refocus)
   D.on' "#scSemiUp" "click" (transposeSel env 1 *> refocus)
   D.on' "#scSemiDown" "click" (transposeSel env (-1) *> refocus)
+  setupTranspose env refocus
   ks <- D.qs "#scKey"
   langSel <- D.qs "#scKeyLang"
   saved <- toMaybe <$> D.lsGet "fmKeyLang"
@@ -266,3 +267,51 @@ setupPanel env = do
       when (fmtId /= "") $ flip D.setText (if key == "q" then fmtNum vn else show vi) =<< D.qs fmtId
       changed env false
     D.on el "change" \_ -> Ref.write false pushed
+
+-- | 移調の画面 (対象: 選択した音 / パート / 曲全体、半音数)
+setupTranspose :: Env -> Effect Unit -> Effect Unit
+setupTranspose env refocus = do
+  dlg <- D.qs "#trDlg"
+  semiEl <- D.qs "#trSemi"
+  msg <- D.qs "#trMsg"
+  scope <- Ref.new "part"
+  let
+    showScope = do
+      sc <- Ref.read scope
+      btns <- D.qsa "#trScope button"
+      for_ btns \b -> do
+        v <- D.getData b "scope"
+        D.setClass b "on" (v == sc)
+    semiNow = do
+      v <- D.getValue semiEl
+      pure (clampI (-48) 48 (fromMaybe 0 (Int.fromString (S.trim v))))
+    bump d = do
+      n <- semiNow
+      D.setValue semiEl (show (clampI (-48) 48 (n + d)))
+      D.setText msg ""
+    close = D.setHidden dlg true *> refocus
+  D.on' "#scTranspose" "click" do
+    st <- Ref.read env.st
+    -- 音を選んでいれば「選択した音」、そうでなければ「このパート」から始める
+    Ref.write (if Set.isEmpty st.sel then "part" else "sel") scope
+    showScope
+    D.setText msg ""
+    D.setHidden dlg false
+  btns <- D.qsa "#trScope button"
+  for_ btns \b -> D.on b "click" \_ -> do
+    v <- D.getData b "scope"
+    Ref.write v scope
+    showScope
+    D.setText msg ""
+  D.on' "#trUp" "click" (bump 1)
+  D.on' "#trDown" "click" (bump (-1))
+  D.on' "#trOctUp" "click" (bump 12)
+  D.on' "#trOctDown" "click" (bump (-12))
+  D.on semiEl "input" \_ -> D.setText msg ""
+  D.on' "#trApply" "click" do
+    n <- semiNow
+    sc <- Ref.read scope
+    r <- transposeScope env sc n
+    if r == "" then close else D.setText msg r
+  D.on' "#trClose" "click" close
+  D.on dlg "click" \e -> when (D.isSameEl (D.evTarget e) dlg) close
