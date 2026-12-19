@@ -1,0 +1,63 @@
+#meter 2/4
+#key 1   ; ト長調 / ホ短調
+; 野ばら (Mutopia Project より)
+A  t69 @68 v9 p64 q7 l16 o4 b8 b8 b8 b8 | > d c c < b a4 | a8 a8 b8 > c8 | d4 g8 r8
+A  < b8 b8 b8 b8 | > d c+ c+ < b a4 | > d8 d8 e8. d | c+ d e f+ d4
+A  d f+ e d c+ < b a+ b | > g8. c+ t35 d4 | t69 < a8 a8 b8 > c8 | d8 e f+ t35 g4
+A  t69 e8 g8 c8 e8 | < g8 b a g4 | r2 | r4 t60 r4
+A  t69 b8 b8 b8 b8 | > d c c < b a4 | a8 a8 b8 > c8 | d4 g8 r8
+A  < b8 b8 b8 b8 | > d c+ c+ < b a4 | > d8 d8 e8. d | c+ d e f+ d4
+A  d f+ e d c+ < b a+ b | > g8. c+ t35 d4 | t69 < a8 a8 b8 > c8 | d8 e f+ t35 g4
+A  t69 e8 g8 c8 e8 | < g8 b a g4 | r2 | r4 t60 r4
+A  t69 b8 b8 b8 b8 | > d c c < b a4 | a8 a8 b8 > c8 | d4 g8 r8
+A  < b8 b8 b8 b8 | > d c+ c+ < b a4 | > d8 d8 e8. d | c+ d e f+ d4
+A  d f+ e d c+ < b a+ b | > g8. c+ t35 d4 | t69 < a8 a8 b8 > c8 | d8 e f+ t35 g4
+A  t69 e8 g8 c8 e8 | < g8 b a g4 | r2 | r4 t60 r4
+B  @1 v8 p64 q7 l8 o3 g r g r | g r g r | f+ r c r | < b r g r
+B  > g r g r | g r g r | f+ r g r | a r b r
+B  f+ r g r | a r d r | d r c r | < b r g4
+B  > c r e r | d4 'gb'16 g16 a16 r16 | r > e r c | r4 < 'gb'4
+B  g r g r | g r g r | f+ r c r | < b r g r
+B  r2 | r2 | r2 | r2
+B  r2 | r4 > d r | d r c r | < b r g4
+B  > c r e r | d4 'gb'16 g16 a16 r16 | r > e r c | r4 < 'gb'4
+B  g r g r | g r g r | f+ r c r | < b r g r
+B  r2 | r2 | r2 | r2
+B  r2 | r4 > d r | d r c r | < b r g4
+B  > c r e r | d4 'gb'16 g16 a16 r16 | r > e r c | r4 < 'gb'4
+C  @1 v8 p64 q7 l8 r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | o4 d c r8. < b16 | > c c32 r16. < a a32 r16. | 'db' 'd>c' r4
+C  r2 | r2 | r2 | r2
+C  g r g r | g r g r | f+ r g r | a r b r
+C  f+ r g r | a r4. | r2 | r2
+C  r2 | > d c r8. < b16 | > c c32 r16. < a a32 r16. | 'db' 'd>c' r4
+C  r2 | r2 | r2 | r2
+C  g r g r | g r g r | f+ r g r | a r b r
+C  f+ r g r | a r4. | r2 | r2
+C  r2 | > d c r8. < b16 | > c c32 r16. < a a32 r16. | 'db' 'd>c'
+D  @0 v7 p64 q7 l8 r o4 'dgb' r 'dgb' | r 'ea>c' r 'ea>c' | r 'da>c' r 'df+a' | r 'dg>d' r 'dgb'
+D  r 'dgb' r 'dgb' | r 'ea>c+' r 'ea>c+' | r 'a>d' r 'b>e' | r 'g>c+' r 'f+>d'
+D  r 'a>d' r 'b>e' | r 'g>c+' r 'f+>d' | r 'f+a' r 'df+a' | r 'dg>d' r 'dgb'
+D  r 'eg>c' r 'cg>c' | 'gb' 'f+a' g16 b16 > c16 d16 | e e32 r16. c c32 r16. | < g f+ g4
+D  r 'dgb' r 'dgb' | r 'ea>c' r4 | r 'da>c' r 'df+a' | r 'dg>d' r4
+D  r2 | r2 | r4. 'b>e' | r2
+D  r2 | r 'g>c+' r 'f+>d' | r 'f+a' r 'df+a' | r 'dg>d' r 'dgb'
+D  r 'eg>c' r 'cg>c' | 'gb' 'f+a' g16 b16 > c16 d16 | r g r e | r < a16. b32 r4
+D  r4. 'dgb' | r 'ea>c' r4 | r 'da>c' r 'df+a' | r 'dg>d' r4
+D  r2 | r2 | r4. 'b>e' | r2
+D  r2 | r 'g>c+' r 'f+>d' | r 'f+a' r 'df+a' | r 'dg>d' r 'dgb'
+D  r 'eg>c' r 'cg>c' | 'gb' 'f+a' g16 b16 > c16 d16 | r g r e | r < a16. b32
+E  @0 v7 p64 q7 l8 r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r o5 g r e | r < a16. b32 r4
+E  r2 | r4. 'ea>c' | r2 | r4. 'dgb'
+E  r 'dgb' r 'dgb' | r 'ea>c+' r 'ea>c+' | r 'a>d' r4 | r 'g>c+' r 'f+>d'
+E  r 'a>d' r 'b>e' | r2 | r2 | r2
+E  r2 | r2 | > e e32 r16. c c32 r16. | < g f+ g4
+E  r 'dgb' r4 | r4. 'ea>c' | r2 | r4. 'dgb'
+E  r 'dgb' r 'dgb' | r 'ea>c+' r 'ea>c+' | r 'a>d' r4 | r 'g>c+' r 'f+>d'
+E  r 'a>d' r 'b>e' | r2 | r2 | r2
+E  r2 | r2 | > e e32 r16. c c32 r16. | < g f+ g4

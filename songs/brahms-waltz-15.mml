@@ -1,0 +1,36 @@
+#meter 3/4
+#key -4   ; 変イ長調 / ヘ短調
+; ワルツ 第 15 番 作品 39-15 (Mutopia Project より)
+A  t116 @0 v13 p64 q7 l8 o4 'e->c'4. 'ca-' 'ca-' 'e->c' | 'e->c'4. 'ca-' 'ca-' 'e->c' | 'fa-'4 'e-a->c'4 'd-a-b-'4 | 'e-a->c'4. a- a- r
+A  'a->cf'4. r4 > e- | r4. < 'a->c' 'a->c' r | 'g>c'4 'g>ce-'4 'fb>d'4 | 'g>ce-'4. 'e-g' 'e-g' > c
+A  < 'e->c'4. 'ca-' 'ca-' 'e->c' | 'e->c'4. 'ca-' 'ca-' 'e->c' | 'fa-'4 'e-a->c'4 'd-a-b-'4 | 'e-a->c'4. a- a- r
+A  'a->cf'4. r4 > e- | r4. < 'a->c' 'a->c' r | 'g>c'4 'g>ce-'4 'fb>d'4 | 'g>ce-'4. 'e-g>c' 'e-g>c' r
+A  'e-gb->d-e-'4. 'e-gb-' 'e-gb-' r | 'e-a->ce-'4. 'a->c' 'a->c' r | 'a->ce-g-a-'4. r4 > 'g-a-' | r4. < 'a->d-f' 'a->d-f' r
+A  'a-b->dfb-'4. r4 > a- | a- g r2 | r2. | r2.
+A  d- e-16 d-16 r2 | r2&8 'ce-' | r4. < 'a->c' 'a->c' r | 'a->cf'4. r4 > e-
+A  a- e- r2 | r2&8 e- | r4. < 'e-gb-' 'e-gb-' r | 'e-a->ce-'4. 'a->c' 'a->c' r
+A  'a->ce-g-a-'4. r4 > 'g-a-' | r4. < 'a->d-f' 'a->d-f' r | 'a-b->dfb-'4. r4 > a- | a- g r2
+A  r3 < 'ca-'12 'e->c'12 > 'ca-'12 'e->c'12 'ca-'12 | 'e->c'3 < 'ca-'12 'e->c'12 > 'ca-'12 'e->c'12 'ca-'12 | 'fa-'4 'e-a->c'4 'd-a-b-'4 | 'e-a->c'3 < 'ca-'12 'e->c'12 > 'ca-'12 'e->c'12 'f>c'12&
+A  'f>c'4 r12 < 'ca-'12 'e->c'12 > 'ca-'12 'e->c'12 'f>c'12& | 'f>c'4 r12 < 'ca-'12 'e->c'12 > 'ca-'12 'e->c'12 'a->c'12& | 'a->c'4 'd-g>d-'4 < 'b->d-b-'4 | 'a->ca-'4 r2
+B  @0 v13 p64 q7 l8 r2. | r2. | o5 d- e-16 d-16 r2 | r2&8 'ce-'
+B  r4. < 'a->c' 'a->c' r | 'a->cf'4. r4 > e- | g f r2 | r2.
+B  r2. | r2. | d- e-16 d-16 r2 | r2&8 'ce-'
+B  r4. < 'a->c' 'a->c' r | 'a->cf'4. r4 > e- | g f r2 | r2&8 e-
+B  r2&8 'd-e-' | r2&8 e- | r4. < 'a->ce-' 'a->ce-' r | 'a->d-fa-'4. r4 > a-
+B  r4. < 'b->df' 'b->df' r | 'b->d-'4 'a->d-f'4 'g>d-e-'4 | 'e->c'4. 'ca-' 'ca-' 'e->c' | 'e->c'4. 'ca-' 'ca-' 'e->c'
+B  'fa-'4 'e-a->c'4 'd-a-b-'4 | 'e-a->c'4. a- a- r | 'a->cf'4. r4 > e- | r4. < 'a->c' 'a->c' r
+B  a-4 'g>d-'4 'd-e-b-'4 | 'ce-a-'4 r 'e-a->c' 'e-a->c' r | 'e-gb->d-e-'4. r4 > 'd-e-' | r2&8 e-
+B  r4. < 'a->ce-' 'a->ce-' r | 'a->d-fa-'4. r4 > a- | r4. < 'b->df' 'b->df' r | 'b->d-'4 'a->d-f'4 'g>d-e-'4
+B  > 'e->c'3 r4.&24 | r2. | > d- e-16 d-16 r2 | r2.
+B  < 'a->f'3 r4.&24 | 'a->f'3 r4.&24 | > a- e-
+C  @0 v13 p64 q7 l4 o2 a- > 'e-a->c' 'ce-a-' | o1 a- o3 'e-a->c' 'ce-a-' | < a- > 'd-f>d-' 'fa-' | o1 a- o3 'e-a->c' 'ce-a-'
+C  < f > 'fa->cf' < 'a->e->c' | f > 'fa->cf' < 'a->e->c' | e- > 'e-g>c' < 'g>fb' | c > 'e-g>c' 'ce-'
+C  < a- > 'e-a->c' 'ce-a-' | o1 a- o3 'e-a->c' 'ce-a-' | < a- > 'd-f>d-' 'fa-' | o1 a- o3 'e-a->c' 'ce-a-'
+C  < f > 'fa->cf' < 'a->e->c' | f > 'fa->cf' < 'a->e->c' | e- > 'e-g>c' < 'g>fb' | c > 'e-g>c' 'ce-g'
+C  < e- > 'e-g>d-' 'e-g' | < a- > 'e-a->c' 'e-a-' | o1 a- o3 'a->cg-' 'a->c' | < d- > 'a->d-f' 'a->d-'
+C  o1 'b->b-' o3 'a-b->df' 'fb->d' | < e- > 'e-b->d-' 'e-b->e-' | < a- > 'e-a->c' 'ce-a-' | o1 a- o3 'e-a->c' 'ce-a-'
+C  < a- > 'd-f>d-' 'fa-' | o1 a- o3 'e-a->c' 'ce-a-' | < f > 'fa->cf' < 'a->e->c' | f > 'fa->cf' < 'a->e->c'
+C  c e- > 'e-g' | < a- > 'e-a-' 'e-a->c' | < e- > 'e-g>d-' 'e-g' | < a- > 'e-a->c' 'e-a-'
+C  o1 a- o3 'a->cg-' 'a->c' | < d- > 'a->d-f' 'a->d-' | o1 'b->b-' o3 'a-b->df' 'fb->d' | < e- > 'e-b->d-' 'e-b->e-'
+C  o1 a- o3 'e-a->c' 'ce-a-' | o1 a- o3 'e-a->c' 'ce-a-' | < d- > 'd-a-' 'fa-' | o1 a- o3 'e-a->c' 'ce-a-'
+C  < f > 'fa->c' < 'a->e-a-' | f > 'fa->c' < 'a->e-a-' | c e- > 'e-g>d-' | o1 a- o3 'e-a->c'

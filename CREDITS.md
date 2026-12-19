@@ -1,13 +1,13 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 424 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 451 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
 | 出典 | 曲数 | 内容 | ライセンス・権利 |
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | 186 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 213 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
 ## 取り込まなかったもの
@@ -16,6 +16,39 @@
 - IMSLP の平均律連弾版: 一度取り込んだが、方針により `songs/` と git 履歴から削除した。
 
 ## 曲ごとの一覧
+
+### シューベルト 名曲 — Mutopia Project (4 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| アヴェ・マリア (エレンの歌 第 3 番) | `songs/schubert-ave-maria.mml` |
+| 軍隊行進曲 第 1 番 | `songs/schubert-marche-militaire.mml` |
+| 楽興の時 第 3 番 | `songs/schubert-moment-musical-3.mml` |
+| 野ばら | `songs/schubert-heidenroeslein.mml` |
+
+### シューマン 名曲 — Mutopia Project (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| トロイメライ (子供の情景 第 7 曲) | `songs/schumann-traumerei.mml` |
+| 見知らぬ国 (子供の情景 第 1 曲) | `songs/schumann-fremde-laender.mml` |
+| 楽しき農夫 (ユーゲントアルバム 第 10 曲) | `songs/schumann-op68-10.mml` |
+
+### ショパン 名曲 — Mutopia Project (5 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 子犬のワルツ 作品 64-1 | `songs/chopin-valse-op64-1.mml` |
+| ノクターン 第 2 番 作品 9-2 | `songs/chopin-nocturne-op9-2.mml` |
+| 幻想即興曲 | `songs/chopin-fantaisie-impromptu.mml` |
+| 雨だれの前奏曲 (作品 28-15) | `songs/chopin-prelude-15.mml` |
+| 前奏曲 第 7 番 作品 28-7 | `songs/chopin-prelude-7.mml` |
+
+### ハイドン 名曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 神よ、皇帝フランツを守り給え | `songs/haydn-kaiserhymne.mml` |
 
 ### バッハ インヴェンション — Mutopia Project (15 曲)
 
@@ -232,11 +265,40 @@
 | 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
 | 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
 
+### ブラームス 名曲 — Mutopia Project (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 子守唄 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
+| ワルツ 第 15 番 作品 39-15 | `songs/brahms-waltz-15.mml` |
+
 ### ヘンデル オルガン曲 — Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 王宮の花火の音楽 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
+
+### ベートーヴェン 名曲 — Mutopia Project (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 運命 (交響曲 第 5 番) ピアノ版 | `songs/beethoven-op67-piano.mml` |
+| 月光ソナタ 第 1 楽章 (ギター二重奏版) | `songs/beethoven-moonlight-1.mml` |
+| 悲愴ソナタ 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
+
+### モーツァルト 名曲 — Mutopia Project (9 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| トルコ行進曲 (ピアノソナタ K.331 第 3 楽章) | `songs/mozart-k331-3.mml` |
+| アイネ・クライネ・ナハトムジーク 第 1 楽章 | `songs/mozart-k525-1.mml` |
+| きらきら星変奏曲 K.331 主題 | `songs/mozart-k331-1-tema.mml` |
+| きらきら星変奏曲 K.331 第 1 変奏 | `songs/mozart-k331-1-var1.mml` |
+| きらきら星変奏曲 K.331 第 2 変奏 | `songs/mozart-k331-1-var2.mml` |
+| きらきら星変奏曲 K.331 第 3 変奏 | `songs/mozart-k331-1-var3.mml` |
+| きらきら星変奏曲 K.331 第 4 変奏 | `songs/mozart-k331-1-var4.mml` |
+| きらきら星変奏曲 K.331 第 5 変奏 | `songs/mozart-k331-1-var5.mml` |
+| きらきら星変奏曲 K.331 第 6 変奏 | `songs/mozart-k331-1-var6.mml` |
 
 ### ウェーバー — music21 コーパス (1 曲)
 

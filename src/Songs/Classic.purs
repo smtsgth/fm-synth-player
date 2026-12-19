@@ -13,30 +13,7 @@ song name mml = { group: grp, name, mml }
 
 classicSongs :: Array SongEntry
 classicSongs =
-  [ song "運命 第 1 楽章 (ベートーヴェン) — 主題"
-      """#key -3
-A t120 @48 v13 q8 k3 o4
-A r8 e8 e8 e8 c2 | r8 d8 d8 d8 <b2 | r8 e8 e8 e8 c2 | r8 d8 d8 d8 <b2 |
-A r8 e8 e8 e8 e2 | r8 f8 f8 f8 >d2< | e4 e4 e4 e4 | c1
-B @43 v12 q8 k3 o2 l1
-B a g a g a a a a
-"""
-  , song "月光ソナタ 第 1 楽章 (ベートーヴェン) — 主題"
-      """#key 4
-A t54 @0 v10 q8 k4 o4 l12
-A [<a >c e]4 | [<a >c e]4 | [<a >c f]4 | [<g b >d]4
-B @0 v12 q8 k4 o2 l1
-B a a f g
-"""
-  , song "悲愴ソナタ 第 2 楽章 (ベートーヴェン) — 主題"
-      """#key -4
-A t58 @4 v12 q8 k-4 o4
-A e2 g4 e4 | c4. d8 e4 g4 | >c2 <b4 a4 | g2 e2 |
-A e2 g4 e4 | c4. d8 e4 g4 | >d2 c4 <b4 | c1
-B @0 v9 q8 k-4 o3 l8
-B [c g e g c g e g]1 [f >c< a >c< f >c< a >c<]1 [c g e g c g e g]1 [f >c< a >c< f >c< a >c<]1 [c g e g c g e g]1 [f >c< a >c< f >c< a >c<]1 [g >d< b >d< g >d< b >d<]1 [c g e g c g e g]1
-"""
-  , song "メヌエット ト長調 (ベートーヴェン) — 主題"
+  [ song "メヌエット ト長調 (ベートーヴェン) — 主題"
       """#meter 3/4
 #key 1
 A t110 @0 v12 q7 k-5 o5
@@ -44,34 +21,12 @@ A g2 >c4 | <b4 a4 g4 | a2 >d4 | c4 <b4 a4 | g4 >c4 e4 | d4 c4 <b4 | a2. | g2. |
 B @10 v9 q8 k-5 o4 p44
 B 'ceg'2. | 'egb'2. | 'dfa'2. | 'fa>d'2. | 'ceg'2. | 'dgb'2. | 'dfa'2. | 'dgb'2.
 """
-  , song "トルコ行進曲 (モーツァルト) — 主題"
-      """#key 0
-A t120 @0 v12 q7 o5
-A b16 a16 g+16 a16 >c4 r2 | d16 c16 <b16 >c16 e4 r2 | f16 e16 d+16 e16 f16 e16 d+16 e16 b16 a16 g+16 a16 >c4 | e8 c8 <a2 r4
-B @0 v9 q8 o3
-B [a8 e8 a8 e8 a8 e8 a8 e8]4
-"""
-  , song "アイネ・クライネ・ナハトムジーク (モーツァルト) — 主題"
-      """#key 1
-A t132 @40 v13 q7 k-5 o4
-A g4. d8 g4. d8 | g8 d8 g8 b8 >d2 | c4. <a8 c4. <a8 | c8 <a8 f+8 a8 d2 |
-B @48 v10 q8 k-5 o3
-B g4 r4 g4 r4 | g4 r4 g4 r4 | f+4 r4 f+4 r4 | f+4 r4 d4 r4
-"""
   , song "おいらは鳥刺し (モーツァルト「魔笛」) — 主題"
       """#key 1
 A t132 @73 v13 q7 k-5 o5
 A d4 d8 d8 d4 b4 | a4 g8 g8 g2 | d4 d8 d8 d4 b4 | a4 g8 g8 g2 |
 B @0 v9 q8 k-5 o3 l4
 B g d g d | g d g d | g d g d | d g d g
-"""
-  , song "きらきら星変奏曲 ピアノソナタ K.331 (モーツァルト) — 主題"
-      """#meter 6/8
-#key 3
-A t92 @0 v12 q7 k9 o5
-A e4 f+8 g+4 a8 | e8 f+8 g+8 a4. | >c+4 <b8 a8 g+8 f+8 | e4. e4. |
-B @0 v9 q8 k9 o3 l8
-B 'ace'2. | 'ace'2. | 'b>d+f+'2. | 'ace'2.
 """
   , song "G 線上のアリア (バッハ) — 主題"
       """#key 2
@@ -87,19 +42,6 @@ A t66 @68 v12 q7 k-5 o4
 A g8 a8 b8 >c4. d4. | <b8 >d8 g8 f+8 e8 d8 c4. | <b4. a4. g4.
 B @0 v10 q8 k-5 o3 l8
 B [g d g b d b g d g]3
-"""
-  , song "トッカータとフーガ ニ短調 (バッハ) — 主題"
-      """#key -1
-A t80 @19 v13 q8 k5 o5
-A a16 g16 a2. r8 | g16 f16 e16 d16 c+4 d2 | r1
-B @19 v12 q8 k5 o3
-B a1 | r1 | d1
-"""
-  , song "平均律クラヴィーア曲集 第 1 番 プレリュード (バッハ) — 主題"
-      """A t72 @46 v11 q8 o4 l16
-A [c e g >c e<g >c e< c e g >c e<g >c e<]2 [c d a >d f< a >d f< c d a >d f< a >d f<]2
-B @0 v10 q8 o2
-B c1 | c2 d2 | c1 | d1
 """
   , song "ゴルトベルク変奏曲 アリア (バッハ) — 主題"
       """#meter 3/4
@@ -127,19 +69,6 @@ A t140 @73 v13 q7 k2 o5
 A e8 a8 g+8 a8 e8 a8 b8 >c8< | b8 >c8 d8 c8 <b8 a8 g+8 a8 | e8 a8 g+8 a8 e8 a8 b8 >c8< | b4 g+4 a4 r4 |
 B @0 v10 q8 k2 o3 l8
 B a e a e a e a e | g+ e g+ e a e a e | a e a e a e a e | e g+ e g+ a e a r
-"""
-  , song "インヴェンション 第 1 番 (バッハ) — 主題"
-      """A t88 @0 v12 q8 o4 l16
-A r c d e f d e c g8 >c8< b8 g8 | >c <g a b >c <b >c d e8 c8 <g8 >e8<
-B @0 v10 q8 o3 l8
-B r1 | c g e g c g e g
-"""
-  , song "目覚めよと呼ぶ声あり (バッハ) — 主題"
-      """#key -3
-A t70 @19 v12 q7 k3 o4
-A c4 c4 e4 e4 | g4 g4 >c2 | <b4 a4 g4 f4 | e2 d2 | c1
-B @19 v10 q8 k3 o3
-B c2 g2 | c2 e2 | g2 d2 | g2 g2 | c1
 """
   , song "四季「春」第 1 楽章 (ヴィヴァルディ) — 主題"
       """#key 2
@@ -193,13 +122,6 @@ A c4 c4 e4 e4 | g4 g4 e2 | f4 f4 d4 d4 | b4 b4 g2 | c4 c4 e4 e4 | g4 g4 >c2 |
 B @43 v10 q8 k-5 o2
 B c4 r4 c4 r4 | c4 r4 c4 r4 | g4 r4 g4 r4 | g4 r4 g4 r4 | c4 r4 c4 r4 | c4 r4 c4 r4
 """
-  , song "神よ、皇帝フランツを守り給え (ハイドン) — 主題"
-      """#key 1
-A t90 @56 v13 q7 k-5 o4
-A g4 >c4 c4 <b4 | a4 g4 f+4 g4 | b4 >c4 d4 e4 | d2 c2 |
-B @56 v10 q8 k-5 o3
-B g4 e4 f4 g4 | c4 b4 d4 g4 | g4 e4 d4 c4 | g2 g2
-"""
   , song "セレナーデ (ハイドン) — 主題"
       """#key -1
 A t66 @40 v12 q8 k5 o4
@@ -207,34 +129,12 @@ A c1 | f4. e8 d4 c4 | d4. e8 f2 | g4. f8 e4 d4 | c1
 B @0 v9 q7 k5 o3 l8
 B [r4 c g c g c g]5
 """
-  , song "アヴェ・マリア (シューベルト) — 主題"
-      """#meter 6/8
-#key -2
-A t60 @73 v12 q8 k-2 o4
-A g4. >c4. | e4. d4 c8 | <b4. g4. | g2. | a4. >c4. | f4. e4 d8 | c2. |
-B @46 v10 q8 k-2 o3 l8
-B [c g >c< g >c< g c g >c< g >c< g]3 c g >c< g >c< g
-"""
   , song "セレナーデ「白鳥の歌」(シューベルト) — 主題"
       """#key -1
 A t72 @71 v12 q7 k5 o4
 A e4 e4 e4 d4 | c2 r4 e4 | e4 e4 e4 d4 | c2 r4 e4 | f4 e4 d4 c4 | d2. r4 |
 B @0 v10 q8 k5 o3 l8
 B [a e >c< e a e >c< e]6
-"""
-  , song "軍隊行進曲 (シューベルト) — 主題"
-      """#key -2
-A t126 @56 v13 q7 k-2 o5
-A g4 g8 g8 g4 f+8 g8 | a4 g4 g4 r4 | f+4 f+8 f+8 f+4 e8 f+8 | g4 d4 d4 r4 |
-B @56 v11 q8 k-2 o3
-B g4 d4 g4 d4 | g4 d4 g4 d4 | d4 a4 d4 a4 | g4 d4 g4 r4
-"""
-  , song "楽興の時 第 3 番 (シューベルト) — 主題"
-      """#key -1
-A t120 @0 v12 q7 k5 o5
-A f4. g8 f4 e4 | d4. e8 d4 c4 | <b4 >c4 d4 e4 | f2 r2 |
-B @0 v9 q8 k5 o3 l8
-B [d a d a d a d a]4
 """
   , song "未完成交響曲 第 1 楽章 (シューベルト) — 主題"
       """#meter 3/4
@@ -244,58 +144,6 @@ A c+2 d4 | e2. | e4 e4 d4 | d2 c+4 | <b2 >c+4 | d2. |
 B @43 v11 q8 k2 o2
 B a2. | a2. | e2. | a2. | e2. | a2.
 """
-  , song "野ばら (シューベルト) — 主題"
-      """#key 1
-A t100 @73 v13 q7 k-5 o4
-A b4 b8 b8 b4 >d4 | c4 <b8 a8 g4 r4 | b4 b8 b8 b4 >d4 | c4 <b8 a8 g2 |
-B @0 v10 q8 k-5 o3 l4
-B g d g d | g d g d | g d g d | d g d g
-"""
-  , song "トロイメライ (シューマン) — 主題"
-      """#key 5
-A t60 @0 v12 q8 k5 o4
-A c2 >f4. e8 | d2 c2 | <a2 >f4 e4 | d1 | c2 >f4. e8 | d2 c2 |
-B @46 v9 q8 k5 o3 l8
-B [f >c< a >c< f >c< a >c<]6
-"""
-  , song "楽しき農夫 (シューマン) — 主題"
-      """#meter 6/8
-#key 5
-A t120 @0 v12 q7 k5 o4
-A g4 g8 g8 g8 g8 | g4. e4. | f4 f8 f8 f8 f8 | f4. d4. |
-B @0 v9 q8 k5 o3 l8
-B [c g c g c g]2 [b g b g b g]2
-"""
-  , song "見知らぬ国 (シューマン「子供の情景」) — 主題"
-      """#key 1
-A t90 @0 v11 q8 k-5 o4
-A b4 >d4 g4 <b4 | a4 >c4 <f+4 a4 | g4 b4 >d4 <b4 | a2. r4 |
-B @46 v8 q8 k-5 o3 l8
-B [g d g d g d g d | d a d a d a d a]2
-"""
-  , song "子犬のワルツ (ショパン) — 主題"
-      """#meter 3/4
-#key -5
-A t150 @0 v12 q7 k-4 o5
-A g4 f8 e8 d8 c8 | d8 e8 f8 g8 a8 b8 | >c4 <b8 a8 g8 f8 | e8 f8 g8 a8 b8 >c8< |
-B @0 v9 q8 k-4 o3
-B c4 'ceg'4 'ceg'4 | g4 'bdg'4 'bdg'4 | c4 'ceg'4 'ceg'4 | g4 'bdg'4 'bdg'4
-"""
-  , song "ノクターン 第 2 番 (ショパン) — 主題"
-      """#meter 12/8
-#key -3
-A t60 @4 v12 q8 k3 o4
-A g2. a8 g8 f8 e4. | d2. >c8 <b8 a8 g4. | g2. a8 g8 f8 e4. | d2. c8 d8 e8 c4. |
-B @0 v9 q8 k3 o2 l8
-B [c g >c e< g >c< c g >c e< g >c<]2 [g >d< g b d g< g >d< g b d g<]2
-"""
-  , song "幻想即興曲 (ショパン) — 主題"
-      """#key -4
-A t138 @0 v12 q8 k-4 o4
-A [c+16 e16 g+16 e16 c+16 e16 g+16 e16 c+16 e16 g+16 e16 c+16 e16 g+16 e16 | d16 f+16 a16 f+16 d16 f+16 a16 f+16 e4 r4]2
-B @0 v10 q8 k-4 o2 l1
-B g+ d g+ d
-"""
   , song "別れの曲 (ショパン) — 主題"
       """#key 3
 A t72 @4 v12 q8 k-3 o4
@@ -303,28 +151,12 @@ A e4 f+8 g+8 a4 >c+4 | <b2 a2 | e4 f+8 g+8 a4 >e4 | d2 c+2 |
 B @46 v9 q8 k-3 o3
 B 'ace'1 | 'e g+b'1 | 'ace'1 | 'ea>d'1
 """
-  , song "雨だれの前奏曲 (ショパン) — 主題"
-      """#meter 4/4
-#key -4
-A t60 @0 v12 q8 k-4 o4
-A e2 e4 e4 | e2 e4 e4 | e2 e4 e4 | e2 e4 e4 |
-B @0 v9 q8 k-4 o3 l8
-B [c c c c c c c c]4
-"""
   , song "葬送行進曲 (ショパン) — 主題"
       """#key -3
 A t54 @19 v12 q8 k3 o4
 A g4. g8 g4 f+4 | g4. g8 g4 f+4 | g4 >c4 d4 e4< | g1 |
 B @19 v10 q8 k3 o3
 B c4 c4 c4 c4 | c4 c4 c4 c4 | f4 f4 g4 g4 | c1
-"""
-  , song "前奏曲 第 7 番 (ショパン) — 主題"
-      """#meter 3/4
-#key 3
-A t66 @0 v11 q8 k-3 o4
-A e4. f8 e8 d8 | c2. | <b4. >c8 <b8 a8 | g2. |
-B @0 v8 q8 k-3 o3
-B 'ace'2. | 'ace'2. | 'g b>d'2. | 'g b>d'2.
 """
   , song "愛の夢 第 3 番 (リスト) — 主題"
       """#meter 9/8
@@ -348,28 +180,12 @@ A e4. f8 e4 d4 | c2. r4 | e4. f8 e4 d4 | c4 <b4 c2 | >d4. e8 d4 c4 | <b2 >e2 |
 B @0 v10 q8 k3 o3
 B c4 g4 c4 g4 | c4 g4 c4 r4 | a4 e4 a4 e4 | g4 d4 g4 g4 | g4 d4 g4 d4 | e1
 """
-  , song "子守唄 (ブラームス) — 主題"
-      """#meter 3/4
-#key -2
-A t72 @10 v12 q8 k-2 o4
-A e4 e4 g4 | e4 e4 g4 | e4 g4 >c4 | b2. | a4 a4 g4 | f4 f4 e4 | d2. | c2. |
-B @46 v8 q8 k-2 o3 l8
-B [c g e g c g]4 [d g f g d g]2 [c g e g c g]2
-"""
   , song "ハンガリー舞曲 第 5 番 (ブラームス) — 主題"
       """#key -1
 A t140 @40 v13 q7 k5 o5
 A e4 f4 g4 g4 | f4 e4 d4 d4 | e4 e4 e4 f4 | g2 a2 | f2 e2 | d1 |
 B @43 v11 q8 k5 o2
 B a4 e4 a4 e4 | a4 e4 a4 e4 | a4 e4 a4 e4 | a4 e4 a4 e4 | f4 c4 f4 c4 | g4 d4 g4 d4
-"""
-  , song "ワルツ 第 15 番 (ブラームス) — 主題"
-      """#meter 3/4
-#key 3
-A t120 @0 v12 q7 k-3 o5
-A e2 f+4 | g+2 a4 | e2 f+4 | g+2 a4 | >c+4 <b4 a4 | g+4 f+4 e4 |
-B @0 v9 q8 k-3 o3
-B a4 'ce'4 'ce'4 | e4 'g+b'4 'g+b'4 | a4 'ce'4 'ce'4 | e4 'g+b'4 'g+b'4 | f+4 'a>c+'4 'a>c+'4 | e4 'g+b'4 'ac'4
 """
   , song "交響曲 第 1 番 第 4 楽章 (ブラームス) — 主題"
       """A t104 @56 v13 q7 o4

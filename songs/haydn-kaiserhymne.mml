@@ -1,0 +1,18 @@
+#meter 4/2
+#key 2   ; ニ長調 / ロ短調
+; 神よ、皇帝フランツを守り給え (Mutopia Project より)
+A  t160 @0 v13 p64 q7 l2 o4 d2. 'de'4 'df+' 'c+e' | 'eg' 'df+' < a 'a>d' | > b r1. | r f+4 r1&4
+A  < 'a>e' 'a>f+' a a | 'a>g' r > e4 c+4 r | r < b4 > c+4 'df+'2. 'df+'4 | 'dg+'2. r4 'c+a'1
+A  r2. 'd>c+'4 'db' 'da' | 'db'2. 'da'4 c+ 'df+' | 'c+e' c+ d < b | 'a>d' > c+ < 'a>d'1
+B  @0 v13 p64 q7 l4 r1..&4 | r1 o4 e c+ r2 | < b > c+ 'da'2 'eg'2 'df+'2 | e2 d2 'c+a'1
+B  r1 e c+ r2 | r2 < 'a>f+'2 a2 a2 | 'a>a'2 > g2 r1 | r2. 'dg+' r1
+B  'd>d'2. r1&4 | r1 a g r2 | r2 f+ g a b g e | r2 f+ e
+C  @0 v13 p64 q7 l2 o3 'df+'2. 'dg'4 'da' < 'a>a' | 'a>c+' 'a>d' 'a>g' > 'df+' | g 'f+a' 'c+a' 'da' | < 'g>b' 'g+>b' 'a>e'1
+C  'a>c+' 'a>d' 'a>c+' 'a>c+' | > 'c+e' d < 'a>c+' 'a>c+' | 'f+>f+' g4 a4 'b>d'2. 'b>d'4 | r1 'a>a'1
+C  > 'f+a'2. 'f+a'4 g 'df+' | g2. 'f+a'4 'ea' 'da' | < 'a>a' 'g>a' f+ g | 'a>f+' a > 'df+'1
+D  @0 v13 p64 q7 l4 r1..&4 | r1..&4 | r1..&4 | r1..&4
+D  r1..&4 | r1..&4 | r2 o3 e2 r1 | e2. 'eb' r1
+D  r1..&4 | r1..&4 | r1 a d b g | r2 a g
+E  @0 v13 p64 q7 l2 o4 'df+a' 'df+a' 'df+a' 'a>c+e' | 'a>c+eg' < 'a>df+a' > 'a>c+eg' 'df+a' | 'gb>d' 'df+a' 'a>c+eg' 'df+a' | 'egb' 'g+b>d' 'a>c+e' 'a>c+e'
+E  'a>c+e' < 'a>df+a' > 'a>c+e' 'a>c+e' | 'c+a>c+eg' 'df+a' 'a>c+e' 'a>c+e' | 'f+a>c+' 'egb' < 'b>df+' 'b>df+' | > 'eg+b>d' 'eg+b>d' 'a>c+e' 'a>c+e'
+E  'df+a' 'df+a' 'gb>d' 'df+a' | 'gb>d' 'df+a' 'a>c+e'4 'a>c+eg'4 'df+a' | 'a>c+e' 'ga>c+eg' < 'f+>df+a' 'g>egb' | > 'df+a' 'a>c+e' 'df+a' 'df+a'

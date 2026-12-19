@@ -1,0 +1,18 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; 楽しき農夫 (ユーゲントアルバム 第 10 曲) (Mutopia Project より)
+A  t100 @0 v12 p64 q7 l8 o3 c f4. a > c4. | < f b- > d f d c4. | < a b- g c b- a f c | a e4 d4 c4 r
+A  c f4. a > c4. | < f b- > d f d c4. | < a b- g c b- a f c | a e4 d4 c4 r
+A  c g4. f e4. | c g f e d e4. | c f4. a > c4. | < f b- > d f d c4.
+A  < a b- g c b- a f c | a < 'b->g'4 > 'ce'4 f4 r | c g4. f e4. | c g f e d e4.
+A  c f4. a > c4. | < f b- > d f d c4. | < a b- g c b- a f c | a < 'b->g'4 > 'ce'4 f4 r
+B  @0 v13 p64 q7 l8 r4 o4 'cfa' 'cfa' r4 'fa>c' 'fa>c' | r4 'fb->d' 'b->d' r4 'fa>c' 'fa>c' | r4 < 'b->ce' 'b->ce'4 r > 'cfa' 'cfa'& | 'cfa' r 'cg' r 'fgb' r 'eg>c' 'eg>c'&
+B  'eg>c' r 'cfa' 'cfa' r4 'fa>c' 'fa>c' | r4 'fb->d' 'b->d' r4 'fa>c' 'fa>c' | r4 'eb->c' 'eb->c'4 r 'cfa' 'cfa'& | 'cfa' r 'cg' r 'fgb' r 'eg>c' 'eg>c'
+B  c b-4. a g4. | r b- r2 c c | c r < 'a>c' 'a>c' r4 > 'fa' 'fa' | f r 'fb->d' > f r4 < 'fa' 'fa'
+B  r4 'eb->c' 'eb->c'4 r 'cfa' 'cfa' | 'cfa' r 'dg' r < 'b->c' r 'a>cf' 'a>cf' | > c r 'ce' 'ce' r4 < 'b->c' 'b->c' | > c r 'ca' 'cg' < 'b>f' > g4.
+B  r f4. a > c4. | r < b- r4 'fb->d' > c4. | r4. < 'eb->c'4 r 'cfa' 'cfa' | 'cfa' r 'dg' r < 'b->c' r 'a>cf' 'a>cf'
+C  @0 v13 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r4 o4 'ce' 'ce' r4 < 'b->c' 'b->c' | > c r 'ca' 'cg' < 'b>f' > g4. | r f4. a > c4. | r < b- r4 'fb->d' > c4.
+C  r1 | r1 | r < b-4. a g4. | r b- r2 c c
+C  c r < 'a>c' 'a>c' r4 > 'fa' 'fa' | f r 'fb->d' > f r4 < 'fa' 'fa' | r4 'eb->c'
