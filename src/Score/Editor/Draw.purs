@@ -166,7 +166,7 @@ draw env = do
     C.setFill c (if toN b * bar < end then "#3c4552" else "#b8bfca")
     C.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
   C.setFill c colCursor
-  C.setFont c "bold 34px ui-monospace, Consolas, monospace" -- 速さは大きく
+  C.setFont c "bold 30px ui-monospace, Consolas, monospace" -- 速さは大きく
   for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
     C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
   C.restore c
