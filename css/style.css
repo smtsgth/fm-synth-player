@@ -406,3 +406,4 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 .pad { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 6px; }
 .pad span { flex: 1 0 100%; text-align: center; }
 .kbd-hints:empty { height: 6px; }
+.irow.clefrow .seg button[data-clef="treble"], .irow.clefrow .seg button[data-clef="bass"] { font-size: 20px; line-height: 1.1; padding: 1px 12px; }
