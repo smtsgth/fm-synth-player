@@ -15,7 +15,7 @@ SOURCES = {
     'music21 コーパス': ('music21 コーパス', 'バッハの 4 声のコラール、弦楽四重奏曲、歌曲など',
         'https://github.com/cuthbertLab/music21',
         'music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照'),
-    'Mutopia Project': ('Mutopia Project', 'インヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集',
+    'Mutopia Project': ('Mutopia Project', 'バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲',
         'https://www.mutopiaproject.org/',
         'パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)'),
 }

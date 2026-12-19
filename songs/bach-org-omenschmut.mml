@@ -1,0 +1,33 @@
+#meter 4/4
+#key -3   ; 変ホ長調 / ハ短調
+; O Mensch, bewein dein' Sünde gross BWV 622 (Mutopia Project より)
+A  t20 @19 v13 p64 q7 l32 o4 e-4 e-8&32 f e- f f8. e- f g16 a-16 g16 f e- | e-8 g16 f16 g8&32 a g a a8. g a b-4 | b-8 > d-16 c16 < a-4 g4 f16 g a- g16 f16 | e-16 f d e-16. f g16 a- f g16. a a8. b-16 b-4
+A  > c16 e-16 d-16 c < b- b-8&32 a- g a- a-8. g a- a- r8.. | a-16 r16 g16. a- 'fg'16. g a- b- > c < b- a- r16. f16 e- f e-4 | e-4 e-4&16 f16 r4&16 f16 | e-16 d16 e-16 r f r f e- d e- f r2&16
+A  r2. f16 r8&32 f | e- < b- > c d e- d e- f r d e- f r f r4 g r4&32 | r4 b-8. > c16 < b-8 a-16 g a- g4& | g16 g16 a-16 > c < b- > c16 d16 d16 e-16 < a-8 g16 f e- e-4
+A  r1 | r2. g4& | g g a r4.&32 > e-8. d e- e-16 d16 c16 < b-16 | b-4&16 r a b-16. r8&32 > c16 < b-16 b-4
+A  g a- g a- a-16 g a- b-8. > c d- d- r4.&32 c r | r16 d-16 c16 < b-16 b-8&32 r2&16. | r2 a4 b-4& | b-16 > d-16 c16 < b-16 r16. > c < b-16 r2&16
+A  b-4 > c16 d16 d16 e-16 e-16 d16 d16 f16 f d < b- > d e- g f e- | d4&16 b-16 a b- a b- d8 c16 < b-16 b-4 | r1 | r2&16. a- g16 f r4&32
+B  @19 v13 p64 q7 l32 r1 | r1 | r1 | r1
+B  r2. o4 g4 | r16 g f r4. g8. r4&16 | r2&8 a-16. a- g8. r16 | r8. g r g r8&32 g a a8. b-16 b-4
+B  b-4 a-16 > c16 < b-16 a-16 g16 a- b- a-16 g16 r16 a-16 g16 a- r | r4 g r16. g r g a a8. r a b-4 | > c16. d e- d e- f r2. | r1
+B  e-4 e-16 d16 c16 e- d e-8. f16 d8. c < b- | b-8. > c d- c4&16 d c < b > c < b > c r4 | r16. < b > c16 e- d e-8. f g f r4..&32 | r4&16 g r8 e- d8 r4.
+B  r2 c4 < b-8. r a- | g16 r3&96 a- g a- a-8. g a- a-16 g8. | f4 g4 r2 | r4 a-16 g r16. a-16 g8. f16 f4
+B  r1 | r1 | e-4 f4 g4 a-4 | g8 g-8 f16 e16 d16 e-16 e-16. r8 e- e-4
+C  @19 v13 p64 q7 l16 o3 b-8 > c d- c4&16 d < b > c d4 | c4 < b-8 > c d e-4. d c | d-4 c8 e- d e-4. d8 | e-4 < b-4 > e-4. d e
+C  f4. < b-8 > e-8 f4 e- d | e-2&8 d8 e- < b- > c8& | c < b- > c d e-4. d8 e-4 | r4&16 < b- > c d e- g f e- d4&
+C  d f e- d- c8 d8 e- < g a- b- > c8 < b-8& | b- b- > c d e-4&16 e- d c < b- r8. | r4&16 > f e- d- c < b- > c d e-4& | e- e- f g a- a- a- b-8 e-8 d e- d e- f
+C  g f a- g g4&16 b- a g f4& | f f g a- g4&16 g f e- d < b > c d | e- d e- f g f e- d8 g a8 b-8 g-8 | g2 f8 e-8. e- d c
+C  < b-4&16 b- a- g a-4&16 a- g f | g8 a- b- > c4. d8. d- c < b- | a-8 b- > c d-8 c d- e-8 d e- f8 e f | g f g e f4&16 e-4 e- d c
+C  d8 e- f g a- a- b- b- a- a-8 g8. a | b-2&8 a8 b-4& | b- < b- > c d- c8 d e- d8 e- f e-8 < b-8& | b-8 b8 > c4 < b-8. a- g4
+D  @19 v13 p64 q7 l16 o2 g4 a-2 g4& | g4 g4. f e- f4 | g4 a-4 b-2 | b-8 a-8 g8 f8 e-8 f8 g8 f g
+D  a-4. g4 f8 b-4 | a-8 b-8 > c8 < b- a- b-8 a-8 g8. a- | g4&16 g a- b- > c8 < b-8. > c < b- a- | g f e- d e-4 r4&16 > c < b- a-
+D  g4&16 a- g f e-4&16 e- d c | < b-8 r8. > a- g f e- g f e- d > d- c < b- | a- b- a- g f8 g8 a-8 f8. g a- b- | > c8. d- e- f f g8 c < b- a- g f g a-
+D  b-4&16 g a b- > c4&16 c < b- a | b-4&16 b- a- g a- > e- d c < b g a b | > c2 c8. c < b-8 > c8 | d c d < b- > c8 < b-8. b-8 a- b-8 > f8&
+D  f f e- d e-4&16 e- d c f8 e- d | e-8 f8. e f e f8 < f4 e8 | f g a-8 g a- b-8 a b- > c8 < b- > c d-8 | c4&16 < a- g f g8 a b- > c4&
+D  c < b- > c d e- f f g g f f d d8 c8& | c d e- f g8 f e f8 e-8 d < f g a- | b-4 a- b > c8 < b- > c d8 c < a- g f | e- d e-8 a-4 g e- d8 e-4
+E  @19 v13 p64 q7 l8 o2 e-4 a- g f4 < b4 | > c d e- d c4 < b-4 | > e-4 f4 g b-16 a-16 b- a- | g f e- d c4 < b-4
+E  > f e- d e- c d e- d | c < b- a- f b-4 e-4 | > e- d c < b- a- b- e- f | g f e- d c f b-4
+E  r2 > c < b- a- b- | g f e- d c f b-4 | > f e- d e- f < b- > e- d | c < b- a- g f b- e-4
+E  > e- d c < b- a f b- > c | d < b- > e- e f4 < f > f | e- d c d e- f g a | b- g e c f < f b-4
+E  > e- f g e- c f d < b- | > e- d- c < f > f16 e16 f16 < b16 > c4 | d- d e- e f g- g f | e c f d e- c < a4
+E  a- > a- g f16 e-16 f < b- > e- d16 c16 | g f e c f < f b- a- | g- g a- a b- b > c d | e- < b a- f b-4 e-4

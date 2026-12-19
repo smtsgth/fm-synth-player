@@ -1,13 +1,13 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 319 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 424 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
 | 出典 | 曲数 | 内容 | ライセンス・権利 |
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | 81 | インヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 186 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
 ## 取り込まなかったもの
@@ -36,6 +36,115 @@
 | インヴェンション 第13番 BWV 784 | `songs/bach-bwv784.mml` |
 | インヴェンション 第14番 BWV 785 | `songs/bach-bwv785.mml` |
 | インヴェンション 第15番 BWV 786 | `songs/bach-bwv786.mml` |
+
+### バッハ オルガン曲 — Mutopia Project (104 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| Prélude en mi mineur BWV 533 | `songs/bach-org-bwv533.mml` |
+| Prélude de Prélude et Fugue en Ut mineur BWV 549 | `songs/bach-org-bwv549prelude.mml` |
+| トッカータとフーガ ニ短調 BWV 565 | `songs/bach-org-toccatafugue.mml` |
+| BWV 568 BWV 568 | `songs/bach-org-bwv-568.mml` |
+| Passacaglia BWV 582 | `songs/bach-org-bwv582.mml` |
+| Nun komm' der Heiden Heiland BWV 599 | `songs/bach-org-bwv599.mml` |
+| Gott durch deine Güte BWV 600 | `songs/bach-org-bwv600.mml` |
+| Herr Christ der ein'ge Gottes Sohn BWV 601 | `songs/bach-org-bwv601.mml` |
+| Lob sey dem allmächtigen Gott BWV 602 | `songs/bach-org-bwv602.mml` |
+| Puer natus in Bethlehem BWV 603 | `songs/bach-org-puer_natus_est.mml` |
+| Gelobet seist Du, Jesu Christ BWV 604 | `songs/bach-org-bwv604.mml` |
+| Der Tag der ist so freudenreich BWV 605 | `songs/bach-org-bwv605.mml` |
+| Vom Himmel hoch, da komm' ich her BWV 606 | `songs/bach-org-bwv606.mml` |
+| Vom Himmel kam der Engel Schaar BWV 607 | `songs/bach-org-vom_himmel_kam_der_engel_schaar.mml` |
+| In dulci jubilo BWV 608 | `songs/bach-org-in_dulci_jubilo.mml` |
+| Lobt Gott, ihr Christen allzugleich BWV 609 | `songs/bach-org-lobt.mml` |
+| Lobt Gott, ihr Christen allzugleich BWV 609 | `songs/bach-org-bwv609.mml` |
+| Jesu, meine Freude BWV 610 | `songs/bach-org-bwv610.mml` |
+| Christum wir sollen loben schon BWV 611 | `songs/bach-org-bwv611.mml` |
+| Wir Christenleut BWV 612 | `songs/bach-org-bwv612.mml` |
+| Helfft mir Gottes Güte preisen BWV 613 | `songs/bach-org-bwv613.mml` |
+| Das alte Jahr vergangen ist BWV 614 | `songs/bach-org-das_alte_jahr.mml` |
+| In dir ist Freude BWV 615 | `songs/bach-org-bwv615.mml` |
+| Mit Fried und Freud ich fahr dahin BWV 616 | `songs/bach-org-bwv616.mml` |
+| Herr Gott nun schleuß den Himmel auf BWV 617 | `songs/bach-org-bwv617.mml` |
+| O Lamm Gottes, unschuldig BWV 618 | `songs/bach-org-bwv618.mml` |
+| Christe, du Lamm Gottes BWV 619 | `songs/bach-org-bwv619.mml` |
+| Christus der uns seelig macht BWV 620 | `songs/bach-org-bwv620.mml` |
+| Da Jesus an dem Kreuze stund BWV 621 | `songs/bach-org-da_jesus_an_dem_kreuze_stund.mml` |
+| O Mensch, bewein dein' Sünde gross BWV 622 | `songs/bach-org-omenschmut.mml` |
+| Wir danken dir, Herr Jesu Christ BWV 623 | `songs/bach-org-bwv623.mml` |
+| Hilf Gott, dass mir's gelinge BWV 624 | `songs/bach-org-bwv624.mml` |
+| Christ lag in Todesbanden BWV 625 | `songs/bach-org-christ_lag_in_todesbanden.mml` |
+| Christ lag in Todesbanden BWV 625 | `songs/bach-org-christlagmut.mml` |
+| Jesus Christus, unser Heiland BWV 626 | `songs/bach-org-bwv626.mml` |
+| Christ ist erstanden BWV 627 | `songs/bach-org-bwv627.mml` |
+| Erstanden ist der Heil'ge Christ BWV 628 | `songs/bach-org-bwv628.mml` |
+| Erschienen ist der herrliche Tag BWV 629 | `songs/bach-org-bwv629.mml` |
+| Heut triumphieret Gottes Sohn BWV 630 | `songs/bach-org-bwv630.mml` |
+| Komm Gott Schöpfer, Heiliger Geist BWV 631 | `songs/bach-org-bwv631a.mml` |
+| Herr Jesu Christ, dich zu uns wend BWV 632 | `songs/bach-org-bwv632.mml` |
+| Liebster Jesu, wir sind hier BWV 633 | `songs/bach-org-bwv633.mml` |
+| Liebster Jesu, wir sind hier BWV 634 | `songs/bach-org-bwv634.mml` |
+| Dies sind die Heilgen zehn Gebot BWV 635 | `songs/bach-org-bwv635.mml` |
+| Vater unser im Himmelreich BWV 636 | `songs/bach-org-bwv636.mml` |
+| Durch Adams Fall ist ganz verderbt BWV 637 | `songs/bach-org-durch_adams_fall.mml` |
+| Es ist das Heil uns kommen her BWV 638 | `songs/bach-org-bwv638.mml` |
+| Ich ruf' zu dir, Herr Jesu Christ BWV 639 | `songs/bach-org-ich_ruf_zu_dir.mml` |
+| Ich ruf' zu dir, Herr Jesu Christ BWV 639 (第2稿) | `songs/bach-org-ich_ruf_zu_dir2.mml` |
+| In dich hab' ich gehoffet, Herr BWV 640 | `songs/bach-org-in_dich_habe_ich_gehoffet.mml` |
+| Wenn wir in höchsten Nöten sein BWV 641 | `songs/bach-org-bwv641.mml` |
+| Wer nur den lieben Gott lässt walten BWV 642 | `songs/bach-org-bwv642.mml` |
+| Alle Menschen müssen sterben BWV 643 | `songs/bach-org-bwv643.mml` |
+| Ach wie nichtig, ach wie flüchtig BWV 644 | `songs/bach-org-bwv644.mml` |
+| Wachet auf, ruft uns die Stimme BWV 645 | `songs/bach-org-bwv645.mml` |
+| Wo soll ich fliehen hin ? BWV 646 | `songs/bach-org-womut.mml` |
+| Wer nur den lieben Gott lässt walten BWV 647 | `songs/bach-org-bwv647.mml` |
+| Meine Seele erhebt den Herren BWV 648 | `songs/bach-org-bwv648.mml` |
+| Ach bleib bei uns, Herr Jesu Christ BWV 649 | `songs/bach-org-bwv649.mml` |
+| Kommst du nun, Jesu, vom Himmel herunter BWV 650 | `songs/bach-org-bwv650.mml` |
+| Fantasia super: Komm Heiliger Geist, Herre Gott BWV 651 | `songs/bach-org-bwv651.mml` |
+| Komm, heiliger Geist, Herre Gott BWV 652 | `songs/bach-org-bwv652.mml` |
+| An Wasserflüssen Babylon BWV 653 | `songs/bach-org-bwv653.mml` |
+| An Wasserflüssen Babylon BWV 653 (第2稿) | `songs/bach-org-bwv653b.mml` |
+| Schmücke dich, o liebe Seele BWV 654 | `songs/bach-org-bwv654.mml` |
+| Herr Jesu Christ, dich zu uns wend' BWV 655 | `songs/bach-org-bwv655.mml` |
+| O Lamm Gottes unschuldig BWV 656 | `songs/bach-org-bwv656.mml` |
+| Nun danket alle Gott BWV 657 | `songs/bach-org-bwv657.mml` |
+| Von Gott will ich nicht lassen BWV 658 | `songs/bach-org-von_gott_will_ich_nicht_lassen.mml` |
+| Nun komm, der Heiden Heiland BWV 659 | `songs/bach-org-bwv659.mml` |
+| Nun komm, der Heiden Heiland BWV 660 | `songs/bach-org-bwv660.mml` |
+| Nun komm, der Heiden Heiland BWV 661 | `songs/bach-org-bwv661.mml` |
+| Allein Gott in der Höh' sei Ehr' BWV 662 | `songs/bach-org-bwv662.mml` |
+| Allein Gott in der Höh' sei Ehr' BWV 663 | `songs/bach-org-bwv663.mml` |
+| Allein Gott in der Höh' sei Ehr' BWV 664 | `songs/bach-org-bwv664.mml` |
+| Jesus Christus, unser Heiland BWV 665 | `songs/bach-org-bwv665.mml` |
+| Jesus Christus, unser Heiland BWV 666 | `songs/bach-org-bwv666.mml` |
+| Komm Gott Schöpfer, Heiliger Geist BWV 667 | `songs/bach-org-bwv667.mml` |
+| Vor deinen Thron tret' ich BWV 668 | `songs/bach-org-vordeinent.mml` |
+| Kyrie, Gott Vater in Ewigkeit BWV 669 | `songs/bach-org-bwv669.mml` |
+| Christe, aller Welt Trost BWV 670 | `songs/bach-org-bwv670.mml` |
+| Kyrie, Gott heiliger Geist BWV 671 | `songs/bach-org-bwv671.mml` |
+| Kyrie, Gott Vater in Ewigkeit BWV 672 | `songs/bach-org-bwv672.mml` |
+| Christe, aller Welt Trost BWV 673 | `songs/bach-org-bwv673.mml` |
+| Kyrie, Gott heiliger Geist BWV 674 | `songs/bach-org-bwv674.mml` |
+| Allein Gott in der Höh sei Ehr BWV 675 | `songs/bach-org-bwv675.mml` |
+| Allein Gott in der Höh' sei Ehr' BWV 676 | `songs/bach-org-bwv676.mml` |
+| Allein Gott in der Höh' sei Ehr' BWV 677 | `songs/bach-org-bwv677.mml` |
+| Dies sind die heil'gen zehn Gebot' BWV 678 | `songs/bach-org-bwv678.mml` |
+| Dies sind die heil'gen zehn Gebot' BWV 679 | `songs/bach-org-bwv679.mml` |
+| Wir glauben all an einen Gott BWV 680 | `songs/bach-org-bwv680.mml` |
+| Wir glauben all an einen Gott BWV 681 | `songs/bach-org-bwv681.mml` |
+| Vater unser im Himmelreich BWV 682 | `songs/bach-org-bwv682.mml` |
+| Vater unser im Himmelreich BWV 683 | `songs/bach-org-bwv683.mml` |
+| Aus tiefer Noth schrei' ich zu dir. BWV 687 | `songs/bach-org-bwv687.mml` |
+| Ach Gott und Herr BWV 693 | `songs/bach-org-bwv693.mml` |
+| Ein' feste Burg ist unser Gott BWV 720 | `songs/bach-org-bwv720.mml` |
+| Erbarm dich mein, o Herre Gott BWV 721 | `songs/bach-org-bwv721.mml` |
+| Gelobet seist du, Jesu Christ BWV 723 | `songs/bach-org-bwv723.mml` |
+| Gottes Sohn ist kommen BWV 724 | `songs/bach-org-bwv724.mml` |
+| Herzlich thut mich verlangen BWV 727 | `songs/bach-org-bwv727.mml` |
+| Nun freut euch, lieben Christen g'mein BWV 734 | `songs/bach-org-bwv734.mml` |
+| Valet will ich dir geben BWV 735 | `songs/bach-org-bwv735.mml` |
+| In Dulci Jubilo BWV 751 | `songs/bach-org-bwv751.mml` |
 
 ### バッハ シンフォニア — Mutopia Project (15 曲)
 
@@ -122,6 +231,12 @@
 | 第2番 プレリュード BWV 871 | `songs/bach-wtc2-02-prelude.mml` |
 | 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
 | 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
+
+### ヘンデル オルガン曲 — Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 王宮の花火の音楽 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
 
 ### ウェーバー — music21 コーパス (1 曲)
 

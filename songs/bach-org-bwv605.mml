@@ -1,0 +1,68 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; Der Tag der ist so freudenreich BWV 605 (Mutopia Project より)
+A  t54 @19 v13 p64 q7 l32 o4 g2 g4 g4 | a4 b4 > c8 < b8 a4 | r16 d c d8. d16 c8 r16 c < b > c8. d16 e8 | r16 d c d8 r16 c16 < b8 r16 > c < b > c8 r16 < b16 > c8
+A  r16 < b a b8 > a4 g2 | g2 g4 g4 | a4 b4 > c8 < b8 a4 | r16 d c d8. d16 c8 r16 c < b > c8. d16 e8
+A  r16 d c d8 r16 c16 < b8 r16 > c < b > c8 r16 < b16 > c8 | r16 < b a b8 > a4 g2 | g2 > d4 d4 | e4 d8. c16 < b4 > c+4
+A  d2 d2 | d4 d4 e4 d8 < 'a>ca'8 | r16 'g>g' 'f+>f+' 'g>g'8. 'g>g'16 'f+>f+'8 r16 'd>d' 'c>c' 'd>d'8. < 'b>b'16 > 'd>d'8 | r16 'd>d' 'c>c' 'd>d'8 r2.
+A  r1 | r2&16 'd>d' 'c>c' 'd>d'8. < g16 > 'c>c'8 | r16 'c>c' < 'b>b' > 'c>c'8 b4 > c4 < a4 | g2 a4 g8. f16
+A  e4 f+4 g4 e4 | d2 f2 | e4 c4 r16 'c>c' < 'b>b' > 'c>c'8. < 'b>b'16 > 'c>c'8 | r16 < 'b>b' 'a>a' 'b>b'8 > a4 < 'b>b'16 > 'c>c' < 'b>b' > 'c>c'8. 'c>c'16 < 'b>b'8
+B  @19 v13 p64 q7 l32 r16 o4 d c d8. c16 d8 r16 e d e8 r16 e16 d8 | r16 f+ e f+8 r16 f+16 g8 r16 g f+ g8. g16 f+8 | g2 b2 | a4 g8. f16 e4 f+4
+B  g4 e8 d16 c16 < b > c d16 c d e16 d16. f+16. d16 | r16 d c d8. c16 d8 r16 e d e8 r16 e16 d8 | r16 f+ e f+8 r16 f+16 g8 r16 g f+ g8. g16 f+8 | g2 b2
+B  a4 g8. f16 e4 f+4 | g4 e8 d16 c16 < b > c d16 c d e16 d16. f+16. d16 | r8 d8. < b16 > d8 r16 g f+ g8. d16 g8 | r16 g f+ g8 r16 g16 f+8 r16 d c+ d8 r4
+B  r4. d16 'e>e'16 r16 'f+>f+' 'e>e' 'f+>f+'8. 'g>g'16 'a>a'8 | r16 'b>b' 'a>a' 'b>b'8 r16 'a>a'16 'b>b'8 r16 'a>a' 'g>g' 'a>a'8 r16 'g>g'16 r8 | b4 a4 g2 | g2 e4 f+4
+B  g4 e4 d4 e4 | d2 g4 g4 | a4 r16 < b16 > 'e>e'8 r16 'e>e' 'd>d' 'e>e'8. 'e>e'16 'd>d'16 'c>c'16 | r16 < 'b>b' 'a>a' 'b>b'8. > 'd>d'16 'c+>c+'8 r16 'd>d' 'c+>c+' 'd>d'8 r16 'c>c'16 < 'b>b'8
+B  r16 > 'c>c' < 'b>b' > 'c>c'8. < 'b>b'16 > 'c>c'8 r16 'd>d' 'c+>c+' 'd>d'8. 'd>d'16 'c+>c+'8 | r16 < 'a>a' 'g>g' 'a>a'8. 'b>b'16 > 'c+>c+'8 r16 'd>d' 'c+>c+' 'd>d'8. < 'b>b'16 > 'd>d'8 | r16 'c>c' < 'b>b' > 'c>c'8 r16 < 'g>g'16 o5 c8 r2 | r4. < 'd>d'16 'c>c'16 g2
+C  @19 v13 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r4.. o4 d16 e f+ | g 'e>e'8
+D  @19 v13 p64 q7 l4 o5 g2 g g | a b > c8 < b8 a | r16 d32 c32 d8. d16 c8 r16 c32 < b32 > c8. d16 e8 | r16 d32 c32 d8 r16 c16 < b8 r16 > c32 < b32 > c8 r16 < b16 > c8
+D  r16 < b32 a32 b8 > a g2 | g2 g g | a b > c8 < b8 a | r16 d32 c32 d8. d16 c8 r16 c32 < b32 > c8. d16 e8
+D  r16 d32 c32 d8 r16 c16 < b8 r16 > c32 < b32 > c8 r16 < b16 > c8 | r16 < b32 a32 b8 > a g2 | g2 > d d | e d8. c16 < b > c+
+D  d2 d2 | d d e d8 c8 | < b a g2 | g2 r f+
+D  g r2. | r2 g g | a b > c < a | g2 a g8. f16
+D  e f+ g r | r2 f2 | e r8. d16 e f+ | g a g2
+E  @19 v13 p64 q7 l32 r16 o5 d c d8. c16 d8 r16 e d e8 r16 e16 d8 | r16 f+ e f+8 r16 f+16 g8 r16 g f+ g8. g16 f+8 | g2 b2 | a4 g8. f16 e4 f+4
+E  g4 e8 d16 c16 < b > c d16 c d e16 d16. f+16. d16 | r16 d c d8. c16 d8 r16 e d e8 r16 e16 d8 | r16 f+ e f+8 r16 f+16 g8 r16 g f+ g8. g16 f+8 | g2 b2
+E  a4 g8. f16 e4 f+4 | g4 e8 d16 c16 < b > c d16 c d e16 d16. f+16. d16 | r8 d8. < b16 > d8 r16 g f+ g8. d16 g8 | r16 g f+ g8 r16 g16 f+8 r16 d c+ d8 r4
+E  r1 | r1 | r1 | r2 e4 r4
+E  r4 e4 d4 e4 | d2 r2 | r1 | r1
+E  r2. e4 | d2 r2 | r4 c8.
+F  @19 v13 p64 q7 l16 o3 b8. a b8. a b8. b > c8. < g | > c8. c < b8. b a8. b > c8. c | < b8. f e8. f+ g8. f+ g8. g | f+8. f+ g4 g8. g a8. a
+F  g8. g8 g f+8 g8 a8 b4 | b8. a b8. a b8. b > c8. < g | > c8. c < b8. b a8. b > c8. c | < b8. f e8. f+ g8. f+ g8. g
+F  f+8. f+ g4 g8. g a8. a | g8. g8 g f+8 g8 a8 b4 | b > d32 c32 d < b g8. a b8. > d < b8. b | > c8. < b a4.. g f+8. e
+F  d f+32 e32 f+ d 'a>a'8 r2&8 | r4 > g8. f e8. e f+8. e | r4 e8 r2&8 | r4&16 < 'a>a' 'b>b'8 r 'a>a'32 > g32 < 'a>a'8 r 'a>a' 'b>b'8
+F  r 'b>b'32 'a>a'32 'b>b'8 r 'b>b' > 'c+>c+'8 r < 'a>a'32 'g>g'32 'a>a'8 'b>b'8 'a>a' 'g>g' | 'f+>f+' 'a>a'32 'g>g'32 'a>a' 'f+>f+' r 'f+>f+' 'g>g'8
+G  @19 v13 p64 q7 l16 r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r1
+G  r1 | r1 | r1 | r2.&16 o3 'a>a' 'g>g'8
+G  r4&16 f+8 g a8. a b8. > c | d8. d r2. | d8. d r8 d c < b8. b g8. a | b8. a g8. f+ g8. g f+8. f+
+G  e8. < b > e8. g f+8. d8 d c+8 | d4 d8. e f8. f e8. d | e8. f+ g8. g a8. g f+4 | g8. f+ e8. e f8. e d8 g8
+G  g8. g a8. a b8. b a8. g | f+8. f+ g8. g a8. a g8. b | g8. g e8. f g8. g a8. a | d8. g8 g f+8 f8. e d4
+H  @19 v13 p64 q7 l16 o4 b8. a b8. a b8. b > c8. < g | > c8. c < b8. b a8. b > c8. c | < b8. f e8. f+ g8. f+ g8. g | f+8. f+ g4 g8. g a8. a
+H  g8. g8 g f+8 g8 a8 b4 | b8. a b8. a b8. b > c8. < g | > c8. c < b8. b a8. b > c8. c | < b8. f e8. f+ g8. f+ g8. g
+H  f+8. f+ g4 g8. g a8. a | g8. g8 g f+8 g8 a8 b4 | b > d32 c32 d < b g8. a b8. > d < b8. b | > c8. < b a4.. g f+8. e
+H  d f+32 e32 f+ d8 f+8 g a8. a b8. > c | d8. d g8. f e8. e f+8. e | d8. d e8 d c < b8. b g8. a | b8. a g8. f+ g8. g f+8. f+
+H  e8. < b > e8. g f+8. d8 d c+8 | d4 d8. e f8. f e8. d | e8. f+ g8. g a8. g f+4 | g8. f+ e8. e f8. e d8 g8
+H  g8. g a8. a b8. b a8. g | f+8. f+ g8. g a8. a g8. b | g8. g e8. f g8. g a8. a | d8. g8 g f+8 f8. e d4
+I  @19 v13 p64 q7 l8 r o2 g > g f+ e d c < b | a4 > e d c4 d4 | < g2 g a b > c | d < b > e d c < b a > d
+I  < g > e c d < g2& | g g > g f+ e d c < b | a4 > e d c4 d4 | < g2 g a b > c
+I  d < b > e d c < b a > d | < g > e c d < g2 | g2 > g f e d | c4 d4 < g4 a4
+I  d2 > d c < b a | g f e d c4 d4 | g b > c d < g2 | > g f+ e d c+4 d+4
+I  e < e g a b f+ g a | d2 b g > c < b | a4 > e d c < a > d < d | g2 > d c < b g
+I  > c < b a > d < g e a4 | d2&8 > d < b g | > c d e d c < b a > d | < b g c d g2
+J  @19 v13 p64 q7 l8 r o3 g > g f+ e d c < b | a4 > e d c4 d4 | < g2 g a b > c | d < b > e d c < b a > d
+J  < g > e c d < g2& | g g > g f+ e d c < b | a4 > e d c4 d4 | < g2 g a b > c
+J  d < b > e d c < b a > d | < g > e c d < g2 | g2 > g f e d | c4 d4 < g4 a4
+J  d2 > d c < b a | g f e d c4 d4 | g b > c d < g2 | > g f+ e d c+4 d+4
+J  e < e g a b f+ g a | d2 b g > c < b | a4 > e d c < a > d < d | g2 > d c < b g
+J  > c < b a > d < g e a4 | d2&8 > d < b g | > c d e d c < b a > d | < b g c d g2
+K  @19 v13 p64 q7 l8 r o1 g > g f+ e d c < b | a4 > e d c4 d4 | < g2 g a b > c | d < b > e d c < b a > d
+K  < g > e c d < g2& | g g > g f+ e d c < b | a4 > e d c4 d4 | < g2 g a b > c
+K  d < b > e d c < b a > d | < g > e c d < g2 | g2 > g f e d | c4 d4 < g4 a4
+K  d2 > d c < b a | g f e d c4 d4 | g b > c d < g2 | > g f+ e d c+4 d+4
+K  e < e g a b f+ g a | d2 b g > c < b | a4 > e d c < a > d < d | g2 > d c < b g
+K  > c < b a > d < g e a4 | d2&8 > d < b g | > c d e d c < b a > d | < b g c d g2

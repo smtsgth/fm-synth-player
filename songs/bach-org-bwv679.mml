@@ -1,0 +1,48 @@
+#meter 12/8
+#key 0   ; ハ長調 / イ短調
+; Dies sind die heil'gen zehn Gebot' BWV 679 (Mutopia Project より)
+A  t136 @19 v13 p64 q7 l8 o3 g g g g g g g g b g g > d | < g g > f < g g a b > c16 d16 e d c < b | a b16 > c16 d c < b a g f+4 d f+4 | a > c4 < a f+4 a d4 > c < b4
+A  a b4 r4. > c+ d4 < a a4 | b > c4 < b > c4 < a b4 > c < b4 | a 'gb'4 'f>d' 'eg'4 'df' 'eg'4 r4. | f+ g4 f+ g a 'da+' d d d d d
+A  d d r d d r d d r d d e | f+ g16 a16 r a g f e f16 g16 a g f e | d e4 r4. f+ g4 f+ e4 | r 'da'4 'eg' 'df+'4 'ca' < 'b>g+'4 > c < b4
+A  'a>f' 'g+b'4 b e4 r 'a>a'4 r4. | > b < 'a>a'4 > b a4 e f+4 r4. | r d4 r2 d4 r4 f+ | r4 d r4. 'f+a' f f 'fb' r4
+A  r2. f f r f f e | d e16 d16 c b b a g f+16 e16 d > c c < b | a g2&8 'fa' 'eg'4 'da+' 'de'4 | 'c+a' 'da'4 r4. d+ e2 r
+A  'e>d' > c16 < b16 r2 a+ b4 r4. | b r4 a a b > c r2&8 | < b > c1&8 < b4& | b4 r4 a b > c4 < b a b > c
+A  d4 e16 d16 c16 < b16 > c2 d16 c16 < b16 a16 b > c | d r1 < g > c4 | < b a16 b16 > c r2&8 < b r4. | r1.
+A  r1&8 f f e | d c16 < b16 a > g g f+ r d d r > d4& | d c2. r2&8 | r < b4 r2.. a4
+A  r b2 r < 'b>>d' o4 c4 r4. | r o2 'b>g'4 > d f4 d < 'b>dg'4 > d < b4 | 'g>g' > c < g f e t110 d t80 c g2&8& | g4. r1&8
+B  @19 v13 p64 q7 l8 r1. | r1. | r1. | r1.
+B  r1. | r1. | r1. | r2.. o3 a4 r4.
+B  r4 f+ r4 a r4 > c r4. | r4 < b r1&8 | r1. | a r1&4.
+B  r2. 'eb' r4 b > c+4 | r1 < a a b4 | 'a>c+' > c c c c c c c < a > c c r | c c r c c < b r g4 r f f
+B  f f d f f < b r4 g r4. | r1. | r4. > a a+4 r2. | r1.
+B  r a4 r1&8 | r e r2.. g g a | r1. | r4 a g r1
+B  r1. | r e4 f e4 d c4 r4. | r4. d d e f+ g16 a16 r c c d | e d2.&16 c16 < b > e e4
+B  d c16 < b16 a > d d4 c < b16 a16 g r4. | r2. 'a>e' b16 > c16 r < e e f+ | g a16 b16 > c < d d e f 'g>b'2&8 | 'g>a' g g g g g g g b g g > d
+B  < g g > f < g g 'a>>c' r > c16 d16 e d c < b | 'a>>c' r1&4. | r > g4
+C  @19 v13 p64 q7 l8 r1. | r1. | r2. o4 d d d d d d | d d f+ d d a d d > c < d d e
+C  f+ g16 a16 b a g f e f16 g16 a g f e | 'dg' e4 'dg' e4 'cg' d4 'eg' d4 | 'cg' g r g g a b > c16 d16 r d c < b | 'da' d4 'd>c' d4 'c+g' 'df+'4 r 'b>g'4
+C  r2 'a>f+'4 'g>c+e' 'f+a>d'4 > 'ce' < 'b>d'4 | 'da>c' 'dgb'4 r4. 'eg>c+' 'da>d'4 a a4 | 'dfb' 'cg'4 r4. 'da' 'db'4 r4. | r f+4 r1 g+
+C  r4 e r4. 'g+b' g g 'g>d' > e4 | r c+4 r < g c+ 'g>c+' g r g g f+ | e f+4 'eg' 'df+'4 'eg' 'f+a'4 'a>d' > 'df+'4 | 'eg' 'f+a'4 r1&8
+C  r1. | r c1 r4. | < 'df+>c' 'dg'4 r2&8 a r4. | 'g>e' f16 e16 d r > d4 r < b4 > 'df' d c
+C  < 'b>g+' r4 'g>b' > a4 r f+4 r < 'b>e'4 | r e16 f+16 g r > c2. < b4& | b4. r4 b r f+4 'eg' d4 | r e16 d16 c r2&8 d r4.
+C  r2. 'b>g' a4 r4. | d8. c16 < b r2&8 > c r4. | r1. | r4. d d 'eb' r b16 r4.. a
+C  b a16 b16 > c4. r2 < b b > c | d r4 < 'b>g' r1 | r1. | r1.
+C  r1. | r2&8 > d r4 f r4. | r4 e
+D  @19 v13 p64 q7 l8 r1. | r1. | r1. | r1.
+D  r1. | r o4 g g r g g r g b r g > d | r4 f r2&8 e r4. | r < b16 > c16 d r < b a r4. 'a>f+' r4
+D  'g>c+e' 'a>df+'4 'b>g' r1 | r1. | r > c16 d16 e d c < b r g16 a16 r a g f+ | 'e>c+' > d d d d d d d < b > d d r
+D  d d r d d c r c+4 r < g g | 'g>d' g e 'g>d' > e4 r < a2&8& | a4. r1&8 | r4. 'f+>e' 'g>d'4 'a>c' 'db'4 'dg' 'dgb'4
+D  'gb>d' 'b>dg'4 'gb>d' 'dgb'4 'gb>d' < 'b>dg'4 r4. | > 'dgb' 'cg'4 'ce' 'df+'4 'eg' 'da'4 'df+a' 'df+>d'4 | r b16 a16 r > f f e d c+16 < b16 r > g g f | r d4 'ce' c < b 'a>c' g+16 f+16 e r > e4
+D  r < 'a>a'4 r g f+ 'e>g' d+16 c+16 r 'a>cd+' a g | 'f+>d+f+' > 'eg'4 r2 < d16 e16 f r4. | r4. 'ea' a4 'g>c' > d16 e16 r4 < g a | 'gb' > c2. d2&8&
+D  d e16 d16 c b b r2 > c c < b | a g4 r < b2&8 'gb' b a | g f+4. > d2 c16 < b16 a16 g16 a16 b16 a16 g16 | f+16 e16 f+16 g16 a r4. 'f+a' g2&8&
+D  g4. f+ f+ 'gb' a g2&8& | g4 'a>f+' r > c2 < b a r4 | r2 f2 g16 f16 e e4 | f+ r4 'dgb' r4 'cf+a' 'dgb'4 r 'cf+'4
+D  r 'dg'4 d g4 'fg' e4 r4. | 'eg' d4 r1&8 | 'fb' > c16 d16 r d c < b
+E  @19 v13 p64 q7 l8 r1. | r1. | r1. | r1.
+E  r1. | r1. | r1. | r1.
+E  r1. | r1. | r1. | r1.
+E  r1. | r1. | r1. | r1.
+E  r1. | r1. | r1. | r1.
+E  r1. | r2.. o5 f2&8& | f e16 f16 g r2&8 f+ r4. | r4. < b b a g f+16 e16 r > c c < b
+E  a g2 'a>a' r > f+16 e16 d r4. | r4. < a a g f e16 d16 r4 e4 | > e4 d16 c16 < b16 a16 b16 > c16 < b16 a16 g16 f+16 e4. > c4& | c2&8 r4&16 c16 d r4.
+E  r2.. d16 e16 f r4. | r e r4 < a4 g f+4. 'eg'4& | 'eg'2 d2.. c& | c 'dg'4 r 'eg>c'4 r2.
+E  r2.. g g g g g | r g b g g r g g r g g a | r e4 r4. 'd+f+a' 'dgb'2&8& | 'dgb'4.
