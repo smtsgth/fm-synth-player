@@ -272,24 +272,37 @@ keyGeom n =
 
 updateKeyHints :: Int -> Effect Unit
 updateKeyHints oct = do
-  top <- D.qs "#kbdHintsTop"
-  bot <- D.qs "#kbdHintsBot"
-  D.setHTML top ""
-  D.setHTML bot ""
+  box <- D.qs "#kbdHintsTop"
+  modeSel <- D.qs "#kbdHintMode"
+  mode <- D.getValue modeSel
+  D.setHTML box ""
   let
-    put box lowerStrip row = for_ row \(Tuple code semi) -> do
-      let n = (oct + 1) * 12 + semi
-      when (n >= kbdLow && n <= kbdHigh) do
-        let
-          g = keyGeom n
-          blk = isBlack n
-          -- 白鍵と黒鍵のキーが重ならないよう、2 段に分ける (鍵盤に近い側が黒鍵 / 白鍵はその外側・内側)
-          lvl = if lowerStrip then (if blk then 1 else 0) else (if blk then 1 else 0)
-        h <- D.createElement "kbd"
-        D.setClassName h "kc kh"
-        D.setText h (codeLabel code)
-        D.setStyle h "left" (numStr (g.left + g.width / 2.0) <> "%")
-        D.setStyle h "top" (if lvl == 1 then "17px" else "0px")
-        D.appendChild box h
-  put top false upperRow
-  put bot true lowerRow
+    row = case mode of
+      "upper" -> upperRow
+      "none" -> []
+      _ -> lowerRow
+  for_ row \(Tuple code semi) -> do
+    let n = (oct + 1) * 12 + semi
+    when (n >= kbdLow && n <= kbdHigh) do
+      let
+        g = keyGeom n
+        -- 白鍵と黒鍵のキーが重ならないよう 2 段に分ける (黒鍵が鍵盤に近い内側)
+        lvl = if isBlack n then 17.0 else 0.0
+      h <- D.createElement "kbd"
+      D.setClassName h "kc kh"
+      D.setText h (codeLabel code)
+      D.setStyle h "left" (numStr (g.left + g.width / 2.0) <> "%")
+      D.setStyle h "top" (numStr lvl <> "px")
+      D.appendChild box h
+
+-- | キー表示の切り替え (下段 / 上段 / なし)。選択は localStorage に覚える
+setupKeyHintMode :: Env -> Effect Unit
+setupKeyHintMode env = do
+  sel <- D.qs "#kbdHintMode"
+  saved <- toMaybe <$> D.lsGet "fmKbdHint"
+  D.setValue sel (fromMaybe "lower" saved)
+  D.on sel "change" \_ -> do
+    v <- D.getValue sel
+    void (D.lsSet "fmKbdHint" v)
+    updateKeyHints =<< Ref.read env.kbdOctave
+  updateKeyHints =<< Ref.read env.kbdOctave

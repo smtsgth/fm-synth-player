@@ -5,7 +5,7 @@ import Prelude
 
 import App.Bank (bankFrom, isDrum, jsBank, migrateOld, preset, readBank, songKey)
 import App.Env (Env, HeldKey(..), curPatchOf, getPatch, modifyCur, newEnv, saveBank, showErrors)
-import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupPcKeys, updateKeyboardUI, voiceOff, voiceOn)
+import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupKeyHintMode, setupPcKeys, updateKeyboardUI, voiceOff, voiceOn)
 import App.PatchEditor (buildEditor, drawPatchVisuals, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
 import App.Scope (Scope, drawScope, newScope)
@@ -318,6 +318,7 @@ init = do
   buildKeyboard env
   buildDrumPads env
   setupPcKeys env
+  setupKeyHintMode env
   setOctave env =<< Ref.read env.kbdOctave
   D.on' "#octDown" "click" (setOctave env <<< (_ - 1) =<< Ref.read env.kbdOctave)
   D.on' "#octUp" "click" (setOctave env <<< (_ + 1) =<< Ref.read env.kbdOctave)
