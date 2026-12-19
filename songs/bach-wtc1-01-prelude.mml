@@ -1,7 +1,7 @@
 #meter 4/4
 #key 0   ; ハ長調 / イ短調
 ; 第1番 プレリュード BWV 846 (Mutopia Project より)
-A  t60 @19 v10 p64 q7 l2 o4 c c | c c | < b b | > c c
+A  t60 @19 v13 p64 q7 l2 o4 c c | c c | < b b | > c c
 A  c c | c c | < b b | b b
 A  a a | d d | r16 b4.. r16 b4.. | r16 a+4.. r16 a+4..
 A  r16 a4.. r16 a4.. | r16 g+4.. r16 g+4.. | r16 g4.. r16 g4.. | r16 f4.. r16 f4..
@@ -10,7 +10,7 @@ A  < f f | f+ f+ | g+ g+ | g g
 A  g g | g g | g g | g g
 A  g g | g g | g g | c c
 A  c1 | c1 | 'c>c'1
-B  @19 v10 p64 q7 l4.. r16 o4 e r16 e | r16 d r16 d | r16 d r16 d | r16 e r16 e
+B  @19 v13 p64 q7 l4.. r16 o4 e r16 e | r16 d r16 d | r16 d r16 d | r16 e r16 e
 B  r16 e r16 e | r16 d r16 d | r16 d r16 d | r16 c r16 c
 B  r16 c r16 c | r16 < a r16 a | g2 g2 | g2 g2
 B  f2 f2 | f2 f2 | e2 e2 | e2 e2
@@ -19,7 +19,7 @@ B  r16 f r16 f | r16 c r16 c | r16 f r16 f | r16 f r16 f
 B  r16 e r16 e | r16 d r16 d | r16 d r16 d | r16 d+ r16 d+
 B  r16 e r16 e | r16 d r16 d | r16 d r16 d | r16 c r16 c
 B  r16 c2..&16 | r16 < b2..&16
-C  @19 v10 p64 q7 l16 r8 o4 g > c e < g > c e r8 < g > c e < g > c e | r8 < a > d f < a > d f r8 < a > d f < a > d f | r8 < g > d f < g > d f r8 < g > d f < g > d f | r8 < g > c e < g > c e r8 < g > c e < g > c e
+C  @19 v13 p64 q7 l16 r8 o4 g > c e < g > c e r8 < g > c e < g > c e | r8 < a > d f < a > d f r8 < a > d f < a > d f | r8 < g > d f < g > d f r8 < g > d f < g > d f | r8 < g > c e < g > c e r8 < g > c e < g > c e
 C  r8 < a > e a < a > e a r8 < a > e a < a > e a | r8 < f+ a > d < f+ a > d r8 < f+ a > d < f+ a > d | r8 < g > d g < g > d g r8 < g > d g < g > d g | r8 < e g > c < e g > c r8 < e g > c < e g > c
 C  r8 < e g > c < e g > c r8 < e g > c < e g > c | r8 < d f+ > c < d f+ > c r8 < d f+ > c < d f+ > c | r8 < d g b d g b r8 d g b d g b | r8 e g > c+ < e g > c+ r8 < e g > c+ < e g > c+
 C  r8 < d a > d < d a > d r8 < d a > d < d a > d | r8 < d f b d f b r8 d f b d f b | r8 c g > c < c g > c r8 < c g > c < c g > c | r8 o3 a > c f < a > c f r8 < a > c f < a > c f
