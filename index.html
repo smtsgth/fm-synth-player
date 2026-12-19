@@ -108,8 +108,8 @@
           <button id="scRest" title="カーソル位置に休符を入れる (R)">休符</button>
           <button id="scChord" class="toggle" title="和音入力 (H): クリックした位置の音に重ねる。キー入力では直前の和音の上に重ねる (Alt を押しながらでも同じ)">和音</button>
           <span class="sep"></span>
-          <button id="scSemiUp" title="選択した音を半音上げる (↑)">♯ 半音↑</button>
-          <button id="scSemiDown" title="選択した音を半音下げる (↓)">♭ 半音↓</button>
+          <button id="scSemiUp" title="選択した音を半音上げる (↑)"><svg class="kico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#fff" stroke="currentColor"/><path d="M5.5 2v7M10.5 2v7M1 9h14" stroke="currentColor" fill="none"/><rect x="4" y="2" width="3" height="7" fill="currentColor"/><rect x="9" y="2" width="3" height="7" fill="currentColor"/></svg> ♯ 半音↑</button>
+          <button id="scSemiDown" title="選択した音を半音下げる (↓)"><svg class="kico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#fff" stroke="currentColor"/><path d="M5.5 2v7M10.5 2v7M1 9h14" stroke="currentColor" fill="none"/><rect x="4" y="2" width="3" height="7" fill="currentColor"/><rect x="9" y="2" width="3" height="7" fill="currentColor"/></svg> ♭ 半音↓</button>
           <button id="scDel" title="選択した音符を削除 (Delete)">削除</button>
           <span class="sep"></span>
           <button id="scUndo" title="元に戻す (Ctrl+Z)">↶</button>
@@ -121,7 +121,7 @@
           <option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/4</option>
           <option>2/2</option><option>3/8</option><option>6/8</option><option>9/8</option><option>12/8</option>
         </select></label>
-        <label class="inline">調 <select id="scKey" title="調号 (表示と入力に使います。音の高さは変わりません)"></select></label>
+        <label class="inline"><svg class="kico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="1.5" fill="#fff" stroke="currentColor"/><path d="M5.5 2v7M10.5 2v7M1 9h14" stroke="currentColor" fill="none"/><rect x="4" y="2" width="3" height="7" fill="currentColor"/><rect x="9" y="2" width="3" height="7" fill="currentColor"/></svg> 調 <select id="scKey" title="調号 (表示と入力に使います。音の高さは変わりません)"></select></label>
         <label class="inline">テンポ <input type="number" id="scTempo" min="20" max="400" value="120" class="num"></label>
         <button id="scTempoAt" title="カーソル位置でテンポを変える">テンポ変更…</button>
         <label class="inline">小節数 <input type="number" id="scBars" min="1" max="999" value="8" class="num"></label>

@@ -383,3 +383,4 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .score-body.parts-open { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; align-items: start; }
 .score-body.parts-open .parts-col { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; }
 @media (max-width: 1000px) { .score-body.parts-open { grid-template-columns: 1fr; } }
+.kico{vertical-align:-2px;margin-right:2px}
