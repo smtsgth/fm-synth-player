@@ -239,7 +239,7 @@ updateKeyboardUI env = do
       Nothing -> D.setClass el "lit" false
   Ref.write now env.lastKeyState
 
--- | 鍵盤の上下に、割り当てキー (PC キーボード) をキーの絵で示す。上段の列は鍵盤の上、下段の列は鍵盤の下
+-- | 鍵盤に重ねて、割り当てキー (PC キーボード) をキーの絵で示す。上段の列は鍵盤の上、下段の列は鍵盤の下
 lowerRow :: Array (Tuple String Int)
 lowerRow =
   [ Tuple "KeyZ" 0, Tuple "KeyS" 1, Tuple "KeyX" 2, Tuple "KeyD" 3, Tuple "KeyC" 4, Tuple "KeyV" 5, Tuple "KeyG" 6, Tuple "KeyB" 7
@@ -286,13 +286,13 @@ updateKeyHints oct = do
     when (n >= kbdLow && n <= kbdHigh) do
       let
         g = keyGeom n
-        -- 白鍵と黒鍵のキーが重ならないよう 2 段に分ける (黒鍵が鍵盤に近い内側)
-        lvl = if isBlack n then 17.0 else 0.0
+        -- 鍵盤に重ねる: 白鍵は下 (音名の上)、黒鍵は黒鍵の下端
+        bottom = if isBlack n then "calc(40% + 4px)" else "26px"
       h <- D.createElement "kbd"
       D.setClassName h "kc kh"
       D.setText h (codeLabel code)
       D.setStyle h "left" (numStr (g.left + g.width / 2.0) <> "%")
-      D.setStyle h "top" (numStr lvl <> "px")
+      D.setStyle h "bottom" bottom
       D.appendChild box h
 
 -- | キー表示の切り替え (下段 / 上段 / なし)。選択は localStorage に覚える
