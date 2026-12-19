@@ -364,3 +364,14 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .parts-col.collapsed > :not(.parts-head) { display: none; }
 .parts-col.collapsed .parts-head button:not(#scInspToggle) { display: none; }
 #scInspToggle { font-weight: 700; }
+
+/* パートの一覧と設定は楽譜の左上に重ねる (ボタンは楽譜の左上、開くと楽譜の左側に出る) */
+.score-body { display: block; position: relative; }
+.parts-col, .parts-col.collapsed { display: flex; flex-direction: column; grid-template-columns: none; position: absolute; top: 4px; left: 4px; z-index: 6; width: min(250px, calc(100% - 8px)); max-height: calc(100% - 8px); overflow-y: auto; gap: 6px; }
+.parts-col:not(.collapsed) { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22); }
+.parts-col.collapsed { width: auto; overflow: visible; pointer-events: none; }
+.parts-col.collapsed #scInspToggle { pointer-events: auto; }
+.parts-head { grid-column: auto; }
+#scInspToggle { padding: 2px 8px; min-height: 0; font-size: 12.5px; background: rgba(255, 255, 255, 0.92); }
+.parts-col .parts-list { max-height: 220px; }
+@media (max-width: 700px) { #scInspToggle { min-height: 30px; } .parts-col .parts-list { max-height: 150px; } }

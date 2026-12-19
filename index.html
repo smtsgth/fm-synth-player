@@ -291,9 +291,9 @@
         col.classList.toggle("collapsed", closed);
         ar.textContent = closed ? "▸" : "▾";
         tg.setAttribute("aria-expanded", closed ? "false" : "true");
-        try { localStorage.setItem("fmInspClosed", closed ? "1" : "0"); } catch (e) {}
+        try { localStorage.setItem("fmPartsOpen", closed ? "0" : "1"); } catch (e) {}
       }
-      try { fold(localStorage.getItem("fmInspClosed") === "1"); } catch (e) {}
+      try { fold(localStorage.getItem("fmPartsOpen") !== "1"); } catch (e) {}
       tg.addEventListener("click", function () { fold(!col.classList.contains("collapsed")); });
     })();
   </script>
