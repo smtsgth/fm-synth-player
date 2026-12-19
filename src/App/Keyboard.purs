@@ -273,37 +273,46 @@ keyGeom n =
 updateKeyHints :: Int -> Effect Unit
 updateKeyHints oct = do
   box <- D.qs "#kbdHintsTop"
-  mode <- fromMaybe "lower" <<< toMaybe <$> D.lsGet "fmKbdHint"
+  upOn <- hintOn "upper" false
+  loOn <- hintOn "lower" true
   btns <- D.qsa "#kbdHintBtns button"
   for_ btns \b -> do
-    m <- D.getData b "mode"
-    D.setClass b "on" (m == mode)
+    m <- D.getData b "row"
+    D.setClass b "on" (if m == "upper" then upOn else loOn)
   D.setHTML box ""
   let
-    row = case mode of
-      "upper" -> upperRow
-      "none" -> []
-      _ -> lowerRow
-  for_ row \(Tuple code semi) -> do
-    let n = (oct + 1) * 12 + semi
-    when (n >= kbdLow && n <= kbdHigh) do
-      let
-        g = keyGeom n
-        -- 鍵盤に重ねる: 白鍵は下 (音名の上)、黒鍵は黒鍵の下端
-        bottom = if isBlack n then "calc(40% + 4px)" else "26px"
-      h <- D.createElement "kbd"
-      D.setClassName h "kc kh"
-      D.setText h (codeLabel code)
-      D.setStyle h "left" (numStr (g.left + g.width / 2.0) <> "%")
-      D.setStyle h "bottom" bottom
-      D.appendChild box h
+    put raised row = for_ row \(Tuple code semi) -> do
+      let n = (oct + 1) * 12 + semi
+      when (n >= kbdLow && n <= kbdHigh) do
+        let
+          g = keyGeom n
+          -- 鍵盤に重ねる: 白鍵は下 (音名の上)、黒鍵は黒鍵の下端。上段のキーは 1 つ上にずらして重ならないようにする
+          up = if raised then 24 else 0
+          bottom = if isBlack n then "calc(40% + " <> show (4 + up) <> "px)" else show (26 + up) <> "px"
+        h <- D.createElement "kbd"
+        D.setClassName h (if raised then "kc kh up" else "kc kh")
+        D.setText h (codeLabel code)
+        D.setStyle h "left" (numStr (g.left + g.width / 2.0) <> "%")
+        D.setStyle h "bottom" bottom
+        D.appendChild box h
+  when loOn $ put false lowerRow
+  when upOn $ put true upperRow
 
--- | キー表示の切り替え (下段 / 上段 / なし)。選択は localStorage に覚える
+hintOn :: String -> Boolean -> Effect Boolean
+hintOn row dflt = do
+  v <- toMaybe <$> D.lsGet ("fmKbdHint_" <> row)
+  pure case v of
+    Just "1" -> true
+    Just "0" -> false
+    _ -> dflt
+
+-- | キー表示の入切 (上段 Q〜P と下段 Z〜/ を別々に)。選択は localStorage に覚える
 setupKeyHintMode :: Env -> Effect Unit
 setupKeyHintMode env = do
   btns <- D.qsa "#kbdHintBtns button"
   for_ btns \b -> D.on b "click" \_ -> do
-    m <- D.getData b "mode"
-    void (D.lsSet "fmKbdHint" m)
+    row <- D.getData b "row"
+    cur <- hintOn row (row == "lower")
+    void (D.lsSet ("fmKbdHint_" <> row) (if cur then "0" else "1"))
     updateKeyHints =<< Ref.read env.kbdOctave
   updateKeyHints =<< Ref.read env.kbdOctave
