@@ -47,9 +47,6 @@ for k in counts:
     if k not in SOURCES:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
 o += ['| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |\n',
-      '## 取り込まなかったもの\n',
-      '- suzumidi.com の MIDI: 「鈴ちゃんの許可なしで再配布しないでください」とあるため取り込んでいない。',
-      '- IMSLP の平均律連弾版: 一度取り込んだが、方針により `songs/` と git 履歴から削除した。\n',
       '## 曲ごとの一覧\n']
 for (s, g), es in sorted(groups.items()):
     o.append(f'### {g} — {s} ({len(es)} 曲)\n')
