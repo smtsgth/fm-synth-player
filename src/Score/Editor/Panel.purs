@@ -46,8 +46,19 @@ nextPartName s =
   in
     A.find (\n -> not (Set.member n used)) names
 
-keyLabel :: Int -> String
-keyLabel k = (if k > 0 then "♯" <> show k else if k < 0 then "♭" <> show (-k) else "♮") <> "  " <> SM.keyName k
+-- | 調の名前 (lang: "ja" 日本語 / "en" 英語 / "de" ドイツ語)。k は ♯ の数 (♭ は負)。長調 / 平行短調
+keyNameIn :: String -> Int -> String
+keyNameIn lang k = case lang of
+  "en" -> pick [ "C♭", "G♭", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯" ] <> " major / "
+    <> pick [ "A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯", "G♯", "D♯", "A♯" ] <> " minor"
+  "de" -> pick [ "Ces", "Ges", "Des", "As", "Es", "B", "F", "C", "G", "D", "A", "E", "H", "Fis", "Cis" ] <> "-Dur / "
+    <> pick [ "as", "es", "b", "f", "c", "g", "d", "a", "e", "h", "fis", "cis", "gis", "dis", "ais" ] <> "-Moll"
+  _ -> SM.keyName k
+  where
+  pick xs = fromMaybe "" (A.index xs (k + 7))
+
+keyLabel :: String -> Int -> String
+keyLabel lang k = (if k > 0 then "♯" <> show k else if k < 0 then "♭" <> show (-k) else "♮") <> "  " <> keyNameIn lang k
 
 setupPanel :: Env -> Effect Unit
 setupPanel env = do
@@ -77,7 +88,21 @@ setupPanel env = do
   D.on' "#scSemiUp" "click" (transposeSel env 1 *> refocus)
   D.on' "#scSemiDown" "click" (transposeSel env (-1) *> refocus)
   ks <- D.qs "#scKey"
-  for_ (A.reverse (A.range (-7) 7)) \k -> D.addOption ks (keyLabel k) (show k)
+  langSel <- D.qs "#scKeyLang"
+  saved <- toMaybe <$> D.lsGet "fmKeyLang"
+  D.setValue langSel (fromMaybe "ja" saved)
+  let
+    fillKeys = do
+      lang <- D.getValue langSel
+      cur <- D.getValue ks
+      D.setHTML ks ""
+      for_ (A.reverse (A.range (-7) 7)) \k -> D.addOption ks (keyLabel lang k) (show k)
+      D.setValue ks (if cur == "" then "0" else cur)
+  fillKeys
+  D.on langSel "change" \_ -> do
+    lang <- D.getValue langSel
+    void (D.lsSet "fmKeyLang" lang)
+    fillKeys
   D.on ks "change" \_ -> do
     v <- D.getValue ks
     pushUndo env
