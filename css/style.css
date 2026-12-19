@@ -133,9 +133,9 @@ code { background: #eef1f5; padding: 0 4px; border-radius: 3px; color: var(--tex
 .alg-svg .fblabel { fill: var(--accent2); font-size: 9px; }
 .gparams { display: grid; gap: 4px; min-width: 300px; flex: 1; max-width: 460px; }
 
-.prow { display: grid; grid-template-columns: 70px 1fr 48px 30px; align-items: center; gap: 6px; font-size: 12px; }
+.prow { display: grid; grid-template-columns: 70px 1fr 56px 30px; align-items: center; gap: 6px; font-size: 12px; }
 .plabel { color: var(--dim); white-space: nowrap; }
-.pval { text-align: right; cursor: text; user-select: none; }
+.pval { text-align: right; cursor: text; user-select: none; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .punit { color: var(--dim); font-size: 11px; }
 .prow input[type="range"] { width: 100%; min-width: 0; }
 .alg-box { min-width: 0; }
@@ -143,7 +143,7 @@ code { background: #eef1f5; padding: 0 4px; border-radius: 3px; color: var(--tex
 .ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .op { background: var(--panel2); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 8px; padding: 8px 10px; }
 .op.carrier { border-top-color: var(--accent); }
-.op .prow { grid-template-columns: 34px 1fr 30px; }
+.op .prow { grid-template-columns: 34px 1fr 40px; }
 .ophead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .opname { font-weight: 700; }
 .oprole { font-size: 11px; color: var(--accent2); flex: 1; }
@@ -277,7 +277,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
   .ops { grid-template-columns: 1fr; }
   .gparams { min-width: 0; flex: 1 1 100%; max-width: none; }
   .global { gap: 10px; }
-  .prow { grid-template-columns: 64px minmax(0, 1fr) 44px 26px; }
+  .prow { grid-template-columns: 64px minmax(0, 1fr) 50px 26px; }
   .alg-svg { width: 100%; max-width: 320px; }
   .pads { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .pad { padding: 6px 0; }
