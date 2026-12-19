@@ -81,6 +81,7 @@ P = [
 ("Prélude de Prélude et Fugue en Ut mineur","ぷれりゅーど ど ぷれりゅーど え ふゅーぐ あん うと みぬーる"),
 ("In dulci jubilo","いん どぅるちー ゆーびろ"),
 ("In Dulci Jubilo","いん どぅるちー ゆーびろ"),
+("小フーガ ト短調","しょうふーが とたんちょう"),
 ("Passacaglia","ぱっさかりあ"),
 ("Royal Fireworks","ろいやる ふぁいやーわーくす"),
 ]
