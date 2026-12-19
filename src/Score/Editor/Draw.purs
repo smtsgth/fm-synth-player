@@ -155,7 +155,7 @@ draw env = do
   C.beginPath c
   C.rectPath c v.gutter 0.0 (v.w - v.gutter) header
   C.clip c
-  C.setFont c "bold 16px ui-monospace, Consolas, monospace"
+  C.setFont c "bold 20px ui-monospace, Consolas, monospace"
   C.setTextBaseline c "middle"
   let
     bw = bar * v.ppt
@@ -166,9 +166,9 @@ draw env = do
     C.setFill c (if toN b * bar < end then "#3c4552" else "#b8bfca")
     C.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
   C.setFill c colCursor
-  C.setFont c "bold 22px ui-monospace, Consolas, monospace" -- 速さは大きく
+  C.setFont c "bold 28px ui-monospace, Consolas, monospace" -- 速さは大きく
   for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
-    C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 44.0) (header / 2.0 + 1.0)
+    C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
   C.restore c
 
   -- 左の帯: パート名・音部記号・調号・拍子
@@ -226,8 +226,8 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
   -- 拍子記号
   let
     ka = if clef == "perc" then 0 else if k < 0 then -k else k
-    tx = 82.0 + toN ka * 7.0 + 15.0
-  C.setFont c (F.glyphFontSpec (ls * 0.78)) -- 小さめ (調号との間をあける)
+    tx = 82.0 + toN ka * 7.0 + 19.0
+  C.setFont c (F.glyphFontSpec (ls * 0.95)) -- 調号との間をあけて、少し大きめ
   C.setTextAlign c "center"
   C.setTextBaseline c "alphabetic"
   C.setFill c colNote
