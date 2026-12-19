@@ -302,5 +302,18 @@
       tg.addEventListener("click", function () { fold(!col.classList.contains("collapsed")); });
     })();
   </script>
+<script>
+  // 楽譜の記号ボタンの下に、割り当てキー (title の「(キー)」) をキーの絵で表示する
+  (function () {
+    document.querySelectorAll(".score-tools button[title]").forEach(function (b) {
+      var m = /\(([^()\s]+?)(?: で[^()]*)?\)/.exec(b.title);
+      if (!m) return;
+      var k = m[1].replace("Delete", "Del");
+      var c = document.createElement("kbd");
+      c.className = "kc"; c.textContent = k; c.setAttribute("aria-hidden", "true");
+      b.appendChild(c); b.classList.add("hask");
+    });
+  })();
+</script>
 </body>
 </html>

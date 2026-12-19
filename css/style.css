@@ -384,3 +384,12 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .score-body.parts-open .parts-col { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; }
 @media (max-width: 1000px) { .score-body.parts-open { grid-template-columns: 1fr; } }
 .kico{vertical-align:-2px;margin-right:2px}
+
+/* 楽譜の記号ボタン: 下に割り当てキーのアイコン */
+.score-tools { align-items: stretch; }
+.score-tools .sep { align-self: center; }
+.score-tools button.hask { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-bottom: 3px; }
+.score-tools .seg { display: inline-flex; align-items: stretch; }
+.score-tools .seg button { display: inline-flex; }
+kbd.kc { font: 600 10px/1 ui-monospace, Consolas, monospace; color: var(--dim); background: #fff; border: 1px solid #c3cad3; border-bottom-width: 2px; border-radius: 4px; padding: 1px 4px; min-width: 14px; text-align: center; }
+button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
