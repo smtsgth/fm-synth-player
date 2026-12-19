@@ -8,7 +8,7 @@
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
-| [IMSLP から提供された MIDI](https://imslp.org/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者が IMSLP から用意したファイル。個別のライセンスは IMSLP の作品ページで確認すること (要確認) |
+| [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
 ## 作曲者
@@ -37,12 +37,6 @@
 | ジョプリン | スコット・ジョプリン (Scott Joplin) | 1868–1917 | 1 |
 
 ## 曲ごとの一覧
-
-### バッハ オルガン曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / IMSLP (1 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| 小フーガ ト短調 BWV 578 | `songs/bach-org-bwv578.mml` |
 
 ### J. シュトラウス II 名曲 — ヨハン・シュトラウス 2 世 (Johann Strauss II, 1825–1899) / Mutopia Project (1 曲)
 
@@ -406,6 +400,12 @@
 | 曲名 | ファイル |
 |---|---|
 | 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
+
+### バッハ オルガン曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / midiworld.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 小フーガ ト短調 BWV 578 | `songs/bach-org-bwv578.mml` |
 
 ### ウェーバー — カール・マリア・フォン・ウェーバー (Carl Maria von Weber, 1786–1826) / music21 コーパス (1 曲)
 
