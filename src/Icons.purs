@@ -177,9 +177,12 @@ family = [ "piano", "mallet", "organ", "guitar", "bass", "violin", "ensemble", "
 keyOf :: String -> String
 keyOf k = if A.elem k iconNames then k else "piano"
 
--- | 音色番号から (160 以上はドラム)
+-- | 音色番号から (160 以上はドラム。48〜51 の Strings 系は弦楽器の絵にする)
 keyOfPatch :: Int -> String
-keyOfPatch p = if p >= 160 then "kit" else fromMaybe "piano" (A.index family (p / 8))
+keyOfPatch p
+  | p >= 160 = "kit"
+  | p >= 48 && p <= 51 = "violin"
+  | otherwise = fromMaybe "piano" (A.index family (p / 8))
 
 layersOf :: String -> Array Layer
 layersOf k = fromMaybe [] (snd <$> A.find (\t -> fst t == k) icons)

@@ -96,6 +96,8 @@ refreshInspector env = do
   for_ (A.index st.score.parts st.cur) \p -> do
     s <- D.qs "#scPatch"
     D.setDisabled s p.rhythm
+    icon <- D.qs "#scPatchIcon"
+    D.setHTML icon (Icons.svg (Icons.keyOfPatch (if p.rhythm then 160 else p.patch)) 24)
     if not p.rhythm then do
       opts <- D.options s
       for_ opts \o -> do

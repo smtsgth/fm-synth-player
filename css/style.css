@@ -351,3 +351,6 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .credits-body p { margin: 0 0 6px; }
 @media (max-width: 700px) { .master { flex-wrap: wrap; } }
 .inspector.collapsed { display: none; }
+.irow.patchrow { grid-template-columns: 58px 26px 1fr; }
+.irow.patchrow select { grid-column: 3; }
+.irow.patchrow .patch-icon { justify-content: center; }
