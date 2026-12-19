@@ -378,3 +378,8 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .parts-head .grow { flex: 1 0 100%; height: 0; }
 .parts-head #scAddPart, .parts-head #scAddDrum { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; }
 .parts-head #scAddPart .patch-icon, .parts-head #scAddDrum .patch-icon { display: inline-flex; }
+
+/* 開いたときは楽譜の左側に並べる (楽譜はその分だけ右にずれる)。狭い画面では楽譜の上に出す */
+.score-body.parts-open { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; align-items: start; }
+.score-body.parts-open .parts-col { position: static; width: auto; max-height: none; overflow: visible; box-shadow: none; }
+@media (max-width: 1000px) { .score-body.parts-open { grid-template-columns: 1fr; } }

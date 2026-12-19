@@ -291,6 +291,7 @@
       var col = document.querySelector(".parts-col"), tg = document.getElementById("scInspToggle"), ar = document.getElementById("scInspArrow");
       function fold(closed) {
         col.classList.toggle("collapsed", closed);
+        col.parentNode.classList.toggle("parts-open", !closed);
         ar.textContent = closed ? "▸" : "▾";
         tg.setAttribute("aria-expanded", closed ? "false" : "true");
         try { localStorage.setItem("fmPartsOpen", closed ? "0" : "1"); } catch (e) {}
