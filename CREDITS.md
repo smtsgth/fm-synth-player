@@ -10,22 +10,45 @@
 | [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
+## 作曲者
+
+| 作曲者 | 正式名称 | 生没年 | 曲数 |
+|---|---|---|---|
+| バッハ | ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach) | 1685–1750 | 406 |
+| ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 1 |
+| ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 8 |
+| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 23 |
+| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 21 |
+| ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
+| シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 5 |
+| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 1 |
+| ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 5 |
+| シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 5 |
+| ヴェルディ | ジュゼッペ・ヴェルディ (Giuseppe Verdi) | 1813–1901 | 2 |
+| クララ・シューマン | クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck) | 1819–1896 | 4 |
+| J. シュトラウス II | ヨハン・シュトラウス 2 世 (Johann Strauss II) | 1825–1899 | 1 |
+| ブラームス | ヨハネス・ブラームス (Johannes Brahms) | 1833–1897 | 2 |
+| ムソルグスキー | モデスト・ムソルグスキー (Modest Mussorgsky) | 1839–1881 | 1 |
+| ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 2 |
+| サティ | エリック・サティ (Erik Satie) | 1866–1925 | 2 |
+| ジョプリン | スコット・ジョプリン (Scott Joplin) | 1868–1917 | 1 |
+
 ## 曲ごとの一覧
 
-### J. シュトラウス II 名曲 — Mutopia Project (1 曲)
+### J. シュトラウス II 名曲 — ヨハン・シュトラウス 2 世 (Johann Strauss II, 1825–1899) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 美しく青きドナウ (ピアノ版) | `songs/strauss-blue-danube.mml` |
 
-### サティ 名曲 — Mutopia Project (2 曲)
+### サティ 名曲 — エリック・サティ (Erik Satie, 1866–1925) / Mutopia Project (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | ジムノペディ 第 1 番 | `songs/satie-gymnopedie-1.mml` |
 | グノシエンヌ 第 1 番 | `songs/satie-gnossienne-1.mml` |
 
-### シューベルト 名曲 — Mutopia Project (4 曲)
+### シューベルト 名曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / Mutopia Project (4 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -34,7 +57,7 @@
 | 楽興の時 第 3 番 | `songs/schubert-moment-musical-3.mml` |
 | 野ばら | `songs/schubert-heidenroeslein.mml` |
 
-### シューマン 名曲 — Mutopia Project (3 曲)
+### シューマン 名曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / Mutopia Project (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -42,7 +65,7 @@
 | 見知らぬ国 (子供の情景 第 1 曲) | `songs/schumann-fremde-laender.mml` |
 | 楽しき農夫 (ユーゲントアルバム 第 10 曲) | `songs/schumann-op68-10.mml` |
 
-### ショパン 名曲 — Mutopia Project (5 曲)
+### ショパン 名曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / Mutopia Project (5 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -52,20 +75,20 @@
 | 雨だれの前奏曲 (作品 28-15) | `songs/chopin-prelude-15.mml` |
 | 前奏曲 第 7 番 作品 28-7 | `songs/chopin-prelude-7.mml` |
 
-### ドビュッシー 名曲 — Mutopia Project (2 曲)
+### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / Mutopia Project (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 月の光 (ベルガマスク組曲 第 3 曲) | `songs/debussy-clair-de-lune.mml` |
 | アラベスク 第 1 番 | `songs/debussy-arabesque-1.mml` |
 
-### ハイドン 名曲 — Mutopia Project (1 曲)
+### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 神よ、皇帝フランツを守り給え | `songs/haydn-kaiserhymne.mml` |
 
-### バッハ インヴェンション — Mutopia Project (15 曲)
+### バッハ インヴェンション — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (15 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -85,7 +108,7 @@
 | インヴェンション 第14番 BWV 785 | `songs/bach-bwv785.mml` |
 | インヴェンション 第15番 BWV 786 | `songs/bach-bwv786.mml` |
 
-### バッハ オルガン曲 — Mutopia Project (104 曲)
+### バッハ オルガン曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (104 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -194,7 +217,7 @@
 | Valet will ich dir geben BWV 735 | `songs/bach-org-bwv735.mml` |
 | In Dulci Jubilo BWV 751 | `songs/bach-org-bwv751.mml` |
 
-### バッハ ゴルトベルク変奏曲 — Mutopia Project (31 曲)
+### バッハ ゴルトベルク変奏曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (31 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -230,7 +253,7 @@
 | ゴルトベルク変奏曲 第 29 変奏 | `songs/bach-goldberg-29.mml` |
 | ゴルトベルク変奏曲 第 30 変奏 | `songs/bach-goldberg-30.mml` |
 
-### バッハ シンフォニア — Mutopia Project (15 曲)
+### バッハ シンフォニア — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (15 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -250,7 +273,7 @@
 | シンフォニア 第14番 BWV 800 | `songs/bach-bwv800.mml` |
 | シンフォニア 第15番 BWV 801 | `songs/bach-bwv801.mml` |
 
-### バッハ シンフォニア (定位つき) — Mutopia Project (15 曲)
+### バッハ シンフォニア (定位つき) — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (15 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -270,13 +293,13 @@
 | シンフォニア 第14番 BWV 800 (定位つき) | `songs/bach-bwv800-pan.mml` |
 | シンフォニア 第15番 BWV 801 (定位つき) | `songs/bach-bwv801-pan.mml` |
 
-### バッハ 名曲 — Mutopia Project (1 曲)
+### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | G 線上のアリア (フルートとギター版) | `songs/bach-air-g-string.mml` |
 
-### バッハ 平均律クラヴィーア曲集 第1巻 — Mutopia Project (30 曲)
+### バッハ 平均律クラヴィーア曲集 第1巻 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (30 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -311,7 +334,7 @@
 | 第24番 プレリュード BWV 869 | `songs/bach-wtc1-24-prelude.mml` |
 | 第24番 フーガ BWV 869 | `songs/bach-wtc1-24-fugue.mml` |
 
-### バッハ 平均律クラヴィーア曲集 第2巻 — Mutopia Project (6 曲)
+### バッハ 平均律クラヴィーア曲集 第2巻 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (6 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -322,20 +345,20 @@
 | 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
 | 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
 
-### ブラームス 名曲 — Mutopia Project (2 曲)
+### ブラームス 名曲 — ヨハネス・ブラームス (Johannes Brahms, 1833–1897) / Mutopia Project (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 子守唄 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
 | ワルツ 第 15 番 作品 39-15 | `songs/brahms-waltz-15.mml` |
 
-### ヘンデル オルガン曲 — Mutopia Project (1 曲)
+### ヘンデル オルガン曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 王宮の花火の音楽 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
 
-### ベートーヴェン 名曲 — Mutopia Project (3 曲)
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -343,19 +366,19 @@
 | 月光ソナタ 第 1 楽章 (ギター二重奏版) | `songs/beethoven-moonlight-1.mml` |
 | 悲愴ソナタ 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
 
-### ムソルグスキー 名曲 — Mutopia Project (1 曲)
+### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 禿山の一夜 (ピアノ版) | `songs/mussorgsky-bald-mountain.mml` |
 
-### メンデルスゾーン 名曲 — Mutopia Project (1 曲)
+### メンデルスゾーン 名曲 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 結婚行進曲 (オルガン版) | `songs/mendelssohn-wedding-march.mml` |
 
-### モーツァルト 名曲 — Mutopia Project (9 曲)
+### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / Mutopia Project (9 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -369,19 +392,19 @@
 | きらきら星変奏曲 K.331 第 5 変奏 | `songs/mozart-k331-1-var5.mml` |
 | きらきら星変奏曲 K.331 第 6 変奏 | `songs/mozart-k331-1-var6.mml` |
 
-### ヴェルディ 名曲 — Mutopia Project (1 曲)
+### ヴェルディ 名曲 — ジュゼッペ・ヴェルディ (Giuseppe Verdi, 1813–1901) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
 
-### ウェーバー — music21 コーパス (1 曲)
+### ウェーバー — カール・マリア・フォン・ウェーバー (Carl Maria von Weber, 1786–1826) / music21 コーパス (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | クラリネット小協奏曲 | `songs/weber-concertino.mml` |
 
-### クララ・シューマン — music21 コーパス (4 曲)
+### クララ・シューマン — クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck, 1819–1896) / music21 コーパス (4 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -390,26 +413,26 @@
 | ポロネーズ 第 3 番 作品 1 | `songs/clara-polonaise3.mml` |
 | ポロネーズ 第 4 番 作品 1 | `songs/clara-polonaise4.mml` |
 
-### シューベルト — music21 コーパス (1 曲)
+### シューベルト — フランツ・シューベルト (Franz Schubert, 1797–1828) / music21 コーパス (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 菩提樹 (冬の旅) | `songs/schubert-lindenbaum.mml` |
 
-### シューマン — music21 コーパス (2 曲)
+### シューマン — ローベルト・シューマン (Robert Schumann, 1810–1856) / music21 コーパス (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 詩人の恋 第 2 曲 | `songs/schumann-dichterliebe2.mml` |
 | 詩人の恋より 作品 48-2 | `songs/schumann-op48no2.mml` |
 
-### ジョプリン — music21 コーパス (1 曲)
+### ジョプリン — スコット・ジョプリン (Scott Joplin, 1868–1917) / music21 コーパス (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | メイプル・リーフ・ラグ | `songs/joplin-maple.mml` |
 
-### ハイドン 弦楽四重奏曲 — music21 コーパス (7 曲)
+### ハイドン 弦楽四重奏曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / music21 コーパス (7 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -421,7 +444,7 @@
 | 弦楽四重奏曲 opus74no1 第 1 楽章 | `songs/haydn-opus74no1-m1.mml` |
 | 弦楽四重奏曲 opus74no1 第 2 楽章 | `songs/haydn-opus74no1-m2.mml` |
 
-### バッハ 4 声のコラール — music21 コーパス (189 曲)
+### バッハ 4 声のコラール — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / music21 コーパス (189 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -615,7 +638,7 @@
 | コラール BWV 437 | `songs/bach-bwv437.mml` |
 | コラール BWV 438 | `songs/bach-bwv438.mml` |
 
-### ベートーヴェン 弦楽四重奏曲 — music21 コーパス (18 曲)
+### ベートーヴェン 弦楽四重奏曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / music21 コーパス (18 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -638,7 +661,7 @@
 | 弦楽四重奏曲 opus133 | `songs/beethoven-opus133.mml` |
 | 弦楽四重奏曲 opus74 | `songs/beethoven-opus74.mml` |
 
-### モーツァルト — music21 コーパス (14 曲)
+### モーツァルト — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / music21 コーパス (14 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -657,7 +680,7 @@
 | 弦楽四重奏曲 / ソナタ k80 第 3 楽章 | `songs/mozart-k80-m3.mml` |
 | 弦楽四重奏曲 / ソナタ k80 第 4 楽章 | `songs/mozart-k80-m4.mml` |
 
-### ヴェルディ — music21 コーパス (1 曲)
+### ヴェルディ — ジュゼッペ・ヴェルディ (Giuseppe Verdi, 1813–1901) / music21 コーパス (1 曲)
 
 | 曲名 | ファイル |
 |---|---|

@@ -20,6 +20,31 @@ SOURCES = {
         'パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)'),
 }
 
+# 作曲者の正式名称 (曲選択画面の作曲者名 → 日本語の正式名, 原語, 生没年)
+COMPOSERS = {
+    'バッハ': ('ヨハン・ゼバスティアン・バッハ', 'Johann Sebastian Bach', '1685–1750'),
+    'ヘンデル': ('ゲオルク・フリードリヒ・ヘンデル', 'George Frideric Handel', '1685–1759'),
+    'ハイドン': ('フランツ・ヨーゼフ・ハイドン', 'Franz Joseph Haydn', '1732–1809'),
+    'モーツァルト': ('ヴォルフガング・アマデウス・モーツァルト', 'Wolfgang Amadeus Mozart', '1756–1791'),
+    'ベートーヴェン': ('ルートヴィヒ・ヴァン・ベートーヴェン', 'Ludwig van Beethoven', '1770–1827'),
+    'ウェーバー': ('カール・マリア・フォン・ウェーバー', 'Carl Maria von Weber', '1786–1826'),
+    'シューベルト': ('フランツ・シューベルト', 'Franz Schubert', '1797–1828'),
+    'メンデルスゾーン': ('フェリックス・メンデルスゾーン', 'Felix Mendelssohn Bartholdy', '1809–1847'),
+    'ショパン': ('フレデリック・ショパン', 'Frédéric Chopin', '1810–1849'),
+    'シューマン': ('ローベルト・シューマン', 'Robert Schumann', '1810–1856'),
+    'ヴェルディ': ('ジュゼッペ・ヴェルディ', 'Giuseppe Verdi', '1813–1901'),
+    'クララ・シューマン': ('クララ・シューマン (旧姓ヴィーク)', 'Clara Schumann, née Wieck', '1819–1896'),
+    'J. シュトラウス II': ('ヨハン・シュトラウス 2 世', 'Johann Strauss II', '1825–1899'),
+    'ブラームス': ('ヨハネス・ブラームス', 'Johannes Brahms', '1833–1897'),
+    'ムソルグスキー': ('モデスト・ムソルグスキー', 'Modest Mussorgsky', '1839–1881'),
+    'ドビュッシー': ('クロード・ドビュッシー', 'Claude Debussy', '1862–1918'),
+    'サティ': ('エリック・サティ', 'Erik Satie', '1866–1925'),
+    'ジョプリン': ('スコット・ジョプリン', 'Scott Joplin', '1868–1917'),
+}
+def formal(c):
+    j, o, y = COMPOSERS.get(c, (c, '', ''))
+    return f'{j} ({o}, {y})' if o else j
+
 def source_of(e):
     text = open(os.path.join(songs, e['file']), encoding='utf8').read()
     m = re.search(r'\(([^()]*?)\s*より\)', text)
@@ -31,11 +56,15 @@ def source_of(e):
     return '不明'
 
 groups = collections.defaultdict(list)
+comp_counts = collections.Counter()
+group_comp = {}
 counts = collections.Counter()
 for e in index:
     s = source_of(e)
     counts[s] += 1
     groups[(s, e['group'])].append(e)
+    comp_counts[e['composer']] += 1
+    group_comp[e['group']] = e['composer']
 
 o = ['# 外部から取り込んだ曲の出典\n',
      f'`songs/` の曲 (全 {len(index)} 曲) の出典と権利についての一覧です。'
@@ -47,9 +76,15 @@ for k in counts:
     if k not in SOURCES:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
 o += ['| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |\n',
-      '## 曲ごとの一覧\n']
+      '## 作曲者\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
+def by_year(c):
+    return COMPOSERS.get(c, ('', '', '9999'))[2]
+for c, n in sorted(comp_counts.items(), key=lambda kv: by_year(kv[0])):
+    j, orig, y = COMPOSERS.get(c, (c, '', ''))
+    o.append(f'| {c} | {j}' + (f' ({orig})' if orig else '') + f' | {y} | {n} |')
+o += ['', '## 曲ごとの一覧\n']
 for (s, g), es in sorted(groups.items()):
-    o.append(f'### {g} — {s} ({len(es)} 曲)\n')
+    o.append(f'### {g} — {formal(group_comp[g])} / {s} ({len(es)} 曲)\n')
     o.append('| 曲名 | ファイル |\n|---|---|')
     o += [f"| {e['name']} | `songs/{e['file']}` |" for e in es]
     o.append('')
@@ -64,6 +99,8 @@ for k, (title, desc, url, rights) in SOURCES.items():
 for k in counts:
     if k not in SOURCES:
         h.append(f'        <h3>{k} ({counts[k]} 曲)</h3>\n        <p>出典の権利を要確認。</p>')
+names = '、'.join(COMPOSERS.get(c, (c,))[0] for c in sorted(comp_counts, key=by_year))
+h.append(f'        <h3>作曲者</h3>\n        <p>{names}。(正式名称・生没年は <a href="https://github.com/smtsgth/fm-synth-player/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>)</p>')
 block = '<!--credits:start-->\n' + '\n'.join(h) + '\n        <!--credits:end-->'
 p = os.path.join(root, 'index.html')
 html = open(p, encoding='utf8').read()
