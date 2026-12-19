@@ -132,9 +132,8 @@
       <div class="score-body">
         <div class="parts-col">
           <div class="parts-head">
-            <b>パート</b> <span id="scPartCount" class="hint"></span>
+            <button id="scInspToggle" title="パートの一覧と設定を折りたたむ / 開く" aria-expanded="true">パート <span id="scPartCount"></span> <span id="scInspArrow">▾</span></button>
             <span class="grow"></span>
-            <button id="scInspToggle" title="パートの設定 (楽器・音量・パンなど) を折りたたむ / 開く" aria-expanded="true">設定 ▾</button>
             <button id="scAddPart" title="メロディのパートを追加 (最大 32)">＋</button>
             <button id="scAddDrum" title="リズムパート (R) を追加">＋ドラム</button>
           </div>
@@ -144,14 +143,6 @@
             <label class="irow">音量 <input type="range" id="scVol" min="0" max="15" step="1"><span id="scVolV" class="mono"></span></label>
             <label class="irow">パン <input type="range" id="scPan" min="0" max="127" step="1"><span id="scPanV" class="mono"></span></label>
             <label class="irow">音の長さ <input type="range" id="scQ" min="1" max="8" step="1"><span id="scQV" class="mono"></span></label>
-            <div class="irow clefrow">音部記号
-              <span class="seg" id="scClefBtns">
-                <button type="button" data-clef="auto" title="音域から自動で決める">自動</button>
-                <button type="button" data-clef="treble" title="ト音記号">𝄞 ト音</button>
-                <button type="button" data-clef="bass" title="ヘ音記号">𝄢 ヘ音</button>
-              </span>
-              <select id="scClef" hidden><option value="auto">自動</option><option value="treble">ト音記号</option><option value="bass">ヘ音記号</option></select>
-            </div>
             <div class="irow btns">
               <button id="scPartUp" title="上へ">↑</button>
               <button id="scPartDown" title="下へ">↓</button>
@@ -294,16 +285,16 @@
       document.getElementById("creditsClose").addEventListener("click", function () { show(false); });
       d.addEventListener("click", function (e) { if (e.target === d) show(false); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) show(false); });
-      // パートの設定 (楽器・音量・パン…) の折りたたみ。状態は localStorage に覚える
-      var ins = document.getElementById("scInspector"), tg = document.getElementById("scInspToggle");
+      // パートの一覧と設定 (追加ボタン・パート選択・楽器・音量…) の折りたたみ。状態は localStorage に覚える
+      var col = document.querySelector(".parts-col"), tg = document.getElementById("scInspToggle"), ar = document.getElementById("scInspArrow");
       function fold(closed) {
-        ins.classList.toggle("collapsed", closed);
-        tg.textContent = closed ? "設定 ▸" : "設定 ▾";
+        col.classList.toggle("collapsed", closed);
+        ar.textContent = closed ? "▸" : "▾";
         tg.setAttribute("aria-expanded", closed ? "false" : "true");
         try { localStorage.setItem("fmInspClosed", closed ? "1" : "0"); } catch (e) {}
       }
       try { fold(localStorage.getItem("fmInspClosed") === "1"); } catch (e) {}
-      tg.addEventListener("click", function () { fold(!ins.classList.contains("collapsed")); });
+      tg.addEventListener("click", function () { fold(!col.classList.contains("collapsed")); });
     })();
   </script>
 </body>

@@ -39,7 +39,7 @@ staffTop = 42.0
 
 -- | 上の小節番号の帯
 header :: Number
-header = 30.0
+header = 36.0
 
 -- | 拍の位置から符頭までのずれ
 headOff :: Number
@@ -223,7 +223,6 @@ extendEnd st =
 clefOf :: Part -> String
 clefOf p
   | p.rhythm = "perc"
-  | p.clef /= "auto" = p.clef
   | A.null p.notes = if p.patch >= 32 && p.patch < 40 then "bass" else "treble"
   | otherwise =
       let arr = A.sort (map _.note p.notes)
@@ -244,7 +243,7 @@ posOfNote :: Int -> Part -> SNote -> Int
 posOfNote k p n = if p.rhythm then drumPos n.drum else (SM.spell n.note k).d - clefRef (clefOf p)
 
 gutterOf :: Int -> Number
-gutterOf k = 72.0 + toN (abs k) * 7.0 + 30.0
+gutterOf k = 82.0 + toN (abs k) * 7.0 + 30.0
   where
   abs x = if x < 0 then -x else x
 

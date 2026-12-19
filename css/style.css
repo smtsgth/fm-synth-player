@@ -361,3 +361,6 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .irow.patchrow select { cursor: pointer; }
 .irow.clefrow { grid-template-columns: 58px 1fr; } .irow.clefrow .seg button { text-align: center; padding: 3px 8px; font-size: 12px; } .irow.clefrow .seg { text-align: left; }
 .parts-head { flex-wrap: wrap; row-gap: 4px; } .parts-head b, .parts-head button, .parts-head .hint { white-space: nowrap; }
+.parts-col.collapsed > :not(.parts-head) { display: none; }
+.parts-col.collapsed .parts-head button:not(#scInspToggle) { display: none; }
+#scInspToggle { font-weight: 700; }
