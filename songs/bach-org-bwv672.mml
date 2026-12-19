@@ -1,7 +1,7 @@
 #meter 3/4
 #key 0   ; ハ長調 / イ短調
 ; Kyrie, Gott Vater in Ewigkeit BWV 672 (Mutopia Project より)
-A  t110 @19 v13 p64 q7 l8 o4 g2.& | g2 f+4 | 'gb' 'df+' 'eg' 'f+a' 'gb' 'f+a' | r 'eg' 'f+a' 'gb' 'a>c' 'gb'
+A  t110 @19 v12 p64 q7 l8 o4 g2.& | g2 f+4 | 'gb' 'df+' 'eg' 'f+a' 'gb' 'f+a' | r 'eg' 'f+a' 'gb' 'a>c' 'gb'
 A  f+ e d2 | r2. | r4. < b > e d | c+4 c2&
 A  c c r2 | r2. | r2. | r2.
 A  r2. | r2&8 'eg' | 'd+f+'4 'eg' 'f+a' g4& | g e f+ g r g
@@ -10,7 +10,7 @@ A  f2. | e2.& | e2 < b4 | > c2.
 A  < b2 a+4 | a4. > 'ce' < 'b>d' 'a>f' | g+4 a b > c4& | c < b > c d e d
 A  c4 < 'b>g+' r > 'db'4 | r2. | r t100 r4 t90 r t70 r t60 r | t45 r2.
 A  r4
-B  @19 v13 p64 q7 l8 r2. | o4 a2. | > d2. | e2.
+B  @19 v12 p64 q7 l8 r2. | o4 a2. | > d2. | e2.
 B  < 'a>f+'4 'b>g' 'a>f+' g4 | a4. g f+4 | g4 g2& | g r a g f+ e
 B  d+4 d4 r4 | r4 e4 b > c | d4 r2 | r4 < 'b>d'4 a4&
 B  a4 'g+>c' r g+4 | a4. 'gb' 'f+a' r | r2. | r2 a r
@@ -19,12 +19,12 @@ B  d4. c < b a | g+4 a2 | b2.& | b4 a g+ a4&
 B  a4 g+4 g4& | g g f r4. | e2&8 e | a2.&
 B  a g+16 f+16 r 'ca' r4 | e2.& | e2 d+4 | e2.&
 B  e4
-C  @19 v13 p64 q7 l8 r2. | r2. | r2. | r2.
+C  @19 v12 p64 q7 l8 r2. | r2. | r2. | r2.
 C  r2 o5 e4& | e4 d4. c | < b a r2 | r b r2
 C  r2 b4& | b a g+ a a4& | a4 'a>c'4 'g+b'4 | > 'ce'4 r4 c4
 C  f < b r 'f+>d' > e4& | e d c r4. | r2 < b4 | > e2.
 C  f+2. | g4 f4
-D  @19 v13 p64 q7 l8 r o3 g a b > c < b | r a b > c d c | < b2. | > c2.
+D  @19 v12 p64 q7 l8 r o3 g a b > c < b | r a b > c d c | < b2. | > c2.
 D  d c < b4 > c < b | 'a>c' 'gb' f+ e d4 | < g2. | a2.
 D  b2. | > c2.& | c < b > c d r d | r c d r4.
 D  d4 r4. d | c4 r2 | r2 'eg' 'df+' | c2.
@@ -32,7 +32,7 @@ D  d2. | r 'e>c+' r4 'a>f' r | r2. | r2.
 D  r2. | r2. | r2. | r2.
 D  r2. | r2. | r2. | r2.
 D  r2. | g+2.& | g+ b r4 f+ a
-E  @19 v13 p64 q7 l8 r2. | r2. | r2. | r2.
+E  @19 v12 p64 q7 l8 r2. | r2. | r2. | r2.
 E  r2. | r4 o3 a2 | r d e f+ g f+ | r e f+ g a g
 E  f+ a 'g+b' 'f+a' e d | e4 r2 | r2 e r | r4. e f e
 E  r4 e4. r | r4 e4 a4& | a 'a>c' 'gb' 'f+a' r4 | e g a r4.
@@ -41,7 +41,7 @@ E  > d2.& | d d c < b a b | g+2. | a2.
 E  r b > 'ce' r 'eg' r | r2. | r2. | r f e d c d
 E  r e d c < b > c | d < b > c d e d | c+4 'ca' < 'b>g+' > c4 | < 'b>g+'2.&
 E  'b>g+'4
-F  @19 v13 p64 q7 l8 r2. | r2. | r2. | r2.
+F  @19 v12 p64 q7 l8 r2. | r2. | r2. | r2.
 F  r2. | r2. | r2. | r2.
 F  r2 o3 g+4& | g+4 r2 | r2. | a2.
 F  b2. | > c2.& | c r2&8 | r4. < b > c < b

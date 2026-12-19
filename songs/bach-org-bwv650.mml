@@ -1,7 +1,7 @@
 #meter 9/8
 #key 1   ; ト長調 / ホ短調
 ; Kommst du nun, Jesu, vom Himmel herunter BWV 650 (Mutopia Project より)
-A  t90 @19 v13 p64 q7 l16 o4 g b > d < b g f+ g b > d < b g f+ g8 > e8 d8 | d4.. g b g e d c f+ a f+ d c | < b > d g d < b a g b > d < b g f+ e8 > c8 < a8 | f+4 e8 d4. > d4.&
+A  t90 @19 v11 p64 q7 l16 o4 g b > d < b g f+ g b > d < b g f+ g8 > e8 d8 | d4.. g b g e d c f+ a f+ d c | < b > d g d < b a g b > d < b g f+ e8 > c8 < a8 | f+4 e8 d4. > d4.&
 A  d < e g+ b > d c d g+ b g+ e d c4 < b8 | > c4.. < a g+ a e a c e < a > c e a | > c < d f+ a > c < b > c f+ a f+ d c < b4 a8 | b4.. g f+ g d g < b > d < g b > d f
 A  e4.. > c < b > c a c < e > c < b > c g c | < d > c < b > c f+ c < d > c < b > c a c < d > c < b > c f+ c | < d b a b > g < b d b a b > d < b d b a b > g < b | > c+ a+ a g f+ g c b a g f+ g < b8 > c8 < a8
 A  g2 r2&8 | g b > d < b g f+ g b > d < b g f+ g8 > e8 d8 | d4.. f+ a f+ c < b > c f+ a f+ < b a | g8 r1
@@ -18,7 +18,7 @@ A  r4.. d f+ a > c < b > c f+ a f+ d c | < b > d g d < b a g b > d < b g f+ g8 >
 A  f+4 e8 d4. > d4.& | d < e g+ b > d c d g+ b g+ e d c4 < b8 | > c4.. < a g+ a e a c e < a > c e a | > c < d f+ a > c < b > c f+ a f+ d c < b4 a8
 A  b4.. g f+ g d g < b > d < g b > d f | e4.. > c < b > c a c < e > c < b > c g c | < d > c < b > c f+ c < d > c < b > c a c < d > c < b > c f+ c | < d b a b > g < b d b a b > d < b d b a b > g < b
 A  > c+ a+ a g f+ g c b a g f+ g t84 < b8 > c8 t72 < a8 | g2 r2&8
-B  @19 v13 p64 q7 l16 o6 g b > d < b g f+ g b > d < b g f+ g8 > e8 d8 | d4.. g b g e d c f+ a f+ d c | < b > d g d < b a g b > d < b g f+ e8 > c8 < a8 | f+4 e8 d4. > d4.&
+B  @19 v11 p64 q7 l16 o6 g b > d < b g f+ g b > d < b g f+ g8 > e8 d8 | d4.. g b g e d c f+ a f+ d c | < b > d g d < b a g b > d < b g f+ e8 > c8 < a8 | f+4 e8 d4. > d4.&
 B  d < e g+ b > d c d g+ b g+ e d c4 < b8 | > c4.. < a g+ a e a c e < a > c e a | > c < d f+ a > c < b > c f+ a f+ d c < b4 a8 | b4.. g f+ g d g < b > d < g b > d f
 B  e4.. > c < b > c a c < e > c < b > c g c | < d > c < b > c f+ c < d > c < b > c a c < d > c < b > c f+ c | < d b a b > g < b d b a b > d < b d b a b > g < b | > c+ a+ a g f+ g c b a g f+ g < b8 > c8 < a8
 B  g2 r2&8 | g b > d < b g f+ g b > d < b g f+ g8 > e8 d8 | d4.. f+ a f+ c < b > c f+ a f+ < b a | g8 r1
@@ -35,7 +35,7 @@ B  r4.. d f+ a > c < b > c f+ a f+ d c | < b > d g d < b a g b > d < b g f+ g8 >
 B  f+4 e8 d4. > d4.& | d < e g+ b > d c d g+ b g+ e d c4 < b8 | > c4.. < a g+ a e a c e < a > c e a | > c < d f+ a > c < b > c f+ a f+ d c < b4 a8
 B  b4.. g f+ g d g < b > d < g b > d f | e4.. > c < b > c a c < e > c < b > c g c | < d > c < b > c f+ c < d > c < b > c a c < d > c < b > c f+ c | < d b a b > g < b d b a b > d < b d b a b > g < b
 B  > c+ a+ a g f+ g c b a g f+ g < b8 > c8 < a8 | g2
-C  @19 v13 p64 q7 l8 o3 g4 r e4 r c4 r | > c < b a b a g a g f+ | g4 r < b4 r > c < a > c | d4.. e16 f+ d < b16 > c16 d < b
+C  @19 v11 p64 q7 l8 o3 g4 r e4 r c4 r | > c < b a b a g a g f+ | g4 r < b4 r > c < a > c | d4.. e16 f+ d < b16 > c16 d < b
 C  g+16 a16 b g+ e4 r > e4 r | < a > c e a4.. b16 > c < a | f+16 g16 a f+ d4 r < d4 r | g b > d g4.. a16 b g
 C  c16 d16 e c < a > c e a g a | d f+ a f+2 g a | d g b g2 a b | e4 r f+4 r g c d
 C  < g b > d g16 a16 b g f+ e d | g4 r < b4 r > c+4 r | > c < b a b a g f+ d g | c < b a b > c d e d c
@@ -52,7 +52,7 @@ C  > c < b a > d4 r < d4 r | g4 r e4 r c4 r | > c < b a b a g a g f+ | g4 r < b4
 C  d4.. e16 f+ d < b16 > c16 d < b | g+16 a16 b g+ e4 r > e4 r | < a > c e a4.. b16 > c < a | f+16 g16 a f+ d4 r < d4 r
 C  g b > d g4.. a16 b g | c16 d16 e c < a > c e a g a | d f+ a f+2 g a | d g b g2 a b
 C  e4 r f+4 r g c d | < g2
-D  @19 v13 p64 q7 l8 o4 g4 r e4 r c4 r | > c < b a b a g a g f+ | g4 r < b4 r > c < a > c | d4.. e16 f+ d < b16 > c16 d < b
+D  @19 v11 p64 q7 l8 o4 g4 r e4 r c4 r | > c < b a b a g a g f+ | g4 r < b4 r > c < a > c | d4.. e16 f+ d < b16 > c16 d < b
 D  g+16 a16 b g+ e4 r > e4 r | < a > c e a4.. b16 > c < a | f+16 g16 a f+ d4 r < d4 r | g b > d g4.. a16 b g
 D  c16 d16 e c < a > c e a g a | d f+ a f+2 g a | d g b g2 a b | e4 r f+4 r g c d
 D  < g b > d g16 a16 b g f+ e d | g4 r < b4 r > c+4 r | > c < b a b a g f+ d g | c < b a b > c d e d c
@@ -69,7 +69,7 @@ D  > c < b a > d4 r < d4 r | g4 r e4 r c4 r | > c < b a b a g a g f+ | g4 r < b4
 D  d4.. e16 f+ d < b16 > c16 d < b | g+16 a16 b g+ e4 r > e4 r | < a > c e a4.. b16 > c < a | f+16 g16 a f+ d4 r < d4 r
 D  g b > d g4.. a16 b g | c16 d16 e c < a > c e a g a | d f+ a f+2 g a | d g b g2 a b
 D  e4 r f+4 r g c d | < g2
-E  @19 v13 p64 q7 l8 r1&8 | r1&8 | r1&8 | r1&8
+E  @19 v11 p64 q7 l8 r1&8 | r1&8 | r1&8 | r1&8
 E  r1&8 | r1&8 | r1&8 | r1&8
 E  r1&8 | r1&8 | r1&8 | r1&8
 E  o4 g4. g4. b4&16 > c32 d32 | < b2&8 a g4 f+16 g16 | f+2&8 e d4. | e4 f+ g4 f+ g4 a

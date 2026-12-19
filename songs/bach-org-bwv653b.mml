@@ -1,7 +1,7 @@
 #meter 3/4
 #key 1   ; ト長調 / ホ短調
 ; An Wasserflüssen Babylon BWV 653 (第2稿) (Mutopia Project より)
-A  t42 @19 v13 p64 q7 l8 o5 d4 e4 d c | < b4. > c d4& | d4 c < b > c d | < b4 r2
+A  t42 @19 v10 p64 q7 l8 o5 d4 e4 d c | < b4. > c d4& | d4 c < b > c d | < b4 r2
 A  a4 b4 > c+4 | d4. c < b a | > c < b a2 | g4 r4. > d
 A  e4 f+2 | g4. g f+ e | f+4 e2 | d4 r4 d4
 A  e4 d4. c | < b4. > c d4& | d4 c < b > c d | < b4 r2
@@ -21,7 +21,7 @@ A  a > e4 g a4 | d4 e4 d c | < b4. > c+ d4& | d4. e c+4
 A  d < a b4 > c4 | d4. c < b a | > c < b a4. b | g > d e d4 c
 A  < b4. > c d4& | d4 c < b > c d | < g2.& | g4 f+2
 A  t20 g4 r2
-B  @19 v13 p64 q7 l8 o6 d4 e4 d c | < b4. > c d4& | d4 c < b > c d | < b4 r2
+B  @19 v10 p64 q7 l8 o6 d4 e4 d c | < b4. > c d4& | d4 c < b > c d | < b4 r2
 B  a4 b4 > c+4 | d4. c < b a | > c < b a2 | g4 r4. > d
 B  e4 f+2 | g4. g f+ e | f+4 e2 | d4 r4 d4
 B  e4 d4. c | < b4. > c d4& | d4 c < b > c d | < b4 r2
@@ -41,7 +41,7 @@ B  a > e4 g a4 | d4 e4 d c | < b4. > c+ d4& | d4. e c+4
 B  d < a b4 > c4 | d4. c < b a | > c < b a4. b | g > d e d4 c
 B  < b4. > c d4& | d4 c < b > c d | < g2.& | g4 f+2
 B  g4
-C  @19 v13 p64 q7 l8 o4 b4 a g f+4 | g4 f+ e d4 | e4 f+2 | g4. g f+ e
+C  @19 v10 p64 q7 l8 o4 b4 a g f+4 | g4 f+ e d4 | e4 f+2 | g4. g f+ e
 C  f+4 e4. g | f+ g a4 d4 | a g4. f+4 | g > d4 c4 < b&
 C  b g > c4 d4& | d < g b4 > c+4 | d4. < b a g | f+ b4 a4 g&
 C  g2 f+4 | g4 f+ e d4 | e4 f+2 | g4. g f+ e
@@ -61,7 +61,7 @@ C  a4 > c4. < a | g b > c < g4 f+ | g4 r2 | a4 a+4 a g
 C  f+4. g a4& | a4 g f+ g a | f+ g4 g f+4 | g < b > c d e f+
 C  g a b4. a | g d e d4 c | < b4. > c d4& | d4 c < b > c d
 C  < b4
-D  @19 v13 p64 q7 l8 o5 b4 a g f+4 | g4 f+ e d4 | e4 f+2 | g4. g f+ e
+D  @19 v10 p64 q7 l8 o5 b4 a g f+4 | g4 f+ e d4 | e4 f+2 | g4. g f+ e
 D  f+4 e4. g | f+ g a4 d4 | a g4. f+4 | g > d4 c4 < b&
 D  b g > c4 d4& | d < g b4 > c+4 | d4. < b a g | f+ b4 a4 g&
 D  g2 f+4 | g4 f+ e d4 | e4 f+2 | g4. g f+ e
@@ -81,7 +81,7 @@ D  a4 > c4. < a | g b > c < g4 f+ | g4 r2 | a4 a+4 a g
 D  f+4. g a4& | a4 g f+ g a | f+ g4 g f+4 | g < b > c d e f+
 D  g a b4. a | g d e d4 c | < b4. > c d4& | d4 c < b > c d
 D  < b4
-E  @19 v13 p64 q7 l4 o3 g c d | e d8 c8 < b8 g8 | > c < a > d | g8 f+8 e8 d8 c+8 < a8
+E  @19 v10 p64 q7 l4 o3 g c d | e d8 c8 < b8 g8 | > c < a > d | g8 f+8 e8 d8 c+8 < a8
 E  > d8 < d8 g8 e8 a | d2 r | r8 g8 > c8 < a8 > d8 < d8 | g a b
 E  > c < a > d | g e a | d < g a | b f+ g
 E  c d2 | g a b | > c < a > d | g8 f+8 e8 d8 c+8 < a8
@@ -101,7 +101,7 @@ E  a e f+ | g c d | g8 f8 e f8 e8 | d g a
 E  d > d4. c8 | < b4. > d8 < g | > d8 e8 c d | < g2.&
 E  g2.& | g2.& | g2.& | g2.&
 E  g
-F  @19 v13 p64 q7 l8 r o5 d c < b a4 | g f+ g a b4 | r g a g a b | g4 b4 a g
+F  @19 v10 p64 q7 l8 r o5 d c < b a4 | g f+ g a b4 | r g a g a b | g4 b4 a g
 F  f+4 g4 a4& | a4 g f+ g a | f+ g e c d4& | d g f+ e d4
 F  r g a g a b | g4 r2 | r a g f+ e4 | b4 > d4 < g b
 F  a g > d2& | d < b a g f g | e g a g a b | g4 b4 a g
@@ -121,7 +121,7 @@ F  c4 e4 d4 | g2 > d4& | d4 r2 | r < a g f e a&
 F  a g f+ e d4& | d f+ g a b > c | < a g a b > c d | < b > d c < b a4
 F  g4 r a g f | e4. f g4& | g4 f e f+ g& | g d d+4 d c
 F  d4
-G  @19 v13 p64 q7 l8 r o4 d c < b a4 | g f+ g a b4 | r g a g a b | g4 b4 a g
+G  @19 v10 p64 q7 l8 r o4 d c < b a4 | g f+ g a b4 | r g a g a b | g4 b4 a g
 G  f+4 g4 a4& | a4 g f+ g a | f+ g e c d4& | d g f+ e d4
 G  r g a g a b | g4 r2 | r a g f+ e4 | b4 > d4 < g b
 G  a g > d2& | d < b a g f g | e g a g a b | g4 b4 a g
@@ -141,7 +141,7 @@ G  c4 e4 d4 | g2 > d4& | d4 r2 | r < a g f e a&
 G  a g f+ e d4& | d f+ g a b > c | < a g a b > c d | < b > d c < b a4
 G  g4 r a g f | e4. f g4& | g4 f e f+ g& | g d d+4 d c
 G  d4
-H  @19 v13 p64 q7 l32 r2. | r2. | r2. | r2.
+H  @19 v10 p64 q7 l32 r2. | r2. | r2. | r2.
 H  r2. | r2. | o5 d4 e4 d8 e16 c16 | < b4. > c8 d4&
 H  d4 c8 < b8 > c8 d8 | < b2 r4 | a4 b4 > c+ d d d r d < b r | r4. > c8 < b4
 H  > c8 r8 < a b a4&16 g16 a16 | g2.& | g4 r2 | r2.
@@ -160,7 +160,7 @@ H  r2. | r2. | r2. | r2.
 H  r2 > c4 | < b2 r4 | r4. a+8 a8 r8 | r16 g16 r2&8
 H  r2. | r2. | r2. | r2.
 H  r4 g4. a8 | b8. > c16 d c d d r d r4&16 | d4. r4. | t35 r8 d16 e16
-I  @19 v13 p64 q7 l32 r2. | r2. | r2. | r2.
+I  @19 v10 p64 q7 l32 r2. | r2. | r2. | r2.
 I  r2. | r2. | r2. | r2.
 I  r2. | r2. | r2&24 o5 c+ r96 c+ r96 c+ r96 c+ r48 c+ | d4. r4.
 I  r8 d16 e16 r2 | r2. | r2. | r2.

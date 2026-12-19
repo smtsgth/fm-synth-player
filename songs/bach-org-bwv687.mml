@@ -1,7 +1,7 @@
 #meter 2/4
 #key 2   ; ニ長調 / ロ短調
 ; Aus tiefer Noth schrei' ich zu dir. BWV 687 (Mutopia Project より)
-A  t50 @19 v13 p64 q7 l8 r o4 c+ < f+ > c+ | d < c+ 'f+a' < 'b>b' | 'a+>>c+' r16 > 'c+>e'16 > f+16 d16 e16 < a+16 | > d16 < b16 r b e
+A  t50 @19 v12 p64 q7 l8 r o4 c+ < f+ > c+ | d < c+ 'f+a' < 'b>b' | 'a+>>c+' r16 > 'c+>e'16 > f+16 d16 e16 < a+16 | > d16 < b16 r b e
 A  r8. < 'a>f+'16 > g f+ | e > c+ < f+ > c+ | r o2 b r 'b>b' | o4 c+16 d16 e < a+4
 A  b16 f+16 d16 e16 f+ b& | b16 b16 a16 g+16 f+16 f16 > c+& | c+16 < b16 a16 g+ a16 > d& | d < b > e r
 A  r8. < 'f+>f+'16 > g r | r f+4&16 e16 | r c+ d e | d16 c+16 < b a g
@@ -27,7 +27,7 @@ A  'f+>c+' e d4& | d 'eg' a r | r16 f+16 g16 a16 b16 > c+16 < 'b>d'& | 'b>d'16 a
 A  g16 f+ e d c+16 | d16 e16 f+8. b b16 | a16 g+16 r f+4& | f+16 f+16 e16 d16 e4&
 A  e c+ f+ e | d < a+16 b16 > c+ < b | 'a+>c+' r 'b>f+' > g+ | f+2&
 A  f+ f+ < 'a+>>e' r | r2
-B  @19 v13 p64 q7 l8 r2 | r o4 c+16 < b16 r4 | r < 'b>>d'16 r16 > d c+ | < b 'a+>f+' b16 a g16
+B  @19 v12 p64 q7 l8 r2 | r o4 c+16 < b16 r4 | r < 'b>>d'16 r16 > d c+ | < b 'a+>f+' b16 a g16
 B  'f+>d+' 'g>e'16 r16 b4& | b a+16 g+16 a+4 | 'b>>d' o4 c+16 < b16 'f+a+' r | < a+ b16 > c+16 d c+
 B  < b4.. g+16 | > c+4.. f16 | f+4.. d16 | g2&
 B  g16 f+16 'g>e'16 r16 e16 d16 c+16 < b16 | a+16 f+16 b16 a16 g16 f+16 g | 'f+>>f+' r4. | r2
@@ -53,7 +53,7 @@ B  r < f+16 g16 a g | f+ r f+16 e16 d16 c+16 | < b4 r4 | r4&16 > d16 r
 B  r d < g+ a+ | b r16 > e16 d e | f+ < 'f+>a' r16 o4 d c+16 | < b r8. > e d16
 B  c+16 d16 e8. d c+16& | c+16 < b16 f+8. e d16 | r > c+ r4 | < a+ > d16 c+16 < b > c+
 B  d c+16 d16 r o2 'b>f+>d' | 'f+>c+f+>c+'2
-C  @19 v13 p64 q7 l16 r2 | r2 | r8 o4 f+8 < b8 > f+8 | g8 f+ e d8 e8
+C  @19 v12 p64 q7 l16 r2 | r2 | r8 o4 f+8 < b8 > f+8 | g8 f+ e d8 e8
 C  f+ > c < b8. e8 d+ | g f+ e4 f+ e | d8 e d c+8 d e | > c+2
 C  d2 | c+4. r8 | < a2 | b2
 C  > c+2 | c+8 d c+ r4 | r2 | r2
@@ -79,7 +79,7 @@ C  b r4.. | a2 | b8 a8 g8 d e | f+8 e8 d4&
 C  d8 < b8 > e4& | e e d c+ d4& | d8 c+8 f+8 e8 | d8 < a+ b > c+8 < b8
 C  a+2 | r8. > g+ a+8 b8 | > c+ d e8. d c+ d | c+8 < b8 r8 'a+>e'8
 C  'b>d'8 a+ b > c+8 < b8 | a+2
-D  @19 v13 p64 q7 l16 r2 | r2 | r2 | r2
+D  @19 v12 p64 q7 l16 r2 | r2 | r2 | r2
 D  r2 | o5 c+2 | < f+2 | f+8 g4 f+ e
 D  d8 f+8 b8 f+8 | f8 f+ g+ a8 'g+b'8 | f+2& | f+ a g f+ e d c+ < b
 D  a+8 r4 > a+ b | r4 b a+ b8 | a+8 r4. | r8 g8 f+8 e8
@@ -105,7 +105,7 @@ D  r a8 g8 f+8 e& | e d8 c+ d8 f+8 | > d2 | c+2
 D  < b2 | f+4. g8 | a2 | g2
 D  f+2& | f+2& | f+2& | f+2&
 D  f+2& | f+2
-E  @19 v13 p64 q7 l8 r2 | r2 | r2 | r2
+E  @19 v12 p64 q7 l8 r2 | r2 | r2 | r2
 E  r2 | r2 | r2 | r2
 E  r2 | r2 | r2 | r2
 E  r2 | r2 | r2 | r2

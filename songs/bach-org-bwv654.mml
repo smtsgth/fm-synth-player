@@ -1,7 +1,7 @@
 #meter 3/4
 #key -3   ; 変ホ長調 / ハ短調
 ; Schmücke dich, o liebe Seele BWV 654 (Mutopia Project より)
-A  t56 @19 v13 p64 q7 l4 o2 e- > e- < b- | > c > c < g | a- f b- | e- d c
+A  t56 @19 v11 p64 q7 l4 o2 e- > e- < b- | > c > c < g | a- f b- | e- d c
 A  < b-2 > c | d e- f& | f e-2 | d4. a-8 g8 f8
 A  e-8 d8 c8 g8 f8 e-8 | d e- < b | > c c < g | a- f b-
 A  c > c d | e- f g | a- f b- | e-2 d
@@ -34,7 +34,7 @@ A  > c > c < g | a- f b- | e- f g | c8 e-8 d8 c8 < b-8 a-8
 A  g8 a-8 g8 f8 e-8 d8 | c > c < g | a- r8 f8 g8 d8 | e-8 a-8 b-2
 A  > c4. < b-8 > c8 d8 | e-4. e-8 f8 g8 | a-4. < b-8 > c8 < d8 | e-2.&
 A  e-2. | r
-B  @19 v13 p64 q7 l4 o1 e- > e- < b- | > c > c < g | a- f b- | e- d c
+B  @19 v11 p64 q7 l4 o1 e- > e- < b- | > c > c < g | a- f b- | e- d c
 B  < b-2 > c | d e- f& | f e-2 | d4. a-8 g8 f8
 B  e-8 d8 c8 g8 f8 e-8 | d e- < b | > c c < g | a- f b-
 B  c > c d | e- f g | a- f b- | e-2 d
@@ -67,7 +67,7 @@ B  > c > c < g | a- f b- | e- f g | c8 e-8 d8 c8 < b-8 a-8
 B  g8 a-8 g8 f8 e-8 d8 | c > c < g | a- r8 f8 g8 d8 | e-8 a-8 b-2
 B  > c4. < b-8 > c8 d8 | e-4. e-8 f8 g8 | a-4. < b-8 > c8 < d8 | e-2.&
 B  e-2.
-C  @19 v13 p64 q7 l8 r4 o3 'b->g'8. > 'ca-'16 < 'a->f'8. 'g>e-'32 'a->f'32 | g4 > g a- b-4& | b- > c < a-4. g16 a-16 | g f r8. 'ca'16 r8. < 'b->g'32 > 'ca'32
+C  @19 v11 p64 q7 l8 r4 o3 'b->g'8. > 'ca-'16 < 'a->f'8. 'g>e-'32 'a->f'32 | g4 > g a- b-4& | b- > c < a-4. g16 a-16 | g f r8. 'ca'16 r8. < 'b->g'32 > 'ca'32
 C  d c d8. e-16 e-8. d32 e-32 | f4. e- 'df' 'ce-' | < b-4. 'g>f' > c4& | c < 'f>e-' b-2&
 C  b-4 a4. g16 a16 | b-4. > c d4 | r4 < g a- b- e- | > c < b- 'a->d' > c < b- a-
 C  g4. a- g f | e-4 r2 | r2. | r4. > a b4
@@ -100,7 +100,7 @@ C  e- f e-8. f16 d-8. c32 d-32 | c4. < b- > c d | 'e-g' 'fa-' 'e-g' 'df' 'ce-' <
 C  < b-4. 'gb-' 'a->c' 'b->d' | > 'ce-' 'df' 'e-g'4 r4 | r2 e- f | e-4. 'ca-' b-4&
 C  b- e- a-2& | a- a- g f e- d- | c2.& | c c < b-2&
 C  b-2.
-D  @19 v13 p64 q7 l8 r2. | o4 e- f e-8. f16 d-8. c32 d-32 | c4. < b- > c d | e-4 < 'b->g'8. r16 > 'ca'8. r16
+D  @19 v11 p64 q7 l8 r2. | o4 e- f e-8. f16 d-8. c32 d-32 | c4. < b- > c d | e-4 < 'b->g'8. r16 > 'ca'8. r16
 D  b-2.& | b- a- g4 r4 | d a- g r e- g | f r d f e- d
 D  c d e-4 d c | r < a- g8. a-16 f8. e-32 f32 | 'e->c' 'f>d' > e-2& | e-4 r4 d4&
 D  d c16 < b16 > c4 < b-4& | b- > e- d c < b- > g | f e- d e- c d | e- f g4 f8. e-32 f32
@@ -133,7 +133,7 @@ D  g4 > g a- b-4& | b- > c < a-4. g16 a-16 | r2. | e- g f e- r4
 D  r < d e- r4. | r2 'b->e-'4 | 'a->c' 'f>d' > 'ce-' < 'a->d' b-4 | > g f g r d-4&
 D  d-4 c d- e- f | < b-2.& | b- b- a- g a-4& | a-4. a- g f
 D  g2.& | g4
-E  @19 v13 p64 q7 l8 r2. | r2. | r2. | r2.
+E  @19 v11 p64 q7 l8 r2. | r2. | r2. | r2.
 E  r2. | r2. | r2. | r2.
 E  r2. | r2. | o4 g2. | f2.
 E  e-2 f8. g32 a-32 | g8. a-16 a-8. g32 a-32 b-4& | b-16 > d-16 c16 < b-16 a-4. g16 a-16 | g2.&
@@ -166,7 +166,7 @@ E  r2. | r2. | r2. | g4. a- a-8. g32 a-32
 E  b-2. | a-4 r g r a-16 g16 | f32 e-16. r2&8 | r2 f8. e-32 f32
 E  e-2.& | e-2.& | e-2.& | e-2.&
 E  e-2.
-F  @19 v13 p64 q7 l16 r2. | r2. | r2. | r2.
+F  @19 v11 p64 q7 l16 r2. | r2. | r2. | r2.
 F  r2. | r2. | r2. | r2.
 F  r2. | r2. | r2. | r2.
 F  r2. | r2. | r2. | r2.

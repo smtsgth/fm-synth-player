@@ -1,7 +1,7 @@
 #meter 4/4
 #key -2   ; 変ロ長調 / ト短調
 ; Ach bleib bei uns, Herr Jesu Christ BWV 649 (Mutopia Project より)
-A  t80 @19 v13 p64 q7 l4 o2 b-2 r > b- | b- > d < b-2 | b- a-8 g8 a-2& | a- g8 f8 g r
+A  t80 @19 v11 p64 q7 l4 o2 b-2 r > b- | b- > d < b-2 | b- a-8 g8 a-2& | a- g8 f8 g r
 A  a r b- < b- | > f a f2& | f > d < f2& | f a f2&
 A  f b- g e-8 c8 | f d8 < b-8 > e- c8 < a8 | > d < b-8 g8 > c < a8 f8 | b- g a > c
 A  < f2 r > f | b- g8 e-8 d f | < b- r2 > b- | b- > d < b- a-8 g8
@@ -16,7 +16,7 @@ A  > e-4. f8 g8 f8 g8 a8 | b- > d < b-2 | b- a-8 g8 a-2& | a- g8 f8 g r
 A  a r b- < b- | > f a f2& | f > d < f2& | f a f2&
 A  f b- g e-8 c8 | f d8 < b-8 > e- c8 < a8 | > d < b-8 g8 > c < a8 f8 | b- g a > c
 A  < f2 r > f | b- g8 e-8 d f | < b- r2.
-B  @19 v13 p64 q7 l4 o1 b-2 r > b- | b- > d < b-2 | b- a-8 g8 a-2& | a- g8 f8 g r
+B  @19 v11 p64 q7 l4 o1 b-2 r > b- | b- > d < b-2 | b- a-8 g8 a-2& | a- g8 f8 g r
 B  a r b- < b- | > f a f2& | f > d < f2& | f a f2&
 B  f b- g e-8 c8 | f d8 < b-8 > e- c8 < a8 | > d < b-8 g8 > c < a8 f8 | b- g a > c
 B  < f2 r > f | b- g8 e-8 d f | < b- r2 > b- | b- > d < b- a-8 g8
@@ -31,7 +31,7 @@ B  > e-4. f8 g8 f8 g8 a8 | b- > d < b-2 | b- a-8 g8 a-2& | a- g8 f8 g r
 B  a r b- < b- | > f a f2& | f > d < f2& | f a f2&
 B  f b- g e-8 c8 | f d8 < b-8 > e- c8 < a8 | > d < b-8 g8 > c < a8 f8 | b- g a > c
 B  < f2 r > f | b- g8 e-8 d f | < b-
-C  @19 v13 p64 q7 l16 r4 o4 d4 d4 f e- d e- | d4. < b-8 > g8 d8 b-8 d8 | e8 c < g c8 > c8 f8 c8 a-8 c8 | d8 < b- f < b-8 > b-8 > e-8 < b-8 > g8 < b-8
+C  @19 v11 p64 q7 l16 r4 o4 d4 d4 f e- d e- | d4. < b-8 > g8 d8 b-8 d8 | e8 c < g c8 > c8 f8 c8 a-8 c8 | d8 < b- f < b-8 > b-8 > e-8 < b-8 > g8 < b-8
 C  > c8 < f8 > e-8 c8 d8 < b-8 > f8 < b-8 | > c < b- a g f8 > c8 e-8 c8 a8 c8 | d c < b- a b-8 > d8 f8 d8 b-8 d8 | e- d c < b- > c8 e-8 a8 e-8 > c8 < e-8
 C  f e- d c d8 f8 b- d b- d c b- c b- | a c a c < b- > a- < b- > a- g < b- > g < b- a > g < a > g | f < a > f < a g b- > c d e- < g > e- < g f > e- < f > e- | d < f > d < f e- > d < e- > d < e- > c < e- > c < e- b- e- b-
 C  e- a d a e- a g a f a e- a d a e- a | d f g a b- > c d e- f8 d < b- f8 a8 | < b-4 o4 d4 d4 f e- d e- | d4. < b-8 > d8 < b-8 > f8 d8
@@ -46,7 +46,7 @@ C  < g b- > c d e- f g a b- > c d e- f e- d e- | d4. < b-8 > g8 d8 b-8 d8 | e8 c
 C  > c8 < f8 > e-8 c8 d8 < b-8 > f8 < b-8 | > c < b- a g f8 > c8 e-8 c8 a8 c8 | d c < b- a b-8 > d8 f8 d8 b-8 d8 | e- d c < b- > c8 e-8 a8 e-8 > c8 < e-8
 C  f e- d c d8 f8 b- d b- d c b- c b- | a c a c < b- > a- < b- > a- g < b- > g < b- a > g < a > g | f < a > f < a g b- > c d e- < g > e- < g f > e- < f > e- | d < f > d < f e- > d < e- > d < e- > c < e- > c < e- b- e- b-
 C  e- a d a e- a g a f a e- a d a e- a | d f g a b- > c d e- f8 d < b- f8 a8 | < b-4
-D  @19 v13 p64 q7 l16 r4 o6 d4 d4 f e- d e- | d4. < b-8 > g8 d8 b-8 d8 | e8 c < g c8 > c8 f8 c8 a-8 c8 | d8 < b- f < b-8 > b-8 > e-8 < b-8 > g8 < b-8
+D  @19 v11 p64 q7 l16 r4 o6 d4 d4 f e- d e- | d4. < b-8 > g8 d8 b-8 d8 | e8 c < g c8 > c8 f8 c8 a-8 c8 | d8 < b- f < b-8 > b-8 > e-8 < b-8 > g8 < b-8
 D  > c8 < f8 > e-8 c8 d8 < b-8 > f8 < b-8 | > c < b- a g f8 > c8 e-8 c8 a8 c8 | d c < b- a b-8 > d8 f8 d8 b-8 d8 | e- d c < b- > c8 e-8 a8 e-8 > c8 < e-8
 D  f e- d c d8 f8 b- d b- d c b- c b- | a c a c < b- > a- < b- > a- g < b- > g < b- a > g < a > g | f < a > f < a g b- > c d e- < g > e- < g f > e- < f > e- | d < f > d < f e- > d < e- > d < e- > c < e- > c < e- b- e- b-
 D  e- a d a e- a g a f a e- a d a e- a | d f g a b- > c d e- f8 d < b- f8 a8 | < b-4 o6 d4 d4 f e- d e- | d4. < b-8 > d8 < b-8 > f8 d8
@@ -61,7 +61,7 @@ D  < g b- > c d e- f g a b- > c d e- f e- d e- | d4. < b-8 > g8 d8 b-8 d8 | e8 c
 D  > c8 < f8 > e-8 c8 d8 < b-8 > f8 < b-8 | > c < b- a g f8 > c8 e-8 c8 a8 c8 | d c < b- a b-8 > d8 f8 d8 b-8 d8 | e- d c < b- > c8 e-8 a8 e-8 > c8 < e-8
 D  f e- d c d8 f8 b- d b- d c b- c b- | a c a c < b- > a- < b- > a- g < b- > g < b- a > g < a > g | f < a > f < a g b- > c d e- < g > e- < g f > e- < f > e- | d < f > d < f e- > d < e- > d < e- > c < e- > c < e- b- e- b-
 D  e- a d a e- a g a f a e- a d a e- a | d f g a b- > c d e- f8 d < b- f8 a8 | < b-4
-E  @19 v13 p64 q7 l2 r1 | r1 | r1 | r1
+E  @19 v11 p64 q7 l2 r1 | r1 | r1 | r1
 E  r1 | r1 | r1 | r1
 E  r1 | r1 | r1 | r1
 E  r1 | r1 | r o5 d | d f

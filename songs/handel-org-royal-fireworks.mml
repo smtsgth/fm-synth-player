@@ -1,22 +1,22 @@
 #meter 4/4
 #key 0   ; ハ長調 / イ短調
 ; 王宮の花火の音楽 (Royal Fireworks) (Mutopia Project より)
-A  t100 @19 v10 p64 q7 l16 r2.. o4 g8 | > c8 c8 c8 c8 c d e d c8 c d | e8 e8 e8 e8 e f g f e8 e f | g8 g8 g8 g8 g4. > c8
+A  t100 @19 v12 p64 q7 l16 r2.. o4 g8 | > c8 c8 c8 c8 c d e d c8 c d | e8 e8 e8 e8 e f g f e8 e f | g8 g8 g8 g8 g4. > c8
 A  < g8 e8 r8 > c8 < g8 e8 r8 g8 | g8 a g f8 e8 d4. g8 | g8 a g f8 e8 d8. e d8. e | d e d e d e d e d4. d8
 A  e f+ g a f+8. g g2 | r2.. d8 | d8 e f g8 e8 d4. c e | d4. c e d4 d8 g8
 A  g8 a b > c8 < a8 g4. f a | g4. f a g4. g8 | a8 a8. g f a g8 g8. f e g | f8 f8. e d f e8 e8. d c e
 A  d8 d8. e f d e8 c8 c8 d e | f8 d8 d8 e f g8 e8 e8 f g | a8. f g8. e f8 e d g8 f8 | e8. d d8. c c2
-B  @19 v10 p64 q7 l16 r2.. o4 f8 | a+8 a+8 a+8 a+8 a+ > c d c < a+8 a+ > c | < 'a+>d'8 'a+>d'8 'a+>d'8 'a+>d'8 'a+>d' > 'cd+' 'df' 'cd+' < 'a+>d'8 'a+>d' > 'cd+' | < 'a+>df'8 'a+>df'8 'a+>df'8 'a+>df'8 'a+>df'4. > 'fa+'8
+B  @19 v12 p64 q7 l16 r2.. o4 f8 | a+8 a+8 a+8 a+8 a+ > c d c < a+8 a+ > c | < 'a+>d'8 'a+>d'8 'a+>d'8 'a+>d'8 'a+>d' > 'cd+' 'df' 'cd+' < 'a+>d'8 'a+>d' > 'cd+' | < 'a+>df'8 'a+>df'8 'a+>df'8 'a+>df'8 'a+>df'4. > 'fa+'8
 B  'df'8 < 'a+>d'8 r8 > 'fa+'8 'df'8 < 'a+>d'8 r8 > 'df'8 | 'df'8 'd+g' 'df' 'cd+'8 < 'a+>d'8 'fa>c'4. 'a>f'8 | > 'df'8 'd+g' 'df' 'cd+'8 < 'a+>d'8 > 'cf'8. 'df' 'cf'8 c d | < 'a>c' 'a+>d' 'a>c' 'a+>d' 'a>c' 'a>d' 'a>c' 'a+>d' 'a>c'4. 'a>c'8
 B  'a+>d' 'a+>e' > 'df' 'dg' 'ce'8. 'cf' < 'a>cf'2 | r2.. 'a>c'8 | 'a>c'8 'a+>d' > 'cd+' 'df'8 < 'a+>d'8 'a>c'4. 'fa+' 'a+>d' | 'a>c'4. 'fa+' 'a+>d' a8. a+ r8 'a>f'8
 B  > f8 g a a+8 g8 r4. d+8 | 'df'4. c g r2 | r8 'd+g'8. 'df' c g r4. d8 | 'cd+'8 'cd+'8. < 'a+>d' a > d+ d4&16 c r d
 B  c8 c8 r < 'a+>d' > d+ < a f4 'fa+'8 'a+>c' r | > 'cd+'8 r4. 'df'8 r4. | 'd+g'8. r4.. d c 'cf'8 r8 | d8. c r8. < 'fa+' 'dfa+'2
-C  @19 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  @19 v12 p64 q7 l8 r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r1
 C  r1 | r1 | r1 | r2 o5 c4 c r
 C  d4. d+16 c16 'df'4. c16 g16 | r4. d+ 'df'4. 'df' | 'd+g' r4 d+ 'df' 'df'8. 'cd+'16 < a+16 > f16 | r4. c < a+ f a+ a+&
 C  a+ a16 g16 'a>c'16 r16 > c d < a+ r8. 'a+>d'16 | r 'a>c' 'a>c' 'a+>d'16 > 'cd+'16 r < 'a+>d' 'a+>d' > 'cd+'16 'df'16 | r8. 'cd+'16 'df'8. < 'a+>d'16 'a>d+' a+ r 'a>cd+' | a+ g 'a>c'8.
-D  @19 v10 p64 q7 l8 r1 | r4. o2 'a+>df' 'a+>df'4 r4 | r4. 'a+>df' 'a+>df'4 r4 | r a+ > d f a+ f d < a+
+D  @19 v12 p64 q7 l8 r1 | r4. o2 'a+>df' 'a+>df'4 r4 | r4. 'a+>df' 'a+>df'4 r4 | r a+ > d f a+ f d < a+
 D  > a+ f d < a+ > a+ f d < a+ | > a+ < a+ a a+ > f f16 g16 a f | < a+ > a+ a a+ f8. < a+16 > f8. < a+16 | > f < f a > c f c < a f
 D  a+ g > c < c f2 | r2.. f | > f4 d < a+ > f8. g16 a a+16 a+16 | f < f16 g16 a a+ > f8. g16 a f
 D  a+ < a+ g d+ a+4 g d+ | a+ < a+ g d+ a+8. > c16 d < a+ | > d+ < a+ g a a+ > d f a+ | c d16 d+16 f < f a+4. > d

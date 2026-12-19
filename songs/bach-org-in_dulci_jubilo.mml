@@ -1,7 +1,7 @@
 #meter 3/2
 #key 3   ; イ長調 / 嬰ヘ短調
 ; In dulci jubilo BWV 608 (Mutopia Project より)
-A  t144 @19 v13 p64 q7 l2 o4 a a a | > c+1 d | e1 f+ | e1 r
+A  t144 @19 v12 p64 q7 l2 o4 a a a | > c+1 d | e1 f+ | e1 r
 A  < a a a | > c+1 d | e1 f+ | e1 r
 A  e1 f+ | e1 d | c+2. d4 c+4 < b4 | a r1
 A  a b b | > c+ < b1 | a1 b | > c+1 r
@@ -11,7 +11,7 @@ A  < f+1 f+ | g+1 g+ | a2. b4 > c+4 d4 | e1.
 A  c+1 c+ | < b1 b | a&6 b6 > c+6 d6 e6 f+6 | < g+&6 a6 b6 > c+6 d+6 f6
 A  f+ r1 | r6 a6 g6 f+6 g6 e6 d6 e6 c+6 | d1.& | d6 e6 d6 c+6 d6 < b6 a6 b6 g+6
 A  a1.
-B  @19 v13 p64 q7 l6 r o4 g+ f+ e f+ d c+ d < b | a > b a g+ a f+ e f+ d | a4 a4 a4 a4 a4 a4 | > c+ e d c+ d < b a b g+
+B  @19 v12 p64 q7 l6 r o4 g+ f+ e f+ d c+ d < b | a > b a g+ a f+ e f+ d | a4 a4 a4 a4 a4 a4 | > c+ e d c+ d < b a b g+
 B  a g+ f+ e f+4 r12 c+ d4 r12 | < a > b a g+ a f+ e f+ d | a4 a4 a4 a4 a4 a4 | > c+ e d c+ d < b a b g+
 B  a > c+ < b a b > c+ d c+ d | c+ e d c+ d < b a b g+ | a g+ f+ e f+4 r12 e4 f4 | f+ b a g+ a f+ e f+ d
 B  c+8 r8 c+4 d c+ d e d e | < a > e a3 b a g+ f+ g+ | a b g+ f+ g+ f+ e f+ d | c+4 e4 < a4 > a2 g+4
@@ -21,7 +21,7 @@ B  < a+4 r12 a+ b3 > c+ d e c+ | d3 < b > e f+ d c+ d < b | > c+8 r8 c+4 f+4 g+4
 B  e > c+ < b a b g+ f+ g+ e | d3 < b > e f+ d c+ d < b | > e4 f4 f+4 g+4 a2 | d2 c+2 g+2
 B  f+2&6 a g f+ g e | f+4 r2 g4 f+4 e4 | f+1.& | f+4 f+4 e4 d4 c+4 < b4
 B  > c+1.
-C  @19 v13 p64 q7 l2 r1. | o3 a a a | > c+1 d | e1 f+
+C  @19 v12 p64 q7 l2 r1. | o3 a a a | > c+1 d | e1 f+
 C  e1 r | < a a a | > c+1 d | e1 f+
 C  e1 r | e1 f+ | e1 d | c+2. d4 c+4 < b4
 C  a r1 | a b b | > c+1 < b | a1 b
@@ -31,7 +31,7 @@ C  > c+ r1 | r1. | < f+1 f+ | g+1 g+
 C  a2. b4 > c+4 d4 | e1. | c+1 c+ | < b1 b
 C  a1.& | a1.& | a1.& | a1.&
 C  a1.
-D  @19 v13 p64 q7 l4 r1. | r1. | r1. | r1.
+D  @19 v12 p64 q7 l4 r1. | r1. | r1. | r1.
 D  r1. | r1. | r1. | r1.
 D  r1. | r1. | r1. | r1.
 D  r1. | r1. | r1. | r1.
@@ -41,7 +41,7 @@ D  r1. | r1. | r1. | r1.
 D  r1. | r1. | r1. | r1.
 D  r1. | r1. | r1. | r2. o3 f+ e d
 D  e1.
-E  @19 v13 p64 q7 l6 r1. | r o3 g+ f+ e f+ d c+ d < b | a > b a g+ a f+ e f+ d | a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a4
+E  @19 v12 p64 q7 l6 r1. | r o3 g+ f+ e f+ d c+ d < b | a > b a g+ a f+ e f+ d | a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a4
 E  > c+ e d c+ d3 r3 < g+ | a g+ f+ e f+ d c+ d < b | a r1&3 | r1.
 E  r1. | r1. | r2.&12 > b a b g+ | a g+ f+ e f+ d e4 f4
 E  f+ r2&6 f+ e f+ d | c+8 r8 c+4 d c+ d e d e | < a r1&3 | r1.
@@ -51,7 +51,7 @@ E  r1 b r a | e r1&3 | f+ r1&6 a | g+ r1&6 b
 E  a2 r1 | r1. | r1. | r1&4 > c+4
 E  < f+ r1&3 | r1. | r1&3 g+ | a1.&
 E  a1.
-F  @19 v13 p64 q7 l6 r1. | r1. | r1. | r1.
+F  @19 v12 p64 q7 l6 r1. | r1. | r1. | r1.
 F  r2.&12 o3 b a b3 | r1. | r b a g+ a f+ e f+ d | a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a4
 F  > c+ e d c+ d < b a b g+ | a > c+ < b a b > c+ d c+ d | < a > e d c+ d3 r2 | r1.
 F  r < b a g+ a r2&6 | r1. | r e a3 b a g+ f+ g+ | a b g+ f+ g+ f+ e f+ d

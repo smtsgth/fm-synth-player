@@ -1,7 +1,7 @@
 #meter 2/2
 #key 2   ; ニ長調 / ロ短調
 ; Erbarm dich mein, o Herre Gott BWV 721 (Mutopia Project より)
-A  t80 @19 v13 p64 q7 l8 o4 c+ c+ c+ c+ d d d d | e e e e e e d d | c+ c+ c+ c+ a+2 | b2 > c+2
+A  t80 @19 v11 p64 q7 l8 o4 c+ c+ c+ c+ d d d d | e e e e e e d d | c+ c+ c+ c+ a+2 | b2 > c+2
 A  d2 c+2 | < b2 r2 | r2 a2 | > d2 c+2
 A  d2 < b2 | a2 g2 | f+1 | r4 e e r2
 A  e e e e e e d d | b2 b2 | a2 > d2 | c+4 c4 < b2
@@ -10,7 +10,7 @@ A  a2 g2 | f+2 r2 | r2 f+2 | b2 b2
 A  a2 f+2 | g2 e2 | d2 r4 d d | r4 e e d2
 A  c+ c+ d d d d e e | > c+2 d2 | < b2 a2 | b2 g2
 A  f+1& | f+1
-B  @19 v13 p64 q7 l8 r1 | r2 o4 f+2 | a2 f+ f+ e e | d d d d e e a g
+B  @19 v11 p64 q7 l8 r1 | r2 o4 f+2 | a2 f+ f+ e e | d d d d e e a g
 B  f+ f+ g g g g 'da' 'da' | 'da' 'd+a' 'eg' 'eg' 'cf+' 'cf+' < 'b>f+' 'b>f+' | 'b>f+' 'b>f+' > 'c+e' < 'b>e' > e e d d | d d e e e e f+ e
 B  d d f+ f+ g g g g | g g f+ f+ d d e e | e e d d c+ c+ c+ c+ | d d r4 c+ c+ d d
 B  r2 f+2 | f+ f+ f+ f+ < 'b>f+' 'b>e' > 'de' 'de' | 'c+e' 'c+e' 'c+e' 'de' 'df+' 'df+' d d | e e f+ f+ < b b > e e
@@ -19,7 +19,7 @@ B  d+ d+ < b b b b > c+ c+ | c+ c+ d d < b b b b | a+ a+ b b > c+ c+ c+ c+ | d+ 
 B  'ce' 'ce' 'ce' 'ce' 'c+e' 'c+e' < 'b>d+' 'b>d+' | 'b>e' 'b>e' 'b>d' 'b>d' 'b>d' 'b>d' > c+ c+ | c+ c+ < b b a a r4 | b b r4 a a r4
 B  > a2 b2 | g+ g+ f+ f+ f+ f+ f+ f+ | f+ f+ e e e e d d | < 'b>f+' 'b>f+' > d+ d+ < b b > e e
 B  c+ c+ d d c+ c+ c+ c+ | d d d d c+2
-C  @19 v13 p64 q7 l8 o2 'f+>f+a' 'f+>f+a' 'a>f+a' 'a>f+a' 'b>f+a' 'b>f+a' 'b>dg' 'b>dg' | > 'c+ga' 'c+ga' 'c+ga' 'c+ga' 'df+a' 'da' < 'b>b' 'b>b' | > 'f+a' 'f+a' 'eg' 'eg' 'df+' 'df+' 'c+>c+' 'c+>c+' | < 'b>f+' 'b>f+' > 'gb' 'gb' 'ga' 'ga' 'f+a' 'ea+'
+C  @19 v11 p64 q7 l8 o2 'f+>f+a' 'f+>f+a' 'a>f+a' 'a>f+a' 'b>f+a' 'b>f+a' 'b>dg' 'b>dg' | > 'c+ga' 'c+ga' 'c+ga' 'c+ga' 'df+a' 'da' < 'b>b' 'b>b' | > 'f+a' 'f+a' 'eg' 'eg' 'df+' 'df+' 'c+>c+' 'c+>c+' | < 'b>f+' 'b>f+' > 'gb' 'gb' 'ga' 'ga' 'f+a' 'ea+'
 C  'db' 'db' < 'b>b' 'b>b' > 'eb' 'eb' 'f+a' 'f+a' | 'gb' 'gb' 'eb' 'eb' 'ea' 'ea' 'd+a' 'd+a' | 'eg' 'eg' 'eg' 'eg' 'f+a' 'f+a' 'f+a' 'f+a' | < 'b>a' 'b>a' > 'eg' 'eg' < 'a>g' 'a>g' 'a+>f+' 'a+>f+'
 C  'b>f+' 'b>f+' > 'db' 'db' 'eb' 'eb' < 'g>>d' 'g>>d' | 'a>>c+' 'a>>c+' 'a>f+>c+' 'a>f+>c+' 'b>f+' 'b>f+' > 'c+ea' 'c+ea' | 'df+a' 'df+a+' < 'b>gb' 'b>g+b' > 'f+b' 'f+b' 'f+a' 'f+g+' | 'f+a' 'f+a' 'gb' 'gb' 'egb' 'egb' 'f+a' 'f+a'
 C  'c+a' 'c+a' 'c+ga' 'c+ga' 'df+a' 'df+a' 'db' 'db' | 'd+b' 'd+b' 'd+a' 'd+a' 'eg' 'eg' 'g+b' 'g+b' | a a 'ga' 'ga' 'f+a' 'f+a' 'fa' 'fa' | 'eg+' 'eg+' 'd+a' 'd+a' 'ea' 'ea' 'dg+' 'dg+'

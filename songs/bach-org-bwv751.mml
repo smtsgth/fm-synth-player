@@ -1,7 +1,7 @@
 #meter 3/2
 #key 0   ; ハ長調 / イ短調
 ; In Dulci Jubilo BWV 751 (Mutopia Project より)
-A  t320 @19 v10 p64 q7 l1 o2 g1.& | g1.& | g1.& | g1.&
+A  t320 @19 v13 p64 q7 l1 o2 g1.& | g1.& | g1.& | g1.&
 A  g1.& | g1.& | g1.& | g1.&
 A  g1.& | g1.& | g1.& | g1.&
 A  g1.& | g1.& | g1.& | g1.&
@@ -20,7 +20,7 @@ A  d1.& | d1.& | d1. | e e2
 A  f+ f+2 | g2. a4 b4 > c4 | d1. | < b b2
 A  a a2 | g1.& | g1.& | g1.&
 A  g1.
-B  @19 v10 p64 q7 l4 r1 o4 g2 | g1 'cg'2 | d2 c d 'e>c'2 | > d1 e2
+B  @19 v13 p64 q7 l4 r1 o4 g2 | g1 'cg'2 | d2 c d 'e>c'2 | > d1 e2
 B  d1 r2 | r1. | < b1 r2 | r1.
 B  r g f e d c | < b > f e d 'c>e'2 | > d1 r2 | < b2 a2 b2
 B  g1 r2 | c < b > c < a b > c | d < b > c d c d | r1 c < b8 > c8
@@ -39,7 +39,7 @@ B  r1. | r1. | r > d c d < 'b>f+'2 | > g2. r < b2
 B  a > a g a f+ e | d g e f+ g2& | g e f+ g 'f+a'2 | g1.
 B  g1 f+2 | g r2 f+ g a | g f+ g r 'db' r | d2 < b2 > c2
 B  < 'b>d>g'1.
-C  @19 v10 p64 q7 l4 r1. | r1. | o4 b1 r2 | r1.
+C  @19 v13 p64 q7 l4 r1. | r1. | o4 b1 r2 | r1.
 C  r1 g2 | g1 'cg'2 | d2 c d 'e>c'2 | > d1 e2
 C  d1. | d1 r2 | o3 b2 > c d 'e>c'2 | d e c e d c
 C  < b > c d c < 'b>g'2 | > a1 a2 | b1 a2 | g1 a2
@@ -57,7 +57,7 @@ C  r1. | r1 e r | f+ r2 f+ r2 | r2. d e r
 C  f+ d r d f+2 | e1 e2 | f+1 r2 | r e d 'ca' b > c
 C  d1. | < b1 b2 | a1 r2 | r d c d e d
 C  r c < b > c d c | r d e r2. | r2. 'ca' r 'e>c' | b > c d e8 f8 e f+
-D  @19 v10 p64 q7 l4 r1 o3 b2 | b2 a b r2 | r1. | b g a b > c2
+D  @19 v13 p64 q7 l4 r1 o3 b2 | b2 a b r2 | r1. | b g a b > c2
 D  < b > c < b a b > c | < b2 a b r2 | r1. | b g a b > c2
 D  < b r1&4 | r1. | r1. | r1.
 D  r1. | r1. | r1. | b g a b r2
