@@ -1,0 +1,39 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; 凱旋行進曲 (アイーダ) (midi.kaigakan.akazunoma.com の MIDI より)
+A  t120 @41 v13 p64 q7 l12 r2. o4 d4 | g2. a d a | b4 b4 b4 b > c < g | b4. a8 g4 r4
+A  a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 g8. a16 | a4 e e e e4 d4 | g2. a d a
+A  b4 b4 b4 b > c < g | b4. a8 g4 r4 | a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 a b a
+A  g4 r2 g d g | a8. d16 d2 g d g | a8. d16 d2 g d g | a8. > d16 d4.. < a16 a4&
+A  a8. d16 d8. d16 d8. d16 d8. d16 | g2. a d a | b4 b4 b4 b > c < g | b4. a8 g4 r4
+A  a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 a b a | g4 r2 @0 f4 | 'da+'2. > c < f > c
+A  < 'a+>d'4 'a+>d'4 'a+>d'4 > d d+ < a+ | > d4. c8 < a+4 r4 | > c8 d8 d8. c16 < a+8 r8 > c8. d16 | d4 c8. d16 d4 < a+8. > c16
+A  c2. < 'd+fa'4 | 'dfa+'2. > c < f > c | d4 d4 d4 d d+ < a+ | > d4. c8 < a+4 r4
+A  > c8 d8 d8. c16 < a+8 r8 > c8. d16 | d4 c8. d16 d4 c d c | < a+4 r2 @56 d d d | a8. d16 d2 g d g
+A  a8. d16 d2 g d g | a8. > d16 d4.. < a16 a4& | a8. d16 d8. d16 d8. d16 d8. d16 | g2. a d a
+A  b4 b4 b4 b > c < g | b4. a8 g4 r4 | a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 a b a
+A  g2 r2
+B  @56 v13 p64 q7 l12 r2. o4 d4 | g2. a d a | b4 b4 b4 b > c < g | b4. a8 g4 r4
+B  a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 g8. a16 | a4 e e e e4 d4 | g2. a d a
+B  b4 b4 b4 b > c < g | b4. a8 g4 r4 | a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 a b a
+B  g4 r2 g d g | a8. d16 d2 g d g | a8. d16 d2 g d g | a8. > d16 d4.. < a16 a4&
+B  a8. d16 d8. d16 d8. d16 d8. d16 | g2. a d a | b4 b4 b4 b > c < g | b4. a8 g4 r4
+B  a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 a b a | g4 r2 @16 f4 | 'da+'2. > c < f > c
+B  < 'a+>d'4 'a+>d'4 'a+>d'4 > d d+ < a+ | > d4. c8 < a+4 r4 | > c8 d8 d8. c16 < a+8 r8 > c8. d16 | d4 c8. d16 d4 < a+8. > c16
+B  c2. < 'd+fa'4 | 'dfa+'2. > c < f > c | d4 d4 d4 d d+ < a+ | > d4. c8 < a+4 r4
+B  > c8 d8 d8. c16 < a+8 r8 > c8. d16 | d4 c8. d16 d4 c d c | < a+4 r2 @40 d d d | a8. d16 d2 g d g
+B  a8. d16 d2 g d g | a8. > d16 d4.. < a16 a4& | a8. d16 d8. d16 d8. d16 d8. d16 | g2. a d a
+B  b4 b4 b4 b > c < g | b4. a8 g4 r4 | a8 b8 b8. a16 g8 r8 a8. b16 | b4 a8. b16 b4 a b a
+B  g2
+C  @43 v13 p64 q7 l4 r1 | o3 g 'b>d'8. 'b>d'16 'b>d' 'a>c' | g 'b>d'8. 'b>d'16 'b>d' 'b>d' | d 'f+>c' g 'b>d'
+C  d 'f+>c' 'gb' 'df+>c' | 'gb' 'df+a' < 'b>df+' > 'egb' | < a > 'a>c+'12 'a>c+'12 'a>c+'12 d 'f+>c' | g 'b>d'8. 'b>d'16 'b>d' 'a>c'
+C  g 'b>d'8. 'b>d'16 'b>d' 'b>d' | d 'f+>c' g 'b>d' | d 'f+>c' 'gb' 'df+>c' | 'gb' 'df+a' < 'b>df+' > 'df+>c'
+C  'gb' 'gb'8. 'gb'16 'gb' r | d 'f+>c' g 'a+>d' | d 'f+>c' g 'a+>d' | d 'f+>d' < a > 'g>c+'
+C  d 'f+a'12 'eg'12 'f+a'12 'gb' 'a>c' | g 'b>d'8. 'b>d'16 'b>d' 'a>c' | g 'b>d'8. 'b>d'16 'b>d' 'b>d' | d 'f+>c' g 'b>d'
+C  d 'f+>c' 'gb' 'df+>c' | 'gb' 'df+a' < 'b>df+' > 'df+>c' | 'gb' 'gb>d'8. 'gb>d'16 'gb>d' r | @0 < a+ > 'dfa+'8. 'dfa+'16 'dfa+' 'd+fa'
+C  < a+ > 'dfa+'8. 'dfa+'16 'dfa+' 'dfa+' | < f > 'd+fa' < a+ > 'dfa+' | < f > 'd+fa' < 'a+>df' 'f>c' | 'a+>df' 'f>c' > 'df' < 'g>d'
+C  > c 'eg'12 'eg'12 'eg'12 'eg' f | < a+ > 'dfa+'8. 'dfa+'16 'dfa+' < f | a+ > 'dfa+'8. 'dfa+'16 'dfa+' < a+ | f > 'd+fa' < a+ > 'dfa+'
+C  < f > 'd+fa' < 'a+>df' 'f>cd+' | 'a+>d' 'fa>c' 'dfa' 'f>cd+' | 'a+>d' 'a+>df'12 'a+>df'12 'a+>df'12 'a+>df' r | @43 > d 'f+>c' g 'a+>d'
+C  d 'f+>c' g 'a+>d' | d 'f+a>d' e 'g>c+' | 'f+a>d' 'df+a' 'dgb' 'df+a>c' | < g > 'b>d'8. 'b>d'16 'b>d' 'a>c'
+C  g 'b>d'8. 'b>d'16 'b>d' 'b>d' | d 'f+>c' g 'b>d' | d 'f+>c' 'gb' 'df+>c' | 'gb' 'df+a' < 'b>df+' > 'df+>c'
+C  < g > 'gb'12 'gb'12 'gb'12 'gb'

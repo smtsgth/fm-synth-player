@@ -372,53 +372,6 @@ A g2 g2 | a2 f2 | g1 | r1 | e2 e2 | f2 d2 | e1 |
 B @56 v10 q8 k-4 o3
 B c1 | f1 | c1 | r1 | c1 | g1 | c1
 """
-  , song "凱旋行進曲 (ヴェルディ「アイーダ」) — 主題"
-      """#key -3
-A t116 @56 v13 q7 k-4 o4
-A g4. g8 g4 g4 | g4. a8 g4 f4 | e4. e8 e4 e4 | e4. f8 e4 d4 | c1 |
-B @56 v11 q8 k-4 o3
-B c4 g4 c4 g4 | c4 g4 c4 g4 | c4 g4 c4 g4 | g4 d4 g4 d4 | c1
-"""
-  , song "誰も寝てはならぬ (プッチーニ) — 主題"
-      """#key 1
-A t72 @69 v13 q8 k-5 o4
-A e2 f+4 g4 | a2 b4 >c4 | d2 e4 f+4 | g1 |
-B @48 v10 q8 k-5 o3
-B 'ceg'1 | 'cf a'1 | 'dfa'1 | 'gbd'1
-"""
-  , song "私のお父さん (プッチーニ) — 主題"
-      """#meter 3/4
-#key -3
-A t84 @71 v12 q8 k3 o4
-A e2 g4 | c2. | e2 d4 | c2. | d2 f4 | b2. | a2 g4 | g2. |
-B @46 v9 q8 k3 o3 l8
-B [c g e g c g]4 [d g f g d g]2 [c g e g c g]2
-"""
-  , song "ウィリアム・テル序曲 (ロッシーニ) — 主題"
-      """#key 1
-A t152 @56 v14 q7 k-5 o5
-A d8 d8 d4 d8 d8 d4 | d8 d8 d8 b8 >d4 <b4 | d8 d8 d4 d8 d8 d4 | d8 d8 d8 b8 >g2 |
-B @56 v12 q8 k-5 o3
-B g4 g4 g4 g4 | g4 g4 g4 g4 | g4 g4 g4 g4 | g2 g2
-R v9 l4
-R [BH SH BH SH]4
-"""
-  , song "セビリアの理髪師 序曲 (ロッシーニ) — 主題"
-      """#key 2
-A t138 @40 v13 q7 k2 o5
-A f+8 e8 d8 e8 f+4 r4 | e8 d8 c+8 d8 e4 r4 | f+8 e8 d8 e8 f+4 a4 | g4 f+4 e2 |
-B @43 v10 q8 k2 o3
-B d4 a4 d4 a4 | a4 e4 a4 e4 | d4 a4 d4 a4 | g4 a4 d2
-"""
-  , song "ワルキューレの騎行 (ワーグナー) — 主題"
-      """#key -2
-A t138 @56 v14 q7 k-2 o5
-A b8 g8 b4 b8 g8 b4 | >d4. <b8 g4 r4 | b8 g8 b4 b8 g8 b4 | >d4. <b8 g4 r4 |
-B @43 v12 q8 k-2 o3
-B g4 g4 g4 g4 | d4 d4 g4 g4 | g4 g4 g4 g4 | d4 d4 g4 g4
-R v10 l8
-R [B r H r S r H r]4
-"""
   , song "ヴァイオリン協奏曲 ホ短調 (メンデルスゾーン) — 主題"
       """#key 1
 A t112 @40 v14 q8 k-5 o5
