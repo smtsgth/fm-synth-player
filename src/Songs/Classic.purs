@@ -20,11 +20,4 @@ A c1 | f4. e8 d4 c4 | d4. e8 f2 | g4. f8 e4 d4 | c1
 B @0 v9 q7 k5 o3 l8
 B [r4 c g c g c g]5
 """
-  , song "ヴァイオリン協奏曲 ホ短調 Op. 64 (メンデルスゾーン) — 主題"
-      """#key 1
-A t112 @40 v14 q8 k-5 o5
-A b4. g8 e4 e4 | e4 >c4 <b4 a4 | b4. g8 e4 e4 | e4 >d4 c4 <b4 |
-B @48 v10 q8 k-5 o3
-B e4 b4 e4 b4 | a4 e4 a4 e4 | e4 b4 e4 b4 | a4 e4 b4 e4
-"""
   ]
