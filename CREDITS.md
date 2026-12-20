@@ -904,7 +904,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| メヌエット Op. 11-5 G 275 | `songs/boccherini-minuet.mml` |
+| メヌエット G 275 | `songs/boccherini-minuet.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / onlinesequencer.net (1 曲)
 
@@ -942,7 +942,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 夢 L. 68 (ドビュッシー) | `songs/debussy-reverie.mml` |
+| 夢 (ドビュッシー) | `songs/debussy-reverie.mml` |
 
 ### ビゼー 名曲 — ジョルジュ・ビゼー (Georges Bizet, 1838–1875) / scorebase.org (1 曲)
 
