@@ -1,28 +1,28 @@
 #meter 4/4
 #key -3   ; 変ホ長調 / ハ短調
 ; 子守唄 Op. 49-4 (onlinesequencer.net の MIDI より)
-A  t72 @0 v1 p64 q7 l4 o4 'gb-' 'e-g'8 < 'g>gb-' r8 > 'gb-' | 'e-g'8 < 'g>gb-' > g8 g8 b-4. | g8 r8 'gb-' 'e-g' < b- | > b-8 r8 > 'e-g' 'e-g' 'e-g'
+A  t72 @71 v1 p64 q7 l4 o4 'gb-' 'e-g'8 < 'g>gb-' r8 > 'gb-' | 'e-g'8 < 'g>gb-' > g8 g8 b-4. | g8 r8 'gb-' 'e-g' < b- | > b-8 r8 > 'e-g' 'e-g' 'e-g'
 A  r < 'a->d' 'gb-' r | r8 f8 g8 a-4. < 'b->f' | > a-8 > d8 c8 o3 'b->b-' r8 > 'a->f' | 'g>e-' 'gb-' 'e->d-e-' 'a->c'8 < a-8&
 A  a-8 < a- e- o4 'gb-'4. | r8 'df'8 < 'b->d'8 'f>b-' > 'df'8 < 'gb-'8 < e-8& | e-8 > g < b- e- o5 'ce-'8& | 'ce-' r8 < b-2 g8
 A  'e-g'8 'df'8 b-8 < 'b->g' > 'fa-'8 r | r2 'gb-' 'e-g'8 < 'g>gb-'8& | 'g>gb-'8 r8 > 'gb-' 'e-g'8 < 'g>gb-' > g8 | g8 b-4. g8 r8 'gb-'
 A  'e-g' < b- r4. b-8& | b-8 < b- 'e->>>c' r8 o4 'a->d' | 'gb-' r4. f8 g8 a-8& | a- < 'b->f' > a-8 > d8 c8 o3 'b->b-'8&
 A  'b->b-'8 r8 > 'a->f' 'g>e-' 'gb-' | 'e->d-e-' r8 > 'ce-'4. r8 < b-8& | b-4. g8 'e-gb-'8 r4. | r8 'df'8 < 'gb-'8 < e- r b-8&
 A  b-8 e- r b- e-8& | e-8 r b- e- r8 | r8 'b->>f' e- 'b->e-g' r8
-B  @0 v1 p64 q7 l4 r8 o2 e- r b- e-8& | e-8 r b- e- > g8& | g8 < 'b->>g' o4 b-4. r8 g8 | 'gb-' r8 < b- < b- 'e->>>c'8&
+B  @70 v1 p64 q7 l4 r8 o2 e- r b- e-8& | e-8 r b- e- > g8& | g8 < 'b->>g' o4 b-4. r8 g8 | 'gb-' r8 < b- < b- 'e->>>c'8&
 B  'e->>>c'8 > 'f>b-' < b- 'e->>a-' > 'f>f'8& | 'f>f'8 < b- e- > f < b-8& | b-8 e- r 'b->>>d' e-8& | e-8 > b- e- < e- o5 'ce-'8&
 B  'ce-' r8 < b-2 g8 | 'e-gb-'8 r2. 'e-g'8& | 'e-g'4. e-8 e-8 > e-4.& | e-8 c8 < 'a->c'8 'gb-'8 'e-g'8 < g < b-8&
 B  b-8 e- r 'b->>f' e-8& | e-8 'b->e-g' r e- r8 | r8 b- e- r b-8& | b-8 e- > g < 'b->>g' o4 b-8&
 B  b- r8 g8 'gb-' > 'e-g' | 'e-g' 'e-g' r4. < f8 | g8 r8 'fa-' < 'b->f' > 'a->c' | 'fa-' r8 f8 'a->c' 'fa-'
 B  'a->d' r8 o2 e- > b- e-8& | e-8 < e- r a- e-8& | e-8 r b- 'e->>a-' o4 'df'8 | < 'a->c'8 < 'b->>>c' r8 o4 b-4. r8
 B  'e->d-e-' 'a->c'8 > 'ce-'4. r8 < b-8& | b-4. g8 'e-g'8 'df'8 b-8 < 'b->g'8& | 'b->g'8 > 'fa-'8
-C  @0 v1 p64 q7 l4 r1 | r2 o4 'gb-' 'e-g' | < b- r8 < e- > g < b-8& | b-8 'e->>>e-' o5 d4. c8 r8
+C  @68 v1 p64 q7 l4 r1 | r2 o4 'gb-' 'e-g' | < b- r8 < e- > g < b-8& | b-8 'e->>>e-' o5 d4. c8 r8
 C  'da-' r8 < f8 g8 r8 'fa-' | < 'b->f' > 'a->c' 'fa-' r8 f8 | 'a->c' 'fa-' 'a->d' r8 > e-8& | e-8. r8. < e-8 e-8 > e-4.&
 C  e-8 c8 < 'a->c'8 'gb-'8 'e-g'8 < g < b-8& | b-8 'e->>a-' o4 'df'8 < 'a->c'8 < 'b->>>c' o4 g8 | b-4. r8 'e->d-e-' 'a->c'8 < a-8& | a-8 < b- e- o4 'gb-'4.
 C  r8 a-8. r48 a-16&96 r16. > c8 r8 d8 r8 | r1 | r1 | < 'gb-' 'e-g' < b- r8 < e-8&
 C  e-8 > g < b- 'e->>>e-' o5 d8& | d c8 r8 'da-' r | r1 | r1
 C  r1 | r8 e-2 c8 < 'a->c'8 'gb-'8 | 'e-g'8 'gb-'4. r2 | r4. 'e-g'2 e-8
 C  e-8 > e-2 c8 < 'a->c'8 'gb-'8 | 'e-g'8 'gb-'4. r8 a-8. r48 a-16&96 r16. | > c8 r8 d8
-D  @0 v1 p64 q7 l4 r1 | r1 | r1 | r1
+D  @71 v1 p64 q7 l4 r1 | r1 | r1 | r1
 D  r1 | r1 | r1 | r1
 D  r1 | r1 | r1 | r1
 D  r&24 o4 b-12 'e-g'8 r4. 'e-gb->e-'8& | 'e-gb->e-'4. r2&8 | r1 | r1
