@@ -410,13 +410,6 @@ A f+8 e8 d8 e8 f+4 r4 | e8 d8 c+8 d8 e4 r4 | f+8 e8 d8 e8 f+4 a4 | g4 f+4 e2 |
 B @43 v10 q8 k2 o3
 B d4 a4 d4 a4 | a4 e4 a4 e4 | d4 a4 d4 a4 | g4 a4 d2
 """
-  , song "婚礼の合唱 (ワーグナー) — 主題"
-      """#key -2
-A t88 @56 v13 q8 k-2 o4
-A d4. d8 g4 g4 | b4. g8 d2 | d4. d8 g4 g4 | b4. g8 d2 |
-B @56 v10 q8 k-2 o3
-B g4 d4 g4 d4 | g4 d4 g2 | g4 d4 g4 d4 | g4 d4 g2
-"""
   , song "ワルキューレの騎行 (ワーグナー) — 主題"
       """#key -2
 A t138 @56 v14 q7 k-2 o5
@@ -426,13 +419,6 @@ B g4 g4 g4 g4 | d4 d4 g4 g4 | g4 g4 g4 g4 | d4 d4 g4 g4
 R v10 l8
 R [B r H r S r H r]4
 """
-  , song "春の歌 (メンデルスゾーン) — 主題"
-      """#key -3
-A t90 @0 v12 q7 k-4 o5
-A g4. e8 g4 >c4< | b4. g8 b4 >d4 | c4. <a8 >c4 e4 | d2 <b2 |
-B @0 v9 q8 k-4 o3 l8
-B [c g e g c g e g]2 [g >d< b >d< g >d< b >d<]2
-"""
   , song "ヴァイオリン協奏曲 ホ短調 (メンデルスゾーン) — 主題"
       """#key 1
 A t112 @40 v14 q8 k-5 o5
@@ -440,28 +426,11 @@ A b4. g8 e4 e4 | e4 >c4 <b4 a4 | b4. g8 e4 e4 | e4 >d4 c4 <b4 |
 B @48 v10 q8 k-5 o3
 B e4 b4 e4 b4 | a4 e4 a4 e4 | e4 b4 e4 b4 | a4 e4 b4 e4
 """
-  , song "ラデツキー行進曲 (J. シュトラウス I) — 主題"
-      """#key -2
-A t128 @56 v14 q7 k-2 o5
-A c8 c8 c8 c8 c4 c4 | <g8 g8 g8 g8 g4 g4 | >c8 c8 e8 e8 g4 g4 | f4 d4 g2 |
-B @56 v11 q8 k-2 o3
-B c4 g4 c4 g4 | c4 g4 c4 g4 | c4 g4 c4 g4 | g4 d4 g2
-R v10 l4
-R [B S B S]4
-"""
   , song "威風堂々 第 1 番 (エルガー) — 主題"
       """#key -2
 A t90 @56 v14 q8 k-2 o4
 A e4. f8 g4 g4 | f4 e4 d4 c4 | e4. f8 g4 g4 | a2 g2 |
 B @56 v11 q8 k-2 o3
 B c4 g4 c4 g4 | d4 g4 b4 g4 | c4 g4 c4 g4 | f4 d4 g2
-"""
-  , song "愛の挨拶 (エルガー) — 主題"
-      """#meter 3/4
-#key 1
-A t96 @40 v12 q8 k-5 o4
-A d2 g4 | b2 >d4 | c2 <a4 | f+2 d4 | g2 b4 | >d2 g4 | f+2 e4 | d2. |
-B @0 v9 q8 k-5 o3
-B g4 'bd'4 'bd'4 | g4 'bd'4 'bd'4 | d4 'f+a'4 'f+a'4 | d4 'f+a'4 'f+a'4 | g4 'bd'4 'bd'4 | g4 'bd'4 'bd'4 | d4 'f+a'4 'ac'4 | g4 'bd'4 r4
 """
   ]
