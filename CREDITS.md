@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 504 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 505 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -12,7 +12,7 @@
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 3 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 4 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
-| [scorebase.org の MIDI](https://scorebase.org/) | 2 | プッチーニの誰も寝てはならぬ・私のお父さん (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [scorebase.org の MIDI](https://scorebase.org/) | 3 | プッチーニの誰も寝てはならぬ・私のお父さん、ラヴェルの亡き王女のためのパヴァーヌ (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
@@ -47,6 +47,7 @@
 | ワーグナー | ワーグナー |  | 2 |
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
+| ラヴェル | ラヴェル |  | 1 |
 
 ## 曲ごとの一覧
 
@@ -750,6 +751,12 @@
 |---|---|
 | 誰も寝てはならぬ | `songs/puccini-nessun-dorma.mml` |
 | 私のお父さん | `songs/puccini-o-mio-babbino.mml` |
+
+### ラヴェル 名曲 — ラヴェル / scorebase.org (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 亡き王女のためのパヴァーヌ | `songs/ravel-pavane.mml` |
 
 ### J. シュトラウス I 名曲 — J. シュトラウス I / windy-vis.com (1 曲)
 

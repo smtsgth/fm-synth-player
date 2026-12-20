@@ -1,0 +1,69 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; 亡き王女のためのパヴァーヌ (scorebase.org の MIDI より)
+A  t55 @46 v11 p64 q7 l32 r2.. o3 b > 'ce' r16 | < b4 r2. | r1 | r1
+A  r1 | r1 | r2 o0 'b>b'2 | 'b>b'2 'b>b'2&
+A  'b>b'2 'b>b'2 | 'b>b'2 'b>b'2& | 'b>b'2 > a2& | a2 r2
+A  r1 | 'b>b'1 | > 'e>e'1 | r1
+A  r4 a4 d2 | r1 | r1 | r1
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r1 | r2..&24 o4 f+12
+A  > b4 r2. | r1 | r1 | r1
+A  r1 | r2 t120 r2 | r2 t62 r2 | r1
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r1 | r1
+A  r2 d f a+ > f g4 r8 | r4&24 < 'c+dd+e' r96 'b>cc+d' r%10 'ff+gg+a' r96 < 'ff+gg+a' r96 < g8 r4. | r1 | r1
+A  r1 | r4 > 'dd+ef' 'f+gg+aa+' > 'd+eff+g' > 'cc+dd+e' 'd+eff+g' < 'g+aa+b>cc+d' < 'g+aa+b>cc+d' < 'aa+b>cc+d' g+ r4..&32 | r1 | r1
+A  r1 | r2 t120 r2 | r2 t55 < g4 r4 | c4 r4 d4 o4 b16 r8.
+A  r4 'eg'4 < c4 'b>egb'4 | < a4 > 'a>cea'4 < b4 > 'a>df+a'4 | < g4 > 'gb>dg'4 < a4 > 'g>ceg'4 | < f+4 > 'f+a>cf+'4 < b4 > 'f+b>df+'4
+A  r1 | r1 | r1 | r1
+A  r1 | 'eb>g+'4 'da>f+'4 < 'g>db'2 | r2. > 'dg'4
+B  @46 v11 p64 q7 l32 r2..&24 o4 g12 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r2 < e4 a4
+B  r8 d8 < a8 e8 a4 > d4 | r1 | r1 | < 'a>a'1&
+B  'a>a'4 r2. | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r2.. > b > 'cd' r16
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r8 'fg'8 r8 'eg'8 d+8 r4. | r1
+B  r1 | r2 < 'cga+>e'2 | r1 | r1
+B  r2&24 o5 g r96 > d r4&96 o4 'fg'8 | r4 'dd+eff+' 'gg+aa+b>c' > 'ff+gg+aa+' > 'd+eff+g' 'ff+gg+a' < 'a+b>cc+dd+e' < 'a+b>cc+dd+e' < 'b>cc+dd+e' 'g+aa+' r4..&32 | r1 | r2&8 > 'fg'8 r8 'eg'8
+B  d+4 g a+ > c d+ g a+ > c2 r16 | r4&24 o4 'b>cc+d' r96 > 'g+aa+b' r%10 'd+eff+g' r96 < 'd+eff+g' r96 < g8 r4. | r1 | 'cga+>e'2 r2
+B  r1 | r1 | r2. 'b>dg'4 | r4 'b>eg'4 r4 > 'df+'4
+B  o2 e4 o4 b16
+C  @46 v11 p64 q7 l16 r2..&16 o4 e32 b32 | > e32 r2..&16. | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r2..&12 c32 r96
+C  r1 | r1 | r1 | r1
+C  r2 < b32 r4..&32 | r1 | r1 | r1
+C  r1 | r1 | r4 > 'fg'8 r2&8 | r1
+C  r1 | r2 < 'a>dea'2 | r1 | r1
+C  r1 | r1 | r1 | r2. > 'fg'8 r8
+C  r1 | r1 | r1 | < 'a>dea'2 r2
+C  r1 | r1 | r2 d b > d < b8 b > d < b | e b > e < b8 b > e < b f+ b r b8 b8 b
+C  g b r b8 b8 b b > c r c8 c r c | < b > c r c8 c r c < a b r b8 b r b | a b r b8 b r b g a r a8 a r a | g a r a8 a r a f+ r4..
+C  r e r c 'df+' < f+ > 'ce' < a > 'df+'4 r4 | r4. < b32 > 'cd+'32 f+32 a32 b32 r4..&32 | r1 | r1
+C  r1 | 'b>db'4 'a>ca>c'4
+D  @46 v11 p64 q7 l16 r2..&12 o4 g32 r96 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r2..&16 b32 > d32
+D  f+32 r2..&16. | r1 | r1 | r1
+D  r2 b2& | b2 r2 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r2&8 f+ r8. f+ r
+D  r8 e r8. e r8. e r8. e r | r8 e r8. e r8. d r8. d r | r8 d r8. d r8. c r8. c r | r8 c r8. c r8 < b > d < b8 b > d < b
+D  > c r < a r2.&16 | r4.&24 e32 r96 g32 r96 > b4 r4 | r1 | r1
+D  r1 | r2 < 'b>df+b'2 | r2. d4

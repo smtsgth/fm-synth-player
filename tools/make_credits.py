@@ -30,7 +30,7 @@ SOURCES = {
     'midi.kaigakan.akazunoma.com': ('midi.kaigakan.akazunoma.com の MIDI', 'ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版)',
         'http://midi.kaigakan.akazunoma.com/',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
-    'scorebase.org': ('scorebase.org の MIDI', 'プッチーニの誰も寝てはならぬ・私のお父さん (全曲版)',
+    'scorebase.org': ('scorebase.org の MIDI', 'プッチーニの誰も寝てはならぬ・私のお父さん、ラヴェルの亡き王女のためのパヴァーヌ (全曲版)',
         'https://scorebase.org/',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'midiworld.com': ('midiworld.com の MIDI', 'バッハの小フーガ ト短調 BWV 578',
