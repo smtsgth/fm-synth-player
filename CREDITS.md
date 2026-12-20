@@ -70,7 +70,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 美しく青きドナウ (ピアノ版) | `songs/strauss-blue-danube.mml` |
+| 美しく青きドナウ Op. 314 (ピアノ版) | `songs/strauss-blue-danube.mml` |
 
 ### サティ 名曲 — エリック・サティ (Erik Satie, 1866–1925) / Mutopia Project (2 曲)
 
@@ -83,18 +83,18 @@
 
 | 曲名 | ファイル |
 |---|---|
-| アヴェ・マリア (エレンの歌 第 3 番) | `songs/schubert-ave-maria.mml` |
-| 軍隊行進曲 第 1 番 | `songs/schubert-marche-militaire.mml` |
-| 楽興の時 第 3 番 | `songs/schubert-moment-musical-3.mml` |
-| 野ばら | `songs/schubert-heidenroeslein.mml` |
+| アヴェ・マリア (エレンの歌 第 3 番 D 839) | `songs/schubert-ave-maria.mml` |
+| 軍隊行進曲 第 1 番 D 733-1 (Op. 51-1) | `songs/schubert-marche-militaire.mml` |
+| 楽興の時 第 3 番 D 780-3 (Op. 94-3) | `songs/schubert-moment-musical-3.mml` |
+| 野ばら D 257 | `songs/schubert-heidenroeslein.mml` |
 
 ### シューマン 名曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / Mutopia Project (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| トロイメライ (子供の情景 第 7 曲) | `songs/schumann-traumerei.mml` |
-| 見知らぬ国 (子供の情景 第 1 曲) | `songs/schumann-fremde-laender.mml` |
-| 楽しき農夫 (ユーゲントアルバム 第 10 曲) | `songs/schumann-op68-10.mml` |
+| トロイメライ (子供の情景 Op. 15 第 7 曲) | `songs/schumann-traumerei.mml` |
+| 見知らぬ国 (子供の情景 Op. 15 第 1 曲) | `songs/schumann-fremde-laender.mml` |
+| 楽しき農夫 (ユーゲントアルバム Op. 68 第 10 曲) | `songs/schumann-op68-10.mml` |
 
 ### ショパン 名曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / Mutopia Project (5 曲)
 
@@ -102,7 +102,7 @@
 |---|---|
 | 子犬のワルツ 作品 64-1 | `songs/chopin-valse-op64-1.mml` |
 | ノクターン 第 2 番 作品 9-2 | `songs/chopin-nocturne-op9-2.mml` |
-| 幻想即興曲 | `songs/chopin-fantaisie-impromptu.mml` |
+| 幻想即興曲 Op. 66 | `songs/chopin-fantaisie-impromptu.mml` |
 | 雨だれの前奏曲 (作品 28-15) | `songs/chopin-prelude-15.mml` |
 | 前奏曲 第 7 番 作品 28-7 | `songs/chopin-prelude-7.mml` |
 
@@ -110,14 +110,14 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 月の光 (ベルガマスク組曲 第 3 曲) | `songs/debussy-clair-de-lune.mml` |
-| アラベスク 第 1 番 | `songs/debussy-arabesque-1.mml` |
+| 月の光 (ベルガマスク組曲 第 3 曲 L. 75) | `songs/debussy-clair-de-lune.mml` |
+| アラベスク 第 1 番 L. 66 | `songs/debussy-arabesque-1.mml` |
 
 ### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 神よ、皇帝フランツを守り給え | `songs/haydn-kaiserhymne.mml` |
+| 神よ、皇帝フランツを守り給え Hob. XXVIa:43 | `songs/haydn-kaiserhymne.mml` |
 
 ### バッハ インヴェンション — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (15 曲)
 
@@ -252,37 +252,37 @@
 
 | 曲名 | ファイル |
 |---|---|
-| ゴルトベルク変奏曲 アリア | `songs/bach-goldberg-00.mml` |
-| ゴルトベルク変奏曲 第 1 変奏 | `songs/bach-goldberg-01.mml` |
-| ゴルトベルク変奏曲 第 2 変奏 | `songs/bach-goldberg-02.mml` |
-| ゴルトベルク変奏曲 第 3 変奏 | `songs/bach-goldberg-03.mml` |
-| ゴルトベルク変奏曲 第 4 変奏 | `songs/bach-goldberg-04.mml` |
-| ゴルトベルク変奏曲 第 5 変奏 | `songs/bach-goldberg-05.mml` |
-| ゴルトベルク変奏曲 第 6 変奏 | `songs/bach-goldberg-06.mml` |
-| ゴルトベルク変奏曲 第 7 変奏 | `songs/bach-goldberg-07.mml` |
-| ゴルトベルク変奏曲 第 8 変奏 | `songs/bach-goldberg-08.mml` |
-| ゴルトベルク変奏曲 第 9 変奏 | `songs/bach-goldberg-09.mml` |
-| ゴルトベルク変奏曲 第 10 変奏 | `songs/bach-goldberg-10.mml` |
-| ゴルトベルク変奏曲 第 11 変奏 | `songs/bach-goldberg-11.mml` |
-| ゴルトベルク変奏曲 第 12 変奏 | `songs/bach-goldberg-12.mml` |
-| ゴルトベルク変奏曲 第 13 変奏 | `songs/bach-goldberg-13.mml` |
-| ゴルトベルク変奏曲 第 14 変奏 | `songs/bach-goldberg-14.mml` |
-| ゴルトベルク変奏曲 第 15 変奏 | `songs/bach-goldberg-15.mml` |
-| ゴルトベルク変奏曲 第 16 変奏 | `songs/bach-goldberg-16.mml` |
-| ゴルトベルク変奏曲 第 17 変奏 | `songs/bach-goldberg-17.mml` |
-| ゴルトベルク変奏曲 第 18 変奏 | `songs/bach-goldberg-18.mml` |
-| ゴルトベルク変奏曲 第 19 変奏 | `songs/bach-goldberg-19.mml` |
-| ゴルトベルク変奏曲 第 20 変奏 | `songs/bach-goldberg-20.mml` |
-| ゴルトベルク変奏曲 第 21 変奏 | `songs/bach-goldberg-21.mml` |
-| ゴルトベルク変奏曲 第 22 変奏 | `songs/bach-goldberg-22.mml` |
-| ゴルトベルク変奏曲 第 23 変奏 | `songs/bach-goldberg-23.mml` |
-| ゴルトベルク変奏曲 第 24 変奏 | `songs/bach-goldberg-24.mml` |
-| ゴルトベルク変奏曲 第 25 変奏 | `songs/bach-goldberg-25.mml` |
-| ゴルトベルク変奏曲 第 26 変奏 | `songs/bach-goldberg-26.mml` |
-| ゴルトベルク変奏曲 第 27 変奏 | `songs/bach-goldberg-27.mml` |
-| ゴルトベルク変奏曲 第 28 変奏 | `songs/bach-goldberg-28.mml` |
-| ゴルトベルク変奏曲 第 29 変奏 | `songs/bach-goldberg-29.mml` |
-| ゴルトベルク変奏曲 第 30 変奏 | `songs/bach-goldberg-30.mml` |
+| ゴルトベルク変奏曲 BWV 988 アリア | `songs/bach-goldberg-00.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 1 変奏 | `songs/bach-goldberg-01.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 2 変奏 | `songs/bach-goldberg-02.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 3 変奏 | `songs/bach-goldberg-03.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 4 変奏 | `songs/bach-goldberg-04.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 5 変奏 | `songs/bach-goldberg-05.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 6 変奏 | `songs/bach-goldberg-06.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 7 変奏 | `songs/bach-goldberg-07.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 8 変奏 | `songs/bach-goldberg-08.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 9 変奏 | `songs/bach-goldberg-09.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 10 変奏 | `songs/bach-goldberg-10.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 11 変奏 | `songs/bach-goldberg-11.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 12 変奏 | `songs/bach-goldberg-12.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 13 変奏 | `songs/bach-goldberg-13.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 14 変奏 | `songs/bach-goldberg-14.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 15 変奏 | `songs/bach-goldberg-15.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 16 変奏 | `songs/bach-goldberg-16.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 17 変奏 | `songs/bach-goldberg-17.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 18 変奏 | `songs/bach-goldberg-18.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 19 変奏 | `songs/bach-goldberg-19.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 20 変奏 | `songs/bach-goldberg-20.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 21 変奏 | `songs/bach-goldberg-21.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 22 変奏 | `songs/bach-goldberg-22.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 23 変奏 | `songs/bach-goldberg-23.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 24 変奏 | `songs/bach-goldberg-24.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 25 変奏 | `songs/bach-goldberg-25.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 26 変奏 | `songs/bach-goldberg-26.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 27 変奏 | `songs/bach-goldberg-27.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 28 変奏 | `songs/bach-goldberg-28.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 29 変奏 | `songs/bach-goldberg-29.mml` |
+| ゴルトベルク変奏曲 BWV 988 第 30 変奏 | `songs/bach-goldberg-30.mml` |
 
 ### バッハ シンフォニア — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (15 曲)
 
@@ -328,7 +328,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| G 線上のアリア (フルートとギター版) | `songs/bach-air-g-string.mml` |
+| G 線上のアリア BWV 1068 (フルートとギター版) | `songs/bach-air-g-string.mml` |
 
 ### バッハ 平均律クラヴィーア曲集 第1巻 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (30 曲)
 
@@ -380,22 +380,22 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 子守唄 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
+| 子守唄 Op. 49-4 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
 | ワルツ 第 15 番 作品 39-15 | `songs/brahms-waltz-15.mml` |
 
 ### ヘンデル オルガン曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 王宮の花火の音楽 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
+| 王宮の花火の音楽 HWV 351 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
 
 ### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 運命 (交響曲 第 5 番) ピアノ版 | `songs/beethoven-op67-piano.mml` |
-| 月光ソナタ 第 1 楽章 (ギター二重奏版) | `songs/beethoven-moonlight-1.mml` |
-| 悲愴ソナタ 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
+| 運命 (交響曲 第 5 番 Op. 67) ピアノ版 | `songs/beethoven-op67-piano.mml` |
+| 月光ソナタ Op. 27-2 第 1 楽章 (ギター二重奏版) | `songs/beethoven-moonlight-1.mml` |
+| 悲愴ソナタ Op. 13 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
 
 ### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / Mutopia Project (1 曲)
 
@@ -407,14 +407,14 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 結婚行進曲 (オルガン版) | `songs/mendelssohn-wedding-march.mml` |
+| 結婚行進曲 Op. 61-9 (オルガン版) | `songs/mendelssohn-wedding-march.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / Mutopia Project (9 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | トルコ行進曲 (ピアノソナタ K.331 第 3 楽章) | `songs/mozart-k331-3.mml` |
-| アイネ・クライネ・ナハトムジーク 第 1 楽章 | `songs/mozart-k525-1.mml` |
+| アイネ・クライネ・ナハトムジーク K. 525 第 1 楽章 | `songs/mozart-k525-1.mml` |
 | きらきら星変奏曲 K.331 主題 | `songs/mozart-k331-1-tema.mml` |
 | きらきら星変奏曲 K.331 第 1 変奏 | `songs/mozart-k331-1-var1.mml` |
 | きらきら星変奏曲 K.331 第 2 変奏 | `songs/mozart-k331-1-var2.mml` |
@@ -433,15 +433,15 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 朝 (グリーグ「ペール・ギュント」) | `songs/grieg-morning.mml` |
-| ソルヴェイグの歌 (グリーグ) | `songs/grieg-solveig.mml` |
+| 朝 Op. 46-1 (グリーグ「ペール・ギュント」) | `songs/grieg-morning.mml` |
+| ソルヴェイグの歌 Op. 55-4 (グリーグ) | `songs/grieg-solveig.mml` |
 
 ### チャイコフスキー 名曲 — ピョートル・チャイコフスキー (Pyotr Tchaikovsky, 1840–1893) / kunstderfuge.com (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 白鳥の湖 第2幕第10番 情景 (チャイコフスキー) | `songs/tchaikovsky-swanlake-2-10.mml` |
-| 花のワルツ (チャイコフスキー) | `songs/tchaikovsky-waltz-flowers.mml` |
+| 白鳥の湖 第2幕第10番 情景 Op. 20 (チャイコフスキー) | `songs/tchaikovsky-swanlake-2-10.mml` |
+| 花のワルツ Op. 71 (チャイコフスキー) | `songs/tchaikovsky-waltz-flowers.mml` |
 
 ### ドヴォルザーク 名曲 — アントニーン・ドヴォルザーク (Antonín Dvořák, 1841–1904) / kunstderfuge.com (1 曲)
 
@@ -459,13 +459,13 @@
 
 | 曲名 | ファイル |
 |---|---|
-| くるみ割り人形 行進曲 (チャイコフスキー) | `songs/tchaikovsky-nutcracker-march.mml` |
+| くるみ割り人形 行進曲 Op. 71 (チャイコフスキー) | `songs/tchaikovsky-nutcracker-march.mml` |
 
 ### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / midi.kaigakan.akazunoma.com (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 亜麻色の髪の乙女 (ドビュッシー) | `songs/debussy-fille.mml` |
+| 亜麻色の髪の乙女 L. 117 (ドビュッシー) | `songs/debussy-fille.mml` |
 
 ### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / midi.kaigakan.akazunoma.com (1 曲)
 
@@ -477,13 +477,13 @@
 
 | 曲名 | ファイル |
 |---|---|
-| ボレロ (ラヴェル) | `songs/ravel-bolero.mml` |
+| ボレロ M. 81 (ラヴェル) | `songs/ravel-bolero.mml` |
 
 ### リスト 名曲 — フランツ・リスト (Franz Liszt, 1811–1886) / midi.kaigakan.akazunoma.com (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 愛の夢 第 3 番 (リスト) | `songs/liszt-liebestraum-3.mml` |
+| 愛の夢 第 3 番 S. 541-3 (リスト) | `songs/liszt-liebestraum-3.mml` |
 
 ### ロッシーニ 名曲 — ロッシーニ / midi.kaigakan.akazunoma.com (2 曲)
 
@@ -508,7 +508,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| フィンランディア (シベリウス) | `songs/sibelius-finlandia.mml` |
+| フィンランディア Op. 26 (シベリウス) | `songs/sibelius-finlandia.mml` |
 
 ### ボロディン 名曲 — アレクサンドル・ボロディン (Alexander Borodin, 1833–1887) / midisfree.com (1 曲)
 
@@ -538,7 +538,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| クラリネット小協奏曲 | `songs/weber-concertino.mml` |
+| クラリネット小協奏曲 Op. 26 | `songs/weber-concertino.mml` |
 
 ### クララ・シューマン — クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck, 1819–1896) / music21 コーパス (4 曲)
 
@@ -553,13 +553,13 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 菩提樹 (冬の旅) | `songs/schubert-lindenbaum.mml` |
+| 菩提樹 (冬の旅 第 5 曲 D 911-5) | `songs/schubert-lindenbaum.mml` |
 
 ### シューマン — ローベルト・シューマン (Robert Schumann, 1810–1856) / music21 コーパス (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 詩人の恋 第 2 曲 | `songs/schumann-dichterliebe2.mml` |
+| 詩人の恋 Op. 48 第 2 曲 | `songs/schumann-dichterliebe2.mml` |
 | 詩人の恋より 作品 48-2 | `songs/schumann-op48no2.mml` |
 
 ### ジョプリン — スコット・ジョプリン (Scott Joplin, 1868–1917) / music21 コーパス (1 曲)
@@ -826,51 +826,51 @@
 
 | 曲名 | ファイル |
 |---|---|
-| オンブラ・マイ・フ (ヘンデル) | `songs/handel-ombra.mml` |
+| オンブラ・マイ・フ HWV 17 (ヘンデル) | `songs/handel-ombra.mml` |
 
 ### サン=サーンス 名曲 — カミーユ・サン=サーンス (Camille Saint-Saëns, 1835–1921) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 白鳥 (サン=サーンス) | `songs/saint-saens-swan.mml` |
-| 死の舞踏 (サン=サーンス) | `songs/saint-saens-macabre.mml` |
+| 死の舞踏 Op. 40 (サン=サーンス) | `songs/saint-saens-macabre.mml` |
 
 ### シューベルト 名曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| セレナーデ「白鳥の歌」(シューベルト) | `songs/schubert-serenade.mml` |
-| 未完成交響曲 第 1 楽章 (シューベルト) | `songs/schubert-unfinished-1.mml` |
+| セレナーデ「白鳥の歌」D 957-4 (シューベルト) | `songs/schubert-serenade.mml` |
+| 未完成交響曲 D 759 第 1 楽章 (シューベルト) | `songs/schubert-unfinished-1.mml` |
 
 ### ショパン 名曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 別れの曲 (ショパン) | `songs/chopin-etude-10-3.mml` |
-| 葬送行進曲 (ショパン) | `songs/chopin-funeral-march.mml` |
+| 別れの曲 Op. 10-3 (ショパン) | `songs/chopin-etude-10-3.mml` |
+| 葬送行進曲 (ピアノソナタ第 2 番 Op. 35 第 3 楽章) (ショパン) | `songs/chopin-funeral-march.mml` |
 
 ### チャイコフスキー 名曲 — ピョートル・チャイコフスキー (Pyotr Tchaikovsky, 1840–1893) / onlinesequencer.net (4 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| こんぺいとうの踊り (チャイコフスキー) | `songs/tchaikovsky-sugarplum.mml` |
-| ピアノ協奏曲 第 1 番 (チャイコフスキー) | `songs/tchaikovsky-piano-concerto-1.mml` |
-| トレパーク (チャイコフスキー「くるみ割り人形」) | `songs/tchaikovsky-trepak.mml` |
-| 眠れる森の美女 ワルツ (チャイコフスキー) | `songs/tchaikovsky-sleeping-waltz.mml` |
+| こんぺいとうの踊り Op. 71 (チャイコフスキー) | `songs/tchaikovsky-sugarplum.mml` |
+| ピアノ協奏曲 第 1 番 Op. 23 (チャイコフスキー) | `songs/tchaikovsky-piano-concerto-1.mml` |
+| トレパーク Op. 71 (チャイコフスキー「くるみ割り人形」) | `songs/tchaikovsky-trepak.mml` |
+| 眠れる森の美女 ワルツ Op. 66 (チャイコフスキー) | `songs/tchaikovsky-sleeping-waltz.mml` |
 
 ### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 驚愕交響曲 第 2 楽章 (ハイドン) | `songs/haydn-surprise-2.mml` |
+| 驚愕交響曲 Hob. I:94 第 2 楽章 (ハイドン) | `songs/haydn-surprise-2.mml` |
 
 ### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / onlinesequencer.net (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| バディネリ (バッハ) | `songs/bach-badinerie.mml` |
-| 無伴奏チェロ組曲 第 1 番 プレリュード (バッハ) | `songs/bach-cello-prelude.mml` |
-| 主よ、人の望みの喜びよ (バッハ) | `songs/bach-jesu-joy.mml` |
+| バディネリ BWV 1067 (バッハ) | `songs/bach-badinerie.mml` |
+| 無伴奏チェロ組曲 第 1 番 BWV 1007 プレリュード (バッハ) | `songs/bach-cello-prelude.mml` |
+| 主よ、人の望みの喜びよ BWV 147 (バッハ) | `songs/bach-jesu-joy.mml` |
 
 ### ビゼー 名曲 — ジョルジュ・ビゼー (Georges Bizet, 1838–1875) / onlinesequencer.net (2 曲)
 
@@ -883,41 +883,41 @@
 
 | 曲名 | ファイル |
 |---|---|
-| ハンガリー舞曲 第 5 番 (ブラームス) | `songs/brahms-hungarian-5.mml` |
-| 交響曲 第 3 番 第 3 楽章 (ブラームス) | `songs/brahms-sym3-3.mml` |
+| ハンガリー舞曲 第 5 番 WoO 1 (ブラームス) | `songs/brahms-hungarian-5.mml` |
+| 交響曲 第 3 番 Op. 90 第 3 楽章 (ブラームス) | `songs/brahms-sym3-3.mml` |
 
 ### ヘンデル 名曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / onlinesequencer.net (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| ハレルヤ (ヘンデル「メサイア」) | `songs/handel-hallelujah.mml` |
-| 見よ、勇者は帰る (ヘンデル) | `songs/handel-conquering-hero.mml` |
-| サラバンド (ヘンデル) | `songs/handel-sarabande.mml` |
+| ハレルヤ HWV 56 (ヘンデル「メサイア」) | `songs/handel-hallelujah.mml` |
+| 見よ、勇者は帰る HWV 63 (ヘンデル) | `songs/handel-conquering-hero.mml` |
+| サラバンド HWV 437 (ヘンデル) | `songs/handel-sarabande.mml` |
 
 ### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| メヌエット ト長調 (ベートーヴェン) | `songs/beethoven-minuet-g.mml` |
+| メヌエット ト長調 WoO 10-2 (ベートーヴェン) | `songs/beethoven-minuet-g.mml` |
 
 ### ボッケリーニ 名曲 — ルイジ・ボッケリーニ (Luigi Boccherini, 1743–1805) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| メヌエット | `songs/boccherini-minuet.mml` |
+| メヌエット Op. 11-5 G 275 | `songs/boccherini-minuet.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| おいらは鳥刺し (モーツァルト「魔笛」) | `songs/mozart-papageno.mml` |
+| おいらは鳥刺し K. 620 (モーツァルト「魔笛」) | `songs/mozart-papageno.mml` |
 
 ### リスト 名曲 — フランツ・リスト (Franz Liszt, 1811–1886) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| ハンガリー狂詩曲 第 2 番 (リスト) | `songs/liszt-hungarian-rhapsody-2.mml` |
-| ラ・カンパネラ (リスト/パガニーニ) | `songs/liszt-campanella.mml` |
+| ハンガリー狂詩曲 第 2 番 S. 244-2 (リスト) | `songs/liszt-hungarian-rhapsody-2.mml` |
+| ラ・カンパネラ S. 141-3 (リスト/パガニーニ) | `songs/liszt-campanella.mml` |
 
 ### ワーグナー 名曲 — ワーグナー / onlinesequencer.net (1 曲)
 
@@ -929,8 +929,8 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 四季「春」(ヴィヴァルディ) | `songs/vivaldi-spring.mml` |
-| 四季「冬」(ヴィヴァルディ) | `songs/vivaldi-winter.mml` |
+| 四季「春」RV 269 (ヴィヴァルディ) | `songs/vivaldi-spring.mml` |
+| 四季「冬」RV 297 (ヴィヴァルディ) | `songs/vivaldi-winter.mml` |
 
 ### ガストルディ 名曲 — ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi, c.1554–1609) / scorebase.org (1 曲)
 
@@ -942,7 +942,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 夢 (ドビュッシー) | `songs/debussy-reverie.mml` |
+| 夢 L. 68 (ドビュッシー) | `songs/debussy-reverie.mml` |
 
 ### ビゼー 名曲 — ジョルジュ・ビゼー (Georges Bizet, 1838–1875) / scorebase.org (1 曲)
 
@@ -954,7 +954,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 交響曲 第 1 番 (ブラームス) | `songs/brahms-sym1.mml` |
+| 交響曲 第 1 番 Op. 68 (ブラームス) | `songs/brahms-sym1.mml` |
 
 ### プッチーニ 名曲 — プッチーニ / scorebase.org (2 曲)
 
@@ -967,28 +967,28 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 亡き王女のためのパヴァーヌ | `songs/ravel-pavane.mml` |
+| 亡き王女のためのパヴァーヌ M. 19 | `songs/ravel-pavane.mml` |
 
 ### リムスキー=コルサコフ 名曲 — ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov, 1844–1908) / scorebase.org (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| シェヘラザード (リムスキー=コルサコフ) | `songs/rimsky-scheherazade.mml` |
+| シェヘラザード Op. 35 (リムスキー=コルサコフ) | `songs/rimsky-scheherazade.mml` |
 
 ### J. シュトラウス I 名曲 — J. シュトラウス I / windy-vis.com (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| ラデツキー行進曲 | `songs/strauss-radetzky.mml` |
+| ラデツキー行進曲 Op. 228 | `songs/strauss-radetzky.mml` |
 
 ### エルガー 名曲 — エルガー / windy-vis.com (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 愛の挨拶 | `songs/elgar-salut.mml` |
+| 愛の挨拶 Op. 12 | `songs/elgar-salut.mml` |
 
 ### メンデルスゾーン 名曲 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / windy-vis.com (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 春の歌 | `songs/mendelssohn-spring-song.mml` |
+| 春の歌 Op. 62-6 | `songs/mendelssohn-spring-song.mml` |

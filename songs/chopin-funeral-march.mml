@@ -1,6 +1,6 @@
 #meter 4/4
 #key -5   ; 変ニ長調 / 変ロ短調
-; 葬送行進曲 (ショパン) (onlinesequencer.net の MIDI より)
+; 葬送行進曲 (ピアノソナタ第 2 番 Op. 35 第 3 楽章) (ショパン) (onlinesequencer.net の MIDI より)
 A  t45 @0 v5 p64 q7 l4 o1 'b->fb->fb-' > 'd-g->d-g-' < 'b->fb->f' > 'd-g->d-g-' | < 'b->fb->fb-' > 'd-g->d-g-' < 'b->fb->f' > 'd-g->d-g-' | < 'b->fb->fb-' > 'd-g->d-g-' < 'b->fb->fb-' > 'd-g->d-g-' | < 'b->fb->f' > 'd-g->d-g-' < 'b->fb->f' > 'd-g->d-g-'
 A  < 'b->fb->f>d-' o4 d-8. d-16 r o2 'd-g->d-g-' | < 'b->fb->f' > 'd-g->d-g-' < 'b->fb->f' > 'd-g->d-g-' | < 'b->fb->b->d-' > 'd-g->d-b->d-' < 'b->fb->b->f' > 'd-g->d-b->d-' | < 'b->fb->b->d-' > 'd-g->d-b->d-' < 'b->fb->b->f' > 'd-g->d-b->d-'
 A  < 'b->fb->fb-' > 'd-g->d-g-' < 'b->fb->fb-' > 'd-g->d-g-' | < 'b->fb->f' > 'd-g->d-g-' < 'b->fb->f' > 'd-g->d-g-' | o4 'b->b-'8 'a->a-'16. a-16 r8&32 'f>f'16 r2 | 'b->b-'8 r8 'g->g-'8. r2&16
