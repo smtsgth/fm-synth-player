@@ -27,13 +27,13 @@ oldStorageKey = "fme.bank.v2"
 songKey :: String
 songKey = "fme.song.v1"
 
--- | ボイス 0〜111 はメロディのトラック (和音を含む)、112〜135 はリズムトラック R
+-- | ボイス 0〜223 はメロディのトラック (和音を含む)、224〜247 はリズムトラック R
 seqVoices :: Int
-seqVoices = 136
+seqVoices = 248
 
--- | ボイス 136〜151 は鍵盤・ドラムパッド演奏用
+-- | ボイス 248〜263 は鍵盤・ドラムパッド演奏用
 keyVoiceStart :: Int
-keyVoiceStart = 136
+keyVoiceStart = 248
 
 isDrum :: Int -> Boolean
 isDrum id = id >= drumFirst

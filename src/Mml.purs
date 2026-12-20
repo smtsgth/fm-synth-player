@@ -64,9 +64,9 @@ whole = toN (tpq * 4)
 maxTracks :: Int
 maxTracks = 32
 
--- | メロディ用のボイス 0〜111 (和音の分も含む)
+-- | メロディ用のボイス 0〜223 (和音の分も含む)
 melodicVoices :: Int
-melodicVoices = 112
+melodicVoices = 224
 
 drums :: String
 drums = "BSHOCYTMLPWKFGUNXQ"
