@@ -929,8 +929,8 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 四季「春」RV 269 (ヴィヴァルディ) | `songs/vivaldi-spring.mml` |
-| 四季「冬」RV 297 (ヴィヴァルディ) | `songs/vivaldi-winter.mml` |
+| 四季「春」RV 269 第 1 楽章 (ヴィヴァルディ) | `songs/vivaldi-spring.mml` |
+| 四季「冬」RV 297 第 1 楽章 (ヴィヴァルディ) | `songs/vivaldi-winter.mml` |
 
 ### ガストルディ 名曲 — ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi, c.1554–1609) / scorebase.org (1 曲)
 
