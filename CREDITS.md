@@ -9,10 +9,10 @@
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
 | [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 2 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
-| [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 2 | オッフェンバックのホフマンの舟歌、プッチーニの誰も寝てはならぬ (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 3 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 4 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
-| [scorebase.org の MIDI](https://scorebase.org/scores/134242) | 1 | プッチーニの私のお父さん (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [scorebase.org の MIDI](https://scorebase.org/) | 2 | プッチーニの誰も寝てはならぬ・私のお父さん (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
@@ -444,12 +444,6 @@
 |---|---|
 | ホフマンの舟歌 | `songs/offenbach-barcarolle.mml` |
 
-### プッチーニ 名曲 — プッチーニ / mu-tech.co.jp (1 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| 誰も寝てはならぬ | `songs/puccini-nessun-dorma.mml` |
-
 ### ウェーバー — カール・マリア・フォン・ウェーバー (Carl Maria von Weber, 1786–1826) / music21 コーパス (1 曲)
 
 | 曲名 | ファイル |
@@ -750,10 +744,11 @@
 |---|---|
 | 婚礼の合唱 | `songs/wagner-bridal.mml` |
 
-### プッチーニ 名曲 — プッチーニ / scorebase.org (1 曲)
+### プッチーニ 名曲 — プッチーニ / scorebase.org (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
+| 誰も寝てはならぬ | `songs/puccini-nessun-dorma.mml` |
 | 私のお父さん | `songs/puccini-o-mio-babbino.mml` |
 
 ### J. シュトラウス I 名曲 — J. シュトラウス I / windy-vis.com (1 曲)
