@@ -37,6 +37,8 @@ SOURCES = {
     'kunstderfuge.com': ('kunstderfuge.com の MIDI', 'グリーグのペール・ギュント (朝・ソルヴェイグの歌)、ドヴォルザークのユーモレスク、チャイコフスキーの白鳥の湖・花のワルツ', 'https://kunstderfuge.com/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 (個人利用に限る旨の条件がある場合があります)'),
     'ne.jp/asahi/yyy/simarisu': ('ne.jp/asahi/yyy/simarisu の MIDI', 'ヘンデルのオンブラ・マイ・フ', 'http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'home.g07.itscom.net/chappy': ('home.g07.itscom.net/chappy の MIDI', 'ハイドンのセレナーデ', 'http://home.g07.itscom.net/chappy/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
+    'chiptune.app': ('chiptune.app の MIDI', 'ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。ファイル名の作者表記は「Oguri」)', 'https://chiptune.app/browse/Classical%20MIDI/Ravel',
+        '利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認'),
     'midiworld.com': ('midiworld.com の MIDI', 'バッハの小フーガ ト短調 BWV 578',
         'https://www.midiworld.com/',
         '利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認'),
@@ -108,7 +110,7 @@ o = ['# 外部から取り込んだ曲の出典\n',
      'このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。\n',
      '## 出典\n', '| 出典 | 曲数 | 内容 | ライセンス・権利 |', '|---|---|---|---|']
 for k, (title, desc, url, rights) in SOURCES.items():
-    o.append(f'| [{title}]({url}) | {counts[k]} | {desc} | {rights} |')
+    o.append(f'| {("[" + title + "](" + url + ")") if url else title} | {counts[k]} | {desc} | {rights} |')
 for k in counts:
     if k not in SOURCES:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
@@ -132,7 +134,7 @@ h = []
 for k, (title, desc, url, rights) in SOURCES.items():
     if counts[k]:
         h.append(f'        <h3>{title} ({counts[k]} 曲)</h3>\n'
-                 f'        <p>{desc}。<a href="{url}" target="_blank" rel="noopener">{title}</a> の楽譜データから変換しました。{rights.replace("`", "")}。</p>')
+                 f'        <p>{desc}。{('<a href="' + url + '" target="_blank" rel="noopener">' + title + '</a>') if url else title} の楽譜データから変換しました。{rights.replace("`", "")}。</p>')
 for k in counts:
     if k not in SOURCES:
         h.append(f'        <h3>{k} ({counts[k]} 曲)</h3>\n        <p>出典の権利を要確認。</p>')
