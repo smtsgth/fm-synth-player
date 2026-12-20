@@ -1,0 +1,33 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; くるみ割り人形 行進曲 (チャイコフスキー) (midi.kaigakan.akazunoma.com の MIDI より)
+A  t120 @19 v13 p64 q7 l8 o4 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'2 | 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'4 r8. @16 e16
+A  > c8. d16 c8. < b16 a8. g16 f+8. d16 | b8. > c16 < b8. a16 g8. f+16 e8. g16 | f+8. e16 d+8. a16 g8. f+16 e8. b16 | > c8. < b16 a8. g16 'f+a>d' o6 c16 c+16 d r
+A  @19 o4 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'2 | 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'4 r8. @73 e16
+A  > c8. d16 c8. < b16 a8. g16 f+8. a16 | > d8. e16 d8. c16 < b8. a16 g8. b16 | > e8. d16 c8. e16 f+8. e16 d8. f+16 | g8. f+16 e8. f+16 d+ a16 a+16 b r
+A  @56 < 'd+b' r 'd+b'12 'd+b'12 'd+b'12 'eg' r e r | c r < 'ea' r f+8. o5 a+16 'eb'8. f+16 | < 'b>g'8. > d+16 < 'b>e'8. b16 'e>c'8. g+16 'ea'8. b16 | 'f+>c'8. > d+16 'ce'8. f16 < 'b>f+'8. > a+16 'd+b' r
+A  < 'd+b' r 'd+b'12 'd+b'12 'd+b'12 'eg' r e r | c r < 'ea' r f+ o5 b a+ a | g f+ e d c < b a g | f+ e d8. o6 c+16 d r o3 'a>cd' r
+A  @19 > 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'2 | 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'4 r8. @16 e16
+A  > c8. d16 c8. < b16 a8. g16 f+8. d16 | b8. > c16 < b8. a16 g8. f+16 e8. g16 | f+8. e16 d+8. a16 g8. f+16 e8. b16 | > c8. < b16 a8. g16 'f+a>d' o6 c16 c+16 d r
+A  @19 o4 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'2 | 'b>d' r 'b>d'12 'b>d'12 'b>d'12 'b>e' r 'b>e' r | 'b>f+' r 'b>d' r 'b>e'4 r8. @73 e16
+A  > c8. d16 c8. < b16 a8. g16 f+8. a16 | > d8. e16 d8. c16 < b8. a16 g8. b16 | > e8. d16 c8. e16 f+8. e16 d8. f+16 | 'dg'8. f+16 'ce'8. f+16 < 'b>dg' o6 f+16 f+16 g r
+B  @0 v13 p64 q7 l8 o4 g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'2 | g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'4 r4
+B  r1 | r1 | r1 | < a b > c c+ d r 'df+a' r
+B  g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'2 | g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'4 r4
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'2 | g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'4 r4
+B  r1 | r1 | r1 | < a b > c c+ d r 'df+a' r
+B  g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'2 | g r g12 g12 g12 'eg' r 'eg' r | < 'b>df+' r > g r 'eg'4 r4
+B  r1 | r1 | r1 | r2. 'gb>d'
+C  @0 v13 p64 q7 l8 r1 | r1 | r1 | r1
+C  o2 a g+ a b > c c+ d < f+ | g f+ g a a+ b > c < e | a a+ b > c c+ d+ e f+ | r1
+C  r1 | r1 | r1 | r1
+C  < a g+ a b > c c+ d c | < b a+ b > c d d+ e d | c < b a > c d c < b > d | e g a a+ b r 'b>d+f+' r
+C  'f+b' r 'f+b'12 'f+b'12 'f+b'12 'eb' r 'cga' r | < 'a>eg' r 'f+>c' r 'd+b' b > c+ d+ | e f+ g g+ a b > c d | < a g f+ e d+ c+ < b r
+C  > 'f+b' r 'f+b'12 'f+b'12 'f+b'12 'eb' r 'cga' r | < 'a>eg' r 'f+>c' r 'd+b' r < 'b>f+' r | > 'eb' r 'g>e' r 'a>e' r > 'ce' r | 'da' r 'df+a' 'c>c' < 'b>b' 'a>a' 'g>g' 'f+>f+'
+C  r1 | r1 | r1 | r1
+C  a g+ a b > c c+ d < f+ | g f+ g a a+ b > c < e | a a+ b > c c+ d+ e f+ | r1
+C  r1 | r1 | r1 | r1
+C  < a g+ a b > c c+ d c | < b a+ b > c d d+ e d | c < b a > c d c < b > d | < b b a > d < g
