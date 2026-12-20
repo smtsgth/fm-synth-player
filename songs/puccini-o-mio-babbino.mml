@@ -1,7 +1,7 @@
 #meter 1/4
 #key 0   ; ハ長調 / イ短調
 ; 私のお父さん (scorebase.org の MIDI より)
-A  t63 @0 v9 p64 q7 l32 o5 e4 | < g4& | g4 | r8 a8
+A  t63 @40 v9 p64 q7 l32 o5 e4 | < g4& | g4 | r8 a8
 A  'g>d'4& | 'g>d'4 | > c4 | 'cg'4&
 A  'cg'4 | r4 | r4 | r4
 A  < 'gb'8 c8 | < 'a>cg'4 | r4 | r8 > d8
@@ -47,7 +47,7 @@ A  r4 | t69 r16 o4 g8. | r4 | r4
 A  r4 | r4 | e4 | t51 < g4&
 A  g8 r8 | r4 | t25.5 r4 | r4
 A  r4 | r4
-B  @0 v9 p64 q7 l4 r | r32 o5 'cg'8..& | 'cg' | e8 r8
+B  @40 v9 p64 q7 l4 r | r32 o5 'cg'8..& | 'cg' | e8 r8
 B  r | r | r | r
 B  r | < 'g>d' | 'f>c'& | 'f>c'
 B  f8.. r32 | r | 'ca' | b8 r8
@@ -93,7 +93,7 @@ B  r | r32 v8 < c8.. | r | < 'b>egb'
 B  r | r | r | r
 B  r | r | v5 o5 'gb>dgb>g'& | 'gb>dgb>g'&
 B  'gb>dgb>g'& | 'gb>dgb>g'
-C  @0 v9 p64 q7 l32 r4 | r4 | r4 | r4
+C  @40 v9 p64 q7 l32 r4 | r4 | r4 | r4
 C  r4 | r4 | r4 | r4
 C  r4 | r4 | r4 | r4
 C  r4 | r4 | r4 | r4
@@ -138,7 +138,7 @@ C  g b > d g g b > d r | r4 | r4 | r d < b g g d < b g
 C  g8 d8 | g4 | 'a>cea'4 | r4
 C  r4 | r4 | r4 | r > g8..&
 C  g4& | g4
-D  @0 v9 p64 q7 l32 r4 | r4 | r4 | r4
+D  @41 v9 p64 q7 l32 r4 | r4 | r4 | r4
 D  r4 | r4 | r4 | r4
 D  r4 | r4 | r4 | r4
 D  r4 | r4 | r4 | r4
@@ -183,7 +183,7 @@ D  r4 | r b > d r8&32 | r8&32 d < b r | r4
 D  r4 | r24 v8 < e8.&48 | r4 | r4
 D  < 'g>ceg'4& | 'g>ceg'4 | r4 | v7 b4&
 D  b4
-E  @0 v9 p64 q7 l8 r4 | o2 a > e | > c e | c < a
+E  @41 v9 p64 q7 l8 r4 | o2 a > e | > c e | c < a
 E  < b4& | b4& | b8.&48 r24 | e32 r8..
 E  r4 | g r | r4 | r4
 E  r4 | d4& | d4& | d8.&48 r24
@@ -228,7 +228,7 @@ E  r4 | < b > d | g d | < b g
 E  r4 | r4 | r4 | r4
 E  r4 | r e& | e4 | r4
 E  r16 d16 g& | g4
-F  @0 v9 p64 q7 l8 r4 | r4 | r4 | r4
+F  @42 v9 p64 q7 l8 r4 | r4 | r4 | r4
 F  o3 'g>d' g | > d g& | g < g | < e4&
 F  e4& | e8.&48 r24 | 'f>c' r | r4
 F  r4 | > f4 | f4& | f8.&48 r24
@@ -273,7 +273,7 @@ F  < b > d | r4 | r4 | r4
 F  r4 | r4 | r4 | v8 o1 'b>gb'4
 F  'a>a' > e | r4 | r4 | v7 < g16 v6 > d16 g16 a16
 F  r4 | r16 v5 o4 d16 a16 g16
-G  @0 v9 p64 q7 l8 r4 | r4 | r4 | r4
+G  @42 v9 p64 q7 l8 r4 | r4 | r4 | r4
 G  r4 | r4 | r4 | o3 c c
 G  d e | r d | r a | > c f
 G  r4 | r o2 a | r4 | > d4

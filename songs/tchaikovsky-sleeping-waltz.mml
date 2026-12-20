@@ -1,7 +1,7 @@
 #meter 4/4
 #key -2   ; 変ロ長調 / ト短調
 ; 眠れる森の美女 ワルツ Op. 66 (チャイコフスキー) (onlinesequencer.net の MIDI より)
-A  t220 @0 v5 p64 q7 l8 o1 'f>f'4 o3 'fb->d'2&8. r16 | 'fb->d'2&8. r16 'fb->d'4& | 'fb->d'4.. r16 'fb->d' r 'fb>d' r | o1 'f>f'4 o3 'g>ce-'2&8. r16
+A  t220 @41 v5 p64 q7 l8 o1 'f>f'4 o3 'fb->d'2&8. r16 | 'fb->d'2&8. r16 'fb->d'4& | 'fb->d'4.. r16 'fb->d' r 'fb>d' r | o1 'f>f'4 o3 'g>ce-'2&8. r16
 A  'g>ce-'2&8. r16 'g>ce-'4& | 'g>ce-'4.. r16 'g>ce-' r 'g>d-e' r | o1 'f>f'4 o3 'fa>df'2&8. r16 | 'fa>df'2 o1 'f>f'4 o3 'gb->e-g'4&
 A  'gb->e-g'4.. r16 'gb->e-g'2 | o1 'f>f'4 o3 'b->ceb-'2&8. r16 | 'b->ceb-'2&8. r16 'b->ceb-'4& | 'b->ceb-'4.. r16 'b->ceb-'2
 A  r4 'e->e-'2 o1 'f>f>f>f'4 | o3 'd>d'2 o1 'f>f>f>f'4 o3 'd->d-'4& | 'd->d-'4 'c>cf'4 < 'a>a'4 'f>f'4 | < 'f>f>f>f'4 o3 'e->e-'2 o1 'f>f>f>f'4
@@ -57,7 +57,7 @@ A  'd>d'4 r4 o1 'f>f>fa>e-' r o4 'f>f'4& | 'f>f'4 r4 o2 'd>e-a-b-' r o4 'f>f'4& 
 A  'b->b-'4 r4 o1 'f>f>fa' r o4 'd>d>d'4& | 'd>d>d'4 r4 o1 'f>f>fa>c' r o4 'f>f>f'4& | 'f>f>f'4 r4 o1 'f>f>g>c' r o4 'd>d>d'4& | 'd>d>d'4 'b->b-'4 r2
 A  r4 > 'd>d'2 r4 | r1 | o1 'f>f>fa>e-'4 'b->b->f>db->b-'4 'f>f>f>e-g>da>d'4 'b->b->f>db->b-'4 | 'f>f>f>e-g>da>d'4 'b->b->f>db->b-'4 'f>f>f>e-g>da>d'4 'b->b->f>db->b-'4
 A  'f>f>f>e-g>da>d'4 'b->b->f>db->b-'4 'f>f>f>e-g>da>d'4 'b->b->f>db->b-'4 | 'f>f>f>e-g>da>d'4 'b->b->f>db->b-'2 r4 | > 'b->b->dfb->dfb-'2 r4 < 'b->b->b-'4& | 'b->b->b-'4 r2.
-B  @0 v5 p64 q7 l8 o4 'b->b-'4. 'f>f' 'g>g' 'a>a' o1 'f>f'4 | r2 'f>f'4 r4 | r4 'f>f>>b->b-'4 r2 | r4. o4 'g>g' 'a>a' 'b>b' o1 'f>f'4
+B  @41 v5 p64 q7 l8 o4 'b->b-'4. 'f>f' 'g>g' 'a>a' o1 'f>f'4 | r2 'f>f'4 r4 | r4 'f>f>>b->b-'4 r2 | r4. o4 'g>g' 'a>a' 'b>b' o1 'f>f'4
 B  r2 'f>f'4 r4 | r4 'f>f>>>c>c'4 r2 | r4. o4 'a>a' 'b>b' > 'd->d-' d4& | d4 r d 'e->e-'4. r
 B  r4 > e- < b- b- g g r | r4. < 'b>b' > 'c>c' 'd>d' o1 'f>f'4 | r2 'f>f'4 r4 | r4 'f>f'4 r2
 B  'f>f>f>>f'4 o4 'a>c>c' > a < 'a>ca' > f r b | < 'a-b>b' > a- < 'a-b>a-' > f r b- < 'gb->b-' > g | < 'gb->g' > f r4 < 'a>c>c' > a < 'a>ca' > f | r4 < 'a>c>c' > a < 'a>ca' > f r b
@@ -112,7 +112,7 @@ B  o1 'f>f>fb->d' r4. 'f>f>fb->d' r4. | 'f>f>gb>d' r o5 'd>d'2 r4 | o2 'f>fgb>d'
 B  < 'f>f>fa>e-' r o5 'c>c'2 r4 | o2 'e->e-fa>c' r o4 'e>e'2 r4 | o1 'b->b->a-b->d' r o4 'g->g-'2 r4 | o2 'e->e-gb->e-' r o4 'a>a'2 r4
 B  o2 'e>e-gb->d-' r o4 'd->d->d-'2 r4 | o1 'f>f>fb-' r o4 'g>g>g'2 r4 | o1 'f>f>g>c' r o4 'e->e->e-'2 r4 | o1 'f>f>e-a' r 'b->b->dfb-' r o4 'd->d-' 'd>d' 'e>e' 'f>f'
 B  'a>a' 'b->b-' r4 o1 'f>f>fa>e-'4 'b->b->dfb->b->b-'4 | o4 'd->d-' 'd>d' 'e>e' 'f>f' 'a>a' 'b->b-' > 'd>d'4& | 'd>d'4
-C  @0 v5 p64 q7 l8 r2. o4 'b->b-'4& | 'b->b-' 'f>f' 'g>g' 'a>a' 'b->b-'4. 'f>f' | 'g>g' 'a>a' r4 'a->a-'4 'g>g'4 | > 'c>c'4. r4. 'c>c'4&
+C  @41 v5 p64 q7 l8 r2. o4 'b->b-'4& | 'b->b-' 'f>f' 'g>g' 'a>a' 'b->b-'4. 'f>f' | 'g>g' 'a>a' r4 'a->a-'4 'g>g'4 | > 'c>c'4. r4. 'c>c'4&
 C  'c>c' < 'g>g' 'a>a' 'b>b' > 'c>c'4. < 'g>g' | 'a>a' 'b>b' r4 'b->b-'4 'a>a'4 | > 'd>d'4. r4. > d < a | a f f r2 < 'b->b-'
 C  > 'c>c' 'd>d' e-2 r e- | 'e>e'4. r4. 'e>e'4& | 'e>e' < 'b>b' > 'c>c' 'd>d' 'e>e'4. < 'b>b' | > 'c>c' 'd>d' 'e>e'4. 'c>c' 'd>d' 'e>e'
 C  > f c r2 f r | r2 f r4. | r4 f c r2 | f c r2 f r
