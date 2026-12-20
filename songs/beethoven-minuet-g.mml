@@ -1,0 +1,50 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; メヌエット ト長調 (ベートーヴェン) (onlinesequencer.net の MIDI より)
+A  t101 @0 v5 p64 q7 l4 o4 'gb'8. 'a>c'16 o2 g b > d | g < g r > d | < d r 'g>>g' < g | r > g b > d+
+A  e f+ g a | < a r > 'd>d' > d | r o2 g b > d | g < g r > d
+A  < d r 'g>>g' < g | r > g b > d+ | e f+ g a | < a r > 'd>d' > d
+A  r < 'b>d>dg' 'a>d>cf+' 'g>db>g' | 'f+>a' d f+ g& | g c 'd>gb' > 'f+a'8 r8 | < 'b>g'8. > 'ca'16 'db'8. 'c+a+'16 'db'8. 'c+a+'16 'db'8. 'c+a+'16
+A  'db'2 'e>c'8. < 'b>g+'16 > 'ca'& | 'ca' 'db'8. < 'a>f+'16 r g | r 'b>d>dg' r2 | 'f+>a' d f+ g&
+A  g c 'd>gb' > 'f+a'8 r8 | < 'b>g'8. > 'ca'16 'db'8. 'c+a+'16 'db'8. 'c+a+'16 'db'8. 'c+a+'16 | 'db'2 'e>c'8. < 'b>g+'16 > 'ca'& | 'ca' 'db'8. < 'a>f+'16 'b>g'4. r8
+A  r2&8 > g8 r8 d8 | r4. f+8 a8 d8 f+8 g8 | f+8 g8 a8 r2&8 | r2 a+8 r b8
+A  a8 g8 r8 a8 g8 f+8 r8 e8 | f+8 g8 e8 c+8 < a8 r4. | r4. < g > d g8& | g8 c d f+ < b8&
+A  b8 > d g f+ a8& | a8 > d < g b d+8& | d+8 e c+ d < g8& | g8 r a > 'd>d'4.
+A  r2. > 'db'8 r8 | r8 'e>c'8 r2 < 'b>>d'8 r8 | 'a>>c'8 'f+>a'8 'g>b'8 'f+>a+'8 'g>b'8 'a>>c'8 'f+>a'8 'd>f+'8 | 'd>>d'8 'e>>c+'8 'f+>>d'8 g b < b8&
+A  b8 > c2&8. r16 d8& | d2&16 r16 g4. | r4. d4. r | r > 'ca'8 < 'a>f+'8 'b>>d'8 r4.
+A  'a>>c'8 'f+>a'8 'g>b'8 'f+>a+'8 'g>b'8 'a>>c'8 'f+>a'8 'd>f+'8 | 'd>>d'8 'e>>c+'8 'f+>>d'8 g b < b8& | b8 > c2&8. r16 d8& | d2&16 r16 g4.&
+A  g16 r < g b > d8.& | d16 g < g r > d8.& | d16 < d r 'g>>g' < g8.& | g16 r > g b > d+8.&
+A  d+16 e f+ g a8.& | a16 < a r > 'd>d' > d8.& | d16 r < 'b>d>dg' r4.. | r16 'f+>a' d f+ g8.&
+A  g&16 c 'd>gb' > 'f+a'8 r16 | r16 < 'b>g'8. > 'ca'16 'db'8. 'c+a+'16 'db'8. 'c+a+'16 'db'8. | 'c+a+'16 'db'2 'e>c'8. < 'b>g+'16 > 'ca'8.& | 'ca'&16 'db'8. < 'a>f+'16 'b>g'4. r16
+A  r1
+B  @0 v5 p64 q7 l4 r o4 'b>d'8. 'a+>c+'16 'b>d'8. 'a+>c+'16 'b>d'8. 'a+>c+'16 | 'b>d'2 > 'ce'8. < 'g+b'16 'a>c'& | 'a>c' 'b>d'8. 'f+a'16 b4. r8 | < 'b>g'8. > 'da'16 'gb'8. 'f+a+'16 'gb'8. 'f+a+'16 'gb'8. 'f+a+'16
+B  'gb'2 'f+a'8 'eg'8 'eg'8 'df+'8 | 'df+'8 'f+a'8 'eg'8 'c+e'8 r2 | 'gb'8. 'a>c'16 'b>d'8. 'a+>c+'16 'b>d'8. 'a+>c+'16 'b>d'8. 'a+>c+'16 | 'b>d'2 > 'ce'8. < 'g+b'16 'a>c'&
+B  'a>c' 'b>d'8. 'f+a'16 b4. r8 | < 'b>g'8. > 'da'16 'gb'8. 'f+a+'16 'gb'8. 'f+a+'16 'gb'8. 'f+a+'16 | 'gb'2 'f+a'8 'eg'8 'eg'8 'df+'8 | 'df+'8 'f+a'8 'eg'8 'c+e'8 r2
+B  > d8 g8 r2. | < d2. r | 'gb' r8. 'a>c'16 r2 | < b o1 'g>g' 'b>b' > 'd>d'
+B  'g>g' 'f>f' 'e>e'2 | 'd+>d+' 'd>d' 'g>b>g' r | r2 > 'a>d>cf+' 'g>db>g' | > d2. r
+B  'gb' r8. 'a>c'16 r2 | < b o1 'g>g' 'b>b' > 'd>d' | 'g>g' 'f>f' 'e>e'2 | 'd+>d+' 'd>d' g > g
+B  r4. < g > d g8& | g8 c d f+ < b8& | b8 > d g f+ a8& | a8 > d < g b d+8&
+B  d+8 e c+ d < g8& | g8 r a > 'd>d'4. | r2&8 > g8 r8 d8 | r4. f+8 a8 d8 f+8 g8
+B  f+8 g8 a8 r2&8 | r2 a+8 r b8 | a8 g8 r8 a8 g8 f+8 r8 e8 | f+8 g8 e8 c+8 < a8 r4.
+B  r4. d4. r | r > 'ca'8 < 'a>f+'8 'b>>d'8 r4. | r1 | r4. > b8 r8 g8 r8 d8
+B  r4. < e a f+8& | f+8 a > c 'ca' r8 | > d8 c+8 d8 e8 c8 r4. | r2&8 o3 'a+>>c+'8 r8 > 'c>e'8
+B  r1 | r2 > d8 r8 < b8 r8 | > g8 e8 g8 c8 e8 < a8 > c8 < f+8 | a8 d8 e8 f8 f+8 r < 'b>g'8&
+B  'b>g'16 > 'gb'8. r16 'b>d'8. r 'a+>c+'16 'b>d'8. | 'a+>c+'16 'b>d'2 > 'ce'8. r | r1 | r1
+B  r1 | r1 | r16 d8 g8 r2&8. | r16 < d2. r8.
+B  r16 'gb' r8. 'a>c'16 r4.. | r16 < b o1 'g>g' 'b>b' > 'd>d'8.& | 'd>d'16 'g>g' 'f>f' 'e>e'4..& | 'e>e'16 'd+>d+' 'd>d' g > g8.&
+B  g16
+C  @0 v5 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | o5 a2 g16 f+16 e16 d16 < 'a>c'4 | r4 > 'ce'8. r2&16 | r1
+C  r1 | r1 | d g r2. | a2 g16 f+16 e16 d16 < 'a>c'4
+C  r4 > 'ce'8. r2&16 | r1 | r1 | r1
+C  d c+ d < b > d r < b r | b a > c r2&8 | r4. < b > c+ d c+ d | e d c < b r b > c r
+C  r4 < b r4. a r | r1 | > d c+ d < b > d r < b r | b a > c r2&8
+C  r4. < b > c+ d c+ d | e d c < b r b > c r | r4 < b r4. a r | r1
+C  > d c+ d e c < a r 'c+a+' | 'db' r2 < 'a+>>c+' r > 'c>e' | r1 | r2 > d r < b r
+C  > g e g c e < a > c < f+ | a d e f f+ r4 < 'b>g' | r2&8 > a 'db' 'c+a+' | 'db' 'e>c' r2 < 'b>>d' r
+C  r1 | r4. > b r g r d | r4. < e4 a4 f+& | f+ a4 > c4 'ca'4 r
+C  r4 'a>c'16 r8. 'a+>c+'16 'b>d'8. r4 | r2. 'g+b'16 'a>c'8.& | 'a>c'4&16 'b>d'8. 'f+a'16 b4. r16 | r16 < 'b>g'8. > 'da'16 'gb'8. 'f+a+'16 'gb'8. 'f+a+'16 'gb'8.
+C  'f+a+'16 'gb'2 'f+a' 'eg' 'eg' 'df+'16& | 'df+'16 'df+' 'f+a' 'eg' 'c+e' r4.. | r2&16 < 'a>d>cf+'4 'g>db>g'8.& | 'g>db>g'16 o5 a2 g16 f+16 e16 d16 < 'a>c'8.&
+C  'a>c'16 r4 > 'ce'8.

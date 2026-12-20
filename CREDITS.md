@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 538 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 552 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -8,13 +8,14 @@
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
-| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 16 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
+| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 29 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 3 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 10 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [scorebase.org の MIDI](https://scorebase.org/) | 8 | プッチーニの誰も寝てはならぬ・私のお父さん、ラヴェルの亡き王女のためのパヴァーヌ、ガストルディの気ままな人 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midisfree.com の MIDI](https://midisfree.com/) | 3 | シベリウスのフィンランディア、ボロディンの韃靼人の踊り、熊蜂の飛行 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [kunstderfuge.com の MIDI](https://kunstderfuge.com/) | 5 | グリーグのペール・ギュント (朝・ソルヴェイグの歌)、ドヴォルザークのユーモレスク、チャイコフスキーの白鳥の湖・花のワルツ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 (個人利用に限る旨の条件がある場合があります) |
+| [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
@@ -24,14 +25,15 @@
 
 | 作曲者 | 正式名称 | 生没年 | 曲数 |
 |---|---|---|---|
-| バッハ | ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach) | 1685–1750 | 407 |
-| ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 1 |
-| ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 8 |
+| ヴィヴァルディ | アントニオ・ヴィヴァルディ (Antonio Vivaldi) | 1678–1741 | 2 |
+| バッハ | ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach) | 1685–1750 | 410 |
+| ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 5 |
+| ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 9 |
 | ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
-| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 23 |
-| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 21 |
+| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 24 |
+| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 22 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
-| シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 5 |
+| シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 7 |
 | メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 2 |
 | ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 7 |
 | シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 5 |
@@ -820,12 +822,25 @@
 |---|---|
 | 女心の歌 (リゴレット) | `songs/verdi-donna.mml` |
 
+### ヘンデル 名曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / ne.jp/asahi/yyy/simarisu (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| オンブラ・マイ・フ (ヘンデル) | `songs/handel-ombra.mml` |
+
 ### サン=サーンス 名曲 — カミーユ・サン=サーンス (Camille Saint-Saëns, 1835–1921) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 白鳥 (サン=サーンス) | `songs/saint-saens-swan.mml` |
 | 死の舞踏 (サン=サーンス) | `songs/saint-saens-macabre.mml` |
+
+### シューベルト 名曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / onlinesequencer.net (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| セレナーデ「白鳥の歌」(シューベルト) | `songs/schubert-serenade.mml` |
+| 未完成交響曲 第 1 楽章 (シューベルト) | `songs/schubert-unfinished-1.mml` |
 
 ### ショパン 名曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / onlinesequencer.net (2 曲)
 
@@ -843,6 +858,20 @@
 | トレパーク (チャイコフスキー「くるみ割り人形」) | `songs/tchaikovsky-trepak.mml` |
 | 眠れる森の美女 ワルツ (チャイコフスキー) | `songs/tchaikovsky-sleeping-waltz.mml` |
 
+### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 驚愕交響曲 第 2 楽章 (ハイドン) | `songs/haydn-surprise-2.mml` |
+
+### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / onlinesequencer.net (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| バディネリ (バッハ) | `songs/bach-badinerie.mml` |
+| 無伴奏チェロ組曲 第 1 番 プレリュード (バッハ) | `songs/bach-cello-prelude.mml` |
+| 主よ、人の望みの喜びよ (バッハ) | `songs/bach-jesu-joy.mml` |
+
 ### ビゼー 名曲 — ジョルジュ・ビゼー (Georges Bizet, 1838–1875) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
@@ -857,11 +886,31 @@
 | ハンガリー舞曲 第 5 番 (ブラームス) | `songs/brahms-hungarian-5.mml` |
 | 交響曲 第 3 番 第 3 楽章 (ブラームス) | `songs/brahms-sym3-3.mml` |
 
+### ヘンデル 名曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / onlinesequencer.net (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ハレルヤ (ヘンデル「メサイア」) | `songs/handel-hallelujah.mml` |
+| 見よ、勇者は帰る (ヘンデル) | `songs/handel-conquering-hero.mml` |
+| サラバンド (ヘンデル) | `songs/handel-sarabande.mml` |
+
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| メヌエット ト長調 (ベートーヴェン) | `songs/beethoven-minuet-g.mml` |
+
 ### ボッケリーニ 名曲 — ルイジ・ボッケリーニ (Luigi Boccherini, 1743–1805) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | メヌエット | `songs/boccherini-minuet.mml` |
+
+### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| おいらは鳥刺し (モーツァルト「魔笛」) | `songs/mozart-papageno.mml` |
 
 ### リスト 名曲 — フランツ・リスト (Franz Liszt, 1811–1886) / onlinesequencer.net (2 曲)
 
@@ -875,6 +924,13 @@
 | 曲名 | ファイル |
 |---|---|
 | 婚礼の合唱 | `songs/wagner-bridal.mml` |
+
+### ヴィヴァルディ 名曲 — アントニオ・ヴィヴァルディ (Antonio Vivaldi, 1678–1741) / onlinesequencer.net (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 四季「春」(ヴィヴァルディ) | `songs/vivaldi-spring.mml` |
+| 四季「冬」(ヴィヴァルディ) | `songs/vivaldi-winter.mml` |
 
 ### ガストルディ 名曲 — ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi, c.1554–1609) / scorebase.org (1 曲)
 
