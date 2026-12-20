@@ -1,14 +1,14 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 552 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 553 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
 | 出典 | 曲数 | 内容 | ライセンス・権利 |
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
-| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 29 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 246 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 37 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 3 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 10 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -58,19 +58,13 @@
 | ジョプリン | スコット・ジョプリン (Scott Joplin) | 1868–1917 | 1 |
 | ラヴェル | モーリス・ラヴェル (Maurice Ravel) | 1875–1937 | 2 |
 | J. シュトラウス I | J. シュトラウス I |  | 1 |
-| エルガー | エルガー |  | 1 |
+| エルガー | エルガー |  | 2 |
 | ワーグナー | ワーグナー |  | 2 |
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
 | ガストルディ | ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi) | c.1554–1609 | 1 |
 
 ## 曲ごとの一覧
-
-### J. シュトラウス II 名曲 — ヨハン・シュトラウス 2 世 (Johann Strauss II, 1825–1899) / Mutopia Project (1 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| 美しく青きドナウ Op. 314 (ピアノ版) | `songs/strauss-blue-danube.mml` |
 
 ### サティ 名曲 — エリック・サティ (Erik Satie, 1866–1925) / Mutopia Project (2 曲)
 
@@ -324,12 +318,6 @@
 | シンフォニア 第14番 BWV 800 (定位つき) | `songs/bach-bwv800-pan.mml` |
 | シンフォニア 第15番 BWV 801 (定位つき) | `songs/bach-bwv801-pan.mml` |
 
-### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (1 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| G 線上のアリア BWV 1068 (フルートとギター版) | `songs/bach-air-g-string.mml` |
-
 ### バッハ 平均律クラヴィーア曲集 第1巻 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / Mutopia Project (30 曲)
 
 | 曲名 | ファイル |
@@ -376,11 +364,10 @@
 | 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
 | 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
 
-### ブラームス 名曲 — ヨハネス・ブラームス (Johannes Brahms, 1833–1897) / Mutopia Project (2 曲)
+### ブラームス 名曲 — ヨハネス・ブラームス (Johannes Brahms, 1833–1897) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 子守唄 Op. 49-4 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
 | ワルツ 第 15 番 作品 39-15 | `songs/brahms-waltz-15.mml` |
 
 ### ヘンデル オルガン曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / Mutopia Project (1 曲)
@@ -389,25 +376,11 @@
 |---|---|
 | 王宮の花火の音楽 HWV 351 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
 
-### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (3 曲)
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
-| 運命 (交響曲 第 5 番 Op. 67) ピアノ版 | `songs/beethoven-op67-piano.mml` |
-| 月光ソナタ Op. 27-2 第 1 楽章 (ギター二重奏版) | `songs/beethoven-moonlight-1.mml` |
 | 悲愴ソナタ Op. 13 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
-
-### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / Mutopia Project (1 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| 禿山の一夜 (ピアノ版) | `songs/mussorgsky-bald-mountain.mml` |
-
-### メンデルスゾーン 名曲 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / Mutopia Project (1 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| 結婚行進曲 Op. 61-9 (オルガン版) | `songs/mendelssohn-wedding-march.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / Mutopia Project (9 曲)
 
@@ -828,6 +801,18 @@
 |---|---|
 | オンブラ・マイ・フ HWV 40 (ヘンデル) | `songs/handel-ombra.mml` |
 
+### J. シュトラウス II 名曲 — ヨハン・シュトラウス 2 世 (Johann Strauss II, 1825–1899) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 美しく青きドナウ Op. 314 | `songs/strauss-blue-danube.mml` |
+
+### エルガー 名曲 — エルガー / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 威風堂々 第 1 番 Op. 39 (エルガー) | `songs/elgar-pomp-1.mml` |
+
 ### サン=サーンス 名曲 — カミーユ・サン=サーンス (Camille Saint-Saëns, 1835–1921) / onlinesequencer.net (2 曲)
 
 | 曲名 | ファイル |
@@ -864,10 +849,11 @@
 |---|---|
 | 驚愕交響曲 Hob. I:94 第 2 楽章 (ハイドン) | `songs/haydn-surprise-2.mml` |
 
-### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / onlinesequencer.net (3 曲)
+### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / onlinesequencer.net (4 曲)
 
 | 曲名 | ファイル |
 |---|---|
+| G 線上のアリア BWV 1068 | `songs/bach-air-g-string.mml` |
 | バディネリ BWV 1067 (バッハ) | `songs/bach-badinerie.mml` |
 | 無伴奏チェロ組曲 第 1 番 BWV 1007 プレリュード (バッハ) | `songs/bach-cello-prelude.mml` |
 | 主よ、人の望みの喜びよ BWV 147 (バッハ) | `songs/bach-jesu-joy.mml` |
@@ -879,10 +865,11 @@
 | ハバネラ (ビゼー「カルメン」) | `songs/bizet-habanera.mml` |
 | 闘牛士の歌 (ビゼー「カルメン」) | `songs/bizet-toreador.mml` |
 
-### ブラームス 名曲 — ヨハネス・ブラームス (Johannes Brahms, 1833–1897) / onlinesequencer.net (2 曲)
+### ブラームス 名曲 — ヨハネス・ブラームス (Johannes Brahms, 1833–1897) / onlinesequencer.net (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
+| 子守唄 Op. 49-4 | `songs/brahms-lullaby.mml` |
 | ハンガリー舞曲 第 5 番 WoO 1 (ブラームス) | `songs/brahms-hungarian-5.mml` |
 | 交響曲 第 3 番 Op. 90 第 3 楽章 (ブラームス) | `songs/brahms-sym3-3.mml` |
 
@@ -894,10 +881,12 @@
 | 見よ、勇者は帰る HWV 63 (ヘンデル) | `songs/handel-conquering-hero.mml` |
 | サラバンド HWV 437 (ヘンデル) | `songs/handel-sarabande.mml` |
 
-### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / onlinesequencer.net (1 曲)
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / onlinesequencer.net (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
+| 運命 (交響曲 第 5 番 Op. 67) | `songs/beethoven-op67-piano.mml` |
+| 月光ソナタ Op. 27-2 第 1 楽章 | `songs/beethoven-moonlight-1.mml` |
 | メヌエット ト長調 WoO 10-2 (ベートーヴェン) | `songs/beethoven-minuet-g.mml` |
 
 ### ボッケリーニ 名曲 — ルイジ・ボッケリーニ (Luigi Boccherini, 1743–1805) / onlinesequencer.net (1 曲)
@@ -905,6 +894,18 @@
 | 曲名 | ファイル |
 |---|---|
 | メヌエット Op. 11-5 G 275 | `songs/boccherini-minuet.mml` |
+
+### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 禿山の一夜 | `songs/mussorgsky-bald-mountain.mml` |
+
+### メンデルスゾーン 名曲 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 結婚行進曲 Op. 61-9 | `songs/mendelssohn-wedding-march.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / onlinesequencer.net (1 曲)
 

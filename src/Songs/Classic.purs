@@ -27,11 +27,4 @@ A b4. g8 e4 e4 | e4 >c4 <b4 a4 | b4. g8 e4 e4 | e4 >d4 c4 <b4 |
 B @48 v10 q8 k-5 o3
 B e4 b4 e4 b4 | a4 e4 a4 e4 | e4 b4 e4 b4 | a4 e4 b4 e4
 """
-  , song "威風堂々 第 1 番 Op. 39-1 (エルガー) — 主題"
-      """#key -2
-A t90 @56 v14 q8 k-2 o4
-A e4. f8 g4 g4 | f4 e4 d4 c4 | e4. f8 g4 g4 | a2 g2 |
-B @56 v11 q8 k-2 o3
-B c4 g4 c4 g4 | d4 g4 b4 g4 | c4 g4 c4 g4 | f4 d4 g2
-"""
   ]
