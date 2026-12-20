@@ -94,7 +94,7 @@
 |---|---|
 | トロイメライ (子供の情景 Op. 15 第 7 曲) | `songs/schumann-traumerei.mml` |
 | 見知らぬ国 (子供の情景 Op. 15 第 1 曲) | `songs/schumann-fremde-laender.mml` |
-| 楽しき農夫 (ユーゲントアルバム 第 10 曲) | `songs/schumann-op68-10.mml` |
+| 楽しき農夫 (ユーゲントアルバム Op. 68 第 10 曲) | `songs/schumann-op68-10.mml` |
 
 ### ショパン 名曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / Mutopia Project (5 曲)
 
@@ -110,8 +110,8 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 月の光 (ベルガマスク組曲 第 3 曲) | `songs/debussy-clair-de-lune.mml` |
-| アラベスク 第 1 番 | `songs/debussy-arabesque-1.mml` |
+| 月の光 (ベルガマスク組曲 第 3 曲 L. 75) | `songs/debussy-clair-de-lune.mml` |
+| アラベスク 第 1 番 L. 66 | `songs/debussy-arabesque-1.mml` |
 
 ### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / Mutopia Project (1 曲)
 
@@ -380,7 +380,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 子守唄 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
+| 子守唄 Op. 49-4 (リコーダーとギター版) | `songs/brahms-lullaby.mml` |
 | ワルツ 第 15 番 作品 39-15 | `songs/brahms-waltz-15.mml` |
 
 ### ヘンデル オルガン曲 — ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel, 1685–1759) / Mutopia Project (1 曲)
@@ -465,7 +465,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 亜麻色の髪の乙女 (ドビュッシー) | `songs/debussy-fille.mml` |
+| 亜麻色の髪の乙女 L. 117 (ドビュッシー) | `songs/debussy-fille.mml` |
 
 ### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / midi.kaigakan.akazunoma.com (1 曲)
 
@@ -477,7 +477,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| ボレロ (ラヴェル) | `songs/ravel-bolero.mml` |
+| ボレロ M. 81 (ラヴェル) | `songs/ravel-bolero.mml` |
 
 ### リスト 名曲 — フランツ・リスト (Franz Liszt, 1811–1886) / midi.kaigakan.akazunoma.com (1 曲)
 
@@ -826,7 +826,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| オンブラ・マイ・フ (ヘンデル) | `songs/handel-ombra.mml` |
+| オンブラ・マイ・フ HWV 40 (ヘンデル) | `songs/handel-ombra.mml` |
 
 ### サン=サーンス 名曲 — カミーユ・サン=サーンス (Camille Saint-Saëns, 1835–1921) / onlinesequencer.net (2 曲)
 
@@ -862,7 +862,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 驚愕交響曲 第 2 楽章 (ハイドン) | `songs/haydn-surprise-2.mml` |
+| 驚愕交響曲 Hob. I:94 第 2 楽章 (ハイドン) | `songs/haydn-surprise-2.mml` |
 
 ### バッハ 名曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / onlinesequencer.net (3 曲)
 
@@ -904,7 +904,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| メヌエット G 275 | `songs/boccherini-minuet.mml` |
+| メヌエット Op. 11-5 G 275 | `songs/boccherini-minuet.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / onlinesequencer.net (1 曲)
 
@@ -942,7 +942,7 @@
 
 | 曲名 | ファイル |
 |---|---|
-| 夢 (ドビュッシー) | `songs/debussy-reverie.mml` |
+| 夢 L. 68 (ドビュッシー) | `songs/debussy-reverie.mml` |
 
 ### ビゼー 名曲 — ジョルジュ・ビゼー (Georges Bizet, 1838–1875) / scorebase.org (1 曲)
 
