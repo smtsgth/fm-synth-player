@@ -1,0 +1,27 @@
+#meter 2/4
+#key -2   ; 変ロ長調 / ト短調
+; Lo spensierato (気ままな人) (scorebase.org の MIDI より)
+A  t100 @73 v9 p63 q7 l4 r o4 d | d d | c < b- | a a
+A  r b- | > c d | e- c | d d
+A  r d8 d8 | c c8 d8 | < b- b-8 > c8 | < a a
+A  r b- | > c2 | < b- a8 g8 | g2
+A  t100 r > d | d d | c < b- | a a
+A  r b- | > c d | e- c | d d
+A  r d8 d8 | c c8 d8 | < b- b-8 > c8 | < a a
+A  r b- | > c2 | < b- a8 g8 | g2
+B  @73 v9 p63 q7 l4 r o3 b- | b- b- | a g | g- g-
+B  r g | a b- | g a | b- b-
+B  r b-8 b-8 | a a8 a8 | g g8 g8 | g- g-
+B  r g | e2 | g g-8 e8 | g2
+B  r b- | b- b- | a g | g- g-
+B  r g | a b- | g a | b- b-
+B  r b-8 b-8 | a a8 a8 | g g8 g8 | g- g-
+B  r g | e2 | g g-8 e8 | g2
+C  @73 v9 p63 q7 l4 r o2 b- | b- b- | > f g | d d
+C  r g | f d | c f | < b- b-
+C  r b-8 b-8 | > f f8 d8 | e- e-8 c8 | d d
+C  r < g | > c c | d2 | < g2
+C  r b- | b- b- | > f g | d d
+C  r g | f d | c f | < b- b-
+C  r b-8 b-8 | > f f8 d8 | e- e-8 c8 | d d
+C  r < g | > c c | d2 | < g2
