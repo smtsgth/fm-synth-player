@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 554 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 555 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -16,6 +16,7 @@
 | [midisfree.com の MIDI](https://midisfree.com/) | 3 | シベリウスのフィンランディア、ボロディンの韃靼人の踊り、熊蜂の飛行 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [kunstderfuge.com の MIDI](https://kunstderfuge.com/) | 5 | グリーグのペール・ギュント (朝・ソルヴェイグの歌)、ドヴォルザークのユーモレスク、チャイコフスキーの白鳥の湖・花のワルツ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 (個人利用に限る旨の条件がある場合があります) |
 | [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
@@ -28,7 +29,7 @@
 | ヴィヴァルディ | アントニオ・ヴィヴァルディ (Antonio Vivaldi) | 1678–1741 | 2 |
 | バッハ | ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach) | 1685–1750 | 410 |
 | ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 5 |
-| ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 9 |
+| ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 10 |
 | ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
 | モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 24 |
 | ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 22 |
@@ -401,6 +402,12 @@
 | 曲名 | ファイル |
 |---|---|
 | 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
+
+### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / home.g07.itscom.net/chappy (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| セレナーデ Hob. III:17 (ハイドン) | `songs/haydn-serenade.mml` |
 
 ### グリーグ 名曲 — エドヴァルド・グリーグ (Edvard Grieg, 1843–1907) / kunstderfuge.com (2 曲)
 

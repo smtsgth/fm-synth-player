@@ -12,12 +12,4 @@ song :: String -> String -> SongEntry
 song name mml = { group: grp, name, mml }
 
 classicSongs :: Array SongEntry
-classicSongs =
-  [ song "セレナーデ Hob. III:17 (ハイドン) — 主題"
-      """#key -1
-A t66 @40 v12 q8 k5 o4
-A c1 | f4. e8 d4 c4 | d4. e8 f2 | g4. f8 e4 d4 | c1
-B @0 v9 q7 k5 o3 l8
-B [r4 c g c g c g]5
-"""
-  ]
+classicSongs = []

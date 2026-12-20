@@ -36,6 +36,7 @@ SOURCES = {
     'midisfree.com': ('midisfree.com の MIDI', 'シベリウスのフィンランディア、ボロディンの韃靼人の踊り、熊蜂の飛行', 'https://midisfree.com/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'kunstderfuge.com': ('kunstderfuge.com の MIDI', 'グリーグのペール・ギュント (朝・ソルヴェイグの歌)、ドヴォルザークのユーモレスク、チャイコフスキーの白鳥の湖・花のワルツ', 'https://kunstderfuge.com/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 (個人利用に限る旨の条件がある場合があります)'),
     'ne.jp/asahi/yyy/simarisu': ('ne.jp/asahi/yyy/simarisu の MIDI', 'ヘンデルのオンブラ・マイ・フ', 'http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
+    'home.g07.itscom.net/chappy': ('home.g07.itscom.net/chappy の MIDI', 'ハイドンのセレナーデ', 'http://home.g07.itscom.net/chappy/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'midiworld.com': ('midiworld.com の MIDI', 'バッハの小フーガ ト短調 BWV 578',
         'https://www.midiworld.com/',
         '利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認'),
