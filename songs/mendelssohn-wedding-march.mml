@@ -1,7 +1,7 @@
 #meter 4/4
 #key 0   ; ハ長調 / イ短調
 ; 結婚行進曲 Op. 61-9 (onlinesequencer.net の MIDI より)
-A  t155 @56 v10 p64 q7 l4 o4 c12 c12 c12 c2. | c12 c12 c12 c2. | c12 c12 c12 'ce' 'ce'12 'ce'12 'ce'12 'ce' | 'ce'12 'ce'12 'ce'12 'ceg' 'ceg'12 'ceg'12 'ceg'12 'ceg'
+A  t155 @56 v6 p64 q7 l4 o4 c12 c12 c12 c2. | c12 c12 c12 c2. | c12 c12 c12 'ce' 'ce'12 'ce'12 'ce'12 'ce' | 'ce'12 'ce'12 'ce'12 'ceg' 'ceg'12 'ceg'12 'ceg'12 'ceg'
 A  'ceg' o2 'a>a>>ef+>c'2 'b>b'& | 'b>b' 'e>e>b>f+a' r2 | r o5 c16 r32 c16 r96 c12 c16 r48 c16&96 r96 c%10 r32 c& | c2 < c8 < 'e>e'8 'g>g'8 > c8
 A  'e>e'8 r8 o2 'a>a>>ef+>c'2 o5 'd+f+b'& | 'd+f+b'8 < 'b>d+f+'8 'b>f+a' 'b>eg' 'a>df' | 'fa>d' > c8&32 r32 c8 r32 c8&32 c& | c1
 A  r < c4. r4. | c16. c16. c16 c2 r | c16. c16. c16 c c 'c>e' | r16. > c2&16 r3&96
@@ -15,7 +15,7 @@ A  c32 r2 < c r8.. | r32 c16. c16 c16. c2 r8.. | r32 c16. c12 c16&96 c c 'c>e'8.
 A  r32 < 'ce' o2 'a>a>>ef+>c'2 r8.. | r1 | r3 o5 d8&96 r32 d8 r32 d3&96& | d24 r6&96 d2.&32&
 A  d1& | d1& | d24 < 'fa' o2 'g>g'2 'g>>g>ce'8.&48& | 'g>>g>ce'24 o5 d2. r8.&48
 A  r1
-B  @56 v10 p64 q7 l4 r1 | r1 | r1 | r1
+B  @56 v6 p64 q7 l4 r1 | r1 | r1 | r1
 B  r2. o5 'd+f+b'& | 'd+f+b'8 < 'b>d+f+'8 r o2 'e>e>b>eg' 'f>f>a>df' | 'f>f>fa>d' 'g>g'2 'g>g>fg>d' | o4 g8. > d16 c2.
 B  r8 < 'g>g'8 r2 o2 'b>b'& | 'b>b' 'e>e'2 'f>f'& | 'f>f' 'g>g'2 'g>>g>ce' | r8.&48 o5 e24 r2.
 B  r2&12 c4.&24 | r2&8. c&16& | c2. r | < g16. r4.. 'ce' 'ce>g'8..&
@@ -28,7 +28,7 @@ B  d1& | d1& | d32 < 'fa' o2 'g>g'2 'g>>g>ce'8..& | 'g>>g>ce'32 o5 d2. r8..
 B  r2.&32 c8..& | c2. r32 e8..& | e32 r2&6&96 c&24& | c8. r48 e16&96 r < g16. > c4.&
 B  c16. r2&8. o2 'b>b'8..& | 'b>b'&32 'e>e>b>f+a' r o5 d8..& | d&32 c8&32 r48 c8&96 r32 c8 < b24 r8.&48 | r24 g6&96 r&16&96 c8 e8 g8 r12
 B  r&24 o2 'a>a>>ef+>c'2 r8.&48 | r1 | r3 o5 d8&96 r32 d8&32 d3&96& | d8.. e16 r96 d
-C  @56 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  @56 v6 p64 q7 l4 r1 | r1 | r1 | r1
 C  r1 | r1 | r&24 o5 d12 d16 r32 d16 r96 d%10 r32 d16 r48 < b16&96 r8.. | o2 'g>g' > 'c>cg>e' r4. o5 c8&
 C  c1& | c1& | c&16 r32 c8&32 c8&32 r96 c12 r | < 'gb>d'8. r2&16 < 'c>eg'
 C  > c16. c16. c16 c16 r&32 e16. g16 r | r2 e16. g16. r&16 | r2 e16. g16. r&16 | c&32 'ce>g' r8&32 > e16. r8..
@@ -42,7 +42,7 @@ C  d1& | d1& | d1& | d1&
 C  d1& | d1& | d32 o2 'f>f>fa' 'g>g'2&96 'g>g>fg'8.&48& | 'g>g>fg'24 'g>g' > 'c>cg>e' r4..&48
 C  r24 o5 e8 g8 r2 'd+f+b'8.&48& | 'd+f+b'6 < 'b>d+f+'8 'b>f+a' 'b>eg' 'a>f'8.&48& | 'a>f'24 > d3&32 r96 d8&48 r48 d8&96 r32 < b16 r8. | r24 < g < 'g>>gb'2 > 'c>eg'8.&48&
 C  'c>eg'2.&24
-D  @56 v10 p64 q7 l2 r1 | r1 | r1 | r1
+D  @56 v6 p64 q7 l2 r1 | r1 | r1 | r1
 D  r1 | r1 | r1 | r1
 D  r1 | r1 | r4&24 o5 d12 d16 r32 d16 r96 d12 d16 r32 < b16 r8.. | < g4 < 'g>>gb>d' o5 c4&
 D  c&8 r8 c4& | c2. e4 | r&8. c4&16& | c8&32 r32 e16. r4 < g16 > c4.&32&
@@ -56,7 +56,7 @@ D  'c>eg'32 > c16. c16 c16 r4&32 c16. e16 g16. r8.. | r&32 e16. g12 r4&24 | r&32
 D  r32 c2..&16.& | c1& | c3&96 r32 c8&32 r96 c8&48 r48 c24 c4& | c&24 r4. c12&
 D  c1& | c1& | c3&96 r32 c8&32 r96 c8&48 r48 c12 c8.&48& | c1&
 D  c&24
-E  @56 v10 p64 q7 l4 r1 | r1 | r1 | r1
+E  @56 v6 p64 q7 l4 r1 | r1 | r1 | r1
 E  r1 | r1 | r1 | r1
 E  r1 | r1 | r1 | r1
 E  r1 | r1 | r1 | r1

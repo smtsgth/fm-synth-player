@@ -1,7 +1,7 @@
 #meter 4/4
 #key 2   ; ニ長調 / ロ短調
 ; 見よ、勇者は帰る HWV 63 (ヘンデル) (onlinesequencer.net の MIDI より)
-A  t100 @60 v4 p64 q7 l16 o4 'a>da' 'a>dg' 'a>da' 'b>db' 'a>da'8 'a>da'8 > 'da>d'4 < 'a>df+a'4 | 'g>c+g'8 'a>df+'8 'a>d'8 'g>c+'8 'f+a>d'2 | 'f+a'4 'df+'8. 'eg' 'f+a'4 < 'a>d'4 | > 'c+e' 'df+' 'eg' 'f+a' 'eg'8 'df+'8 'c+e'2
+A  t100 @60 v8 p64 q7 l16 o4 'a>da' 'a>dg' 'a>da' 'b>db' 'a>da'8 'a>da'8 > 'da>d'4 < 'a>df+a'4 | 'g>c+g'8 'a>df+'8 'a>d'8 'g>c+'8 'f+a>d'2 | 'f+a'4 'df+'8. 'eg' 'f+a'4 < 'a>d'4 | > 'c+e' 'df+' 'eg' 'f+a' 'eg'8 'df+'8 'c+e'2
 A  'df+' 'eg' 'f+a' 'gb' 'f+a'8 'f+a'8 'f+a' 'eg' 'f+a' 'gb' 'f+a'8 'df+'8 | 'eg'8 'df+' e d8 c+8 < 'f+>d'2 | > 'f+a'4 r2 < 'a>d'4 | > 'c+e' 'df+' 'eg' 'f+a' 'eg'8 'df+'8 'c+e'2
 A  'df+' 'eg' 'f+a' 'gb' r2 'f+a'8 'df+'8 | 'eg'8 'df+' e d8 c+8 < 'f+>d'2 | > 'df+'4. r8 < 'f+>c+e'4 'f+b>d'4 | 'b>g'8 r2..
 A  r1 | > 'c+a'8 r2.. | 'f+a'4 'df+'8. 'eg' 'f+a'4 < 'a>d'4 | > 'c+e' 'df+' 'eg' 'f+a' 'eg'8 'df+'8 'c+e'2
@@ -14,7 +14,7 @@ A  'df+' 'eg' 'f+a' 'gb' r2 'f+a'8 'df+'8 | 'eg'8 'df+' e d8 c+8 < 'f+>d'2 | > '
 A  'df+' 'eg' 'f+a' 'gb' r2 'f+a'8 'df+'8 | 'eg'8 'df+' e d8 c+8 < 'f+>d'2 | > 'df+'4. r8 < 'f+>c+e'4 'f+b>d'4 | 'b>g'8 r2..
 A  r1 | > 'c+a'8 r2.. | 'f+a'4 'df+'8. 'eg' 'f+a'4 < 'a>d'4 | > 'c+e' 'df+' 'eg' 'f+a' 'eg'8 'df+'8 'c+e'2
 A  r 'a>dg' 'a>da' 'b>db' r2 'a>df+a'4 | 'g>c+g'8 'a>df+'8 'a>d'8 'g>c+'8 'f+a>d'2& | 'f+a>d'2 r2
-B  @60 v4 p64 q7 l16 r1 | r4 o5 e8. d r2 | r1 | r1
+B  @60 v8 p64 q7 l16 r1 | r4 o5 e8. d r2 | r1 | r1
 B  r1 | r4 < e8. d r2 | r4 'df+'8. 'eg' 'f+a'4 r4 | r1
 B  r4 'f+a'8 'f+a'8 'f+a' 'eg' 'f+a' 'gb' r4 | r4 e8. d r2 | r4. 'df+'8 r2 | r8 'df+'8 'c+e'8 < 'b>d'8 'a+>c+'2
 B  'b>df+'4. 'f+a+>c+'8 'f+b>d'4 'b>eg+'4 | r8 > 'eg+' f+ e8 'eg+'8 'c+a'2 | r1 | r1
