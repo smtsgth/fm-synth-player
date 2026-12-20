@@ -1,7 +1,7 @@
 #meter 4/4
 #key -4   ; 変イ長調 / ヘ短調
 ; 四季「冬」RV 297 第 1 楽章 (ヴィヴァルディ) (onlinesequencer.net の MIDI より)
-A  t150 @0 v5 p64 q7 l8 o3 f r f r f r f r | f r f r f r f r | f r f r f r f r | f r f r f r f r
+A  t150 @19 v5 p64 q7 l8 o3 f r f r f r f r | f r f r f r f r | f r f r f r f r | f r f r f r f r
 A  f r f r f r f r | f r f r f r f r | f r f r f r f r | f r f r f r f r
 A  e r e r e r e r | e r e r e r e r | f r f r f r f r | f r f r f r f r
 A  f r f r f r f r | f r f r f r f r | f r f r f r f r | f r f r f r f r
@@ -33,7 +33,7 @@ A  b-2 r2 | r e- r e- r e- r e- | a-2 r2 | r d- r d- r d- r d-
 A  g2 r2 | r > c r c r c r c | f f16 f16 f16 f16 f16 f16 f f f f | < b- b-16 b-16 b-16 b-16 b-16 b-16 b- b- b- b-
 A  > c c16 c16 c16 c16 c16 c16 c c c c | < f r2.. | b- b-16 b-16 b-16 b-16 b-16 b-16 b- b- b- b- | > c c16 c16 c16 c16. c16. c16. c r&32 c&
 A  c r16 c4 r&48 c4 r6 | r16 < f2..&16& | f1& | f16
-B  @0 v5 p64 q7 l8 r1 | r1 | r1 | r1
+B  @19 v5 p64 q7 l8 r1 | r1 | r1 | r1
 B  r1 | r1 | r1 | r1
 B  r1 | r1 | r1 | r1
 B  r1 | r1 | r1 | r1
