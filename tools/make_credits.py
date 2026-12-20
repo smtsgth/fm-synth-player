@@ -18,6 +18,12 @@ SOURCES = {
     'Mutopia Project': ('Mutopia Project', 'バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲',
         'https://www.mutopiaproject.org/',
         'パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)'),
+    'onlinesequencer.net': ('onlinesequencer.net の MIDI', 'ボッケリーニのメヌエット (全曲版)',
+        'https://onlinesequencer.net/4353438',
+        '利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認'),
+    'mu-tech.co.jp': ('mu-tech.co.jp の MIDI', 'オッフェンバックのホフマンの舟歌 (全曲版)',
+        'http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid',
+        '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'midiworld.com': ('midiworld.com の MIDI', 'バッハの小フーガ ト短調 BWV 578',
         'https://www.midiworld.com/',
         '利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認'),
@@ -25,6 +31,8 @@ SOURCES = {
 
 # 作曲者の正式名称 (曲選択画面の作曲者名 → 日本語の正式名, 原語, 生没年)
 COMPOSERS = {
+    'ボッケリーニ': ('ルイジ・ボッケリーニ', 'Luigi Boccherini', '1743–1805'),
+    'オッフェンバック': ('ジャック・オッフェンバック', 'Jacques Offenbach', '1819–1880'),
     'バッハ': ('ヨハン・ゼバスティアン・バッハ', 'Johann Sebastian Bach', '1685–1750'),
     'ヘンデル': ('ゲオルク・フリードリヒ・ヘンデル', 'George Frideric Handel', '1685–1759'),
     'ハイドン': ('フランツ・ヨーゼフ・ハイドン', 'Franz Joseph Haydn', '1732–1809'),

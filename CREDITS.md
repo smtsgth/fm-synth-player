@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 492 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 494 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -8,6 +8,8 @@
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 253 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 1 | ボッケリーニのメヌエット (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
+| [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
@@ -20,6 +22,7 @@
 | バッハ | ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach) | 1685–1750 | 407 |
 | ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 1 |
 | ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 8 |
+| ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
 | モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 23 |
 | ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 21 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
@@ -28,6 +31,7 @@
 | ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 5 |
 | シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 5 |
 | ヴェルディ | ジュゼッペ・ヴェルディ (Giuseppe Verdi) | 1813–1901 | 2 |
+| オッフェンバック | ジャック・オッフェンバック (Jacques Offenbach) | 1819–1880 | 1 |
 | クララ・シューマン | クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck) | 1819–1896 | 4 |
 | J. シュトラウス II | ヨハン・シュトラウス 2 世 (Johann Strauss II) | 1825–1899 | 1 |
 | ブラームス | ヨハネス・ブラームス (Johannes Brahms) | 1833–1897 | 2 |
@@ -407,6 +411,12 @@
 |---|---|
 | 小フーガ ト短調 BWV 578 | `songs/bach-org-bwv578.mml` |
 
+### オッフェンバック 名曲 — ジャック・オッフェンバック (Jacques Offenbach, 1819–1880) / mu-tech.co.jp (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ホフマンの舟歌 | `songs/offenbach-barcarolle.mml` |
+
 ### ウェーバー — カール・マリア・フォン・ウェーバー (Carl Maria von Weber, 1786–1826) / music21 コーパス (1 曲)
 
 | 曲名 | ファイル |
@@ -694,3 +704,9 @@
 | 曲名 | ファイル |
 |---|---|
 | 女心の歌 (リゴレット) | `songs/verdi-donna.mml` |
+
+### ボッケリーニ 名曲 — ルイジ・ボッケリーニ (Luigi Boccherini, 1743–1805) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| メヌエット | `songs/boccherini-minuet.mml` |

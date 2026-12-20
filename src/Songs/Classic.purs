@@ -464,20 +464,4 @@ A d2 g4 | b2 >d4 | c2 <a4 | f+2 d4 | g2 b4 | >d2 g4 | f+2 e4 | d2. |
 B @0 v9 q8 k-5 o3
 B g4 'bd'4 'bd'4 | g4 'bd'4 'bd'4 | d4 'f+a'4 'f+a'4 | d4 'f+a'4 'f+a'4 | g4 'bd'4 'bd'4 | g4 'bd'4 'bd'4 | d4 'f+a'4 'ac'4 | g4 'bd'4 r4
 """
-  , song "ホフマンの舟歌 (オッフェンバック) — 主題"
-      """#meter 6/8
-#key -1
-A t66 @73 v12 q7 k5 o4
-A a4 a8 b4 a8 | g4 g8 a4 g8 | f4 f8 g4 f8 | e4. e4 r8 | a4 a8 >c4 <b8 | a2. |
-B @46 v9 q8 k5 o3 l8
-B [a >e< a >e< a >e<]3 [g >d< g >d< g >d<]1 [a >e< a >e< a >e<]2
-"""
-  , song "メヌエット (ボッケリーニ) — 主題"
-      """#meter 3/4
-#key 1
-A t104 @40 v12 q7 k-5 o5
-A d4 e4 f+4 | g4 f+4 e4 | d4 e4 f+4 | g2. | a4 g4 f+4 | e2 d4 | e4 f+4 g4 | d2. |
-B @43 v9 q8 k-5 o3
-B g4 d4 d4 | e4 b4 b4 | g4 d4 d4 | g4 d4 d4 | f+4 a4 a4 | e4 b4 b4 | e4 b4 b4 | d4 a4 a4
-"""
   ]
