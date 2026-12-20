@@ -13,14 +13,7 @@ song name mml = { group: grp, name, mml }
 
 classicSongs :: Array SongEntry
 classicSongs =
-  [ song "小フーガ ト短調 BWV 578 (バッハ) — 主題"
-      """#key -2
-A t96 @19 v12 q7 k-2 o4
-A e2 >e4 d4 | c4 <b4 a4 g+4 | a2 e2 | >c2 d2 | e2 <e2 | >f2 a2 | g+2 e2 | a1
-B @19 v10 q7 k-2 o3
-B r1 | r1 | a2 e4 a4 | g+4 e4 b2 | a1 | a1 | e1 | a1
-"""
-  , song "セレナーデ Hob. III:17 (ハイドン) — 主題"
+  [ song "セレナーデ Hob. III:17 (ハイドン) — 主題"
       """#key -1
 A t66 @40 v12 q8 k5 o4
 A c1 | f4. e8 d4 c4 | d4. e8 f2 | g4. f8 e4 d4 | c1
