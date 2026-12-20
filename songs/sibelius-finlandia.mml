@@ -1,0 +1,43 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; フィンランディア (シベリウス) (midisfree.com の MIDI より)
+A  t110 @71 v12 p79 q7 l4 r o3 f+ e f+ | g2. f+ | e f+ d4. e8 | e f+2.&
+A  f+ f+ e f+ | g2. f+ | e f+ d4. e8 | f+1&
+A  f+ a a a | b2. f+ | f+ a a4. e8 | e g2.&
+A  g g f+ e | f+2. d | d e2 f+ | f+1&
+A  f+ a a a | b2. f+ | f+ a a4. e8 | e g2.&
+A  g g f+ e | f+2. d | d e2&8 d8 | d1&
+A  d2 r2
+B  @1 v8 p87 q7 l4 r o3 'da>df+' < 'a>eg>c+e' > 'da>df+' | < 'a>eg>c+e'2. > 'da>df+' | < 'a>eg>c+e' > 'da>df+' < 'gb>dgb>g'4. 'a>eg>c+e'8 | 'a>eg>c+e' > 'da>df+'2.&
+B  'da>df+' 'da>df+' < 'a>eg>c+e' > 'da>df+' | < 'a>eg>c+e'2. > 'da>df+' | < 'a>eg>c+e' > 'da>df+' < 'gb>dgb>g'4. 'a>eg>c+e'8 | > 'da>df+'1&
+B  'da>df+' 'da>df+' 'da>df+' 'da>df+' | < 'b>db>df+'2. 'b>db>df+' | 'b>db>df+' > 'da>df+' 'da>df+'4. < 'a>ea>c+e'8 | 'a>ea>c+e' 'eb>egb>e'2.&
+B  'eb>egb>e' 'eb>egb>e' 'b>d+ab>f+' 'eb>egb>e' | > 'da>df+'2. 'da>df+' | < 'gb>dgb>g' 'eb>eg>c+e'2 'f+>c+f+a+>c+f+' | 'f+>c+f+a+>c+f+'1&
+B  'f+>c+f+a+>c+f+' > 'da>df+' 'da>df+' 'da>df+' | < 'b>db>df+'2. 'b>db>df+' | 'b>db>df+' > 'da>df+' 'da>df+'4. < 'a>ea>c+e'8 | 'eb>egb>e' 'eb>egb>e'2.&
+B  'eb>egb>e' 'eb>egb>e' 'b>d+ab>f+' 'eb>egb>e' | > 'da>df+'2. 'da>df+' | 'da>df+' r < 'a>ea>c+e'4. > 'da>df+'8 | 'da>df+'1&
+B  'da>df+'2
+C  @0 v11 p39 q7 l4 r o2 d g f+ | e2. d | g d g4. e8 | e d2.&
+C  d d g f+ | e2. d | g f+ g4. e8 | d1&
+C  d d d c+ | < b2. b | b > f+ f+4. < a8 | a > e2.&
+C  e e f+ g | < a2. > f+ | g g2 f+ | f+1&
+C  f+ d d c+ | < b2. b | b > f+ f+4. < a8 | a > e2.&
+C  e e f+ g | < a2. a | a a a4. > d8 | d1&
+C  d2
+D  @68 v11 p15 q7 l4 r o3 f+ e f+ | g2. f+ | e f+ d4. e8 | e f+2.&
+D  f+ d c+ d | c+2. d | c+ d < b4. > c+8 | d1&
+D  d f+ f+ f+ | d2. d | d f+ f+4. c+8 | c+ e2.&
+D  e e d+ e | d2. d | d c+2 < a+ | a+1&
+D  a+ > f+ f+ f+ | d2. d | d d d4. c+8 | c+ e2.&
+D  e e d+ e | d2. d | d r c+4. d8 | d1&
+D  d2
+E  @1 v8 p87 q7 l4 r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  r1 | r1 | r o2 'a>eab>e'
+F  @68 v11 p15 q7 l4 r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r1 | r1
+F  r1 | r1 | r o3 d

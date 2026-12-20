@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 506 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の曲 (全 515 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -11,8 +11,9 @@
 | [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 2 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 3 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
-| [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 4 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
-| [scorebase.org の MIDI](https://scorebase.org/) | 4 | プッチーニの誰も寝てはならぬ・私のお父さん、ラヴェルの亡き王女のためのパヴァーヌ、ガストルディの気ままな人 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 8 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [scorebase.org の MIDI](https://scorebase.org/) | 6 | プッチーニの誰も寝てはならぬ・私のお父さん、ラヴェルの亡き王女のためのパヴァーヌ、ガストルディの気ままな人 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [midisfree.com の MIDI](https://midisfree.com/) | 3 | シベリウスのフィンランディア、ボロディンの韃靼人の踊り、熊蜂の飛行 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | 名曲の主題の抜粋などをこのプロジェクトで入力したもの |
 
@@ -36,18 +37,22 @@
 | ヴェルディ | ジュゼッペ・ヴェルディ (Giuseppe Verdi) | 1813–1901 | 3 |
 | オッフェンバック | ジャック・オッフェンバック (Jacques Offenbach) | 1819–1880 | 1 |
 | クララ・シューマン | クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck) | 1819–1896 | 4 |
+| スメタナ | ベドルジハ・スメタナ (Bedřich Smetana) | 1824–1884 | 1 |
 | J. シュトラウス II | ヨハン・シュトラウス 2 世 (Johann Strauss II) | 1825–1899 | 1 |
+| ボロディン | アレクサンドル・ボロディン (Alexander Borodin) | 1833–1887 | 1 |
 | ブラームス | ヨハネス・ブラームス (Johannes Brahms) | 1833–1897 | 2 |
-| ムソルグスキー | モデスト・ムソルグスキー (Modest Mussorgsky) | 1839–1881 | 1 |
-| ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 2 |
+| ムソルグスキー | モデスト・ムソルグスキー (Modest Mussorgsky) | 1839–1881 | 2 |
+| リムスキー=コルサコフ | ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov) | 1844–1908 | 2 |
+| ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 4 |
+| シベリウス | ジャン・シベリウス (Jean Sibelius) | 1865–1957 | 1 |
 | サティ | エリック・サティ (Erik Satie) | 1866–1925 | 2 |
 | ジョプリン | スコット・ジョプリン (Scott Joplin) | 1868–1917 | 1 |
+| ラヴェル | モーリス・ラヴェル (Maurice Ravel) | 1875–1937 | 2 |
 | J. シュトラウス I | J. シュトラウス I |  | 1 |
 | エルガー | エルガー |  | 1 |
 | ワーグナー | ワーグナー |  | 2 |
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
-| ラヴェル | ラヴェル |  | 1 |
 | ガストルディ | ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi) | c.1554–1609 | 1 |
 
 ## 曲ごとの一覧
@@ -415,6 +420,30 @@
 |---|---|
 | 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
 
+### スメタナ 名曲 — ベドルジハ・スメタナ (Bedřich Smetana, 1824–1884) / midi.kaigakan.akazunoma.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| モルダウ (スメタナ) | `songs/smetana-moldau.mml` |
+
+### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / midi.kaigakan.akazunoma.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 亜麻色の髪の乙女 (ドビュッシー) | `songs/debussy-fille.mml` |
+
+### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / midi.kaigakan.akazunoma.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| プロムナード 展覧会の絵 (ムソルグスキー) | `songs/mussorgsky-promenade.mml` |
+
+### ラヴェル 名曲 — モーリス・ラヴェル (Maurice Ravel, 1875–1937) / midi.kaigakan.akazunoma.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ボレロ (ラヴェル) | `songs/ravel-bolero.mml` |
+
 ### ロッシーニ 名曲 — ロッシーニ / midi.kaigakan.akazunoma.com (2 曲)
 
 | 曲名 | ファイル |
@@ -433,6 +462,24 @@
 | 曲名 | ファイル |
 |---|---|
 | 凱旋行進曲 (アイーダ) | `songs/verdi-triumphal.mml` |
+
+### シベリウス 名曲 — ジャン・シベリウス (Jean Sibelius, 1865–1957) / midisfree.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| フィンランディア (シベリウス) | `songs/sibelius-finlandia.mml` |
+
+### ボロディン 名曲 — アレクサンドル・ボロディン (Alexander Borodin, 1833–1887) / midisfree.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 韃靼人の踊り (ボロディン) | `songs/borodin-polovtsian.mml` |
+
+### リムスキー=コルサコフ 名曲 — ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov, 1844–1908) / midisfree.com (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 熊蜂の飛行 (リムスキー=コルサコフ) | `songs/rimsky-bumblebee.mml` |
 
 ### バッハ オルガン曲 — ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach, 1685–1750) / midiworld.com (1 曲)
 
@@ -752,6 +799,12 @@
 |---|---|
 | Lo spensierato (気ままな人) | `songs/gastoldi-lo-spensierato.mml` |
 
+### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / scorebase.org (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 夢 (ドビュッシー) | `songs/debussy-reverie.mml` |
+
 ### プッチーニ 名曲 — プッチーニ / scorebase.org (2 曲)
 
 | 曲名 | ファイル |
@@ -759,11 +812,17 @@
 | 誰も寝てはならぬ | `songs/puccini-nessun-dorma.mml` |
 | 私のお父さん | `songs/puccini-o-mio-babbino.mml` |
 
-### ラヴェル 名曲 — ラヴェル / scorebase.org (1 曲)
+### ラヴェル 名曲 — モーリス・ラヴェル (Maurice Ravel, 1875–1937) / scorebase.org (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 亡き王女のためのパヴァーヌ | `songs/ravel-pavane.mml` |
+
+### リムスキー=コルサコフ 名曲 — ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov, 1844–1908) / scorebase.org (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| シェヘラザード (リムスキー=コルサコフ) | `songs/rimsky-scheherazade.mml` |
 
 ### J. シュトラウス I 名曲 — J. シュトラウス I / windy-vis.com (1 曲)
 

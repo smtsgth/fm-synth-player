@@ -1,0 +1,36 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; 韃靼人の踊り (ボロディン) (midisfree.com の MIDI より)
+A  t84 @24 v11 p119 q7 l16 o3 a8 a8 < 'a>a>c'4 r8 o4 d r o2 'a>>c'32 v9 o4 d32 c v11 < b a | b > c v8 o2 'g>dg'8 r2 v11 > b32 v9 > c32 < b v11 a g | e8 e8 < 'b>d+'4 r2 | r8 'eb'8 r2.
+A  r4 'a>a>c'4 r8 o4 d r o2 'a>>c'32 v9 o4 d32 c v11 < b a | b > c o2 'g>dgb'8 r2 > b32 v9 > c32 < b v11 a g | e8 e8 < 'b>d+'4 r2 | r8 'eb'8 r2.
+A  r4 'a>ea'4 r4 'a>>c'32 r32 v9 o4 c v11 < b a | b > c v8 o2 'g>dgb'8 r2&8 v11 > b8 | r4 'd+ga+>d+'4 r4 'c>g'32 r32 v9 > g v11 f d+ | o2 'g>dgb>d' o4 c < b2 < 'a>>c'8 o4 d8 c < b
+A  a8 a8 v13 < 'a>ea'4 r4 v11 'a>>c'32 r32 v9 o4 c v11 < b a | g a < 'e>eg'8 r2&8 > g8 | a8 a8 < 'a>ea>c'4 r8 o4 d r o2 'a>>c'32 v9 o4 d32 c v11 < b a | < 'eb>egb'1
+A  r4 'a>>a>c'4 r8 o5 d r c32 v9 d32 c v11 < b a | b > c o3 'g>b'8 r2 > b32 v9 > c32 < b v11 a g | e8 e8 < 'da>cf+'4 r4. > g f+ | g f+ < 'eb'8 r2.
+A  r4 < 'a>>a>c'4 r8 o5 d r c32 v9 d32 c v11 < b a | b > c o3 'g>b'8 r2&8 o5 c < b | e8 e8 < 'da>cf+'4 r4 < 'a>>a'32 r32 v9 o4 a v11 g f+ | g f+ o2 'eb>egb'8 r2 'b>>d'32 r32 v9 o4 d v11 c < b
+A  a8 a8 < 'a>ea'4 r4.. > a | r a < 'eb>e'8 r2. | r4 'a>ea>c'4 r8 o4 d r c32 v9 d32 c v11 < b a | b a < 'eb>e'8 r2.
+A  r4 'a>a>ce'4 r8 o4 d e c8 < b a | b a r2..
+B  @24 v11 p119 q7 l8 r4 o4 e4. r16 e16 r4 | r < 'b>d'2 > e r4 | r4 < a4. b a32 v9 b32 a16 v11 g16 f+16 | g16 f+16 e2 f+ g b
+B  a a > e4. r16 e16 r4 | r d2 e r4 | r4 < a4. b a32 v9 b32 a16 v11 g16 f+16 | g16 f+16 e2 f+ g b
+B  a a > c4. d r32 v9 d32 r8. | r v11 d2 d+ d r | d+ d+ g4. a r32 v9 a32 r8. | r1
+B  r4 v11 c4. d r32 v9 d32 r8. | r v11 < b2 > c < b r | r4 > e4. r16 e16 r4 | r1
+B  a a > e4. r16 e16 r4 | r d2 e r4 | r4 < a4. b a32 v9 b32 a16 r | r v11 e2 f+ g b
+B  a a > e4. r16 e16 r4 | r d2 e d32 v9 e32 d16 r | r4 v11 < a4. b r32 v9 b32 r8. | r v11 e2 d16 e16 r32 v9 e32 r8.
+B  r4 v11 c4. d c32 v9 d32 c16 v11 < b16 r16 | b16 r16 g2 r4. | a a > e4. r16 e16 r4 | r < g2 r4.
+B  a a e4. r4. | r v2 < 'g>dgb>dg'
+C  @46 v6 p0 q7 l2 r o2 'a>>a' | 'a>>a>ce' > 'g>g' | 'f+a>d+f+' 'f+a>d+f+' | 'eb>eg' 'eb>eg'
+C  < 'a>>a>ce'4 r2. | > 'g>gb>d' 'g>gb>d' | r < 'b>f+a>d+f+b' | > 'b>egb' 'b>egb'
+C  < 'a>>a>ce' 'a>>a>ce' | > 'g>gb>d' 'g>gb>d' | < 'g>d+ga+>d+g' 'g>cg>cd+g' | > 'g>gb>d' 'g>gb>d'
+C  < 'a>>a>ce' 'a>>a>ce' | > 'eb>eg' 'eb>eg' | < 'a>>a>ce' 'a>>a>ce' | > 'eb>eg'1
+C  < 'a>>a>ce' 'a>>a>ce' | > 'g>gb>d' 'g>gb>d' | 'da>cf+a' 'da>cf+a' | 'eb>egb' 'eb>egb'
+C  < 'a>>a>ce' 'a>>a>ce' | > 'g>gb>d' 'g>gb>d' | 'da>cf+a' 'da>cf+a' | 'eb>egb'4 'eb>egb'4 'eb>egb'4 'dfb>d'4
+C  < 'a>>a>ce' 'a>>a>ce' | > 'eb>eg' 'eb>eg' | < 'a>>a>ce' 'a>>a>ce' | > 'eb>eg' 'eb>eg'
+D  @46 v6 p0 q7 l2 r&32 o5 'ce'4..&32 | r&32 < 'b>d'4..&32 | r32 b4..&32 r32 b4..&32 | r1
+D  r o2 'a>>a>ce'
+E  @48 v7 p39 q7 l1 r | r | r | r
+E  r | r | r | r
+E  r | r | o2 'g>d+ga+>d+g' | 'g>dgb>dg'
+E  'a>ea>ce' | 'eb>egb>e' | 'a>ea>ce' | 'eb>egb>e'
+E  'a>>a>ce' | > 'g>gb>d'& | 'g>gb>d'4 'da>df+a'2 < 'g>dgb>d'4 | > 'gb>dgb'
+E  < 'a>>a>ce' | > 'g>gb>d' | 'a>cf+a' | 'eb>egb'
+E  < 'a>ea>ce' | 'eb>egb>e' | 'a>ea>ce' | 'eb>egb>e'
+E  'a>ea>ce' | 'g>dgb>dg'
