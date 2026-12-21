@@ -33,57 +33,67 @@ export const setNotes = (events) => (colorOf) => () => {
 const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
 
 // el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
+let cvEl = null, onEl = null, ctx = null;
+let lastEl = -1, lastW = 0, lastH = 0, lastKey = '', frameId = 0, skip = 0;
+let xs = null, ws = null, blk = null;
+
 export const draw = (low) => (high) => (el) => (win) => (loop) => (total) => () => {
-  const cv = document.getElementById('kbdFall');
-  const on = document.getElementById('kbdFallOn');
+  if (!cvEl) { cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn'); }
+  const cv = cvEl;
   if (!cv) return;
-  const show = !on || on.checked;
+  const show = !onEl || onEl.checked;
   if (cv.hidden === show) cv.hidden = !show;
   if (!show) return;
+  // 位置が変わっていなければ描き直さない (停止中)。演奏中は 30fps に間引く
+  if (el === lastEl && cv.width === lastW && cv.height === lastH) return;
+  if (el !== lastEl && (skip ^= 1) === 1 && el > lastEl && el - lastEl < 0.05) return;
+  lastEl = el;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   if (!cw || !ch) return;
-  const dpr = window.devicePixelRatio || 1;
-  const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+  // 解像度は 1 倍までにして塗りつぶし量を抑える
+  const pw = cw, ph = ch;
   if (cv.width !== pw) cv.width = pw;
   if (cv.height !== ph) cv.height = ph;
-  const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, cw, ch);
-  let whites = 0;
-  for (let n = low; n <= high; n++) if (!isBlack(n)) whites++;
-  const ww = cw / whites;
-  // 各音の x 位置 (鍵盤と同じ並び)
-  const pos = (n) => {
+  lastW = pw; lastH = ph;
+  if (!ctx) ctx = cv.getContext('2d', { alpha: false });
+  const g = ctx;
+  const key = low + ',' + high + ',' + cw;
+  if (key !== lastKey) {
+    lastKey = key;
+    xs = new Float32Array(128); ws = new Float32Array(128); blk = new Uint8Array(128);
+    let whites = 0;
+    for (let n = low; n <= high; n++) if (!isBlack(n)) whites++;
+    const ww = cw / whites;
     let wi = 0;
-    for (let k = low; k < n; k++) if (!isBlack(k)) wi++;
-    return isBlack(n) ? [wi * ww - ww * 0.32, ww * 0.64] : [wi * ww, ww];
-  };
-  // 縦の目盛り (オクターブ区切りの薄い線)
-  g.fillStyle = 'rgba(128,140,160,0.14)';
-  for (let n = low; n <= high; n++) if (n % 12 === 0) g.fillRect(pos(n)[0], 0, 1, ch);
+    for (let n = low; n <= high; n++) {
+      if (isBlack(n)) { blk[n] = 1; xs[n] = wi * ww - ww * 0.32 + 0.5; ws[n] = Math.max(1, ww * 0.64 - 1); }
+      else { xs[n] = wi * ww + 1; ws[n] = Math.max(1, ww - 2); wi++; }
+    }
+  }
+  g.fillStyle = '#151a22';
+  g.fillRect(0, 0, cw, ch);
+  g.fillStyle = '#232a35';
+  for (let n = low; n <= high; n++) if (n % 12 === 0) g.fillRect(xs[n] - 1, 0, 1, ch);
   const pass = (t) => {
-    const seen = new Set();
+    frameId++;
     const a = Math.floor(Math.max(0, t)), b = Math.floor(t + win);
+    const k = ch / win;
+    let cur = '';
     for (let i = a; i <= b; i++) {
       const bk = buckets[i];
       if (!bk) continue;
-      for (const n of bk) {
-        if (n.note < low || n.note > high) continue;
-        if (n.t1 < t || n.t0 > t + win) continue;
-        if (seen.has(n)) continue;
-        seen.add(n);
-        const [x, w] = pos(n.note);
-        const yb = ch * (1 - (n.t0 - t) / win);
-        const yt = ch * (1 - (n.t1 - t) / win);
-        const top = Math.max(0, yt), bot = Math.min(ch, yb);
+      for (let j = 0; j < bk.length; j++) {
+        const n = bk[j];
+        if (n.f === frameId) continue;
+        const note = n.note;
+        if (note < low || note > high || n.t1 < t || n.t0 > t + win) continue;
+        n.f = frameId;
+        const top = Math.max(0, ch - (n.t1 - t) * k), bot = Math.min(ch, ch - (n.t0 - t) * k);
         if (bot <= top) continue;
-        g.globalAlpha = 0.45 + 0.5 * Math.min(1, n.vel || 0.7);
-        g.fillStyle = n.color;
-        const m = isBlack(n.note) ? 0.5 : 1;
-        g.fillRect(x + m, top, Math.max(1, w - 2 * m), Math.max(2, bot - top - 1));
+        if (n.color !== cur) { cur = n.color; g.fillStyle = cur; }
+        g.fillRect(xs[note], top, ws[note], Math.max(2, bot - top - 1));
       }
     }
-    g.globalAlpha = 1;
   };
   pass(el);
   if (loop && total > 0 && el + win > total) pass(el - total);
