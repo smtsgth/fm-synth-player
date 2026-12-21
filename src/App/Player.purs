@@ -237,7 +237,7 @@ updatePlayerUI env now = do
         el = min e1 song.duration
       pos <- D.qs "#position"
       D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
-      Fall.draw 36 96 el 3.0 loop song.duration
+      Fall.draw 36 96 el 2.0 loop song.duration
   where
   maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
   maybe' d f m = case m of

@@ -34,11 +34,19 @@ const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
 
 // el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
 let cvEl = null, onEl = null, ctx = null;
+let sizeW = 0, sizeH = 0, ro = null, lastT = 0;
 let lastEl = -1, lastW = 0, lastH = 0, lastKey = '', frameId = 0, skip = 0;
 let xs = null, ws = null, blk = null;
 
 export const draw = (low) => (high) => (el) => (win) => (loop) => (total) => () => {
-  if (!cvEl) { cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn'); }
+  if (!cvEl) {
+    cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn');
+    // 大きさは変わったときだけ測る (毎フレーム測るとレイアウト計算が走る)
+    if (cvEl && window.ResizeObserver) {
+      ro = new ResizeObserver(() => { sizeW = cvEl.clientWidth; sizeH = cvEl.clientHeight; lastEl = -1; });
+      ro.observe(cvEl);
+    }
+  }
   const cv = cvEl;
   if (!cv) return;
   const show = !onEl || onEl.checked;
@@ -46,9 +54,11 @@ export const draw = (low) => (high) => (el) => (win) => (loop) => (total) => () 
   if (!show) return;
   // 位置が変わっていなければ描き直さない (停止中)。演奏中は 30fps に間引く
   if (el === lastEl && cv.width === lastW && cv.height === lastH) return;
-  if (el !== lastEl && (skip ^= 1) === 1 && el > lastEl && el - lastEl < 0.05) return;
+  const nowT = performance.now();
+  if (el > lastEl && el - lastEl < 0.2 && nowT - lastT < 45) return; // 約 20fps
+  lastT = nowT;
   lastEl = el;
-  const cw = cv.clientWidth, ch = cv.clientHeight;
+  const cw = sizeW || cv.clientWidth, ch = sizeH || cv.clientHeight;
   if (!cw || !ch) return;
   // 解像度は 1 倍までにして塗りつぶし量を抑える
   const pw = cw, ph = ch;
