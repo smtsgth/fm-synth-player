@@ -25,6 +25,7 @@ import Mml as Mml
 import Presets (Patch, bankSize, drumFirst)
 import Util (clampN, toFixed, truncI)
 import Web.Dom as D
+import Web.Fall as Fall
 
 masterGain :: Effect Number
 masterGain = do
@@ -90,6 +91,7 @@ play env from0 = do
     let fromSec = if from1 >= song.duration then 0.0 else from1
     now <- Au.currentTime
     Ref.write (Just song) env.song
+    Fall.setNotes song.events trackColor
     Ref.write (now + 0.12 - fromSec) env.startTime
     let
       skip i = case A.index song.events i of
@@ -235,6 +237,7 @@ updatePlayerUI env now = do
         el = min e1 song.duration
       pos <- D.qs "#position"
       D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
+      Fall.draw 36 96 el 3.0 loop song.duration
   where
   maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
   maybe' d f m = case m of

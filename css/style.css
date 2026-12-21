@@ -419,3 +419,9 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 .trnum input.num { width: 4.5em; text-align: center; }
 .trmsg { color: #b91c1c; min-height: 1.4em; margin: 0; }
 .trbtns { display: flex; justify-content: flex-end; }
+
+/* 落下式ピアノロール */
+.kbd-keys { position: relative; }
+.kbd-fall { display: block; width: 100%; height: 150px; background: #151a22; border-radius: 6px 6px 0 0; }
+.kbd-fall[hidden] { display: none; }
+@media (max-width: 700px) { .kbd-fall { height: 110px; } }

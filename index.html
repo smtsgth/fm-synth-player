@@ -229,12 +229,13 @@
           <span>PC キー下段のオクターブ <b id="octave" class="mono">C3</b></span>
           <button id="octUp" title="→">▶</button>
           <span class="inline">キー表示 <span class="seg" id="kbdHintBtns"><button type="button" class="toggle" data-row="upper" title="上段のキー (Q〜P) を鍵盤に表示 / 非表示">上段</button><button type="button" class="toggle" data-row="lower" title="下段のキー (Z〜/) を鍵盤に表示 / 非表示">下段</button></span></span>
+          <label class="inline check" title="演奏中の音符を鍵盤の上に落ちる棒で表示します"><input type="checkbox" id="kbdFallOn" checked> ピアノロール</label>
           <label class="inline">ベロシティ <input type="range" id="velocity" min="1" max="127" value="100"></label>
           <span class="hint">PC キー: Z〜/ (下段) ・ Q〜P (上段、1 オクターブ上) ・ ← → でオクターブ移動 ・ パッドを右クリックでドラム音色を編集</span>
         </div>
       </div>
       <div id="drumPads" class="pads" aria-label="ドラムパッド"></div>
-      <div class="kbd-wrap"><div class="kbd-inner"><div id="kbdHintsTop" class="kbd-hints" aria-hidden="true"></div><div id="keyboard" class="keyboard"></div></div></div>
+      <div class="kbd-wrap"><div class="kbd-inner"><canvas id="kbdFall" class="kbd-fall" aria-hidden="true"></canvas><div class="kbd-keys"><div id="kbdHintsTop" class="kbd-hints" aria-hidden="true"></div><div id="keyboard" class="keyboard"></div></div></div></div>
     </section>
   </main>
 
