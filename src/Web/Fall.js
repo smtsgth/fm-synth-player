@@ -34,6 +34,7 @@ const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
 
 // el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
 let cvEl = null, onEl = null, ctx = null;
+let visible = true, io = null;
 let sizeW = 0, sizeH = 0, ro = null, lastT = 0;
 let lastEl = -1, lastW = 0, lastH = 0, lastKey = '', frameId = 0, skip = 0;
 let xs = null, ws = null, blk = null;
@@ -46,16 +47,21 @@ export const draw = (low) => (high) => (el) => (win) => (loop) => (total) => () 
       ro = new ResizeObserver(() => { sizeW = cvEl.clientWidth; sizeH = cvEl.clientHeight; lastEl = -1; });
       ro.observe(cvEl);
     }
+    // 画面に見えていないとき (スクロールで外れた・別タブ) は描かない
+    if (cvEl && window.IntersectionObserver) {
+      io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; lastEl = -1; });
+      io.observe(cvEl);
+    }
   }
   const cv = cvEl;
   if (!cv) return;
   const show = !onEl || onEl.checked;
   if (cv.hidden === show) cv.hidden = !show;
-  if (!show) return;
+  if (!show || !visible || document.hidden) return;
   // 位置が変わっていなければ描き直さない (停止中)。演奏中は 30fps に間引く
   if (el === lastEl && cv.width === lastW && cv.height === lastH) return;
   const nowT = performance.now();
-  if (el > lastEl && el - lastEl < 0.2 && nowT - lastT < 45) return; // 約 20fps
+  if (el > lastEl && el - lastEl < 0.2 && nowT - lastT < 62) return; // 約 15fps
   lastT = nowT;
   lastEl = el;
   const cw = sizeW || cv.clientWidth, ch = sizeH || cv.clientHeight;
