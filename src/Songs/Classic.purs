@@ -1,7 +1,8 @@
--- | クラシック名曲集 (主題の抜粋): 著作権の切れた (パブリックドメインの) 曲の主題を、旋律と伴奏に編曲したもの。
--- | 全曲版は songs/ に置き、選んだときに読み込む (tools/ のスクリプトで作る)。
--- | ハ長調 / イ短調で書き、k (移調) と #key (調号) で原調にしている。
-module Songs.Classic (classicSongs) where
+-- | クラシック名曲集 (組み込みの短い編曲版)。
+-- | いまは空 (classicSongs = [])。以前あった「主題の抜粋」は、すべて songs/ の全曲版に置き換えたため。
+-- | 全曲版は songs/ に置き、選んだときに読み込む (tools/ のスクリプトで MIDI から作る)。
+-- | 組み込み曲を足すときの書き方は song name mml (MML は ハ長調 / イ短調で書き、k と #key で原調にする)。
+module Songs.Classic (classicSongs, song) where
 
 type SongEntry = { group :: String, name :: String, mml :: String }
 
