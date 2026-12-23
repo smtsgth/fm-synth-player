@@ -1,3 +1,8 @@
+/*
+ * 全体の色などの設定 (CSS 変数)。色を変えるときはここを直す。
+ * bg 背景、panel パネル、field 入力欄の背景、border 枠線、text 文字、dim 薄い文字、
+ * accent 基本の色 (緑)、accent2 補助の色 (オレンジ。モジュレータなど)、danger 警告の赤
+ */
 :root {
   --bg: #f4f6f9;
   --panel: #ffffff;
@@ -13,6 +18,7 @@
   color-scheme: light;
 }
 
+/* 幅・高さに枠線と余白を含める (計算しやすくするため) */
 * { box-sizing: border-box; }
 
 body {
@@ -22,8 +28,10 @@ body {
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
 }
 
+/* 等幅フォント (MML・数値の表示) */
 .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "BIZ UDGothic", monospace; }
 
+/* ボタン・選択欄・文字入力・ファイル選択ボタンの共通の見た目 (button:hover 以降は、状態ごとの見た目) */
 button, select, input[type="text"], .filebtn {
   background: var(--panel2);
   color: var(--text);
@@ -44,6 +52,7 @@ select, input[type="text"] { background: #fff; }
 input[type="text"] { cursor: text; width: 11em; }
 input[type="range"] { accent-color: var(--accent); }
 
+/* ヘッダー (タイトルと全体の操作)。幅が足りなければ折り返す */
 .top {
   display: flex;
   align-items: center;
@@ -60,13 +69,16 @@ input[type="range"] { accent-color: var(--accent); }
 .badge { font-size: 12px; color: var(--dim); }
 .badge.on { color: var(--accent); border-color: #8fd3cc; background: var(--accent-soft); }
 
+/* 4 つのパネルを縦に並べる (1 列の grid)。幅の上限をつけて、広い画面で間延びしないようにする */
 main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1400px; margin: 0 auto; }
 .panel { min-width: 0; }
 
+/* パネル (白い角丸の箱)。panel-head は見出しとツールバーの並び (幅が足りなければ折り返す) */
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
 .panel-head { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 12px; }
 .panel-head h2 { margin: 0; font-size: 15px; color: var(--accent); }
 .transport, .patch-tools, .kbd-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* 横に並べる小さな部品の共通指定 (inline: ラベル + 入力、check: チェックボックス、hint: 薄い補足、pos: 再生位置の表示) */
 .inline { display: inline-flex; align-items: center; gap: 6px; }
 .check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .pos { color: var(--dim); min-width: 12em; }
@@ -74,6 +86,7 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 
 /* プレイヤー */
 .player-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+/* MML のテキスト欄 */
 #mml {
   width: 100%;
   min-height: 340px;
@@ -91,6 +104,7 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 #scope { width: 100%; height: 110px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; }
 .tracks { display: flex; flex-direction: column; gap: 4px; }
+/* プレイヤーのパート状態の行 (パート名・アイコン・音色・音名・メーターの 5 列) */
 .trow { display: grid; grid-template-columns: 22px 18px 1fr 44px 70px; align-items: center; gap: 8px; font-size: 12px; }
 .ticon { display: flex; align-items: center; color: #4a5568; }
 .ficon { display: block; flex: none; }
@@ -100,6 +114,7 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 .tmeter { height: 6px; background: #e4e8ee; border-radius: 3px; overflow: hidden; }
 .tmeter i { display: block; height: 100%; width: 0; background: var(--accent); }
 
+/* MML のエラー表示 (赤い枠) */
 .errors {
   margin: 10px 0 0;
   padding: 8px 12px;
@@ -110,6 +125,7 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
   white-space: pre-wrap;
   font-size: 12px;
 }
+/* 折りたたみのヘルプ (summary をクリックで開く) */
 .help { margin-top: 10px; color: var(--dim); }
 .help summary { cursor: pointer; }
 .help-body { padding: 6px 4px; }
@@ -121,6 +137,7 @@ code { background: #eef1f5; padding: 0 4px; border-radius: 3px; color: var(--tex
 /* 音色エディタ */
 .global { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 14px; }
 .alg-box { display: flex; flex-direction: column; gap: 6px; }
+/* アルゴリズム図 (SVG)。.wire は線、.out は出力への線、.fb はフィードバックの線、.obox はオペレータの箱 (.car はキャリア、.noise はノイズ波形) */
 .alg-svg { width: 270px; height: 140px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
 .alg-svg .wire { fill: none; stroke: #8a94a3; stroke-width: 1.4; }
 .alg-svg .wire.out { stroke: var(--accent); }
@@ -133,6 +150,7 @@ code { background: #eef1f5; padding: 0 4px; border-radius: 3px; color: var(--tex
 .alg-svg .fblabel { fill: var(--accent2); font-size: 9px; }
 .gparams { display: grid; gap: 4px; min-width: 300px; flex: 1; max-width: 460px; }
 
+/* 音色パラメータ 1 行 (ラベル・スライダー・数値・単位の 4 列)。数値はダブルクリックで直接入力 */
 .prow { display: grid; grid-template-columns: 70px 1fr 56px 30px; align-items: center; gap: 6px; font-size: 12px; }
 .plabel { color: var(--dim); white-space: nowrap; }
 .pval { text-align: right; cursor: text; user-select: none; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -140,6 +158,7 @@ code { background: #eef1f5; padding: 0 4px; border-radius: 3px; color: var(--tex
 .prow input[type="range"] { width: 100%; min-width: 0; }
 .alg-box { min-width: 0; }
 
+/* オペレータ 4 つを横に並べる。.op はオペレータ 1 つの枠 (上の線が、モジュレータはオレンジ・キャリアは緑) */
 .ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .op { background: var(--panel2); border: 1px solid var(--border); border-top: 3px solid var(--accent2); border-radius: 8px; padding: 8px 10px; }
 .op.carrier { border-top-color: var(--accent); }
@@ -158,6 +177,7 @@ canvas.env { width: 100%; height: 54px; background: #fff; border: 1px solid var(
 #patchSelect { max-width: 240px; }
 
 /* ドラムパッド */
+/* ドラムパッド (9 列の格子)。.lit は鳴っているとき */
 .pads { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
 .pad { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px; user-select: none; touch-action: none; }
 .pad b { font-size: 15px; color: #d53f8c; }
@@ -166,6 +186,7 @@ canvas.env { width: 100%; height: 54px; background: #fff; border: 1px solid var(
 
 /* 鍵盤 */
 .kbd-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* 鍵盤。白鍵・黒鍵は position:absolute で、位置と幅は JS が % で指定する。最小幅より狭い画面では、横にスクロールする */
 .keyboard { position: relative; height: 130px; min-width: 640px; user-select: none; touch-action: none; }
 .key { position: absolute; top: 0; cursor: pointer; }
 .key.white { height: 100%; background: #fff; border: 1px solid #b9c0cb; border-radius: 0 0 5px 5px; z-index: 1; }
@@ -175,6 +196,7 @@ canvas.env { width: 100%; height: 54px; background: #fff; border: 1px solid var(
 .key.white.lit span { color: #fff; }
 
 /* 楽譜エディタ */
+/* 楽譜エディタのツールバー。.seg は 1 つにつながったボタン群、.on は選ばれている状態 */
 .score-tools { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
 .score-tools2 { margin-bottom: 10px; }
 .score-tools .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
@@ -185,11 +207,13 @@ canvas.env { width: 100%; height: 54px; background: #fff; border: 1px solid var(
 #scLens button { font-family: "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif; font-size: 16px; line-height: 1; padding: 4px 8px; }
 .seg button.on, button.toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; position: relative; }
 input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }
+/* 楽譜エディタの本体 (この指定は、下の「パートの一覧と設定は楽譜の左上に重ねる」で上書きされる) */
 .score-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; }
 .parts-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .parts-head { display: flex; align-items: center; gap: 6px; }
 .parts-head .grow { flex: 1; }
 .parts-head button { padding: 2px 8px; }
+/* パートの一覧 (.prt は 1 行。.cur が選択中)。.inspector は選んだパートの設定欄、.irow はその 1 行 */
 .parts-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: var(--field); }
 .prt { display: grid; grid-template-columns: 30px 20px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
 .prt:hover { background: var(--panel2); }
@@ -205,6 +229,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .irow span { color: var(--text); text-align: right; }
 .irow.btns { display: flex; gap: 6px; }
 .irow.btns button { padding: 3px 8px; font-size: 12px; }
+/* 楽譜 + 右の縦ミニマップ + 下の横ミニマップの格子 */
 .score-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-rows: auto 56px; gap: 6px; }
 /* 楽譜は画面の下まで (つまみで高さを変えられる) */
 .score-scroll { position: relative; height: calc(100vh - 200px); height: calc(100dvh - 200px); min-height: 280px; resize: vertical; overflow: scroll; background: #fff; border: 1px solid var(--border); border-radius: 8px; outline: none; }
@@ -228,6 +253,8 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .files { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .tracks { max-height: 300px; overflow-y: auto; }
 
+/* 画面が狭いとき (〜1000px): 楽譜とパート一覧・プレイヤーの MML と状態を 1 列にし、オペレータは 2 列、ドラムパッドは 6 列にする。
+ * スコープとパートの状態は横に並べる */
 @media (max-width: 1000px) {
   .score-body { grid-template-columns: 1fr; }
   .player-body { grid-template-columns: 1fr; }
@@ -286,9 +313,11 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
   #patchSelect { max-width: 100%; flex: 1 1 100%; }
   .patch-tools input[type="text"] { flex: 1; }
 }
+/* hidden 属性は、他の display 指定より優先して必ず隠す */
 [hidden] { display: none !important; }
 
 /* 曲選択画面 */
+/* ダイアログの共通の見た目 (画面全体を暗くして、中央に箱を出す)。.tabs はタブの並び、.songlist は曲・音色の一覧 (格子) */
 .dlg { position: fixed; inset: 0; z-index: 50; background: rgba(20, 28, 38, 0.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
 .dlg-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; width: min(920px, 100%); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
 .dlg-head { display: flex; align-items: center; gap: 10px; }
@@ -346,10 +375,15 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 }
 .dlg[hidden] { display: none; }
 .dlg-box.credits { height: auto; max-width: 640px; }
+/* 曲の出典ダイアログ (本文はスクロール) */
 .credits-body { overflow-y: auto; font-size: 14px; line-height: 1.6; }
 .credits-body h3 { margin: 10px 0 2px; font-size: 14px; color: var(--accent); }
 .credits-body p { margin: 0 0 6px; }
 @media (max-width: 700px) { .master { flex-wrap: wrap; } }
+/*
+ * 以降は後から足した調整。同じセレクタを上で指定していても、あとに書いたほうが優先されるので、上書きになっている所がある
+ * (例: .score-body、.parts-col、.tabs.cats の高さ)。直すときは、全体を検索して最後の指定を直す
+ */
 .inspector.collapsed { display: none; }
 .irow.patchrow { grid-template-columns: 58px 26px 1fr; }
 .irow.patchrow select { grid-column: 3; }
@@ -395,6 +429,7 @@ kbd.kc { font: 600 10px/1 ui-monospace, Consolas, monospace; color: var(--dim); 
 button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 
 /* 鍵盤の上下の割り当てキー・パッドのアイコン */
+/* 鍵盤の上下のキー表示の土台 (kbd-inner が実際の幅。ヒントは鍵盤に重ねて絶対配置する) */
 .kbd-inner { position: relative; min-width: 640px; }
 .kbd-inner .keyboard { min-width: 0; }
 .kbd-hints { position: relative; height: 34px; }
@@ -422,6 +457,7 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 
 /* 落下式ピアノロール */
 .kbd-keys { position: relative; }
+/* 落下式ピアノロール (canvas)。鍵盤と同じ幅で、鍵盤の真上に置く */
 .kbd-fall { display: block; width: 100%; height: 150px; background: #151a22; border-radius: 6px 6px 0 0; }
 .kbd-fall[hidden] { display: none; }
 @media (max-width: 700px) { .kbd-fall { height: 110px; } }

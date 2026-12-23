@@ -1,10 +1,17 @@
 <!DOCTYPE html>
+<!-- FM Synth Player: PureScript 製の 4 オペレータ FM 音源シンセ / MML プレイヤー (静的サイト)。 -->
+<!-- 構成: 上から「プレイヤー (MML 入力・再生)」「楽譜エディタ」「音色エディタ」「キーボード」の 4 つのパネルと、 -->
+<!-- 曲の選択・移調・楽器の選択・曲の出典の 4 つのダイアログ。画面の部品はここで用意し、動きは dist/app.js (src/ の PureScript をビルドしたもの) が -->
+<!-- id・data 属性・class を目印にして結び付ける。そのため、id や class を変えるときは src/ の側も一緒に直すこと。 -->
+<!-- スタイルは css/style.css。ビルドしてできた dist/app.js をそのまま配信する (サーバー側の処理なし)。 -->
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <!-- スマートフォン向け: 画面の幅に合わせ、iPhone のノッチの内側まで使う (viewport-fit=cover) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>FM Synth Player</title>
+  <!-- ファビコン (SVG と PNG)。iOS のホーム画面用は apple-touch-icon。tools/make-icons.js で作り直せる -->
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png">
@@ -12,12 +19,14 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- ヘッダー: タイトルと、全体の操作 (音声の開始状態・マスター音量・全消音・曲の出典) -->
   <header class="top">
     <div class="brand">
       <h1>FM Synth Player</h1>
       <span class="sub">4 オペレータ FM 音源 / MML プレイヤー</span>
     </div>
     <div class="master">
+      <!-- 音声の状態。ブラウザは操作の後でないと音を出せないので、押すと開始する -->
       <button id="audioState" class="badge" title="クリックで音声を開始">音声: 未開始</button>
       <label class="inline">音量 <input type="range" id="masterVol" min="0" max="100" value="70"></label>
       <button id="btnPanic" title="全ての音を止める">全消音</button>
@@ -25,12 +34,15 @@
     </div>
   </header>
 
+  <!-- 本体。4 つのパネルを縦に並べる -->
   <main>
+    <!-- プレイヤー: 曲の選択・再生・保存と、MML のテキスト、オシロスコープ、パートごとの鳴っている状態 -->
     <section class="panel player">
       <div class="panel-head">
         <h2>プレイヤー</h2>
         <div class="transport">
           <button id="btnPickSong" title="曲を一覧から選ぶ (タブで分類)">曲を選ぶ…</button>
+          <!-- 組み込み曲の選択欄 (中身は起動時に JS が作る) -->
           <select id="songSelect" title="サンプル曲を読み込む"></select>
           <button id="btnPlay" class="primary" title="Ctrl+Enter">▶ 再生</button>
           <button id="btnStop" title="Esc">■ 停止</button>
@@ -40,6 +52,7 @@
           <label class="check"><input type="checkbox" id="chkLoop" checked> ループ</label>
           <label class="inline" title="演奏で同時に鳴らすメロディの音数の上限。重いときは小さくします。超えた分の音は鳴りません (WAV 書き出しには影響しません)">同時発音数 <select id="polyLimit"><option value="224">制限なし</option><option value="128">128</option><option value="96">96</option><option value="64">64</option><option value="48">48</option><option value="32">32</option><option value="16">16</option></select></label>
           <span id="position" class="mono pos">0:00.0 / 0:00.0</span>
+          <!-- ファイルの入出力: MML・MIDI を開く、MML・MIDI・WAV に保存する -->
           <span class="files">
             <label class="filebtn" title="MML ファイルまたは MIDI ファイル (.mid) を開く">開く (MML / MIDI)<input type="file" id="fileMml" accept=".mml,.txt,.mid,.midi,.rmi,text/plain,audio/midi,audio/x-midi" hidden></label>
             <button id="btnSaveMml" title="MML をファイルに保存">MML 保存</button>
@@ -49,13 +62,17 @@
         </div>
       </div>
       <div class="player-body">
+        <!-- MML のテキスト欄。楽譜エディタとは相互に同期する (どちらを編集しても、もう片方に反映される) -->
         <textarea id="mml" class="mono" spellcheck="false" aria-label="MML"></textarea>
         <div class="side">
+          <!-- オシロスコープ (出力の波形) -->
           <canvas id="scope"></canvas>
           <div id="tracks" class="tracks"><div class="hint">再生するとトラックの状態が表示されます</div></div>
         </div>
       </div>
+      <!-- MML のエラー表示 (無ければ隠す。JS が showErrors で書く) -->
       <pre id="mmlErrors" class="errors" hidden></pre>
+      <!-- 折りたたみのヘルプ: MML の書き方 (コマンドの一覧) -->
       <details class="help">
         <summary>MML の書き方</summary>
         <div class="help-body">
@@ -84,6 +101,8 @@
       </details>
     </section>
 
+    <!-- 楽譜エディタ: MML を楽譜として表示・編集する。上のツールバー、パートの一覧と設定、楽譜のキャンバスと全体図 (ミニマップ)。 -->
+    <!-- 楽譜は canvas に描く (src/Score/Editor/)。ボタンの title の末尾の「(キー)」は、下の script がキーの絵にして見せる -->
     <section class="panel score" id="scorePanel">
       <div class="panel-head">
         <h2>楽譜エディタ</h2>
@@ -92,10 +111,12 @@
           <button id="scPlayTop" title="曲の先頭から再生">▶ 先頭から</button>
           <button id="scStop" title="停止 (Esc)">■</button>
           <span class="sep"></span>
+          <!-- 入力・選択のモード切り替え (data-mode) -->
           <span class="seg" id="scMode">
             <button data-mode="input" title="クリックで音符を置く (N で切り替え)">✎ 入力</button>
             <button data-mode="select" title="ドラッグで範囲選択 (N で切り替え)">⬚ 選択</button>
           </span>
+          <!-- 音長のボタン (data-len はティック。全音符 = 192) -->
           <span class="seg" id="scLens">
             <button data-len="192" title="全音符 (1)">𝅝</button>
             <button data-len="96" title="2 分音符 (2)">𝅗𝅥</button>
@@ -118,6 +139,7 @@
           <button id="scRedo" title="やり直し (Ctrl+Y)">↷</button>
         </div>
       </div>
+      <!-- 2 段目のツールバー: 拍子・調号・テンポ・小節数・拡大・再生位置の追従・ステータス表示 -->
       <div class="score-tools score-tools2">
         <label class="inline">拍子 <select id="scMeter">
           <option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/4</option>
@@ -132,6 +154,7 @@
         <span id="scStatus" class="hint mono"></span>
       </div>
       <div class="score-body">
+        <!-- 左上のパートの一覧と設定 (折りたたみできる。開くと楽譜の左に並ぶ。CSS の parts-open / collapsed を参照) -->
         <div class="parts-col">
           <div class="parts-head">
             <button id="scInspToggle" title="パートの一覧と設定を折りたたむ / 開く" aria-expanded="true">パート <span id="scPartCount"></span> <span id="scInspArrow">▾</span></button>
@@ -140,6 +163,7 @@
             <button id="scAddDrum" title="リズムパート (R) を追加">＋ドラム</button>
           </div>
           <div id="scParts" class="parts-list"></div>
+          <!-- 選んだパートの設定: 楽器・音量・パン・音の長さ (ゲート)・音部記号・並べ替えと削除 -->
           <div id="scInspector" class="inspector">
             <label class="irow patchrow">楽器 <span id="scPatchIcon" class="patch-icon"></span><select id="scPatch"></select></label>
             <label class="irow">音量 <input type="range" id="scVol" min="0" max="15" step="1"><span id="scVolV" class="mono"></span></label>
@@ -160,7 +184,9 @@
             </div>
           </div>
         </div>
+        <!-- 楽譜本体: スクロール領域の中にキャンバス、右に縦のミニマップ (パート一覧)、下に横のミニマップ (曲全体) -->
         <div class="score-main">
+          <!-- スクロール領域。キーボード操作を受けるため tabindex=0 (フォーカスできる) にしてある -->
           <div id="scScroll" class="score-scroll" tabindex="0" aria-label="楽譜">
             <div id="scInner" class="score-inner"><canvas id="scCanvas"></canvas></div>
           </div>
@@ -169,6 +195,7 @@
           <div class="score-map-corner"></div>
         </div>
       </div>
+      <!-- 折りたたみのヘルプ: 楽譜エディタの使い方 (操作の一覧) -->
       <details class="help">
         <summary>楽譜エディタの使い方</summary>
         <div class="help-body">
@@ -194,6 +221,7 @@
       </details>
     </section>
 
+    <!-- 音色エディタ: 音色の選択・コピー・初期化・JSON の入出力。下の ALG・パラメータ・4 つのオペレータの行は、JS が作る -->
     <section class="panel editor">
       <div class="panel-head">
         <h2>音色エディタ</h2>
@@ -212,6 +240,7 @@
         </div>
       </div>
       <div class="global">
+        <!-- アルゴリズム (4 つのオペレータのつなぎ方) の選択と図 -->
         <div class="alg-box">
           <label class="inline">ALG <select id="alg"></select></label>
           <svg id="algSvg" class="alg-svg" role="img" aria-label="アルゴリズム図"></svg>
@@ -222,6 +251,7 @@
       <p class="note">数値をダブルクリックすると直接入力できます。編集は自動で保存され、演奏中の音にもすぐ反映されます。波形「ノイズ」のオペレータは MUL と音程で明るさが変わり、モジュレータにすると金属的な響きになります。</p>
     </section>
 
+    <!-- キーボード: ドラムパッドと鍵盤 (マウス・タッチ・PC キー)。演奏中は落下式ピアノロールも出る -->
     <section class="panel keyboard-panel">
       <div class="panel-head">
         <h2>キーボード</h2>
@@ -230,16 +260,20 @@
           <span>PC キー下段のオクターブ <b id="octave" class="mono">C3</b></span>
           <button id="octUp" title="→">▶</button>
           <span class="inline">キー表示 <span class="seg" id="kbdHintBtns"><button type="button" class="toggle" data-row="upper" title="上段のキー (Q〜P) を鍵盤に表示 / 非表示">上段</button><button type="button" class="toggle" data-row="lower" title="下段のキー (Z〜/) を鍵盤に表示 / 非表示">下段</button></span></span>
+          <!-- ピアノロールの表示の入切 -->
           <label class="inline check" title="演奏中の音符を鍵盤の上に落ちる棒で表示します"><input type="checkbox" id="kbdFallOn" checked> ピアノロール</label>
           <label class="inline">ベロシティ <input type="range" id="velocity" min="1" max="127" value="100"></label>
           <span class="hint">PC キー: Z〜/ (下段) ・ Q〜P (上段、1 オクターブ上) ・ ← → でオクターブ移動 ・ パッドを右クリックでドラム音色を編集</span>
         </div>
       </div>
+      <!-- ドラムパッド (中身は JS が作る) -->
       <div id="drumPads" class="pads" aria-label="ドラムパッド"></div>
+      <!-- 鍵盤。kbd-wrap が横スクロール、kbd-inner が実際の幅。落下式ピアノロール (canvas) の下に、キー表示と鍵盤を重ねる -->
       <div class="kbd-wrap"><div class="kbd-inner"><canvas id="kbdFall" class="kbd-fall" aria-hidden="true"></canvas><div class="kbd-keys"><div id="kbdHintsTop" class="kbd-hints" aria-hidden="true"></div><div id="keyboard" class="keyboard"></div></div></div></div>
     </section>
   </main>
 
+  <!-- ダイアログ ① 曲の選択: 絞り込み欄、作曲者のタブ (cats)・グループのタブ (subtabs)、曲の一覧 -->
   <div id="songDlg" class="dlg" hidden>
     <div class="dlg-box" role="dialog" aria-label="曲の選択">
       <div class="dlg-head">
@@ -255,6 +289,7 @@
     </div>
   </div>
 
+  <!-- ダイアログ ② 移調: 対象 (選択した音・パート・曲全体) と半音数 -->
   <div id="trDlg" class="dlg" hidden>
     <div class="dlg-box trbox" role="dialog" aria-label="移調">
       <div class="patch-top">
@@ -283,6 +318,7 @@
     </div>
   </div>
 
+  <!-- ダイアログ ③ 楽器の選択: 系統のタブと音色の一覧 -->
   <div id="patchDlg" class="dlg" hidden>
     <div class="dlg-box patchbox" role="dialog" aria-label="楽器の選択">
       <div class="patch-top">
@@ -293,6 +329,8 @@
     </div>
   </div>
 
+  <!-- ダイアログ ④ 曲の出典。credits:start と credits:end のコメントの間は tools/make_credits.py が自動で作り直す -->
+  <!-- (手で直さない。直すときは make_credits.py の SOURCES を直す) -->
   <div id="creditsDlg" class="dlg" hidden>
     <div class="dlg-box credits" role="dialog" aria-label="曲の出典">
       <div class="dlg-head">
@@ -331,6 +369,7 @@
         <h3>作曲者</h3>
         <p>アントニオ・ヴィヴァルディ、ヨハン・ゼバスティアン・バッハ、ゲオルク・フリードリヒ・ヘンデル、フランツ・ヨーゼフ・ハイドン、ルイジ・ボッケリーニ、ヴォルフガング・アマデウス・モーツァルト、ルートヴィヒ・ヴァン・ベートーヴェン、カール・マリア・フォン・ウェーバー、フランツ・シューベルト、フェリックス・メンデルスゾーン、フレデリック・ショパン、ローベルト・シューマン、フランツ・リスト、ジュゼッペ・ヴェルディ、ジャック・オッフェンバック、クララ・シューマン (旧姓ヴィーク)、ベドルジハ・スメタナ、ヨハン・シュトラウス 2 世、アレクサンドル・ボロディン、ヨハネス・ブラームス、カミーユ・サン=サーンス、ジョルジュ・ビゼー、モデスト・ムソルグスキー、ピョートル・チャイコフスキー、アントニーン・ドヴォルザーク、エドヴァルド・グリーグ、ニコライ・リムスキー=コルサコフ、クロード・ドビュッシー、ジャン・シベリウス、エリック・サティ、スコット・ジョプリン、モーリス・ラヴェル、J. シュトラウス I、エルガー、ワーグナー、ロッシーニ、プッチーニ、ジョヴァンニ・ジャコモ・ガストルディ。(正式名称・生没年は <a href="https://github.com/smtsgth/fm-synth-player/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>)</p>
         <!--credits:end-->
+        <!-- (ここから下は自動生成の対象外。手で書いてある) -->
         <h3>本アプリ内蔵曲</h3>
         <p>名曲の主題の抜粋などを、このプロジェクトで入力したものです。</p>
         <p>曲ごとの一覧は <a href="https://github.com/smtsgth/fm-synth-player/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a> にあります。</p>
@@ -340,6 +379,7 @@
 
   <!-- PureScript (src/) から作った本体。作り直すには npm run build -->
   <script src="dist/app.js"></script>
+  <!-- 小さな補助の script その 1: 曲の出典ダイアログの開閉と、パートの一覧の折りたたみ (状態は localStorage の fmPartsOpen に覚える) -->
   <script>
     (function () {
       var d = document.getElementById("creditsDlg");
