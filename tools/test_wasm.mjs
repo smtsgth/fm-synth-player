@@ -18,6 +18,28 @@ globalThis.currentFrame = 0;
 vm.runInThisContext(readFileSync(root + 'output-es/fm-worklet.txt', 'utf8'));
 const Processor = classes['fm-synth'];
 
+// ---- メモリ配置の確認: Engine.purs が作る表の長さが、WebAssembly 側に取ってある領域とぴったり合っているか。
+// (領域が足りないと、表の最後が次の領域に重なる。重なった部分が使われない限り音には出ないので、ここで確かめる)
+const E = await import(root + 'output-es/Synth.Engine/index.js');
+let layoutOk = true;
+for (const file of ['engine-simd.wasm', 'engine.wasm']) {
+  const x = new WebAssembly.Instance(new WebAssembly.Module(readFileSync(root + 'output-es/' + file)),
+    { env: { 'Math.pow': Math.pow, 'Math.exp': Math.exp, abort() { throw new Error('abort'); } } }).exports;
+  const g = (n) => x[n].value;
+  const checks = [
+    ['減衰の表 (expTab)', g('ROUT') - g('EXP'), E.expTab.length * 8],
+    ['アルゴリズムの表 (routing)', g('TAB') - g('ROUT'), E.routing.length * 8],
+    ['波形表 (tables)', g('OUTL') - g('TAB'), (E.tables.length * 4 + 15) & ~15], // OUTL は 16 バイト境界に切り上げてある
+    ['全ボイスの状態 (st)', g('EXP') - g('ST'), 264 * 84 * 8],
+  ];
+  for (const [name, got, want] of checks) {
+    if (got !== want) { layoutOk = false; console.log(`✗ ${file}: ${name} の領域が ${got} バイト (必要 ${want} バイト)`); }
+  }
+  if (g('OUTR') - g('OUTL') !== 4096 * 4) { layoutOk = false; console.log(`✗ ${file}: 出力バッファが 4096 サンプルではない`); }
+  if (g('SEED') + 4 > x.memory.buffer.byteLength) { layoutOk = false; console.log(`✗ ${file}: メモリが足りない`); }
+}
+console.log(layoutOk ? 'メモリ配置: 表の長さと領域がすべて一致' : 'メモリ配置: 不一致あり');
+
 const wasmBytes = {
   simd: new Uint8Array(readFileSync(root + 'output-es/engine-simd.wasm')),
   scalar: new Uint8Array(readFileSync(root + 'output-es/engine.wasm')),
@@ -52,7 +74,7 @@ const procs = {
   simd: makeProc(wasmBytes),
 };
 const expectKind = { js: 'js', scalar: 'wasm', simd: 'wasm-simd' };
-let ok = true;
+let ok = layoutOk;
 for (const [k, p] of Object.entries(procs)) {
   const got = p.port.posted[0] && p.port.posted[0].engine;
   console.log(`${k.padEnd(6)} 音源の種類: ${got}`);
@@ -90,6 +112,26 @@ for (let b = 0; b < BLOCKS; b++) {
   for (let i = 0; i < N; i++) { if (jl[i] !== 0) nz = true; peak = Math.max(peak, Math.abs(jl[i])); }
   if (nz) nonSilent++;
 }
+// ---- 大きなブロック: 1 ブロックに描ける上限 (4096 サンプル) ちょうどは WebAssembly で、超えると (5000 サンプル) JS で計算する。
+// どちらも作りたての処理で 1 ブロックだけ描いて、JS の音源と比べる (WebAssembly の乱数の種と JS の種は同じ初期値なので、ノイズも一致する)
+for (const size of [4096, 5000]) {
+  const outs = {};
+  for (const [k, wasm] of [['js', undefined], ['scalar', { scalar: wasmBytes.scalar }], ['simd', wasmBytes]]) {
+    const p = new Processor({ processorOptions: { patches: presetBank, events: initialEvents, wasm } });
+    const L = new Float32Array(size), R = new Float32Array(size);
+    globalThis.currentFrame = 0;
+    p.process([], [[L, R]]);
+    outs[k] = [L, R];
+  }
+  for (const k of ['scalar', 'simd']) {
+    let d = 0;
+    for (let i = 0; i < size; i++) d = Math.max(d, Math.abs(outs[k][0][i] - outs.js[0][i]), Math.abs(outs[k][1][i] - outs.js[1][i]));
+    const peakBig = outs.js[0].reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    console.log(`${size} サンプルのブロック: ${k.padEnd(6)} JS との差の最大 ${d.toExponential(2)} (最大振幅 ${peakBig.toFixed(3)})`);
+    if (d > 0 || peakBig === 0) ok = false;
+  }
+}
+
 console.log(`\n${BLOCKS} ブロック (音のあったブロック ${nonSilent}、最大振幅 ${peak.toFixed(3)})`);
 for (const k of ['scalar', 'simd']) {
   console.log(`JS との差: ${k.padEnd(6)} 不一致のブロック ${bad[k]}、差の最大 ${maxDiff[k].toExponential(2)}`);

@@ -2,10 +2,10 @@
 // 状態の配置は src/Synth/Engine.purs の「状態の配置」と同じ (ボイス 1 つ = 84 個の f64、オペレータ 1 つ = 16 個)。
 
 export const ST: i32 = 65536;                       // f64[264 * 84]  全ボイスの状態
-export const EXP: i32 = ST + 264 * 84 * 8;          // f64[6145]      減衰 (dB) → 振幅の表
-export const ROUT: i32 = EXP + 6145 * 8;            // f64[128]       アルゴリズムの係数
-export const TAB: i32 = ROUT + 128 * 8;             // f32[5 * 4097]  波形表
-export const OUTL: i32 = (TAB + 5 * 4097 * 4 + 15) & ~15; // f32[4096]  出力の左 (最大 4096 サンプル)
+export const EXP: i32 = ST + 264 * 84 * 8;          // f64[6146]      減衰 (dB) → 振幅の表
+export const ROUT: i32 = EXP + 6146 * 8;            // f64[128]       アルゴリズムの係数
+export const TAB: i32 = ROUT + 128 * 8;             // f32[20485]  波形表
+export const OUTL: i32 = (TAB + 20485 * 4 + 15) & ~15; // f32[4096]  出力の左 (最大 4096 サンプル)
 export const OUTR: i32 = OUTL + 16384;                    // f32[4096]  出力の右
 export const SEED: i32 = OUTR + 16384;                // i32            ノイズの乱数 (xorshift32)
 

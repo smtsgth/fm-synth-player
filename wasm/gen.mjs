@@ -3,6 +3,15 @@
 // オペレータ 4 つ分の計算は同じ形なので、テンプレートで 4 回展開する (関数に分けると状態をメモリ経由で渡すことになり、遅くなる)。
 import { writeFileSync } from 'node:fs';
 
+// メモリ配置の大きさ。表の長さは Engine.purs が作るもの (expTab / routing / tables) と一致していなければならない
+// (一致は tools/test_wasm.mjs が確かめる)
+const NUM_VOICES = 264; // Synth.Types の numVoices
+const VOICE_STRIDE = 84; // Engine.purs の voiceStride
+const EXP_N = 6146; // expTab の長さ: 減衰 0〜96 dB を 1/64 dB 刻みにした 6144 + 2 要素 (0〜6145 番)
+const ROUT_N = 128; // routing の長さ: 8 アルゴリズム × 16 個
+const TAB_N = 5 * 4097; // tables の長さ: 波形 5 種類 × (4096 + 補間用の 1)
+const OUT_CAP = 4096; // 出力バッファ 1 本の最大サンプル数 (Worklet.js の OUT_CAP と同じ)
+
 const op = (n, md) => `
     // ---- OP${n}: エンベロープ → 波形表の線形補間 → 位相を進める → (ノイズ)
     {
@@ -214,7 +223,7 @@ function hasNoise(v: i32): bool {
 // renderScalar の SIMD 版。鳴っているボイスを番号順に 2 つずつ組にする (足し込みの順序は変わらない)
 export function renderSimd(s: i32, e: i32): void {
   let pend = -1;
-  for (let v = 0; v < 264; v++) {
+  for (let v = 0; v < ${NUM_VOICES}; v++) {
     if (rd(v * VS) == 0.0) continue;
     if (hasNoise(v)) {
       if (pend >= 0) { render(pend, s, e); pend = -1; }
@@ -239,14 +248,14 @@ const build = (withSimd) => `// 自動生成 (gen.mjs)。直接は編集しな�
 // 状態の配置は src/Synth/Engine.purs の「状態の配置」と同じ (ボイス 1 つ = 84 個の f64、オペレータ 1 つ = 16 個)。
 
 export const ST: i32 = 65536;                       // f64[264 * 84]  全ボイスの状態
-export const EXP: i32 = ST + 264 * 84 * 8;          // f64[6145]      減衰 (dB) → 振幅の表
-export const ROUT: i32 = EXP + 6145 * 8;            // f64[128]       アルゴリズムの係数
-export const TAB: i32 = ROUT + 128 * 8;             // f32[5 * 4097]  波形表
-export const OUTL: i32 = (TAB + 5 * 4097 * 4 + 15) & ~15; // f32[4096]  出力の左 (最大 4096 サンプル)
-export const OUTR: i32 = OUTL + 16384;                    // f32[4096]  出力の右
-export const SEED: i32 = OUTR + 16384;                // i32            ノイズの乱数 (xorshift32)
+export const EXP: i32 = ST + ${NUM_VOICES} * ${VOICE_STRIDE} * 8;          // f64[${EXP_N}]      減衰 (dB) → 振幅の表
+export const ROUT: i32 = EXP + ${EXP_N} * 8;            // f64[${ROUT_N}]       アルゴリズムの係数
+export const TAB: i32 = ROUT + ${ROUT_N} * 8;             // f32[${TAB_N}]  波形表
+export const OUTL: i32 = (TAB + ${TAB_N} * 4 + 15) & ~15; // f32[${OUT_CAP}]  出力の左 (最大 ${OUT_CAP} サンプル)
+export const OUTR: i32 = OUTL + ${OUT_CAP * 4};                    // f32[${OUT_CAP}]  出力の右
+export const SEED: i32 = OUTR + ${OUT_CAP * 4};                // i32            ノイズの乱数 (xorshift32)
 
-const VS: i32 = 84;
+const VS: i32 = ${VOICE_STRIDE};
 let SR: f64 = 44100.0;
 export function init(sr: f64): void { SR = sr; }
 
@@ -364,7 +373,7 @@ export function clearOut(n: i32): void {
 // 区間 [s, e) を描いて出力に足す。鳴っているボイスだけ計算する (Engine.purs の process の内側のループ)。
 // 発音・消音の予約の時刻でブロックを区切るため、1 ブロックのうちに区間を変えて何回も呼ばれる
 export function renderScalar(s: i32, e: i32): void {
-  for (let v = 0; v < 264; v++) {
+  for (let v = 0; v < ${NUM_VOICES}; v++) {
     if (rd(v * VS) != 0.0) render(v, s, e);
   }
 }
@@ -377,7 +386,7 @@ export function processBlock(n: i32): void {
 ${withSimd ? simd : ''}
 export function activeVoices(): i32 {
   let c = 0;
-  for (let v = 0; v < 264; v++) if (rd(v * VS) != 0.0) c++;
+  for (let v = 0; v < ${NUM_VOICES}; v++) if (rd(v * VS) != 0.0) c++;
   return c;
 }
 `;
