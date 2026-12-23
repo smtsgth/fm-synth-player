@@ -13,11 +13,18 @@ Node.js が必要です。
 
 ```sh
 npm install
-npm run build    # src/*.purs → output-es/ (purs-backend-es) → dist/app.js (esbuild)
+npm run build    # src/*.purs → output-es/ (purs-backend-es) → WebAssembly の音源 (wasm/) → dist/app.js (esbuild)
+npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あり・なし) で一致するか確かめる
 ```
 
 音源ワークレット (`src/Synth/Worklet.purs`) は別に束ねて文字列として `dist/app.js` に埋め込み、Blob URL から読み込みます。
 そのため `index.html` をファイルとして直接開いても (file://) 動きます。
+
+音の計算 (ボイスごとのオペレータの処理) は、WebAssembly 版 (`wasm/`、AssemblyScript で書いたもの) で行います。
+SIMD 版・SIMD なし版の 2 つをバイト列として `dist/app.js` に埋め込み、ワークレットが SIMD 版 → SIMD なし版の順に試します。
+どちらも使えない環境では、従来どおり JS (`src/Synth/Engine.purs`) で計算します。ページの URL に `?wasm=0` を付けると JS だけで動くので、
+聞き比べや負荷の比較ができます。使っている音源は、画面上部の「音声」の表示にカーソルを合わせると分かります (title)。
+WebAssembly 版と JS 版の出力はビット単位で一致します (`npm run test:wasm`)。曲を WAV に書き出した結果も同じです。
 
 `dist/app.js` を作り直したら、それもコミットしてください (GitHub Pages はビルドせずにそのまま配信します)。
 
@@ -87,8 +94,12 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
 | `src/Audio.purs` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む) |
 | `src/BankJson.purs` | 音色バンクの JSON 読み書き (argonaut) |
-| `src/Synth/Engine.purs` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理) |
-| `src/Synth/Worklet.purs` / `.js` | ワークレットの入口。JS は AudioWorkletProcessor を継承したクラスの登録だけ |
+| `src/Synth/Engine.purs` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理)。ボイスの計算 (`render`) は、WebAssembly が使えるときはそちらに任せる |
+| `src/Synth/Wasm.purs` / `.js` | WebAssembly の音源との接続 (状態の配列を共有し、区間を描かせて、出力へ足す) |
+| `wasm/` | WebAssembly の音源。`gen.mjs` が `Engine.purs` の `render` を写した AssemblyScript を生成する (詳しくは `wasm/README.md`) |
+| `bench/wasm/` | JS 版と WebAssembly 版の速度比べ (`npm run bench:wasm`) |
+| `tools/test_wasm.mjs` | 音源ワークレットのテスト (3 つの音源の出力の一致) |
+| `src/Synth/Worklet.purs` / `.js` | ワークレットの入口。JS は AudioWorkletProcessor を継承したクラスの登録と、WebAssembly の読み込み |
 | `src/Synth/Types.purs` | ワークレットとやりとりするメッセージ・イベントの型 |
 | `src/Synth/Buf.purs` | 型付き配列の操作 (`arraybuffer` パッケージ) |
 | `src/Synth/Source.purs` / `.js` | 束ねたワークレットの JS を文字列として取り込む |

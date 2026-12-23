@@ -3,11 +3,15 @@
   "private": true,
   "description": "FM Synth Player (PureScript)",
   "scripts": {
-    "build": "spago build && cp src/Score/Editor/glyphs.txt output-es/glyphs.txt && npm run bundle:worklet && npm run bundle:app",
+    "build": "spago build && cp src/Score/Editor/glyphs.txt output-es/glyphs.txt && npm run build:wasm && npm run bundle:worklet && npm run bundle:app",
     "bundle:worklet": "esbuild --bundle --format=iife --minify-syntax --minify-whitespace --target=es2020 output-es/Synth.Worklet/index.js --global-name=FMWorklet --footer:js=\"FMWorklet.main();\" --outfile=output-es/fm-worklet.txt",
-    "bundle:app": "esbuild --bundle --format=iife --minify-syntax --minify-whitespace --target=es2020 output-es/Main/index.js --global-name=FMMain --footer:js=\"FMMain.main();\" --loader:.txt=text --outfile=dist/app.js"
+    "bundle:app": "esbuild --bundle --format=iife --minify-syntax --minify-whitespace --target=es2020 output-es/Main/index.js --global-name=FMMain --footer:js=\"FMMain.main();\" --loader:.txt=text --loader:.wasm=binary --outfile=dist/app.js",
+    "build:wasm": "node wasm/gen.mjs && asc wasm/assembly/engine.ts -o output-es/engine-simd.wasm --use Math=JSMath --runtime stub --noAssert --optimizeLevel 3 --shrinkLevel 0 --initialMemory 16 --enable simd && asc wasm/assembly/engine-scalar.ts -o output-es/engine.wasm --use Math=JSMath --runtime stub --noAssert --optimizeLevel 3 --shrinkLevel 0 --initialMemory 16",
+    "test:wasm": "node tools/test_wasm.mjs",
+    "bench:wasm": "node bench/wasm/bench.mjs"
   },
   "devDependencies": {
+    "assemblyscript": "^0.28.21",
     "esbuild": "^0.25.0",
     "purescript": "0.15.17",
     "purs-backend-es": "1.4.3",

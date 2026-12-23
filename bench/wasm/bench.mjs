@@ -1,14 +1,15 @@
 // 音声合成 JS 版 (いまの本番と同じビルド) と WASM 版 (AssemblyScript) の速度比べ。
-//   node bench.mjs [ブロック数]
+//   npm run build && npm run bench:wasm [ブロック数]   (output-es/engine-simd.wasm と output-es/ の JS を使う)
 // 同じ状態から同じイベントで始め、1 ブロック (128 サンプル) ずつ描いて、かかった時間と出力の差を見る。
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const here = new URL('.', import.meta.url).pathname;
+const root = new URL('../../', import.meta.url).pathname;
 execFileSync('npx', ['esbuild', '--bundle', '--format=esm', '--minify-syntax', '--minify-whitespace', '--target=es2020',
-  here + 'jsengine.entry.mjs', '--outfile=' + here + 'build/jsengine.mjs'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  here + 'jsengine.entry.mjs', '--outfile=' + here + 'build/jsengine.mjs'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 const J = await import(here + 'build/jsengine.mjs');
-const wasmBytes = readFileSync(here + 'build/engine.wasm');
+const wasmBytes = readFileSync(root + 'output-es/engine-simd.wasm');
 const mod = await WebAssembly.compile(wasmBytes);
 
 const SR = 44100, N = 128;
@@ -41,7 +42,7 @@ function makeEvents(sc) {
 
 // ---- JS 版: エンジンを作り、t=0 の発音だけ処理して状態を作る
 function startJs(sc) {
-  const eng = J.create(SR)({ patches: sc.patches, events: makeEvents(sc) })();
+  const eng = J.create(SR)(J.Nothing)({ patches: sc.patches, events: makeEvents(sc) })();
   J.runDue(eng)(0)();
   return eng;
 }

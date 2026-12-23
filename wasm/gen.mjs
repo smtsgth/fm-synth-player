@@ -1,4 +1,4 @@
-// AssemblyScript のソース (assembly/engine.ts) を生成する。
+// AssemblyScript のソース (assembly/engine.ts と engine-scalar.ts) を生成する。
 // src/Synth/Engine.purs の render / opSample / process を 1 対 1 で写したもの。
 // オペレータ 4 つ分の計算は同じ形なので、テンプレートで 4 回展開する (関数に分けると状態をメモリ経由で渡すことになり、遅くなる)。
 import { writeFileSync } from 'node:fs';
@@ -211,37 +211,40 @@ function hasNoise(v: i32): bool {
   return rd(opAt(v, 0) + 12) != 0.0 || rd(opAt(v, 1) + 12) != 0.0 || rd(opAt(v, 2) + 12) != 0.0 || rd(opAt(v, 3) + 12) != 0.0;
 }
 
-// processBlock の SIMD 版。鳴っているボイスを番号順に 2 つずつ組にする (足し込みの順序は変わらない)
-export function processBlockSimd(n: i32): void {
-  memory.fill(OUTL, 0, n << 2);
-  memory.fill(OUTR, 0, n << 2);
+// renderScalar の SIMD 版。鳴っているボイスを番号順に 2 つずつ組にする (足し込みの順序は変わらない)
+export function renderSimd(s: i32, e: i32): void {
   let pend = -1;
   for (let v = 0; v < 264; v++) {
     if (rd(v * VS) == 0.0) continue;
     if (hasNoise(v)) {
-      if (pend >= 0) { render(pend, 0, n); pend = -1; }
-      render(v, 0, n);
+      if (pend >= 0) { render(pend, s, e); pend = -1; }
+      render(v, s, e);
     } else if (pend < 0) {
       pend = v;
     } else {
-      render2(pend, v, 0, n);
+      render2(pend, v, s, e);
       pend = -1;
     }
   }
-  if (pend >= 0) render(pend, 0, n);
+  if (pend >= 0) render(pend, s, e);
+}
+
+export function processBlockSimd(n: i32): void {
+  clearOut(n);
+  renderSimd(0, n);
 }
 `;
 
-const src = `// 自動生成 (gen.mjs)。直接は編集しない。
+const build = (withSimd) => `// 自動生成 (gen.mjs)。直接は編集しない。
 // 状態の配置は src/Synth/Engine.purs の「状態の配置」と同じ (ボイス 1 つ = 84 個の f64、オペレータ 1 つ = 16 個)。
 
 export const ST: i32 = 65536;                       // f64[264 * 84]  全ボイスの状態
 export const EXP: i32 = ST + 264 * 84 * 8;          // f64[6145]      減衰 (dB) → 振幅の表
 export const ROUT: i32 = EXP + 6145 * 8;            // f64[128]       アルゴリズムの係数
 export const TAB: i32 = ROUT + 128 * 8;             // f32[5 * 4097]  波形表
-export const OUTL: i32 = (TAB + 5 * 4097 * 4 + 15) & ~15; // f32[128]
-export const OUTR: i32 = OUTL + 512;
-export const SEED: i32 = OUTR + 512;                // i32            ノイズの乱数 (xorshift32)
+export const OUTL: i32 = (TAB + 5 * 4097 * 4 + 15) & ~15; // f32[4096]  出力の左 (最大 4096 サンプル)
+export const OUTR: i32 = OUTL + 16384;                    // f32[4096]  出力の右
+export const SEED: i32 = OUTR + 16384;                // i32            ノイズの乱数 (xorshift32)
 
 const VS: i32 = 84;
 let SR: f64 = 44100.0;
@@ -352,21 +355,35 @@ ${[1, 2, 3, 4].map(save).join('')}
   if (sg1 == 0.0 && sg2 == 0.0 && sg3 == 0.0 && sg4 == 0.0) wr(b, 0.0);
 }
 
-// 1 ブロック (n サンプル) を描く。出力はここで 0 に戻してから足す。鳴っているボイスだけ計算する (Engine.purs の process)
-export function processBlock(n: i32): void {
+// 出力バッファの先頭 n サンプルを 0 に戻す (ブロックの始めに呼ぶ)
+export function clearOut(n: i32): void {
   memory.fill(OUTL, 0, n << 2);
   memory.fill(OUTR, 0, n << 2);
+}
+
+// 区間 [s, e) を描いて出力に足す。鳴っているボイスだけ計算する (Engine.purs の process の内側のループ)。
+// 発音・消音の予約の時刻でブロックを区切るため、1 ブロックのうちに区間を変えて何回も呼ばれる
+export function renderScalar(s: i32, e: i32): void {
   for (let v = 0; v < 264; v++) {
-    if (rd(v * VS) != 0.0) render(v, 0, n);
+    if (rd(v * VS) != 0.0) render(v, s, e);
   }
 }
 
-${simd}
+export function processBlock(n: i32): void {
+  clearOut(n);
+  renderScalar(0, n);
+}
+
+${withSimd ? simd : ''}
 export function activeVoices(): i32 {
   let c = 0;
   for (let v = 0; v < 264; v++) if (rd(v * VS) != 0.0) c++;
   return c;
 }
 `;
-writeFileSync(new URL('./assembly/engine.ts', import.meta.url), src);
-console.log('generated', src.length, 'bytes');
+// SIMD 付き (engine.ts) と、SIMD なし (engine-scalar.ts。SIMD に対応していない古いブラウザ用) の 2 つを作る
+for (const [name, withSimd] of [['engine.ts', true], ['engine-scalar.ts', false]]) {
+  const src = build(withSimd);
+  writeFileSync(new URL('./assembly/' + name, import.meta.url), src);
+  console.log('generated', name, src.length, 'bytes');
+}

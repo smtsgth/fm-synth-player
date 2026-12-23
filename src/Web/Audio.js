@@ -1,6 +1,9 @@
 // 別に束ねた音源ワークレット (output-es/fm-worklet.txt) をビルド時に文字列として埋め込む
 import source from '../fm-worklet.txt';
 export const workletSource = source;
+// WebAssembly の音源 (wasm/ をビルドしたもの) をバイト列として埋め込む。SIMD 版と、SIMD に対応しない環境向けの版
+import wasmSimd from '../engine-simd.wasm';
+import wasmScalar from '../engine.wasm';
 
 // Web Audio API への薄い接続 (1 つの API を呼ぶだけ。判断や計算は PureScript 側)
 // AudioContext を作る。latencyHint を interactive にして、鍵盤を押してから鳴るまでの遅れを小さくする
@@ -22,9 +25,25 @@ export const addModuleImpl = (ctx) => (url) => (onError, onSuccess) => {
   ctx.audioWorklet.addModule(url).then(() => onSuccess(), (e) => onError(e instanceof Error ? e : new Error(String(e))));
   return (cancelError, onCancelerError, onCancelerSuccess) => onCancelerSuccess();
 };
-// 音源ワークレットのノードを作る。入力なし・出力 1 つ。processorOptions で音色などの初期値をワークレットへ渡す
-export const newWorkletNode = (ctx) => (name) => (channels) => (processorOptions) => () =>
-  new AudioWorkletNode(ctx, name, { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [channels], processorOptions });
+// 音源ワークレットのノードを作る。入力なし・出力 1 つ。processorOptions で音色などの初期値をワークレットへ渡す。
+// WebAssembly の音源のバイト列も一緒に渡す (読み込めなければワークレットが JS の音源にする)。
+// 比べたいときは、ページの URL に ?wasm=0 を付けると JS の音源だけで動く。
+// ワークレットが知らせてくる音源の種類 (wasm-simd / wasm / js) は、画面の音声の状態の title と data-engine に出す (WAV 書き出し用の
+// オフラインのノードは表示しない)
+const wasmEnabled = () => { try { return new URLSearchParams(location.search).get('wasm') !== '0'; } catch (e) { return true; } };
+export const newWorkletNode = (ctx) => (name) => (channels) => (processorOptions) => () => {
+  const opts = wasmEnabled() ? Object.assign({}, processorOptions, { wasm: { simd: wasmSimd, scalar: wasmScalar } }) : processorOptions;
+  const node = new AudioWorkletNode(ctx, name, { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [channels], processorOptions: opts });
+  if (!(ctx instanceof OfflineAudioContext)) {
+    node.port.onmessage = (e) => {
+      if (!e.data || !e.data.engine) return;
+      document.documentElement.dataset.engine = e.data.engine;
+      const badge = document.getElementById('audioState');
+      if (badge) badge.title = '音声合成: ' + ({ 'wasm-simd': 'WebAssembly (SIMD)', wasm: 'WebAssembly', js: 'JavaScript' }[e.data.engine] || e.data.engine);
+    };
+  }
+  return node;
+};
 // ワークレットへメッセージを送る (構造化複製でコピーされる)
 export const postMessage = (node) => (msg) => () => { node.port.postMessage(msg); };
 // 音量のノード

@@ -12,6 +12,9 @@
 -- |   - アルゴリズムは「どのオペレータがどれを変調するか」の係数表で表し、
 -- |     サンプルごとのループに分岐を入れない
 -- |   - LFO とピッチエンベロープはブロック (イベントで区切った区間) ごとに 1 回計算する
+-- |   - ボイスの計算 (render) は、WebAssembly 版 (wasm/gen.mjs が生成。Synth.Wasm 経由) があればそちらで行う。
+-- |     render と opSample を写したものなので、**ここの計算を変えたら wasm/gen.mjs も同じに直す**
+-- |     (npm run test:wasm が、出力の一致を確かめる)。発音・消音・音色の反映・予約の処理は JS のまま
 -- @inline Synth.Engine.isActive arity=2
 -- @inline Synth.Engine.opSample arity=12
 -- @inline Synth.Engine.stageAdd never
@@ -35,18 +38,21 @@ import Data.Int (ceil, toNumber)
 import Data.Int.Bits (shl, xor, zshr, (.&.))
 import Data.Map as M
 import Control.Alt ((<|>))
-import Data.Maybe (fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Number (abs, cos, exp, floor, infinity, ln10, pi, pow, sin)
 import Data.Set as S
 import Data.Tuple (Tuple(..))
 import Effect (Effect, whileE)
 import Effect.Ref (Ref)
+import Effect.Uncurried (runEffectFn2, runEffectFn3, runEffectFn4, runEffectFn5)
 import Data.Function.Uncurried (Fn2, mkFn2, runFn2)
 import Effect.Ref as Ref
 import Partial.Unsafe (unsafePartial)
 import Presets (Op, Patch)
 import Synth.Buf (F64, Out, Table, Wave, addTo, at, loop, newF64, outLen, rd, table, toIdx, wave, waveAt, wr)
 import Synth.Types (EngineEvent, Msg(..), Options, numVoices)
+import Synth.Wasm (Wasm)
+import Synth.Wasm as Wasm
 
 -- ------------------------------------------------------------------ 定数
 envMax :: Number
@@ -234,24 +240,31 @@ fallbackPatch =
 -- |   st      … 全ボイス・全オペレータの演算用の値 (上の「状態の配置」を参照)
 -- |   patches … 音色番号 → 音色。メインスレッドから SetPatch / SetPatches で更新される
 -- |   queue   … 発音・消音の予約。時刻 (サンプルフレーム) の昇順に並んでいる
+-- |   wasm    … WebAssembly の音源 (Synth.Wasm)。ある間は、ボイスの計算 (render) をそちらに任せる。
+-- |             st はその WebAssembly のメモリの上の配列なので、発音・消音・音色の反映はこれまでと同じように st へ書けばよい
 type Engine =
   { sr :: Number
   , st :: F64
   , patches :: Ref (M.Map Int Patch)
   , queue :: Ref (Array EngineEvent) -- 時刻順の予約
   , qpos :: Ref Int -- queue のうち処理済みの数
-  , seed :: Ref Int -- ノイズの乱数 (xorshift32)
+  , seed :: Ref Int -- ノイズの乱数 (xorshift32)。WebAssembly を使うときは WebAssembly 側のものを使う
+  , wasm :: Maybe Wasm
   }
 
 -- | エンジンを作る。sr はサンプルレート。全ボイスを無音の状態で初期化し、opts.events の予約を積む
-create :: Number -> Options -> Effect Engine
-create sr opts = do
-  st <- newF64 (numVoices * voiceStride)
+-- | wasm があれば、状態の配列はその WebAssembly のメモリを使い、表も写して計算を任せる
+create :: Number -> Maybe Wasm -> Options -> Effect Engine
+create sr wasm opts = do
+  st <- case wasm of
+    Just w -> pure (Wasm.stateOf w)
+    Nothing -> newF64 (numVoices * voiceStride)
   patches <- Ref.new (bankMap opts.patches)
   queue <- Ref.new []
   qpos <- Ref.new 0
   seed <- Ref.new 0x2545f491
-  let eng = { sr, st, patches, queue, qpos, seed }
+  let eng = { sr, st, patches, queue, qpos, seed, wasm }
+  for_ wasm \w -> runEffectFn5 Wasm.setup w expTab routing tables sr
   loop 0 numVoices \v -> do
     wr st (v * voiceStride + vNote) 60.0
     wr st (v * voiceStride + vPanL) (sqrt05)
@@ -709,13 +722,23 @@ nextStage sg
 -- | 予約の時刻でブロックを区切り、サンプル単位で正確に発音する
 process :: Engine -> Out -> Out -> Number -> Effect Unit
 process eng outL outR frame = do
-  let n = outLen outL
+  let
+    n = outLen outL
+    -- WebAssembly が使えて、ブロックが収まるときだけ WebAssembly で計算する
+    wasm = case eng.wasm of
+      Just w | n <= Wasm.capacity w -> Just w
+      _ -> Nothing
+  for_ wasm \w -> runEffectFn2 Wasm.begin w n
   pos <- Ref.new 0
   whileE ((_ < n) <$> Ref.read pos) do
     s <- Ref.read pos
     next <- runDue eng (frame + toNumber s)
     let e = if next - frame < toNumber n then max (s + 1) (ceil (next - frame)) else n
-    loop 0 numVoices \v -> do
-      a <- isActive eng v
-      when a $ render eng v outL outR s e
+    case wasm of
+      Just w -> runEffectFn3 Wasm.render w s e
+      Nothing ->
+        loop 0 numVoices \v -> do
+          a <- isActive eng v
+          when a $ render eng v outL outR s e
     Ref.write e pos
+  for_ wasm \w -> runEffectFn4 Wasm.finish w outL outR n
