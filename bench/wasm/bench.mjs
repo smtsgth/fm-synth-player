@@ -76,41 +76,49 @@ const median = (a) => [...a].sort((p, q) => p - q)[a.length >> 1];
 const fmt = (ms) => ms.toFixed(1).padStart(7) + ' ms';
 
 function run(sc, name) {
-  // 正しさの確認: 同じブロックを両方で描いて、出力の差の最大値を取る
+  // 正しさの確認: 同じブロックを JS 版・WASM(スカラ)・WASM(SIMD) で描いて、JS 版との出力の差の最大値を取る
   let eng = startJs(sc);
-  let w = startWasm(eng);
+  let ws = startWasm(eng), wv = startWasm(eng);
   const L = new Float32Array(N), R = new Float32Array(N);
-  let maxDiff = 0, peak = 0, act0 = w.x.activeVoices(), actEnd = 0;
+  let dScalar = 0, dSimd = 0, peak = 0;
+  const act0 = ws.x.activeVoices();
   for (let b = 0; b < BLOCKS; b++) {
     L.fill(0); R.fill(0);
-    if (b === 512 && sc.release !== false) noteOffAll(w);
+    if (b === 512 && sc.release !== false) { noteOffAll(ws); noteOffAll(wv); }
     J.process(eng)(L)(R)(b * N)();
-    w.x.processBlock(N);
+    ws.x.processBlock(N);
+    wv.x.processBlockSimd(N);
     for (let i = 0; i < N; i++) {
-      maxDiff = Math.max(maxDiff, Math.abs(L[i] - w.L[i]), Math.abs(R[i] - w.R[i]));
+      dScalar = Math.max(dScalar, Math.abs(L[i] - ws.L[i]), Math.abs(R[i] - ws.R[i]));
+      dSimd = Math.max(dSimd, Math.abs(L[i] - wv.L[i]), Math.abs(R[i] - wv.R[i]));
       peak = Math.max(peak, Math.abs(L[i]));
     }
   }
-  actEnd = w.x.activeVoices();
+  const actEnd = wv.x.activeVoices();
 
   // 速度: 同じ作業を何回か繰り返して中央値を取る
-  const timeJs = [], timeWasm = [];
+  const timeJs = [], timeScalar = [], timeSimd = [];
+  const timed = (list, fn, mk) => {
+    const w = mk();
+    const t0 = performance.now();
+    for (let b = 0; b < BLOCKS; b++) fn(w, b);
+    list.push(performance.now() - t0);
+  };
   for (let rep = 0; rep < 7; rep++) {
     eng = startJs(sc);
     const t0 = performance.now();
     for (let b = 0; b < BLOCKS; b++) { L.fill(0); R.fill(0); J.process(eng)(L)(R)(b * N)(); }
     timeJs.push(performance.now() - t0);
-    w = startWasm(startJs(sc));
-    const t1 = performance.now();
-    for (let b = 0; b < BLOCKS; b++) { if (b === 512 && sc.release !== false) noteOffAll(w); w.x.processBlock(N); }
-    timeWasm.push(performance.now() - t1);
+    timed(timeScalar, (w, b) => { if (b === 512 && sc.release !== false) noteOffAll(w); w.x.processBlock(N); }, () => startWasm(startJs(sc)));
+    timed(timeSimd, (w, b) => { if (b === 512 && sc.release !== false) noteOffAll(w); w.x.processBlockSimd(N); }, () => startWasm(startJs(sc)));
   }
-  const mj = median(timeJs), mw = median(timeWasm);
+  const mj = median(timeJs), ms = median(timeScalar), mv = median(timeSimd);
   const budget = (BLOCKS * N / SR) * 1000; // 実時間 (ms)
-  console.log(`\n■ ${name}  (${BLOCKS} ブロック = ${(budget / 1000).toFixed(1)} 秒分、鳴っているボイス ${act0} → ${actEnd})`);
-  console.log(`  JS   ${fmt(mj)}   実時間の ${(mj / budget * 100).toFixed(1)}%   (最速 ${fmt(Math.min(...timeJs))})`);
-  console.log(`  WASM ${fmt(mw)}   実時間の ${(mw / budget * 100).toFixed(1)}%   (最速 ${fmt(Math.min(...timeWasm))})`);
-  console.log(`  WASM は JS の ${(mj / mw).toFixed(2)} 倍の速さ   出力の差の最大 ${maxDiff.toExponential(2)} (最大振幅 ${peak.toFixed(3)})`);
+  const pct = (ms_) => (ms_ / budget * 100).toFixed(1).padStart(5) + '%';
+  console.log(`\n■ ${name}  (${BLOCKS} ブロック = ${(budget / 1000).toFixed(1)} 秒分、鳴っているボイス ${act0} → ${actEnd}、最大振幅 ${peak.toFixed(3)})`);
+  console.log(`  JS            ${fmt(mj)}   実時間の ${pct(mj)}`);
+  console.log(`  WASM スカラ   ${fmt(ms)}   実時間の ${pct(ms)}   JS の ${(mj / ms).toFixed(2)} 倍   出力の差の最大 ${dScalar.toExponential(2)}`);
+  console.log(`  WASM SIMD     ${fmt(mv)}   実時間の ${pct(mv)}   JS の ${(mj / mv).toFixed(2)} 倍 (スカラの ${(ms / mv).toFixed(2)} 倍)   出力の差の最大 ${dSimd.toExponential(2)}`);
 }
 
 console.log(`Node ${process.version}  サンプルレート ${SR}  ブロック ${N}  1 ブロックの持ち時間 ${(N / SR * 1000).toFixed(2)} ms`);

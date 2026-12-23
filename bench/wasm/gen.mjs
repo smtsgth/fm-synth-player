@@ -63,6 +63,175 @@ const load = (n) => `
 const save = (n) => `
   wr(o${n}, ph${n}); wr(o${n} + 2, en${n}); wr(o${n} + 3, sg${n}); wr(o${n} + 13, np${n}); wr(o${n} + 14, nv${n});`;
 
+
+// ---------------------------------------------------------------- SIMD 版: 2 ボイスを f64x2 の 2 レーンで同時に計算する
+const lane = (n, L) => `
+      if (i64x2.extract_lane(done${n}, ${L}) != 0) {
+        const g1 = nextStage(f64x2.extract_lane(g0${n}, ${L}));
+        sg${n} = f64x2.replace_lane(sg${n}, ${L}, g1);
+        ad${n} = f64x2.replace_lane(ad${n}, ${L}, stageAdd(g1, f64x2.extract_lane(dr${n}, ${L}), f64x2.extract_lane(sr${n}, ${L}), f64x2.extract_lane(rr${n}, ${L})));
+        mu${n} = f64x2.replace_lane(mu${n}, ${L}, g1 == 1.0 ? f64x2.extract_lane(ar${n}, ${L}) : 0.0);
+        li${n} = f64x2.replace_lane(li${n}, ${L}, stageLim(g1, f64x2.extract_lane(sl${n}, ${L})));
+      }`;
+
+const opV = (n, md) => `
+    // ---- OP${n} (2 ボイス同時)
+    {
+      const g0${n} = sg${n};
+      const e0 = en${n};
+      const x = f64x2.sub(f64x2.add(e0, ad${n}), f64x2.mul(f64x2.add(e0, ONE), mu${n}));
+      const done${n} = v128.bitselect(f64x2.le(x, li${n}), f64x2.ge(x, li${n}), f64x2.eq(g0${n}, ONE));
+      const e1 = v128.bitselect(li${n}, x, done${n});
+      const att = f64x2.add(f64x2.add(e1, tl${n}), am${n});
+      en${n} = e1;
+      if (v128.any_true(done${n})) {${lane(n, 0)}${lane(n, 1)}
+      }
+      const p = ph${n};
+      const pm = f64x2.add(p, ${md});
+      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K4096);
+      const ti = i32x4.trunc_sat_f64x2_s_zero(tx);
+      // 波形表の読み出し: 2 レーンぶんの隣り合う 2 値 (a, b) を読み、[a0 a1 b0 b1] に並べ替えて倍精度にする
+      let ab = v128.load64_zero(TAB + ((tabA${n} + i32x4.extract_lane(ti, 0)) << 2));
+      ab = v128.load64_lane(TAB + ((tabB${n} + i32x4.extract_lane(ti, 1)) << 2), ab, 1);
+      const sh = v128.shuffle<i32>(ab, ab, 0, 2, 1, 3);
+      const ta = f64x2.promote_low_f32x4(sh);
+      const tb = f64x2.promote_low_f32x4(v128.shuffle<i32>(sh, sh, 2, 3, 0, 1));
+      const wv = f64x2.add(ta, f64x2.mul(f64x2.sub(tb, ta), f64x2.sub(tx, f64x2.convert_low_i32x4_s(ti))));
+      // 減衰 → 振幅の表引き (96 dB 以上は無音にするので、番号は 96 dB で頭打ちにして範囲外を読まない)
+      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K96), K64), HALF));
+      const lin = f64x2(load<f64>(EXP + (i32x4.extract_lane(ix, 0) << 3)), load<f64>(EXP + (i32x4.extract_lane(ix, 1) << 3)));
+      const off = v128.or(f64x2.eq(g0${n}, ZERO), f64x2.ge(att, K96));
+      y${n} = v128.andnot(f64x2.mul(wv, lin), off);
+      const pn = f64x2.add(p, inc${n});
+      ph${n} = v128.bitselect(f64x2.sub(pn, ONE), pn, f64x2.ge(pn, ONE));
+    }`;
+
+const loadV = (n) => `
+  const oa${n} = opAt(va, ${n - 1});
+  const ob${n} = opAt(vb, ${n - 1});
+  const inc${n} = f64x2(rd(oa${n} + 1) * pmA, rd(ob${n} + 1) * pmB);
+  const ar${n} = f64x2(rd(oa${n} + 4), rd(ob${n} + 4));
+  const dr${n} = f64x2(rd(oa${n} + 5), rd(ob${n} + 5));
+  const sr${n} = f64x2(rd(oa${n} + 6), rd(ob${n} + 6));
+  const rr${n} = f64x2(rd(oa${n} + 7), rd(ob${n} + 7));
+  const sl${n} = f64x2(rd(oa${n} + 8), rd(ob${n} + 8));
+  const tl${n} = f64x2(rd(oa${n} + 9), rd(ob${n} + 9));
+  const am${n} = f64x2(rd(oa${n} + 10) * amA, rd(ob${n} + 10) * amB);
+  const tabA${n} = <i32>rd(oa${n} + 11);
+  const tabB${n} = <i32>rd(ob${n} + 11);
+  const sgA${n} = rd(oa${n} + 3);
+  const sgB${n} = rd(ob${n} + 3);
+  let ph${n} = f64x2(rd(oa${n}), rd(ob${n}));
+  let en${n} = f64x2(rd(oa${n} + 2), rd(ob${n} + 2));
+  let sg${n} = f64x2(sgA${n}, sgB${n});
+  let ad${n} = f64x2(stageAdd(sgA${n}, f64x2.extract_lane(dr${n}, 0), f64x2.extract_lane(sr${n}, 0), f64x2.extract_lane(rr${n}, 0)),
+                     stageAdd(sgB${n}, f64x2.extract_lane(dr${n}, 1), f64x2.extract_lane(sr${n}, 1), f64x2.extract_lane(rr${n}, 1)));
+  let mu${n} = f64x2(sgA${n} == 1.0 ? f64x2.extract_lane(ar${n}, 0) : 0.0, sgB${n} == 1.0 ? f64x2.extract_lane(ar${n}, 1) : 0.0);
+  let li${n} = f64x2(stageLim(sgA${n}, f64x2.extract_lane(sl${n}, 0)), stageLim(sgB${n}, f64x2.extract_lane(sl${n}, 1)));
+  let y${n}: v128 = f64x2.splat(0.0);`;
+
+const saveV = (n) => `
+  wr(oa${n}, f64x2.extract_lane(ph${n}, 0)); wr(ob${n}, f64x2.extract_lane(ph${n}, 1));
+  wr(oa${n} + 2, f64x2.extract_lane(en${n}, 0)); wr(ob${n} + 2, f64x2.extract_lane(en${n}, 1));
+  wr(oa${n} + 3, f64x2.extract_lane(sg${n}, 0)); wr(ob${n} + 3, f64x2.extract_lane(sg${n}, 1));`;
+
+const simd = `
+const ZERO: v128 = f64x2.splat(0.0);
+const ONE: v128 = f64x2.splat(1.0);
+const HALF: v128 = f64x2.splat(0.5);
+const K64: v128 = f64x2.splat(64.0);
+const K96: v128 = f64x2.splat(96.0);
+const K4096: v128 = f64x2.splat(4096.0);
+
+// 2 ボイス (va, vb) のサンプル s〜e-1 を出力に足す。ノイズ波形のオペレータは無い前提 (呼ぶ側が確認する)
+// 演算は render と同じ順序・同じ精度 (f64) なので、結果も一致する。出力への足し込みも va → vb の順に 1 つずつ丸める
+function render2(va: i32, vb: i32, s: i32, e: i32): void {
+  const dt = <f64>(e - s) / SR;
+  prep(va, dt);
+  const pmA = PM;
+  const amA = AMATT;
+  prep(vb, dt);
+  const pmB = PM;
+  const amB = AMATT;
+  const ba = va * VS;
+  const bb = vb * VS;
+${[1, 2, 3, 4].map(loadV).join('')}
+  const ra = ROUT + ((<i32>rd(ba + 6) * 16) << 3);
+  const rb = ROUT + ((<i32>rd(bb + 6) * 16) << 3);
+  const fbs = f64x2(rd(ba + 7) * 0.5, rd(bb + 7) * 0.5);
+  const gainA = rd(ba + 2) * 0.3;
+  const gainB = rd(bb + 2) * 0.3;
+  const gL = f64x2(rd(ba + 3) * gainA, rd(bb + 3) * gainB);
+  const gR = f64x2(rd(ba + 4) * gainA, rd(bb + 4) * gainB);
+  const two = 2.0;
+  const m21 = f64x2(load<f64>(ra, 3 * 8) * two, load<f64>(rb, 3 * 8) * two);
+  const m31 = f64x2(load<f64>(ra, 6 * 8) * two, load<f64>(rb, 6 * 8) * two);
+  const m32 = f64x2(load<f64>(ra, 7 * 8) * two, load<f64>(rb, 7 * 8) * two);
+  const m41 = f64x2(load<f64>(ra, 9 * 8) * two, load<f64>(rb, 9 * 8) * two);
+  const m42 = f64x2(load<f64>(ra, 10 * 8) * two, load<f64>(rb, 10 * 8) * two);
+  const m43 = f64x2(load<f64>(ra, 11 * 8) * two, load<f64>(rb, 11 * 8) * two);
+  const w1 = f64x2(load<f64>(ra, 12 * 8), load<f64>(rb, 12 * 8));
+  const w2 = f64x2(load<f64>(ra, 13 * 8), load<f64>(rb, 13 * 8));
+  const w3 = f64x2(load<f64>(ra, 14 * 8), load<f64>(rb, 14 * 8));
+  const w4 = f64x2(load<f64>(ra, 15 * 8), load<f64>(rb, 15 * 8));
+  let fb1 = f64x2(rd(ba + 8), rd(bb + 8));
+  let fb2 = f64x2(rd(ba + 9), rd(bb + 9));
+  for (let i = s; i < e; i++) {
+${opV(1, 'f64x2.mul(f64x2.add(fb1, fb2), fbs)')}
+    const c1 = y1;
+    fb2 = fb1;
+    fb1 = c1;
+${opV(2, 'f64x2.mul(m21, c1)')}
+    const c2 = y2;
+${opV(3, 'f64x2.add(f64x2.mul(m31, c1), f64x2.mul(m32, c2))')}
+    const c3 = y3;
+${opV(4, 'f64x2.add(f64x2.add(f64x2.mul(m41, c1), f64x2.mul(m42, c2)), f64x2.mul(m43, c3))')}
+    const c4 = y4;
+    const out = f64x2.add(f64x2.add(f64x2.add(f64x2.mul(w1, c1), f64x2.mul(w2, c2)), f64x2.mul(w3, c3)), f64x2.mul(w4, c4));
+    const oL = f64x2.mul(out, gL);
+    const oR = f64x2.mul(out, gR);
+    const pl = OUTL + (i << 2);
+    const pr = OUTR + (i << 2);
+    let xl = <f32>(<f64>load<f32>(pl) + f64x2.extract_lane(oL, 0));
+    xl = <f32>(<f64>xl + f64x2.extract_lane(oL, 1));
+    store<f32>(pl, xl);
+    let xr = <f32>(<f64>load<f32>(pr) + f64x2.extract_lane(oR, 0));
+    xr = <f32>(<f64>xr + f64x2.extract_lane(oR, 1));
+    store<f32>(pr, xr);
+  }
+${[1, 2, 3, 4].map(saveV).join('')}
+  wr(ba + 8, f64x2.extract_lane(fb1, 0)); wr(bb + 8, f64x2.extract_lane(fb1, 1));
+  wr(ba + 9, f64x2.extract_lane(fb2, 0)); wr(bb + 9, f64x2.extract_lane(fb2, 1));
+  if (f64x2.extract_lane(sg1, 0) == 0.0 && f64x2.extract_lane(sg2, 0) == 0.0 && f64x2.extract_lane(sg3, 0) == 0.0 && f64x2.extract_lane(sg4, 0) == 0.0) wr(ba, 0.0);
+  if (f64x2.extract_lane(sg1, 1) == 0.0 && f64x2.extract_lane(sg2, 1) == 0.0 && f64x2.extract_lane(sg3, 1) == 0.0 && f64x2.extract_lane(sg4, 1) == 0.0) wr(bb, 0.0);
+}
+
+// ノイズ波形のオペレータを持つボイスは SIMD にせず、1 ボイスずつ計算する (乱数を共有する順序があるため)
+function hasNoise(v: i32): bool {
+  return rd(opAt(v, 0) + 12) != 0.0 || rd(opAt(v, 1) + 12) != 0.0 || rd(opAt(v, 2) + 12) != 0.0 || rd(opAt(v, 3) + 12) != 0.0;
+}
+
+// processBlock の SIMD 版。鳴っているボイスを番号順に 2 つずつ組にする (足し込みの順序は変わらない)
+export function processBlockSimd(n: i32): void {
+  memory.fill(OUTL, 0, n << 2);
+  memory.fill(OUTR, 0, n << 2);
+  let pend = -1;
+  for (let v = 0; v < 264; v++) {
+    if (rd(v * VS) == 0.0) continue;
+    if (hasNoise(v)) {
+      if (pend >= 0) { render(pend, 0, n); pend = -1; }
+      render(v, 0, n);
+    } else if (pend < 0) {
+      pend = v;
+    } else {
+      render2(pend, v, 0, n);
+      pend = -1;
+    }
+  }
+  if (pend >= 0) render(pend, 0, n);
+}
+`;
+
 const src = `// 自動生成 (gen.mjs)。直接は編集しない。
 // 状態の配置は src/Synth/Engine.purs の「状態の配置」と同じ (ボイス 1 つ = 84 個の f64、オペレータ 1 つ = 16 個)。
 
@@ -107,10 +276,11 @@ function lfoSine(p: f64): f64 {
   return a + (<f64>load<f32>(TAB + (i << 2), 4) - a) * (x - <f64>i);
 }
 
-// ボイス v のサンプル s〜e-1 を出力に足す (Engine.purs の render)
-function render(v: i32, s: i32, e: i32): void {
+// LFO とピッチエンベロープを dt 秒進めて、このブロックのピッチ倍率 PM と AM の深さ AMATT を出す (区間ごとに 1 回、スカラ)
+let PM: f64 = 1.0;
+let AMATT: f64 = 0.0;
+function prep(v: i32, dt: f64): void {
   const b = v * VS;
-  const dt = <f64>(e - s) / SR;
   const lfoFreq = rd(b + 11);
   const pmd = rd(b + 12);
   const amd = rd(b + 13);
@@ -129,8 +299,17 @@ function render(v: i32, s: i32, e: i32): void {
     wr(b + 16, t + dt);
     peg = Math.pow(2.0, pegStart * Math.exp(-t / tc) / 12.0);
   }
-  const pm = (lfoOn ? Math.pow(2.0, l * pmd / 1200.0) : 1.0) * peg;
-  const amAtt = lfoOn ? (1.0 - l) * 0.5 * amd : 0.0;
+  PM = (lfoOn ? Math.pow(2.0, l * pmd / 1200.0) : 1.0) * peg;
+  AMATT = lfoOn ? (1.0 - l) * 0.5 * amd : 0.0;
+}
+
+// ボイス v のサンプル s〜e-1 を出力に足す (Engine.purs の render)
+function render(v: i32, s: i32, e: i32): void {
+  const b = v * VS;
+  const dt = <f64>(e - s) / SR;
+  prep(v, dt);
+  const pm = PM;
+  const amAtt = AMATT;
 ${[1, 2, 3, 4].map(load).join('')}
   const alg = <i32>rd(b + 6);
   const fbs = rd(b + 7) * 0.5;
@@ -182,6 +361,7 @@ export function processBlock(n: i32): void {
   }
 }
 
+${simd}
 export function activeVoices(): i32 {
   let c = 0;
   for (let v = 0; v < 264; v++) if (rd(v * VS) != 0.0) c++;

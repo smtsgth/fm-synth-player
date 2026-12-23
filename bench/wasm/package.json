@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "gen": "node gen.mjs",
-    "build": "npm run gen && asc assembly/engine.ts -o build/engine.wasm --use Math=JSMath --runtime stub --noAssert --optimizeLevel 3 --shrinkLevel 0 --initialMemory 16",
+    "build": "npm run gen && asc assembly/engine.ts -o build/engine.wasm --use Math=JSMath --runtime stub --noAssert --optimizeLevel 3 --shrinkLevel 0 --initialMemory 16 --enable simd",
     "bench": "node bench.mjs"
   },
   "devDependencies": {
