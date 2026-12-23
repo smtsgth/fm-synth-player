@@ -28,6 +28,8 @@ import Util (at, clampI, clampN, divF, fmtNum, modP, toN, truncI)
 import Web.Canvas as C
 import Web.Dom as D
 
+-- | スクロール領域 (内側の要素) の大きさを、曲の長さ (終わり + 4 小節) とパート数に合わせて決める。
+-- | 曲の端が変わったので、全体図 (マップ) の描き直しも予約する
 updateSize :: Env -> Effect Unit
 updateSize env = do
   st <- Ref.read env.st
@@ -44,6 +46,7 @@ updateSize env = do
   D.setStyle env.inner "height" (fmtNum (max ch (header + toN (A.length s.parts) * staffH + 12.0)) <> "px")
   Ref.write true env.mapDirty
 
+-- | キャンバスの実際の画素数を、表示領域の大きさと画面の倍率 (dpr) に合わせる。くっきり描くため、CSS の大きさより画素を多くする
 fitCanvas :: Env -> Effect Unit
 fitCanvas env = do
   dpr <- D.devicePixelRatio
@@ -104,6 +107,9 @@ present env = do
     C.restore c
   drawMaps env
 
+-- | 楽譜の下地 (五線・音符・小節線・調号など) を、見えている範囲だけ描く。
+-- | 描いた結果は base キャンバスに溜め、カーソル・再生位置・選択の枠は renderCursor が上に重ねる
+-- | (再生中は毎フレームカーソルだけ描き直せばよいので軽い)
 draw :: Env -> Effect Unit
 draw env = do
   st <- Ref.read env.st
@@ -192,6 +198,7 @@ draw env = do
   C.restore c
   present env
 
+-- | 行の左端 (パート名・音部記号・調号・拍子) を描く
 drawGutter :: C.Ctx -> St -> View -> Int -> Effect Unit
 drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
   let
@@ -239,6 +246,7 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
 darker :: String -> Int -> String
 darker col l = Re.replace (Re.unsafeRegex "\\d+%\\)$" Re.noFlags) (show l <> "%)") col
 
+-- | 全体図 (マップ) を 1 つ用意する。kind が "h" なら横 (曲全体)、"v" なら縦 (パート一覧)。クリック・ドラッグでその位置へ移動する
 setupMap :: Env -> String -> String -> Effect Unit
 setupMap env id kind = do
   cv <- D.qs id
@@ -282,6 +290,7 @@ setupMap env id kind = do
     Ref.write true env.mapDirty
     render env
 
+-- | 全体図の大きさを親要素に合わせ、画素数を決める (大きさが変わったときだけ作り直す)
 fitMap :: MapView -> Effect { w :: Number, h :: Number, dpr :: Number }
 fitMap m = do
   parent <- D.parentEl m.cv
@@ -325,9 +334,11 @@ drawMiniNotes c p x0 x1 y0 y1 xOfTick color = do
           else y0 + (y1 - y0) * (1.0 - toN (n.note - lo) / span)
       C.fillRect c xa (y - nh / 2.0) (max 1.0 (xb - xa - 0.5)) nh
 
+-- | パートに付けるアイコンの名前 (リズムはドラムセット、それ以外は音色の系統)
 partIconKey :: Part -> String
 partIconKey p = if p.rhythm then "kit" else Icons.keyOfPatch p.patch
 
+-- | 全体図の下地を描く (横は全パートの音の並び、縦はパート名とアイコン)。音符の数だけ描くので、楽譜が変わったときだけ呼ぶ
 drawMapBases :: Env -> MapView -> MapView -> Effect Unit
 drawMapBases env mh mv = do
   st <- Ref.read env.st
@@ -407,6 +418,7 @@ drawMapBases env mh mv = do
       when (dv.w >= 80.0) $ Icons.draw cv (partIconKey p) (10.0 + tw + 2.0) (ty - 7.0) 14.0
   Ref.write false env.mapDirty
 
+-- | 全体図を更新する。下地が古ければ描き直し、いま見えている範囲の枠を重ねる
 drawMaps :: Env -> Effect Unit
 drawMaps env = do
   ms <- Ref.read env.maps
@@ -514,6 +526,7 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
   C.setFont c "15px system-ui, sans-serif"
   C.fillText c label (ix + (h - 4.0) + 7.0) (y + h / 2.0 + 0.5)
 
+-- | 角丸の四角形の経路を作る (塗り・線は呼び出し側)
 roundRect :: C.Ctx -> Number -> Number -> Number -> Number -> Number -> Effect Unit
 roundRect c x y w h rad = do
   C.beginPath c
@@ -524,6 +537,7 @@ roundRect c x y w h rad = do
   C.arcTo c x y (x + w) y rad
   C.closePath c
 
+-- | 開始時刻順の音符の配列で、tick 以上になる最初の位置 (二分探索)。見えている範囲の音符だけを取り出すのに使う
 lowerBound :: Array SNote -> Number -> Int
 lowerBound notes tick = go 0 (A.length notes)
   where
@@ -535,6 +549,8 @@ lowerBound notes tick = go 0 (A.length notes)
           Just n | n.tick < tick -> go (m + 1) hi
           _ -> go lo m
 
+-- | 1 つのパート (行) を描く。五線・小節線・小節ごとの音符・休符・仮表示 (マウスの下のゴースト) まで。
+-- | t0〜t1 は描く範囲 (ティック)、bar は 1 小節、end は曲の終わり。選択中のパートは濃く、それ以外は薄い色で描く
 drawPartRow :: Env -> St -> View -> Int -> Number -> Number -> Number -> Number -> Effect Unit
 drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
   hv <- Ref.read env.hover
@@ -627,14 +643,17 @@ type Item =
   , stemUp :: Maybe Boolean
   }
 
+-- | 休符の描画要素を作る (s から e まで)
 restItem :: Number -> Number -> Item
 restItem s e = { rest: true, s, e, t: s, sh: shape3, heads: [], tieIn: false, tieOut: false, tieTo: Nothing, color: colRest, stemUp: Nothing }
 
+-- | 符頭の色 (選択中のパートで選択された音は選択色、選択中のパートの音は通常色、他のパートの音は薄い色)
 headColor :: St -> Boolean -> SNote -> String
 headColor st isCur n = if Set.member n.id st.sel && isCur then colSel else if isCur then colNote else colOther
 
 type Group = { tick :: Number, len :: Number, notes :: Array SNote }
 
+-- | 音符を開始時刻ごとの和音にまとめる (開始時刻順に並んでいる前提)。長さは和音の中で一番長いもの
 groupByTick :: Array SNote -> Array Group
 groupByTick = foldl step []
   where
@@ -642,6 +661,10 @@ groupByTick = foldl step []
     Just g | g.tick == n.tick -> fromMaybe gs (A.modifyAt (A.length gs - 1) (\x -> x { notes = A.snoc x.notes n, len = max x.len n.len }) gs)
     _ -> A.snoc gs { tick: n.tick, len: n.len, notes: [ n ] }
 
+-- | 1 小節のメロディの音符から、描く要素 (音符・休符・タイ) を作る。
+-- | 小節をまたぐ音は小節ごとに分けてタイでつなぎ、1 つの音符の形で書けない長さは、書ける長さに分けてタイでつなぐ。
+-- | 臨時記号は、調号と小節内でそれまでに出た変化から、必要なときだけ付ける (小節の始めからやり直し)。
+-- | 空いた所は休符にする。符幹の向き (stemUp) はここでは決めず、drawItems が音の位置から決める
 melodyItems :: St -> Int -> Part -> Array SNote -> Number -> Number -> Boolean -> Array Item
 melodyItems st k p inBar b0 b1 isCur =
   let
@@ -705,6 +728,7 @@ melodyItems st k p inBar b0 b1 isCur =
   in
     if r.pos0 < b1 then A.snoc r.items (restItem r.pos0 b1) else r.items
 
+-- | 1 小節のリズム (ドラム) の音符から、描く要素を作る (melodyItems のドラム版。打楽器用の符頭を使う)
 drumItems :: St -> Part -> Array SNote -> Number -> Number -> Boolean -> Array Item
 drumItems st _ inBar b0 b1 isCur =
   let
@@ -740,9 +764,11 @@ type BeamGroup = { beat :: Int, tri :: Boolean, idx :: Array Int }
 
 type Geo = { stemX :: Number, yFar :: Number, yNear :: Number }
 
+-- | 和音の音の位置の中央 (一番上と一番下の平均)。符尾の向きを決めるのに使う
 midOf :: Item -> Number
 midOf it = toN (fromMaybe 0 (minimum (map _.pos it.heads)) + fromMaybe 0 (maximum (map _.pos it.heads))) / 2.0
 
+-- | 描く要素を実際に描く。符頭・加線・臨時記号・符幹・旗・連桁 (drawBeam)・付点・タイ・休符・3 連符の記号
 drawItems :: C.Ctx -> St -> View -> Int -> Array Item -> Number -> Number -> Boolean -> Effect Unit
 drawItems c st v r items b0 b1 rhythm = case items of
   [ it ] | it.rest && it.s == b0 && it.e == b1 -> do
@@ -849,6 +875,8 @@ drawChord c v r it up beamed b1 = do
     when sh.tri $ tri c x (if up then y2 - 7.0 else y2 + 8.0) it.color
   pure { stemX, yFar, yNear }
 
+-- | 連桁 (符幹の先をつなぐ太い横線) を描く。最初と最後の音符の符幹の先を結び (傾きは最大でも線 1 本分)、
+-- | どの符幹も短くなりすぎないように全体をずらす。triG は 3 連符の記号を付けるか
 drawBeam :: C.Ctx -> Array { it :: Item, geo :: Geo } -> Boolean -> Boolean -> Effect Unit
 drawBeam c its up triG = case { first: A.head its, last: A.last its } of
   { first: Just first, last: Just last } -> do
@@ -906,6 +934,7 @@ drawBeam c its up triG = case { first: A.head its, last: A.last its } of
     when triG $ tri c ((x0 + x1) / 2.0) (yY ((x0 + x1) / 2.0) + (if up then -8.0 else 9.0)) first.it.color
   _ -> pure unit
 
+-- | 空いている区間 (s〜e) を、書ける休符に分けて順に描く
 drawRests :: C.Ctx -> View -> Int -> Number -> Number -> Effect Unit
 drawRests c v r s e = void $ A.foldM (\t sh -> do
   restGlyph c v (xOf v t + headOff - 3.0) r sh
@@ -936,6 +965,7 @@ noteHead c x y kind = do
   C.setTextBaseline c "alphabetic"
   C.fillText c (if kind == "whole" then F.headWhole else if kind == "filled" then F.headBlack else F.headHalf) x y
 
+-- | ドラムの符頭を描く。kind は × 印・丸・三角などの種類、hollow は白抜きかどうか
 drumHead :: C.Ctx -> Number -> Number -> String -> String -> Boolean -> Effect Unit
 drumHead c x y kind color hollow = do
   C.setFill c color
@@ -991,6 +1021,7 @@ flags c x y typ dir color = when (typ >= 8) do
   C.setTextBaseline c "alphabetic"
   C.fillText c (F.flagG typ (dir > 0.0)) (x - 0.6) y
 
+-- | 付点を描く
 dot :: C.Ctx -> Number -> Number -> String -> Effect Unit
 dot c x y color = do
   C.setFill c color
@@ -998,6 +1029,7 @@ dot c x y color = do
   C.arc c x y 1.6 0.0 (N.pi * 2.0)
   C.fill c
 
+-- | 3 連符の記号 "3" を描く
 tri :: C.Ctx -> Number -> Number -> String -> Effect Unit
 tri c x y color = do
   C.setFill c color
@@ -1007,6 +1039,7 @@ tri c x y color = do
   C.fillText c "3" x y
   C.setTextAlign c "left"
 
+-- | タイ (同じ高さの音をつなぐ弧線) を描く。符尾と反対側に出す。短すぎるときは描かない
 tie :: C.Ctx -> Number -> Number -> Number -> String -> Boolean -> Effect Unit
 tie c x1 x2 y color stemUp = unless (x2 - x1 < 4.0) do
   let

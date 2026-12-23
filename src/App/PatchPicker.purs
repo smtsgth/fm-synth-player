@@ -16,6 +16,8 @@ import Icons as Icons
 import Presets (patchFamilies)
 import Web.Dom as D
 
+-- | 音色を選ぶダイアログを用意する。selector の選択欄 (select) を押すと標準のメニューの代わりにこのダイアログが開き、
+-- | 系統のタブと音色の一覧から選べる。選ぶと選択欄の値を変えて change を起こす。Esc・外側のクリック・閉じるボタンで閉じる
 initPatchPicker :: String -> Effect Unit
 initPatchPicker selector = do
   dlg <- D.qs "#patchDlg"
@@ -88,6 +90,7 @@ initPatchPicker selector = do
     o <- Ref.read isOpen
     when (o && D.evKey e == "Escape") close
 
+-- | 系統の一覧 (GM の系統 + ドラム)
 allFams :: Array String
 allFams = patchFamilies <> [ "ドラム" ]
 

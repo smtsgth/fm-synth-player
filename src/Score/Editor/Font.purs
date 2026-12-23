@@ -18,27 +18,35 @@ loadGlyphFont = loadGlyphFontImpl
 glyphFontSpec :: Number -> String
 glyphFontSpec ls = show (ls * 4.0) <> "px ScoreGlyphs, Bravura, \"Noto Music\", serif"
 
+-- | ト音記号 (SMuFL の文字。音楽記号用フォント ScoreGlyphs の U+E050)
 gClef :: String
 gClef = "\xE050"
 
+-- | ヘ音記号 (U+E062)
 fClef :: String
 fClef = "\xE062"
 
+-- | ♭ (U+E260)
 flatG :: String
 flatG = "\xE260"
 
+-- | ♮ (U+E261)
 naturalG :: String
 naturalG = "\xE261"
 
+-- | ♯ (U+E262)
 sharpG :: String
 sharpG = "\xE262"
 
+-- | 全音符の符頭 (U+E0A2)
 headWhole :: String
 headWhole = "\xE0A2"
 
+-- | 2 分音符の符頭 (白抜き。U+E0A3)
 headHalf :: String
 headHalf = "\xE0A3"
 
+-- | 4 分音符以下の符頭 (黒。U+E0A4)
 headBlack :: String
 headBlack = "\xE0A4"
 

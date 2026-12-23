@@ -28,6 +28,8 @@ import Web.Canvas as C
 import Web.Dom as D
 
 
+-- | パラメータ 1 行 (スライダー + 数値) を作る。スライダーを動かす・数値を直接入力すると get/set で音色に反映し、onPatchEdited で保存と音源への送信を行う。
+-- | どこかで音色が変わったら表示を合わせられるように、更新関数を addUpdater で登録する
 paramRow :: Env -> ParamDef -> (Int -> Patch -> Maybe Number) -> (Number -> Patch -> Patch) -> Effect D.Element
 paramRow env def get set = do
   row <- D.createElement "label"
@@ -76,9 +78,11 @@ paramRow env def get set = do
       D.setText val (def.fmt x)
   pure row
 
+-- | 音色が変わったときに呼ぶ更新関数を登録する
 addUpdater :: Env -> Effect Unit -> Effect Unit
 addUpdater env u = Ref.modify_ (_ `A.snoc` u) env.updaters
 
+-- | 音色エディタの画面を作る (ALG の選択、全体のパラメータ、4 つのオペレータの行)。値の表示は refreshEditor で現在の音色に合わせる
 buildEditor :: Env -> Effect Unit
 buildEditor env = do
   algSel <- D.qs "#alg"
@@ -131,11 +135,13 @@ buildEditor env = do
     Just o -> o
     Nothing -> { ar: 0, dr: 0, sr: 0, rr: 0, sl: 0, tl: 127, ks: 0, mul: 1, dt: 0, am: false, wave: 0 }
 
+-- | 音色の選択欄に出す名前 (メロディは "@番号 名前"、ドラムは "R:文字 名前")
 patchLabel :: Array Patch -> Int -> String
 patchLabel bank i =
   let nm = maybe "" _.name (A.index bank i)
   in if isDrum i then "R:" <> SCU.slice (i - drumFirst) (i - drumFirst + 1) drumKeys <> "  " <> nm else "@" <> show i <> "  " <> nm
 
+-- | 音色の選択欄の中身を、いまのバンクの名前で作り直す
 refreshPatchSelect :: Env -> Effect Unit
 refreshPatchSelect env = do
   sel <- D.qs "#patchSelect"
@@ -148,6 +154,7 @@ refreshPatchSelect env = do
   forE drumFirst bankSize \i -> D.addOption g (patchLabel bank i) (show i)
   D.setValue sel <<< show =<< Ref.read env.curPatch
 
+-- | 選んでいる音色の値を画面に反映する (パラメータ・図)
 refreshEditor :: Env -> Effect Unit
 refreshEditor env = do
   p <- curPatchOf env
@@ -163,6 +170,7 @@ refreshEditor env = do
   D.setDisabled paste (isNothing clip)
   drawPatchVisuals env
 
+-- | 音色を編集した後の処理。音源にその音色を送り (鳴っている音にも反映)、バンクの保存を予約し、図を描き直す
 onPatchEdited :: Env -> Effect Unit
 onPatchEdited env = do
   i <- Ref.read env.curPatch
@@ -171,12 +179,14 @@ onPatchEdited env = do
   saveBank env
   drawPatchVisuals env
 
+-- | 音色バンクの全部を音源に送る (起動時や、バンクを読み込んだとき)
 syncAllPatches :: Env -> Effect Unit
 syncAllPatches env = do
   b <- Ref.read env.bank
   Au.postPatches b
   saveBank env
 
+-- | 編集する音色を選ぶ (範囲内に収め、選択欄とエディタを更新する)
 selectPatch :: Env -> Int -> Effect Unit
 selectPatch env i = do
   let c = clampI 0 (bankSize - 1) i
@@ -185,11 +195,13 @@ selectPatch env i = do
   D.setValue sel (show c)
   refreshEditor env
 
+-- | アルゴリズムごとの「キャリア」(出力に直接つながるオペレータ) の番号。図でキャリアを区別して描くのに使う
 carriers :: Array (Array Int)
 carriers = [ [ 3 ], [ 3 ], [ 3 ], [ 3 ], [ 1, 3 ], [ 1, 2, 3 ], [ 1, 2, 3 ], [ 0, 1, 2, 3 ] ]
 
 type AlgLayout = { pos :: Array (Tuple Number Number), edges :: Array (Tuple Int Int) }
 
+-- | アルゴリズムの図の配置。オペレータ 4 つの位置と、変調の矢印 (どのオペレータがどれを変調するか)
 algLayout :: Array AlgLayout
 algLayout =
   [ { pos: [ p 0 0, p 1 0, p 2 0, p 3 0 ], edges: [ e 0 1, e 1 2, e 2 3 ] }
@@ -215,6 +227,7 @@ instance ToNum Int where
 instance ToNum Number where
   toNum = identity
 
+-- | 選んでいる音色の図 (アルゴリズム図と、オペレータごとのエンベロープ図) を描く
 drawPatchVisuals :: Env -> Effect Unit
 drawPatchVisuals env = do
   p <- curPatchOf env
@@ -230,9 +243,11 @@ drawPatchVisuals env = do
     cv <- D.qsIn col "canvas.env"
     for_ (toMaybe cv) \c -> for_ (A.index p.ops i) \o -> drawEnv c o isCar
 
+-- | 数を短い文字にする (fmtNum の別名)
 n2 :: Number -> String
 n2 = fmtNum
 
+-- | アルゴリズム図を SVG で描く。オペレータを箱、変調を矢印、キャリアは色を変え、フィードバック (FB) が 0 でなければ OP1 に自分への矢印と FB の値を添える
 drawAlg :: D.Element -> Patch -> Effect Unit
 drawAlg svg patch = do
   let
@@ -339,6 +354,7 @@ envCurve o =
   where
   infinity = 1.0e300
 
+-- | キャンバスの画素数を表示の大きさと画面の倍率に合わせ、大きさと描画コンテキストを返す
 fitCanvas :: D.Element -> Effect { w :: Number, h :: Number, g :: C.Ctx }
 fitCanvas cv = do
   dpr <- D.devicePixelRatio
@@ -351,6 +367,8 @@ fitCanvas cv = do
   g <- C.getContext cv
   pure { w: toN w, h: toN h, g }
 
+-- | オペレータのエンベロープ (音量の形) の図を描く。横軸は時間で、縦線が鍵を離した時刻、その右がリリース。
+-- | 縦軸は減衰量 (96 dB で無音)。isCar がキャリアなら緑、モジュレータならオレンジ
 drawEnv :: D.Element -> Op -> Boolean -> Effect Unit
 drawEnv cv op isCar = do
   { w, h, g } <- fitCanvas cv

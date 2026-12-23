@@ -25,6 +25,7 @@ import Score.Model (Part, SNote)
 import Util (at, clampI, clampN, fmtNum, truncI)
 import Web.Dom as D
 
+-- | マウス・タッチの位置を、キャンバス上の座標・行 (パート)・時刻 (ティック) に直す。行が範囲外なら -1
 locate :: Env -> D.Event -> Effect Loc
 locate env ev = do
   rc <- D.rect env.canvas
@@ -37,6 +38,7 @@ locate env ev = do
     rawTick = (x - v.gutter + v.sl - headOff) / v.ppt
   pure { x, y, row: if row >= 0 && row < A.length st.score.parts then row else -1, rawTick }
 
+-- | 時刻を、置ける位置 (いまの音長、またはその 1/4 拍の細かい方の単位) に丸める。3 連符のときは音長の単位
 snapTick :: St -> Number -> Number
 snapTick st raw =
   let
@@ -45,17 +47,20 @@ snapTick st raw =
   in
     max 0.0 (N.round (raw / g) * g)
 
+-- | 五線上の位置に一番近いドラムの番号。同じ距離のものが複数あるときは、alt なら後の方を選ぶ
 nearestDrum :: Int -> Boolean -> Int
 nearestDrum pos alt =
   (foldl (\acc i ->
     let d = let q = drumPos i - pos in if q < 0 then -q else q
     in if d < acc.bd || (d == acc.bd && alt) then { best: i, bd: d } else acc) { best: 0, bd: 99 } (A.range 0 (SCU.length Mml.drums - 1))).best
 
+-- | クリックした y 座標が表す値。リズムはドラム番号、メロディは調号どおりの音のノート番号 (範囲内に収める)
 valueAt :: View -> Int -> Part -> Int -> Number -> Boolean -> Int
 valueAt v k p row y alt =
   let pos = posAt v row y
   in if p.rhythm then nearestDrum pos alt else clampI SM.noteMin SM.noteMax (keyedOf k (pos + clefRef (clefOf p)))
 
+-- | 座標のすぐ近くにある音符を探す。横 9px・縦 5px 以内で、一番近いものを返す (縦のずれを 2 倍に重く見る)
 noteAt :: View -> St -> Int -> Number -> Number -> Maybe SNote
 noteAt v st row x y = case A.index st.score.parts row of
   Nothing -> Nothing
@@ -81,6 +86,10 @@ noteAt v st row x y = case A.index st.score.parts row of
 joinWanted :: St -> Part -> Boolean -> Boolean
 joinWanted st p alt = not p.rhythm && (st.chordMode || alt)
 
+-- | マウス・ペンを押したとき (タッチは onTouchDown)。
+-- | 左の帯はパート選択、上の帯 (小節番号) はカーソル移動、右クリックは音符の削除。
+-- | 音符の上ならドラッグ開始 (Shift で選択に追加・解除)。空きでは、入力モードなら音符を置いてドラッグを始め、
+-- | 選択モードなら範囲選択を始める。Shift は音高を近いドラムに寄せる・Alt は和音にする
 onPointerDown :: Env -> D.Event -> Effect Unit
 onPointerDown env ev
   | D.evPointerType ev == "touch" = onTouchDown env ev
@@ -133,6 +142,7 @@ onPointerDown env ev
                 render env
         updateStatus env
 
+-- | 音符のドラッグを始める。選択中の音符の元の位置を覚える (fresh は置いた直後か)。lastPreview は直前に鳴らした音 (同じ音を鳴らし続けない)
 startDrag :: Env -> Loc -> Boolean -> Maybe Int -> Effect Unit
 startDrag env l fresh lastPreview = do
   st <- Ref.read env.st
@@ -148,6 +158,9 @@ startDrag env l fresh lastPreview = do
     )
     env.drag
 
+-- | ドラッグ中の移動。横は時刻、縦は音高を動かし (置ける位置に丸める)、音高が変わったら試聴する。
+-- | 置いた直後のドラッグ (fresh) は時刻を動かさず、音高だけ変える。4px / 3px 以内の動きは、クリックと区別するため無視する。
+-- | 離したときに finishDrag で確定する
 dragMove :: Env -> Loc -> Effect Unit
 dragMove env l = do
   md <- Ref.read env.drag
@@ -190,6 +203,7 @@ dragMove env l = do
       render env
       updateStatus env
 
+-- | マウス・ペンが動いたとき。ドラッグ中なら音符を動かす、範囲選択中なら枠を広げる、何もなければ置く位置のゴースト表示と、カーソルの形を決める
 onPointerMove :: Env -> D.Event -> Effect Unit
 onPointerMove env ev
   | D.evPointerType ev == "touch" = onTouchMove env ev
@@ -225,6 +239,8 @@ onPointerMove env ev
                 render env
               setCursorStyle env (if l.row >= 0 && isJust (noteAt v st l.row l.x l.y) then "grab" else "default")
 
+-- | ドラッグを終える。動いていれば、動いた音符と重なる音を調整して MML に書き戻す
+-- | (「元に戻す」の履歴は、最初に動いたとき dragMove が積んである)
 finishDrag :: Env -> Effect Unit
 finishDrag env = do
   md <- Ref.read env.drag
@@ -235,6 +251,7 @@ finishDrag env = do
       changed env false
     else render env
 
+-- | マウス・ペンを離したとき。範囲選択なら枠の中の音符を選択し、ドラッグ中なら finishDrag
 onPointerUp :: Env -> D.Event -> Effect Unit
 onPointerUp env ev
   | D.evPointerType ev == "touch" = onTouchUp env ev
@@ -266,9 +283,11 @@ onPointerUp env ev
           dr <- Ref.read env.drag
           when (isJust dr) $ finishDrag env
 
+-- | 直角三角形の斜辺の長さ (2 点間の距離)
 hypot :: Number -> Number -> Number
 hypot a b = N.sqrt (a * a + b * b)
 
+-- | タッチで押したとき。2 本の指なら拡大縮小 (ピンチ)。1 本なら、選択中の音符の上ならドラッグ、それ以外は「保留」にして、動いたらスクロール、離したらタップとして扱う
 onTouchDown :: Env -> D.Event -> Effect Unit
 onTouchDown env ev = do
   D.preventDefault ev
@@ -303,6 +322,7 @@ onTouchDown env ev = do
           startDrag env l false Nothing
         _ -> pure unit
 
+-- | タッチが動いたとき。ピンチは指の間隔の変化で拡大率を変え、ドラッグは音符を動かし、保留は少し動いたらスクロールに切り替える
 onTouchMove :: Env -> D.Event -> Effect Unit
 onTouchMove env ev = do
   ts0 <- Ref.read env.touches
@@ -334,6 +354,7 @@ onTouchMove env ev = do
             D.setScrollLeft env.scroller (t.sl - dx)
             D.setScrollTop env.scroller (t.st - dy)
 
+-- | タッチを離したとき。ドラッグは確定し、保留のまま離したらタップ (tapAt) として扱う
 onTouchUp :: Env -> D.Event -> Effect Unit
 onTouchUp env ev = do
   Ref.modify_ (Map.delete (D.evPointerId ev)) env.touches
@@ -347,6 +368,7 @@ onTouchUp env ev = do
       else when (t.mode == "pending" && D.evType ev == "pointerup") $ tapAt env t.loc
       Ref.write Nothing env.touch
 
+-- | タップの処理 (マウスの押下に近い)。左の帯はパート選択、上の帯はカーソル移動、音符なら選択 (選択モードでは追加・解除)、空きなら入力モードで置く
 tapAt :: Env -> Loc -> Effect Unit
 tapAt env l = do
   v <- getView env
@@ -376,15 +398,18 @@ tapAt env l = do
     render env
     updateStatus env
 
+-- | キー (C〜B の英字) → 音名の番号 (C = 0 … B = 6)。音名キーで音を入力する
 letterKeys :: Map.Map String Int
 letterKeys = Map.fromFoldable [ Tuple "KeyC" 0, Tuple "KeyD" 1, Tuple "KeyE" 2, Tuple "KeyF" 3, Tuple "KeyG" 4, Tuple "KeyA" 5, Tuple "KeyB" 6 ]
 
+-- | 数字キー → 音長 (1 全音符 〜 6 32 分音符)
 lenKeys :: Map.Map String Number
 lenKeys = Map.fromFoldable
   [ Tuple "Digit1" 192.0, Tuple "Digit2" 96.0, Tuple "Digit3" 48.0, Tuple "Digit4" 24.0, Tuple "Digit5" 12.0, Tuple "Digit6" 6.0
   , Tuple "Numpad1" 192.0, Tuple "Numpad2" 96.0, Tuple "Numpad3" 48.0, Tuple "Numpad4" 24.0, Tuple "Numpad5" 12.0, Tuple "Numpad6" 6.0
   ]
 
+-- | tick より前で一番近い音の高さ (和音は一番下の音)。無ければ、ヘ音記号なら 48、それ以外は 60。キー入力で音名を押したとき、近いオクターブを選ぶ基準
 lastPitchBefore :: Part -> Number -> Int
 lastPitchBefore p tick =
   let
@@ -395,6 +420,15 @@ lastPitchBefore p tick =
   in
     fromMaybe (if clefOf p == "bass" then 48 else 60) r.last
 
+-- | 楽譜エディタのキー操作。楽譜がフォーカスされているときだけ反応し、鍵盤の PC キー演奏には渡さない。
+-- |   音名 C D E F G A B : その音を入力 (調号どおり。Shift で半音上。直前の音に一番近いオクターブを選ぶ)
+-- |   H : 和音入力の入・切 (入のとき、または Alt を押しながらだと、直前の和音の上に音を重ねる)
+-- |   リズムパートでは英字キーがドラム (Mml.drums の文字)。Shift を押すとカーソルを戻して同時に重ねる
+-- |   1〜6 (テンキー可) : 音長 (全〜32 分)、. : 付点、/ : 3 連符、R : 休符、N : 入力・選択モードの切り替え
+-- |   ← → : カーソル移動 (音符があればその音符へ)、Ctrl + ← → : 選択した音を音長ぶん左右へ移動、Home / End : 先頭・終わりへ
+-- |   ↑ ↓ : 選択した音を半音移調 (Shift でオクターブ)、Delete : 選択を削除、Backspace : 選択を削除 (無ければ直前の音を削除)
+-- |   Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y : 元に戻す・やり直し、Ctrl+C / X / V : コピー・切り取り・貼り付け、Ctrl+A : 全選択
+-- |   Space : 再生・停止、Esc : 再生を止めて選択を解除
 onKeyDown :: Env -> D.Event -> Effect Unit
 onKeyDown env e = when (D.isSameEl (D.evTarget e) env.scroller) do
   st <- Ref.read env.st
@@ -495,6 +529,7 @@ onKeyDown env e = when (D.isSameEl (D.evTarget e) env.scroller) do
   D.stopPropagation e -- 鍵盤の PC キー演奏に渡さない
   updateStatus env
 
+-- | カーソルを動かす。音符があれば前後の音符へ (同じ時刻の音は和音として選択して試聴)、無ければ音長ぶん動かす
 moveCursor :: Env -> Number -> Effect Unit
 moveCursor env dir = do
   st <- Ref.read env.st
@@ -511,6 +546,7 @@ moveCursor env dir = do
   scrollToTick env =<< _.cursor <$> Ref.read env.st
   render env
 
+-- | 休符を入力する。カーソル位置から音長ぶんの音を消してカーソルを進める
 restInput :: Env -> Effect Unit
 restInput env = do
   pushUndo env
@@ -522,6 +558,7 @@ restInput env = do
   changed env false
   scrollToTick env (st.cursor + len)
 
+-- | 時刻が見える位置になるよう、横にスクロールする (見えているときは動かさない)
 scrollToTick :: Env -> Number -> Effect Unit
 scrollToTick env tick = do
   v <- getView env
@@ -529,12 +566,14 @@ scrollToTick env tick = do
   if x < v.sl + v.gutter + 20.0 then D.setScrollLeft env.scroller (max 0.0 (x - v.gutter - 60.0))
   else when (x > v.sl + v.w - 60.0) $ D.setScrollLeft env.scroller (x - v.gutter - 60.0)
 
+-- | 再生中なら止め、止まっていればカーソル位置から再生する
 togglePlay :: Env -> Effect Unit
 togglePlay env = do
   pl <- env.api.isPlaying
   if pl then env.api.stop
   else playFrom env =<< _.cursor <$> Ref.read env.st
 
+-- | 指定した時刻 (ティック) から再生する。書き戻し待ちの編集があれば先に MML へ反映する
 playFrom :: Env -> Number -> Effect Unit
 playFrom env tick = do
   t <- Ref.read env.exportTimer
@@ -542,6 +581,7 @@ playFrom env tick = do
   st <- Ref.read env.st
   env.api.play (SM.tickToSec st.score.tempos tick)
 
+-- | 再生位置の表示を更新するループ (毎フレーム)。再生位置が動いたときだけカーソルを描き直し、「追従」がオンなら画面外へ出る前にスクロールする
 tickLoop :: Env -> Effect Unit
 tickLoop env = do
   t <- env.api.songTime
