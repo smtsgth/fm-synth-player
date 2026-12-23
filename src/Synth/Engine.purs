@@ -69,9 +69,10 @@ expTab = table $ A.range 0 (toIdx (envMax * expSteps) + 1) <#> \j -> exp (-(toNu
 attToLin :: Number -> Number
 attToLin att = at expTab (toIdx (att * expSteps + 0.5))
 
--- | 減衰 att (0 ≤ att < envMax) の振幅
+-- | ボイス全体の出力の基準レベル。複数ボイスを足しても割れにくいように 1 より小さくしてある
+-- | (キャリア 1 つがフルスケールで鳴ったときの振幅)
 outScale :: Number
-outScale = 0.3 -- キャリア出力の基準レベル
+outScale = 0.3
 
 dtCents :: Number
 dtCents = 2.5 -- DT 1 段あたりのデチューン量
@@ -79,7 +80,12 @@ dtCents = 2.5 -- DT 1 段あたりのデチューン量
 noiseRate :: Number
 noiseRate = 4.0 -- ノイズの更新頻度 = オペレータ周波数 × この値
 
--- エンベロープの段階
+-- エンベロープの段階 (状態の配列には Number として置くので、段階も Number で表す)
+--   stOff     : 止まっている (無音。出力は 0 で、計算も省く)
+--   stAttack  : 発音直後。減衰量が 0 dB に向かって下がる (音が立ち上がる)
+--   stDecay   : 最大音量から SL (サステインレベル) まで DR の速さで減衰する
+--   stSustain : SL 以降。SR の速さでゆっくり減衰する (SR=0 なら保つ)
+--   stRelease : 消音 (ノートオフ) 後。RR の速さで無音まで減衰する
 stOff = 0.0 :: Number
 stAttack = 1.0 :: Number
 stDecay = 2.0 :: Number
@@ -87,7 +93,10 @@ stSustain = 3.0 :: Number
 stRelease = 4.0 :: Number
 
 -- ------------------------------------------------------------------ 状態の配置
--- ボイス v の値は st[v * voiceStride + 項目]、オペレータ k の値は st[v * voiceStride + opBase + k * opStride + 項目]
+-- 全ボイスの状態は 1 本の Float64Array (st) に詰めてあり、番号で引く:
+--   ボイス v の値      … st[v * voiceStride + 項目]
+--   オペレータ k の値  … st[v * voiceStride + opBase + k * opStride + 項目] (opAt が計算する)
+-- 以下の v〜 はボイス単位の項目の番号、o〜 はオペレータ単位の項目の番号
 vActive = 0 :: Int
 vNote = 1 :: Int
 vGain = 2 :: Int
@@ -106,7 +115,7 @@ vPegStart = 14 :: Int -- ピッチエンベロープの初期値 (半音)
 vPegTime = 15 :: Int
 vPegT = 16 :: Int -- 発音からの経過秒
 
-opBase = 20 :: Int
+opBase = 20 :: Int -- ボイス単位の項目 (0〜19) のあとにオペレータ 4 つ分が続く
 opStride = 16 :: Int
 voiceStride = 84 :: Int -- opBase + 4 * opStride
 
@@ -126,6 +135,7 @@ oNoise = 12 :: Int -- ノイズ波形か (0 / 1)
 oNph = 13 :: Int -- ノイズの更新用の位相
 oNv = 14 :: Int -- ノイズの現在値
 
+-- | ボイス v のオペレータ k (0〜3) の先頭位置
 opAt :: Int -> Int -> Int
 opAt v k = v * voiceStride + opBase + k * opStride
 
@@ -155,6 +165,8 @@ tables = wave (A.concatMap mk waves)
     ]
 
 -- | 位相 p (単位: 周期) で表の start から始まる波形を線形補間して読む
+-- | (呼び出し側が Fn2 を意識しなくて済むように、Fn2 版 readTabFn を包んだもの。
+-- |  Fn2 にしてあるのは、PureScript の関数適用が 1 引数ずつの入れ子になるのを避け、速くするため)
 readTab :: Int -> Number -> Number
 readTab start p = runFn2 readTabFn start p
 
@@ -197,6 +209,8 @@ decaySeconds r
   | r <= 0.0 = infinity
   | otherwise = 16.0 * pow 2.0 (-(min r 31.0 - 1.0) / 2.0)
 
+-- | レート r のとき 1 サンプルで減らす量 (dB)。r が 0 なら減衰しない (0 を返す)。
+-- | decaySeconds 秒で envMax (96 dB) 落ちるように決める
 dbPerSample :: Number -> Number -> Number
 dbPerSample sr r =
   let
@@ -208,6 +222,7 @@ dbPerSample sr r =
 fallbackOp :: Int -> Op
 fallbackOp k = { ar: 31, dr: 0, sr: 0, rr: 8, sl: 0, tl: if k == 0 then 0 else 127, ks: 0, mul: 1, dt: 0, am: false, wave: 0 }
 
+-- | 音色の番号が見つからないときの代わりの音色 (サイン波 1 つだけ。ALG7 は 4 つを並列に足す)
 fallbackPatch :: Patch
 fallbackPatch =
   { name: "", alg: 7, fb: 0, lfo: { freq: 0.0, pmd: 0.0, amd: 0.0 }, pitch: { start: 0.0, time: 0.05 }
@@ -215,6 +230,10 @@ fallbackPatch =
   }
 
 -- ------------------------------------------------------------------ エンジン
+-- | エンジンの全状態。ワークレットの中に 1 つだけ作る。
+-- |   st      … 全ボイス・全オペレータの演算用の値 (上の「状態の配置」を参照)
+-- |   patches … 音色番号 → 音色。メインスレッドから SetPatch / SetPatches で更新される
+-- |   queue   … 発音・消音の予約。時刻 (サンプルフレーム) の昇順に並んでいる
 type Engine =
   { sr :: Number
   , st :: F64
@@ -224,6 +243,7 @@ type Engine =
   , seed :: Ref Int -- ノイズの乱数 (xorshift32)
   }
 
+-- | エンジンを作る。sr はサンプルレート。全ボイスを無音の状態で初期化し、opts.events の予約を積む
 create :: Number -> Options -> Effect Engine
 create sr opts = do
   st <- newF64 (numVoices * voiceStride)
@@ -244,9 +264,11 @@ create sr opts = do
   where
   sqrt05 = cos (pi / 4.0)
 
+-- | 音色の配列 → 番号で引ける Map
 bankMap :: Array Patch -> M.Map Int Patch
 bankMap ps = M.fromFoldable (A.mapWithIndex Tuple ps)
 
+-- | 番号の音色を返す。無ければ 0 番、それも無ければ fallbackPatch
 patchOf :: Engine -> Int -> Effect Patch
 patchOf eng id = do
   ps <- Ref.read eng.patches
@@ -290,9 +312,13 @@ applyPatch eng v p = do
     wr st (o + oTab) (toNumber (w * tabLen))
     wr st (o + oNoise) (if q.wave == waveNoise then 1.0 else 0.0)
 
+-- | ボイス v が鳴っている (計算の対象) か。鳴っていないボイスは process で飛ばすので、使わないボイスは負荷にならない
 isActive :: Engine -> Int -> Effect Boolean
 isActive eng v = (_ /= 0.0) <$> rd eng.st (v * voiceStride + vActive)
 
+-- | 発音。ボイス e.v に音高・音量・定位・音色を設定し、各オペレータをアタックに入れる。
+-- | ボイスが無音から始まるときだけ位相・エンベロープ・フィードバックを初期化する
+-- | (鳴っている途中の同じボイスへの再発音では、位相を保って波形が飛ぶクリックノイズを避ける)
 noteOn :: Engine -> EngineEvent -> Effect Unit
 noteOn eng e = do
   let
@@ -321,16 +347,24 @@ noteOn eng e = do
   wr st (b + vPegT) 0.0
   wr st (b + vActive) 1.0
 
+-- | 消音。止まっていないオペレータをリリースに入れる (すぐには切らず、RR の速さで余韻を残して消える)
 noteOff :: Engine -> Int -> Effect Unit
 noteOff eng v = loop 0 4 \k -> do
   let o = opAt v k
   s <- rd eng.st (o + oStage)
   when (s /= stOff) $ wr eng.st (o + oStage) stRelease
 
+-- | ボイス番号が範囲内か (不正な番号の予約は受け付けない)
 validVoice :: Int -> Boolean
 validVoice v = v >= 0 && v < numVoices
 
 -- ------------------------------------------------------------------ メッセージ
+-- | メインスレッドからのメッセージを処理する (Synth.Types.Msg を参照)。
+-- |   SetPatch  … 音色 1 つの更新。その音色で鳴っているボイスにも、すぐ反映する
+-- |   SetPatches… 音色の総入れ替え
+-- |   Events    … 発音・消音の予約を足す
+-- |   Stop      … 指定ボイスの予約を捨て、鳴っていればリリースへ (曲の停止)
+-- |   Panic     … 予約もボイスも全部、即座に止める
 handleMsg :: Engine -> Msg -> Effect Unit
 handleMsg eng = case _ of
   SetPatch id p -> do
@@ -363,6 +397,7 @@ handleMsg eng = case _ of
 pending :: Engine -> Effect (Array EngineEvent)
 pending eng = A.drop <$> Ref.read eng.qpos <*> Ref.read eng.queue
 
+-- | 予約を差し替え、処理済みの位置を 0 に戻す
 setQueue :: Engine -> Array EngineEvent -> Effect Unit
 setQueue eng q = do
   Ref.write q eng.queue
@@ -394,11 +429,12 @@ runDue eng limit = do
     pure (i < n && (unsafePartial (A.unsafeIndex q i)).t <= limit)
 
 -- ------------------------------------------------------------------ 合成
--- | LFO 用のサイン
+-- | LFO 用のサイン。波形表の 0 番 (サイン波) を使う
 lfoSine :: Number -> Number
 lfoSine = readTab 0
 
--- | xorshift32 → [-1, 1)
+-- | ノイズ波形用の乱数。xorshift32 (軽く、周期が長い) で [-1, 1) の値を返す。
+-- | 毎回同じ並びになるので、WAV 書き出しも毎回同じ結果になる
 rnd :: Engine -> Effect Number
 rnd eng = do
   s0 <- Ref.read eng.seed
@@ -565,11 +601,15 @@ pegStep st b dt = do
     pure (pow 2.0 (start * exp (-t / tc) / 12.0))
   else pure 1.0
 
--- | 区間のあいだ変わらないオペレータの値
+-- | 区間のあいだ変わらないオペレータの値 (1 サンプルごとに配列から読み直さなくて済むよう、区間の始めにまとめて読む)
+-- |   inc 位相の増分 (LFO・ピッチエンベロープを掛けた後)、arK/drD/srD/rrD 各段階の変化の速さ、
+-- |   slDb サステインレベル (dB)、tlDb トータルレベル (dB)、amA LFO による音量変化の大きさ (dB)、
+-- |   tab 波形表の開始位置、noise ノイズ波形か
 type OpK =
   { inc :: Number, arK :: Number, drD :: Number, srD :: Number, rrD :: Number, slDb :: Number, tlDb :: Number
   , amA :: Number, tab :: Int, noise :: Boolean }
 
+-- | ボイス v のオペレータ k の OpK を状態の配列から読む。pm はピッチの倍率 (LFO・ピッチエンベロープ)、amAtt は AM の深さ (dB)
 opConsts :: F64 -> Int -> Int -> Number -> Number -> Effect OpK
 opConsts st v k pm amAtt = do
   let o = opAt v k
