@@ -41,6 +41,10 @@ data HeldKey = KNote Int | KPad Int | KPreview Int
 derive instance Eq HeldKey
 derive instance Ord HeldKey
 
+-- | 鳴っているメロディの音 1 つ (同時発音数の制限で、古い音から切るために使う)
+-- | start は発音の時刻、muted は他の音に奪われて消音済みか (そのボイスの本来の消音は送らない)
+type PolyNote = { start :: Number, muted :: Boolean }
+
 type Env =
   { bank :: Ref.Ref (Array Patch)
   , curPatch :: Ref.Ref Int
@@ -54,6 +58,8 @@ type Env =
   , loopOffset :: Ref.Ref Number
   , timer :: Ref.Ref Int
   , uiQueue :: Ref.Ref (Array { time :: Number, ev :: Mml.Event })
+  -- 同時発音数の制限用: 鳴っているメロディのボイス → 発音の時刻と、奪われて消音済みか
+  , polyState :: Ref.Ref (Map.Map Int PolyNote)
   , tracks :: Ref.Ref (Array TrackView)
   -- 音色エディタ
   , updaters :: Ref.Ref (Array (Effect Unit))
@@ -90,6 +96,7 @@ newEnv = do
   loopOffset <- Ref.new 0.0
   timer <- Ref.new 0
   uiQueue <- Ref.new []
+  polyState <- Ref.new Map.empty
   tracks <- Ref.new []
   updaters <- Ref.new []
   held <- Ref.new Map.empty
@@ -106,7 +113,7 @@ newEnv = do
   songLoaded <- Ref.new []
   onEnd <- Ref.new (pure unit)
   pure
-    { bank, curPatch, clipboard, saveTimer, song, playing, startTime, cursor, loopOffset, timer, uiQueue, tracks, updaters
+    { bank, curPatch, clipboard, saveTimer, song, playing, startTime, cursor, loopOffset, timer, uiQueue, polyState, tracks, updaters
     , held, voiceLastUse, useCounter, kbdOctave, keyEls, pcHeld, lastKeyState, previewSeq, songDirty, saveSongTimer, lastSel, songLoaded, onEnd
     }
 

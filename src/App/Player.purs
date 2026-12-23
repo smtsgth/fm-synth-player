@@ -4,7 +4,7 @@ module App.Player where
 import Prelude
 
 import App.Bank (isDrum, preset, seqVoices)
-import App.Env (Env, emptyTrackState, showErrors)
+import App.Env (Env, PolyNote, emptyTrackState, showErrors)
 import Audio as Au
 import Common (noteName, trackColor)
 import Data.Array as A
@@ -14,6 +14,7 @@ import Data.Map as Map
 import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
 import Data.Nullable (toMaybe)
 import Data.Number as N
+import Data.Tuple (Tuple(..))
 import Data.String as S
 import Data.String.Regex (replace) as Re
 import Data.String.Regex.Flags (global) as Re
@@ -122,6 +123,7 @@ stop env = do
   when pl $ Au.postStop (A.range 0 (seqVoices - 1))
   Ref.write false env.playing
   Ref.write [] env.uiQueue
+  Ref.write Map.empty env.polyState
   tv <- Ref.read env.tracks
   for_ tv \t -> Ref.modify_ (_ { label = Nothing, midi = Nothing, notes = Map.empty }) t.st
   btn <- D.qs "#btnPlay"
@@ -154,6 +156,38 @@ collect song start horizon loop = go []
             if t > horizon then { cursor: c, loopOffset: lo, batch: acc }
             else go (A.snoc acc { t, ev }) (c + 1) lo
 
+-- | 同時発音数の制限。メロディの音が lim 個を超えて鳴りそうなとき、一番古く鳴り始めた音を先に消音して、新しい音を鳴らす
+-- | (ドラムは対象外)。state は鳴っている音の記録で、先読みのたびに引き継ぐ。
+-- | 奪われた音の本来の消音は送らない (同じボイスの次の音を消してしまうため)。
+-- | 画面の表示 (パートの状態・鍵盤・ピアノロール) は元のイベントを使うので、制限の影響を受けない
+limitVoices
+  :: Int
+  -> Map.Map Int PolyNote
+  -> Array { t :: Number, ev :: Mml.Event }
+  -> { state :: Map.Map Int PolyNote, out :: Array { t :: Number, ev :: Mml.Event } }
+limitVoices lim st0 batch = A.foldl step { state: st0, out: [] } batch
+  where
+  lim' = max 1 lim
+  step acc b
+    | b.ev.drum >= 0 = acc { out = A.snoc acc.out b }
+    | b.ev.on =
+        let
+          st1 = Map.delete b.ev.v acc.state
+          cut r = case oldest r.state of
+            Just { v, note } | countLive r.state >= lim' ->
+              cut { state: Map.insert v (note { muted = true }) r.state, out: A.snoc r.out { t: b.t, ev: b.ev { on = false, v = v, drum = -1 } } }
+            _ -> r
+          r2 = cut { state: st1, out: acc.out }
+        in
+          { state: Map.insert b.ev.v { start: b.t, muted: false } r2.state, out: A.snoc r2.out b }
+    | otherwise = case Map.lookup b.ev.v acc.state of
+        Just n | n.muted -> acc { state = Map.delete b.ev.v acc.state }
+        _ -> { state: Map.delete b.ev.v acc.state, out: A.snoc acc.out b }
+  countLive m = A.length (A.filter (\n -> not n.muted) (A.fromFoldable (Map.values m)))
+  oldest m = A.foldl (\best (Tuple v n) -> if n.muted then best else case best of
+      Just x | x.note.start <= n.start -> best
+      _ -> Just { v, note: n }) Nothing (Map.toUnfoldable m :: Array (Tuple Int PolyNote))
+
 -- | 先読みしてワークレットへ時刻指定のイベントを送る
 schedule :: Env -> Effect Unit
 schedule env = do
@@ -176,8 +210,10 @@ schedule env = do
       Ref.write out.loopOffset env.loopOffset
       -- 同時発音数の上限: 上限を超えるボイスの発音だけを送らない (止める命令は常に送る)
       lim <- fromMaybe 224 <<< Int.fromString <$> (D.getValue =<< D.qs "#polyLimit")
-      let audible = A.filter (\b -> not b.ev.on || b.ev.drum >= 0 || b.ev.v < lim) out.batch
-      Au.postEvents (audible <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
+      ps <- Ref.read env.polyState
+      let limited = limitVoices lim ps out.batch
+      Ref.write limited.state env.polyState
+      Au.postEvents (limited.out <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
       unless (A.null out.batch) $ Ref.modify_ (_ <> map (\b -> { time: b.t, ev: b.ev }) out.batch) env.uiQueue
       when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + 0.3) do
         stop env
