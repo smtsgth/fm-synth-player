@@ -27,6 +27,7 @@ import Score.Model (Score)
 import Util (clampI, clampN, fmtNum, parseNum, toN, truncI)
 import Web.Dom as D
 
+-- | パートの音色の選択欄を作る (GM の系統ごとのグループに、"@番号 名前" の項目)
 buildPatchSelect :: Env -> Effect Unit
 buildPatchSelect env = do
   s <- D.qs "#scPatch"
@@ -37,6 +38,7 @@ buildPatchSelect env = do
       n <- env.api.patchName i
       D.addOption g ("@" <> show i <> " " <> n) (show i)
 
+-- | まだ使われていない次のパート名 (A〜Z。足りなければ A2〜Z2、…。R はリズム用なので使わない)
 nextPartName :: Score -> Maybe String
 nextPartName s =
   let
@@ -57,9 +59,12 @@ keyNameIn lang k = case lang of
   where
   pick xs = fromMaybe "" (A.index xs (k + 7))
 
+-- | 調号の表示名 (♯/♭ の数と、lang の言語での調の名前)
 keyLabel :: String -> Int -> String
 keyLabel lang k = (if k > 0 then "♯" <> show k else if k < 0 then "♭" <> show (-k) else "♮") <> "  " <> keyNameIn lang k
 
+-- | 楽譜エディタのツールバーやパネルの部品 (音長・入力モード・付点・3 連符・休符・和音・削除・移調・調号・拍子・
+-- | 元に戻す/やり直し・再生・パート操作など) を作り、ボタンの操作を結び付ける
 setupPanel :: Env -> Effect Unit
 setupPanel env = do
   buildPatchSelect env

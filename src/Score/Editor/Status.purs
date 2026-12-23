@@ -23,9 +23,11 @@ import Score.Model (Part, Score)
 import Util (at, clampI, fmtNum, toN, truncI)
 import Web.Dom as D
 
+-- | キャンバスのマウスカーソルの形を変える
 setCursorStyle :: Env -> String -> Effect Unit
 setCursorStyle env s = D.setStyle env.canvas "cursor" s
 
+-- | 編集するパートを切り替える (選択は解除)。keepScroll が false なら、そのパートが見える位置までスクロールする
 selectPart :: Env -> Int -> Boolean -> Effect Unit
 selectPart env i keepScroll = do
   st <- Ref.read env.st
@@ -41,6 +43,7 @@ selectPart env i keepScroll = do
       let y = header + toN cur * staffH
       when (y < v.sTop + header || y + staffH > v.sTop + v.h) $ D.setScrollTop env.scroller (max 0.0 (y - header - 10.0))
 
+-- | パート一覧に出す音色の表示 (リズムは「ドラム (リズム)」、それ以外は "@番号 名前")
 partLabel :: Env -> Part -> Effect String
 partLabel env p =
   if p.rhythm then pure "ドラム (リズム)"
@@ -48,6 +51,7 @@ partLabel env p =
     n <- env.api.patchName p.patch
     pure ("@" <> show p.patch <> " " <> n)
 
+-- | 左のパート一覧を、いまのパートに合わせて作り直す (行は使い回し、増減だけ足し引きする)
 refreshParts :: Env -> Effect Unit
 refreshParts env = do
   st <- Ref.read env.st
@@ -90,6 +94,7 @@ refreshParts env = do
   flip D.setDisabled (mc >= Mml.maxTracks) =<< D.qs "#scAddPart"
   flip D.setDisabled hasR =<< D.qs "#scAddDrum"
 
+-- | 選択中の音符・パートの設定欄 (音量・音色・定位・ゲートなど) の表示を、いまの状態に合わせる
 refreshInspector :: Env -> Effect Unit
 refreshInspector env = do
   st <- Ref.read env.st
@@ -129,6 +134,7 @@ refreshInspector env = do
     dis "#scPartDown" (st.cur >= A.length st.score.parts - 1)
     dis "#scPartDel" (A.length st.score.parts <= 1)
 
+-- | ツールバー (入力・選択のモード、音長、付点、3 連符、和音入力、元に戻す・やり直し) の押された状態を更新する
 refreshToolbar :: Env -> Effect Unit
 refreshToolbar env = do
   st <- Ref.read env.st
@@ -176,6 +182,7 @@ refreshToolbar env = do
   where
   for' xs f = A.foldM (\acc x -> A.snoc acc <$> f x) [] xs
 
+-- | 操作のモード (入力 / 選択など) を切り替える。マウスの下の仮表示は消す
 setMode :: Env -> String -> Effect Unit
 setMode env m = do
   Ref.modify_ (_ { mode = m }) env.st
@@ -183,6 +190,7 @@ setMode env m = do
   refreshToolbar env
   render env
 
+-- | 和音入力の入・切を切り替える
 toggleChord :: Env -> Effect Unit
 toggleChord env = do
   Ref.modify_ (\st -> st { chordMode = not st.chordMode }) env.st
@@ -190,6 +198,7 @@ toggleChord env = do
   refreshToolbar env
   render env
 
+-- | 音長 (ティック) → 日本語の音符の名前 (全・2分・付点4分・8分3連 …。表にないときは「Ntick」)
 lenJa :: Number -> String
 lenJa t = case A.find (\(Tuple k _) -> k == t) table of
   Just (Tuple _ s) -> s
@@ -201,6 +210,7 @@ lenJa t = case A.find (\(Tuple k _) -> k == t) table of
     , Tuple 6.0 "32分", Tuple 4.0 "32分3連", Tuple 3.0 "64分"
     ]
 
+-- | ティック → "N小節 M拍" (拍に収まらない端数は + ティック数)
 posText :: Score -> Number -> String
 posText s tick =
   let
@@ -213,6 +223,7 @@ posText s tick =
   in
     show (truncI b + 1) <> "小節 " <> show (truncI bt + 1) <> "拍" <> (if rest /= 0.0 then "+" <> fmtNum rest else "")
 
+-- | ステータス行を更新する。カーソル位置・入力の音長・和音入力か・選択中の音 (1 つなら音名と長さ、和音ならその音名、複数なら個数) を表示する
 updateStatus :: Env -> Effect Unit
 updateStatus env = do
   st <- Ref.read env.st

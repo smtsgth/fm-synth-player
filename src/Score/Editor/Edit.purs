@@ -17,22 +17,26 @@ import Score.Model (Part, SNote)
 import Util (clampI)
 import Web.Dom as D
 
+-- | 元に戻す・やり直し用に、いまの楽譜・選択パート・カーソルを記録する
 snapshot :: Env -> Effect Snap
 snapshot env = do
   st <- Ref.read env.st
   pure { score: st.score, cur: st.cur, cursor: st.cursor }
 
+-- | 編集の前に呼ぶ。いまの状態を「元に戻す」の履歴 (最大 200 件) に積み、「やり直し」の履歴を空にする
 pushUndo :: Env -> Effect Unit
 pushUndo env = do
   s <- snapshot env
   Ref.modify_ (\u -> let u2 = A.snoc u s in if A.length u2 > 200 then A.drop 1 u2 else u2) env.undoStack
   Ref.write [] env.redoStack
 
+-- | 記録した状態に戻す (選択は解除し、音符の id の連番も合わせる)
 restore :: Env -> Snap -> Effect Unit
 restore env s = do
   Ref.modify_ (\st -> st { score = s.score, cur = clampI 0 (A.length s.score.parts - 1) s.cur, cursor = s.cursor, sel = Set.empty }) env.st
   Ref.modify_ (max (SM.maxId s.score + 1)) env.nextId
 
+-- | 元に戻す。いまの状態を「やり直し」に積んでから、履歴の最後の状態に戻す
 undo :: Env -> Effect Unit
 undo env = do
   u <- Ref.read env.undoStack
@@ -43,6 +47,7 @@ undo env = do
     restore env s
     changed env false
 
+-- | やり直す (undo の逆)
 redo :: Env -> Effect Unit
 redo env = do
   r <- Ref.read env.redoStack
@@ -68,6 +73,7 @@ changed env noExport = do
     t <- D.setTimeout 250 (flushExport env)
     Ref.write t env.exportTimer
 
+-- | 楽譜を MML に書き出して、MML の入力欄に反映する (待っている書き出しがあれば取り消してすぐ行う)
 flushExport :: Env -> Effect Unit
 flushExport env = do
   D.clearTimeout =<< Ref.read env.exportTimer
@@ -77,6 +83,7 @@ flushExport env = do
   Ref.write text env.lastExported
   env.api.setMML text
 
+-- | 新しい音符の id を振る
 newId :: Env -> Effect Int
 newId env = Ref.modify (_ + 1) env.nextId
 
@@ -106,11 +113,13 @@ insertNote env tick value opts = do
   Ref.write (extendEnd st2) env.st
   preview env p2 (fromMaybe n placed)
 
+-- | 音符を置いた・選んだときの試聴。ドラムは 0.2 秒、それ以外は 0.28 秒鳴らす (音符の音色・定位があればそれ、なければパートの設定)
 preview :: Env -> Part -> SNote -> Effect Unit
 preview env p n =
   if p.rhythm then env.api.previewDrum n.drum 200
   else env.api.previewNote (if n.patch >= 0 then n.patch else p.patch) n.note 280 (if n.pan >= 0 then n.pan else p.pan)
 
+-- | 選択中の音符を消す。消したら true (元に戻せる)、選択がなければ何もせず false
 deleteSelection :: Env -> Effect Boolean
 deleteSelection env = do
   st <- Ref.read env.st
@@ -121,6 +130,7 @@ deleteSelection env = do
     changed env false
     pure true
 
+-- | 選択中の音符を半音 semi だけ移調する (範囲外には出さない。リズムパートでは何もしない)
 transposeSel :: Env -> Int -> Effect Unit
 transposeSel env semi = do
   st <- Ref.read env.st
@@ -165,6 +175,7 @@ transposeScope env scope semi = do
     changed env false
     pure ""
 
+-- | 選択中の音符を時間方向に dt0 ティックずらす (0 より前には出さない。重なった音は切り詰めるか消す)
 shiftSel :: Env -> Number -> Effect Unit
 shiftSel env dt0 = do
   st <- Ref.read env.st
@@ -179,6 +190,7 @@ shiftSel env dt0 = do
     Ref.write st2 { cursor = max 0.0 (st.cursor + dt) } env.st
     changed env false
 
+-- | 選択中の音符の長さを、いま選んでいる入力の音長にそろえる。最後の音符の終わりにカーソルを移す
 setLenOfSel :: Env -> Effect Unit
 setLenOfSel env = do
   st <- Ref.read env.st
@@ -196,6 +208,7 @@ setLenOfSel env = do
       Nothing -> st2) env.st
     changed env false
 
+-- | 選択中の音符をクリップボードにコピーする (cut なら切り取り)。先頭の音符を 0 とした相対位置で持つ
 copySel :: Env -> Boolean -> Effect Unit
 copySel env cut = do
   st <- Ref.read env.st
@@ -207,6 +220,8 @@ copySel env cut = do
     Ref.write (Just { rhythm: (curPart st).rhythm, notes: map (\n -> n { tick = n.tick - t0 }) list, span }) env.clip
     when cut $ void (deleteSelection env)
 
+-- | クリップボードの音符をカーソル位置に貼り付ける。リズムとメロディが違うパートには貼れない。
+-- | メロディのときは貼る範囲を先に空け (SM.clearRange)、重なった音を調整し、貼った音符を選択して、カーソルを貼った範囲の後ろに移す
 paste :: Env -> Effect Unit
 paste env = do
   st <- Ref.read env.st
@@ -227,11 +242,13 @@ paste env = do
       changed env false
     _ -> pure unit
 
+-- | 入力の基本の音長 (付点・3 連符を除く) を変える
 setBaseLen :: Env -> Number -> Effect Unit
 setBaseLen env l = do
   Ref.modify_ (_ { baseLen = l }) env.st
   afterLenChange env
 
+-- | 音長を変えたあとの処理。全音符に付点は付けられないので外す。ツールバーを更新し、選択中の音符があればその長さも変える
 afterLenChange :: Env -> Effect Unit
 afterLenChange env = do
   Ref.modify_ (\st -> if st.baseLen == 192.0 && st.dotted then st { dotted = false } else st) env.st

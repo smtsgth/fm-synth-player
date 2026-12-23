@@ -51,6 +51,9 @@ loadFromMML env text keepView = do
   updateStatus env
 
 
+-- | 楽譜エディタを組み立てる入口。
+-- | キャンバス・状態 (楽譜・選択・カーソル・モード・入力の音長)・元に戻す履歴・クリップボードなどを作り、
+-- | パネル・キー・マウス操作・スクロールを結び付ける。api は本体アプリとのやりとり (MML の読み書き、試聴、再生位置など)
 init :: AppApi -> Effect Unit
 init api = do
   canvas <- D.qs "#scCanvas"

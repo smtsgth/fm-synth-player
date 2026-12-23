@@ -93,37 +93,48 @@ type Score =
 noteMin :: Int
 noteMin = 12
 
+-- | (上の noteMin = 12 は o0 の c、noteMax = 119 は o8 の b。楽譜エディタで置ける音の範囲)
 noteMax :: Int
 noteMax = 119
 
+-- | 全音符の長さ (ティック)。MML と同じ
 whole :: Number
 whole = Mml.whole
 
+-- | 音符を作る (開始・長さ・音高・ドラム番号。音高かドラムのどちらかは使わず -1 にする)。
+-- | vol・patch・pan・q が -1 なのは「パートの設定に従う」の意味。id は後で renumber / newId が振る
 mkNote :: Number -> Number -> Int -> Int -> SNote
 mkNote tick len note drum = { id: 0, tick, len, note, drum, vol: -1, patch: -1, pan: -1, q: -1.0, slur: false }
 
+-- | パートを作る (名前・リズムか・音色)。音量 12、定位中央、ゲート q=7、音部記号は自動 (clef = "auto")
 newPart :: String -> Boolean -> Int -> Part
 newPart name rhythm patch = { name, rhythm, patch, vol: 12, pan: 64, q: 7.0, clef: "auto", notes: [] }
 
+-- | 空の楽譜 (4/4、ハ長調、テンポ 120、8 小節、パート A だけ)
 emptyScore :: Score
 emptyScore =
   { meter: { num: 4, den: 4 }, key: Just 0, tempos: [ { tick: 0.0, bpm: 120.0 } ], endTick: whole * 8.0
   , parts: [ newPart "A" false 0 ]
   }
 
+-- | 1 小節の長さ (ティック)。拍子 num/den から (4/4 なら全音符 = 192)
 barTicksOf :: Meter -> Number
 barTicksOf m = N.round ((whole * toN m.num) / toN m.den)
 
 -- ---------------------------------------------------------------- 調号と音名の綴り
+-- | 半音の位置 (0〜11、C = 0) → 音名の番号 (C D E F G A B = 0〜6)。黒鍵は ♯ で綴る (C♯ → C)
 letterOfPC :: Array Int
 letterOfPC = [ 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 ]
 
+-- | 半音の位置 → ♯ の有無 (黒鍵が 1)
 accOfPC :: Array Int
 accOfPC = [ 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0 ]
 
+-- | 音名の番号 (C D E F G A B) → 半音の位置 (0 2 4 5 7 9 11)
 naturalPC :: Array Int
 naturalPC = [ 0, 2, 4, 5, 7, 9, 11 ]
 
+-- | 配列の i 番目 (範囲外は 0)
 ix :: Array Int -> Int -> Int
 ix xs i = fromMaybe 0 (A.index xs i)
 
@@ -143,6 +154,7 @@ keyAccs k =
     else if k < 0 && A.elem l (A.take (-k) flatOrder) then -1
     else 0
 
+-- | 変化記号の付かない音 (白鍵) のノート番号 → 全音階番号 (1 オクターブに 7 つ。五線上の位置の基準)
 diatonicNat :: Int -> Int
 diatonicNat nat = (divF nat 12 - 1) * 7 + ix letterOfPC (modP nat 12)
 
@@ -162,6 +174,7 @@ spell midi k =
         | k >= 0 -> { d: diatonicNat (midi - 1), acc: 1 }
         | otherwise -> { d: diatonicNat (midi + 1), acc: -1 }
 
+-- | 調号 k (♯ の数、♭ は負) → 調の名前 "ハ長調 / イ短調" の形 (日本語)
 keyName :: Int -> String
 keyName k = fromMaybe "" (A.index [ "変ハ長調 / 変イ短調", "変ト長調 / 変ホ短調", "変ニ長調 / 変ロ短調", "変イ長調 / ヘ短調", "変ホ長調 / ハ短調", "変ロ長調 / ト短調", "ヘ長調 / ニ短調", "ハ長調 / イ短調", "ト長調 / ホ短調", "ニ長調 / ロ短調", "イ長調 / 嬰ヘ短調", "ホ長調 / 嬰ハ短調", "ロ長調 / 嬰ト短調", "嬰ヘ長調 / 嬰ニ短調", "嬰ハ長調 / 嬰イ短調" ] (k + 7))
 
@@ -192,6 +205,7 @@ sortNotes p = p { notes = sortWithImpl cmp p.notes }
   cmp a b = if a.tick /= b.tick then a.tick - b.tick else toN (val a - val b)
   val n = if n.drum >= 0 then n.drum else n.note
 
+-- | 全パートの音符のうち、一番最後に終わる時刻 (ティック)
 notesEnd :: Array Part -> Number
 notesEnd parts = foldl (\m p -> foldl (\mm n -> max mm (n.tick + n.len)) m p.notes) 0.0 parts
 
@@ -206,6 +220,7 @@ renumber s =
   in
     s { parts = r.parts }
 
+-- | 楽譜の中で一番大きい音符の id (新しい id を振るときの基準)
 maxId :: Score -> Int
 maxId s = fromMaybe 0 (maximum (A.concatMap (\p -> map _.id p.notes) s.parts))
 
@@ -216,6 +231,7 @@ gateToQ n
   | n.gate <= 1.0 && n.len > 1.0 = 1.0
   | otherwise = clampN 1.0 8.0 (N.round ((n.gate * 8.0 / n.len) * 100.0) / 100.0)
 
+-- | MML の #meter 行から拍子を読む (分母は 1・2・4・8・16、分子は 1〜32。読めなければ Nothing)
 meterOf :: String -> Maybe Meter
 meterOf text = case Re.match (Re.unsafeRegex "^\\s*#meter\\s+(\\d+)\\s*\\/\\s*(\\d+)" Re.multiline) text of
   Just m -> do
@@ -224,6 +240,7 @@ meterOf text = case Re.match (Re.unsafeRegex "^\\s*#meter\\s+(\\d+)\\s*\\/\\s*(\
     if A.elem d [ 1, 2, 4, 8, 16 ] then Just { num: clampI 1 32 n, den: d } else Nothing
   Nothing -> Nothing
 
+-- | MML の #key 行から調号 (♯ の数、-7〜7) を読む
 keyOf :: String -> Maybe Int
 keyOf text = case Re.match (Re.unsafeRegex "^\\s*#key\\s+([+-]?\\d+)" Re.multiline) text of
   Just m -> clampI (-7) 7 <$> (join (NEA.index m 1) >>= \s -> Int.fromString (if S.take 1 s == "+" then S.drop 1 s else s))
@@ -239,6 +256,8 @@ clefsOf text = A.mapMaybe one (S.split (S.Pattern "\n") text)
       [ "#clef", nm, c ] | c == "treble" || c == "bass" -> Just (Tuple nm c)
       _ -> Nothing
 
+-- | MML のテキスト → 楽譜。Mml.compile の結果 (音符・休符・テンポなど) を、楽譜エディタが扱うパートと音符に直す。
+-- | #meter・#key・#clef の指定、音量・音色・定位・ゲートの変化も、パートまたは音符ごとの設定として取り込む
 importMML :: String -> { score :: Score, errors :: Array String }
 importMML text =
   let
@@ -312,15 +331,19 @@ lenTokens =
   in
     foldl (\acc n -> let t = whole / toN n in if isJust (lookupTok t acc) then acc else A.snoc acc (Tuple t (show n))) uniq [ 3, 6, 12, 24, 48, 96 ]
 
+-- | 長さ (ティック) → MML の長さの書き方 (4, 8. など) を表から探す
 lookupTok :: Number -> Array (Tuple Number String) -> Maybe String
 lookupTok t xs = snd <$> A.find (\x -> fst x == t) xs
 
+-- | 長さ (ティック) を 1 つの MML の長さ記号で書けるなら、その書き方
 tokOf :: Number -> Maybe String
 tokOf t = lookupTok t lenTokens
 
+-- | 1 つの記号で書ける整数の長さを、長い順に並べたもの (長さを分割するとき、長い方から切り出す)
 greedy :: Array Number
 greedy = A.reverse (A.sort (A.filter (\t -> t == N.floor t) (map fst lenTokens)))
 
+-- | 長さを MML の長さ記号の並びにする。1 つで書けなければ長い方から最大 3 つに分け (タイでつなぐ)、それでも書けなければ %ティック数 の形にする
 lenParts :: Number -> Array String
 lenParts ticks = case tokOf ticks of
   Just s -> [ s ]
@@ -335,6 +358,7 @@ lenParts ticks = case tokOf ticks of
     in
       if r.rem > 0.0 || A.length r.out > 3 then [ "%" <> fmtTick ticks ] else r.out
 
+-- | ティック数を文字にする (整数なら小数点なし)
 fmtTick :: Number -> String
 fmtTick t = if t == N.floor t then show (truncI t) else show t
 
@@ -344,6 +368,7 @@ fmtQ v =
   let r = N.round (v * 100.0) / 100.0
   in if r == N.floor r then show (truncI r) else show r
 
+-- | パートの中で一番よく使われている音の長さ (MML の L 指定にして、各音符の長さ記号を省略するため)
 mostCommonLen :: Part -> Number
 mostCommonLen p =
   let
@@ -354,9 +379,14 @@ mostCommonLen p =
   in
     fst (foldl (\best x -> if snd x > snd best then x else best) (Tuple (toN Mml.tpq) 0) counted)
 
+-- | 音名の文字 (番号 0〜6 → c d e f g a b)
 lettersS :: String
 lettersS = "cdefgab"
 
+-- | 楽譜 → MML テキスト。ヘッダ (#meter・#key・#clef・テンポ) とパートごとの本文を出す。
+-- | 和音・休符・タイ・ゲート・音量・音色・定位の変化を必要なときだけ書き、同じ時刻の音は和音にまとめる。title は先頭のコメントに入れる。
+-- | 調号が未設定なら音から推定する。テンポ変更は音の途中に書けないので、その時刻に音が鳴っていないパートの切れ目に置く。
+-- | 本文は 4 小節ごとに改行し、先頭のパートには曲の終わりの位置を渡す (emitPart が使う)
 exportMML :: Score -> String -> String
 exportMML s title =
   let
@@ -543,6 +573,7 @@ groupsOf = foldl step []
     Just g | g.tick == n.tick -> fromMaybe gs (A.modifyAt (A.length gs - 1) (\x -> x { notes = A.snoc x.notes n, len = max x.len n.len }) gs)
     _ -> A.snoc gs { tick: n.tick, len: n.len, notes: [ n ] }
 
+-- | 小数の余り (a mod b)
 fmod :: Number -> Number -> Number
 fmod a b = a - b * N.trunc (a / b)
 
@@ -633,6 +664,7 @@ tempoSegs tempos =
   in
     foldl step [] list
 
+-- | ティック → 秒。テンポ変化を考慮する
 tickToSec :: Array Mml.Tempo -> Number -> Number
 tickToSec tempos tick =
   let
@@ -642,6 +674,7 @@ tickToSec tempos tick =
   in
     g.sec + (tick - g.tick) * g.spt
 
+-- | 秒 → ティック (tickToSec の逆)。テンポ変化を考慮する
 secToTick :: Array Mml.Tempo -> Number -> Number
 secToTick tempos sec =
   let

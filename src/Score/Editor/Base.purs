@@ -19,9 +19,11 @@ import Util (at, divF, modP, toN, truncI)
 import Web.Canvas as C
 import Web.Dom as D
 
+-- | 1 四分音符のティック数 (Number 版)
 tpq :: Number
 tpq = toN Mml.tpq
 
+-- | 全音符の長さ (ティック)
 whole :: Number
 whole = Mml.whole
 
@@ -98,6 +100,7 @@ drumHeadOf k = case k of
   "Q" -> "d"
   _ -> "n"
 
+-- | ドラム番号 → 打楽器用の 1 線譜の上の位置
 drumPos :: Int -> Int
 drumPos d = drumPosOf (Mml.drumChar d)
 
@@ -105,6 +108,7 @@ drumPos d = drumPosOf (Mml.drumChar d)
 sharpPos :: Array Int
 sharpPos = [ 8, 5, 9, 6, 3, 7, 4 ]
 
+-- | ♭ の調号を五線に書く位置 (si mi la re sol do fa の順)
 flatPos :: Array Int
 flatPos = [ 4, 7, 3, 6, 2, 5, 1 ]
 
@@ -183,12 +187,15 @@ type Env =
   , mapDirty :: Ref.Ref Boolean
   }
 
+-- | 1 小節の長さ (ティック)
 barTicks :: Score -> Number
 barTicks s = SM.barTicksOf s.meter
 
+-- | 楽譜の調号 (♯ の数。未設定は 0)
 curKeyOf :: Score -> Int
 curKeyOf s = fromMaybe 0 s.key
 
+-- | いま選んでいる入力の音長 (ティック)。付点なら 1.5 倍、3 連符なら 2/3 倍にする
 curLen :: St -> Number
 curLen st =
   let
@@ -197,12 +204,15 @@ curLen st =
   in
     max 1.0 (N.round t2)
 
+-- | リズムでないパート (メロディのパート) の数
 melodicCount :: Score -> Int
 melodicCount s = A.length (A.filter (not <<< _.rhythm) s.parts)
 
+-- | 曲の終わりの時刻 (楽譜の終端と、最後の音符の終わりのうち遅い方)
 songEnd :: Score -> Number
 songEnd s = max s.endTick (SM.notesEnd s.parts)
 
+-- | いま選んでいるパート (範囲外なら仮のパート)
 curPart :: St -> Part
 curPart st = fromMaybe (SM.newPart "A" false 0) (A.index st.score.parts st.cur)
 
@@ -210,9 +220,11 @@ curPart st = fromMaybe (SM.newPart "A" false 0) (A.index st.score.parts st.cur)
 modifyPart :: (Part -> Part) -> St -> St
 modifyPart f st = st { score = st.score { parts = fromMaybe st.score.parts (A.modifyAt st.cur f st.score.parts) } }
 
+-- | 選択中の音符 (いまのパートの中で)
 selected :: St -> Array SNote
 selected st = A.filter (\n -> Set.member n.id st.sel) (curPart st).notes
 
+-- | カーソルが楽譜の終端を越えたら、終端を小節の区切りまで延ばす
 extendEnd :: St -> St
 extendEnd st =
   let
@@ -220,6 +232,8 @@ extendEnd st =
   in
     if st.cursor > st.score.endTick then st { score = st.score { endTick = N.ceil (st.cursor / bar) * bar } } else st
 
+-- | パートの音部記号を決める。リズムは打楽器記号、指定があればそれ。
+-- | 自動のときは、音がなければ音色 (32〜39 はベース) で、あれば音高の中央値が A3 (57) 未満ならヘ音記号、それ以上ならト音記号
 clefOf :: Part -> String
 clefOf p
   | p.rhythm = "perc"
@@ -233,6 +247,7 @@ clefOf p
 clefRef :: String -> Int
 clefRef c = if c == "bass" then 18 else 30
 
+-- | 全音階番号 → 変化記号の付かない音 (白鍵) のノート番号
 naturalOf :: Int -> Int
 naturalOf d = (divF d 7 + 1) * 12 + at 0 (modP d 7) SM.naturalPC
 
@@ -240,9 +255,11 @@ naturalOf d = (divF d 7 + 1) * 12 + at 0 (modP d 7) SM.naturalPC
 keyedOf :: Int -> Int -> Int
 keyedOf k d = naturalOf d + at 0 (modP d 7) (SM.keyAccs k)
 
+-- | 音符の五線上の位置 (第 1 線を 0 として、線・間ごとに 1 ずつ)。ドラムは打楽器用の位置、それ以外は音の綴り (調号 k による) と音部記号から計算する
 posOfNote :: Int -> Part -> SNote -> Int
 posOfNote k p n = if p.rhythm then drumPos n.drum else (SM.spell n.note k).d - clefRef (clefOf p)
 
+-- | 五線の左端から最初の音符までの余白 (px)。音部記号と調号 (数が多いほど広い) の分
 gutterOf :: Int -> Number
 gutterOf k = 86.0 + toN (abs k) * 7.0 + 30.0
   where
@@ -251,6 +268,7 @@ gutterOf k = 86.0 + toN (abs k) * 7.0 + 30.0
 -- | 描画・位置計算に使う今の見え方
 type View = { sl :: Number, sTop :: Number, gutter :: Number, ppt :: Number, w :: Number, h :: Number, dpr :: Number }
 
+-- | いまの見え方 (スクロール・拡大・幅・余白) をまとめて読む。描画や座標の計算はこれを使う
 getView :: Env -> Effect View
 getView env = do
   st <- Ref.read env.st
@@ -262,15 +280,19 @@ getView env = do
   dpr <- Ref.read env.dpr
   pure { sl, sTop, gutter: gutterOf (curKeyOf st.score), ppt, w, h, dpr }
 
+-- | ティック → 画面の x 座標
 xOf :: View -> Number -> Number
 xOf v tick = v.gutter + tick * v.ppt - v.sl
 
+-- | パート (行) の上端の y 座標
 rowTop :: View -> Int -> Number
 rowTop v row = header + toN row * staffH - v.sTop
 
+-- | 行の五線の一番下の線の y 座標
 staffBottom :: View -> Int -> Number
 staffBottom v row = rowTop v row + staffTop + 4.0 * ls
 
+-- | 行の五線上の位置 → 画面の y 座標 (位置 1 つで線間の半分だけ動く)
 yOfPos :: View -> Int -> Int -> Number
 yOfPos v row pos = staffBottom v row - toN pos * (ls / 2.0)
 
@@ -282,6 +304,7 @@ noteLabel k midi =
 
 type Shape = { ticks :: Number, typ :: Int, dots :: Int, tri :: Boolean }
 
+-- | 音符の形の一覧 (全音符〜64 分音符、付点、3 連符)。長さ (ティック)・音価・付点の数・3 連符かを持つ
 shapes :: Array Shape
 shapes = A.concatMap
   ( \typ ->
@@ -292,12 +315,15 @@ shapes = A.concatMap
   )
   [ 1, 2, 4, 8, 16, 32, 64 ]
 
+-- | 3 連符を除いた形を長い順に並べたもの (長さを分割するとき、長い方から切り出す)
 shapeGreedy :: Array Shape
 shapeGreedy = A.reverse (A.sortWith _.ticks (A.filter (not <<< _.tri) shapes))
 
+-- | 長さがちょうど 1 つの形で表せるなら、その形
 shapeExact :: Number -> Maybe Shape
 shapeExact t = A.find (\s -> s.ticks == t) shapes
 
+-- | 一番短い形 (64 分音符、3 ティック)。分割した端数がこれより短いときの代わり
 shape3 :: Shape
 shape3 = { ticks: 3.0, typ: 64, dots: 0, tri: false }
 
@@ -316,11 +342,14 @@ shapesOf ticks = case shapeExact ticks of
     in
       if A.null r then [ shape3 ] else r
 
+-- | 整数の 2 を底とする対数の切り捨て (符尾の数を求めるのに使う)
 log2i :: Int -> Int
 log2i n = if n <= 1 then 0 else 1 + log2i (n / 2)
 
+-- | 画面の y 座標 → 行の五線上の位置 (クリック位置から音高を決める)
 posAt :: View -> Int -> Number -> Int
 posAt v row y = truncI (N.round ((staffBottom v row - y) / (ls / 2.0)))
 
+-- | 条件を満たす最後の要素
 findLast :: forall a. (a -> Boolean) -> Array a -> Maybe a
 findLast f xs = A.find f (A.reverse xs)
