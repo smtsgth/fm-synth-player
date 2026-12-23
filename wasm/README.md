@@ -24,6 +24,65 @@ npm run build:wasm   # wasm/gen.mjs → wasm/assembly/engine.ts, engine-scalar.t
 - `Math.pow` / `Math.exp` は JS のものを取り込んで使います (`--use Math=JSMath`)。呼ぶのは区間ごとに 1 回なので、遅くなりません。結果が JS 版とビット単位で一致します。
 - 波形表・減衰の表・アルゴリズムの係数は `Engine.purs` が作ったものを、起動時にメモリへ写します (`Synth.Wasm.setup`)。表の定義は 1 か所のままです。
 
+## メモリの配置
+
+WebAssembly のメモリは 16 ページ (1 MiB) で始め、増やしません (確保をしないので、増やす必要がありません)。
+`gen.mjs` の定数で、次のように並べます。先頭の 64 KiB は、将来 AssemblyScript が静的なデータを置いても重ならないようにする余裕です (いまは何も置いていません)。
+位置は exports の値 (`ST` `EXP` …) で、JS から読めます。
+
+| 領域 | 先頭 (バイト) | 大きさ | 中身 |
+|---|---|---|---|
+| (余裕) | 0 | 64 KiB | 使わない |
+| `ST` | 65,536 | 177,408 | 全ボイスの状態。f64 が 264 ボイス × 84 個。JS (`Engine.purs`) も、この領域を `Float64Array` として直接読み書きする |
+| `EXP` | 242,944 | 49,168 | 減衰 (dB) → 振幅の表。f64 が 6146 個 (1/64 dB 刻みで 0〜6145 番。96 dB = 6144 番より 1 つ先まで作ってある) |
+| `ROUT` | 292,112 | 1,024 | アルゴリズムの係数。f64 が 8 アルゴリズム × 16 個 |
+| `TAB` | 293,136 | 81,940 | 波形表。f32 が 5 波形 × 4097 個 (1 周期を 4096 に分け、補間のために先頭の値を末尾に重ねてある) |
+| `OUTL` | 375,088 | 16,384 | 出力 (左)。f32 が 4096 個。`TAB` の次を 16 バイト境界に切り上げた位置 |
+| `OUTR` | 391,472 | 16,384 | 出力 (右)。f32 が 4096 個 |
+| `SEED` | 407,856 | 4 | ノイズの乱数 (xorshift32)。i32 が 1 個 |
+
+(モジュールの中に静的なデータ (data セグメント) とヒープはありません。`wasm-dis` で確かめてあります。)
+`EXP` `ROUT` `TAB` の長さは `Engine.purs` が作る表 (`expTab` `routing` `tables`) と同じでなければなりません。
+食い違うと、表の最後が次の領域に重なります (重なった部分が使われなければ音は変わらないので、出力の比較では見つかりません)。
+そのため `npm run test:wasm` が、領域の大きさと表の長さの一致を直接確かめます。
+
+## Engine.purs との対応
+
+`gen.mjs` は `Engine.purs` の計算を、同じ式・同じ順序で写しています。出力が JS 版とビット単位で一致するのは、そのためです。
+
+| `Engine.purs` | `gen.mjs` が作る AssemblyScript |
+|---|---|
+| `render` (ボイス 1 つ、区間 s〜e) | `render` (1 ボイス) / `render2` (2 ボイス同時。SIMD 版) |
+| `opSample` (オペレータ 1 つの 1 サンプル) | テンプレート `op` / `opV` (サンプルループの中に 4 回展開) |
+| `opConsts` と render 冒頭の読み込み | テンプレート `load` / `loadV` |
+| render 末尾の状態の書き戻し | テンプレート `save` / `saveV` |
+| `lfoStep` / `pegStep` | `prep` (LFO とピッチエンベロープ。結果はグローバルの `PM` と `AMATT`) |
+| `rnd` | `rnd` (xorshift32。状態は `SEED`) |
+| `stageAdd` / `stageMul` / `stageLim` / `nextStage` | 同名の関数 (`stageMul` は、呼ぶ側に展開) |
+| `readTab` / `lfoSine` | `lfoSine` と、`op` の中の表の読み出し |
+| `process` の、鳴っているボイスを描くループ | `renderScalar` / `renderSimd` |
+
+`Engine.purs` と `gen.mjs` で共通の数値 (どちらかを変えたら両方を直します。`gen.mjs` の先頭にも一覧があります):
+
+- 減衰の上限 96 dB (`envMax`)、減衰の表の刻み 1/64 dB (`expSteps`)、波形表の分割数 4096 (`tabSize`)
+- 変調の大きさ 2.0 (`modIndex`)、ボイスの基準レベル 0.3 (`outScale`)、ノイズの更新頻度 4.0 (`noiseRate`)、フィードバックの係数 0.5
+- エンベロープの段階の番号 (0 止まっている / 1 アタック / 2 ディケイ / 3 サステイン / 4 リリース)
+- 状態の配列の項目の位置 (ボイス単位 0〜16、オペレータ単位 `opBase` = 20 と `opStride` = 16 ごとに 0〜14)、ボイス数 264、1 ボイスあたりの f64 の数 84
+- 波形表・減衰表・アルゴリズム表の中身は、`Engine.purs` が作ったものを `Synth.Wasm.setup` が写すので、定義は 1 か所です
+
+## 関連するファイル
+
+| ファイル | 役割 |
+|---|---|
+| `wasm/gen.mjs` | AssemblyScript のソースを書き出す (この README が説明するもの) |
+| `wasm/assembly/engine.ts`, `engine-scalar.ts` | 生成物 (SIMD あり / なし)。確認しやすいように置いてある |
+| `wasm/assembly/tsconfig.json` | エディタが AssemblyScript の型 (`i32`・`f64x2` など) を理解するための設定 (ビルドの `asc` には関係しない) |
+| `src/Synth/Worklet.js` | ワークレットの中で、`.wasm` を読み込む (`loadWasm`。SIMD 版 → SIMD なし版 → なければ JS) |
+| `src/Synth/Wasm.purs` / `.js` | `Engine.purs` から WebAssembly を呼ぶ入口 (状態の共有・表の写し・区間の描画・出力の加算) |
+| `src/Web/Audio.js` | `.wasm` のバイト列をアプリに埋め込み、ワークレットへ渡す。`?wasm=0` で JS だけに切り替える |
+| `tools/test_wasm.mjs` | JS・WASM・WASM+SIMD の出力の一致と、メモリ配置の確認 |
+| `bench/wasm/` | 速さの比較 |
+
 ## 変更するとき
 
 `Engine.purs` の `render` / `opSample` / `process` の計算を変えたら、`gen.mjs` も同じに直して、次を実行します。

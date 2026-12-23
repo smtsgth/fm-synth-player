@@ -1,7 +1,12 @@
 // 別に束ねた音源ワークレット (output-es/fm-worklet.txt) をビルド時に文字列として埋め込む
 import source from '../fm-worklet.txt';
 export const workletSource = source;
-// WebAssembly の音源 (wasm/ をビルドしたもの) をバイト列として埋め込む。SIMD 版と、SIMD に対応しない環境向けの版
+// WebAssembly の音源 (wasm/ を npm run build:wasm でビルドしたもの) を、バイト列 (Uint8Array) として埋め込む。
+// esbuild の --loader:.wasm=binary (package.json の bundle:app) が、.wasm ファイルをアプリの JS の中に base64 で埋め込み、
+// 起動時にバイト列へ戻して渡す。別のファイルを配信・取得しないので、file:// で開いても動き、配信するファイルも増えない。
+//   wasmSimd   … SIMD を使う版 (既定)
+//   wasmScalar … SIMD を使わない版 (SIMD に対応していない古いブラウザ向け。ワークレット側が、SIMD 版を読み込めないときに使う)
+// どちらもワークレットへ渡し、読み込み (コンパイル) と選択はワークレット側 (Synth/Worklet.js の loadWasm) が行う
 import wasmSimd from '../engine-simd.wasm';
 import wasmScalar from '../engine.wasm';
 
@@ -25,19 +30,29 @@ export const addModuleImpl = (ctx) => (url) => (onError, onSuccess) => {
   ctx.audioWorklet.addModule(url).then(() => onSuccess(), (e) => onError(e instanceof Error ? e : new Error(String(e))));
   return (cancelError, onCancelerError, onCancelerSuccess) => onCancelerSuccess();
 };
-// 音源ワークレットのノードを作る。入力なし・出力 1 つ。processorOptions で音色などの初期値をワークレットへ渡す。
-// WebAssembly の音源のバイト列も一緒に渡す (読み込めなければワークレットが JS の音源にする)。
-// 比べたいときは、ページの URL に ?wasm=0 を付けると JS の音源だけで動く。
-// ワークレットが知らせてくる音源の種類 (wasm-simd / wasm / js) は、画面の音声の状態の title と data-engine に出す (WAV 書き出し用の
-// オフラインのノードは表示しない)
+// WebAssembly の音源を使うか。ページの URL に ?wasm=0 が付いていれば使わない (JS の音源だけで動く。聞き比べや負荷の比較用)。
+// URL を読めない環境 (例外になるとき) は、使う
 const wasmEnabled = () => { try { return new URLSearchParams(location.search).get('wasm') !== '0'; } catch (e) { return true; } };
+// 音源ワークレットのノードを作る。入力なし・出力 1 つ。
+//   processorOptions … 音色などの初期値 ({ patches, events })。ワークレットへ構造化複製でコピーされる
+//   WebAssembly の音源のバイト列 (SIMD 版・SIMD なし版) も、processorOptions の wasm に入れて一緒に渡す (合わせて約 19 KB。ノードごとにコピーされる)。
+//   読み込めなければ、ワークレットが JS の音源にする。?wasm=0 のときは wasm を渡さない (= JS の音源)
+// WAV 書き出し用の OfflineAudioContext のノードにも同じように渡す。書き出しも WebAssembly の音源で計算するので速くなり
+// (「運命」で約 2.8 倍)、出力ファイルは JS の音源だけで計算したときとビット単位で一致する。
+// ワークレットが作った直後に知らせてくる音源の種類 ({ engine: 'wasm-simd' | 'wasm' | 'js' }) は、画面の再生用のノードだけ、
+// <html> の data-engine と、画面上部の「音声」の表示 (#audioState) の title に出す (WAV 書き出し用は、画面に関係ないので出さない)。
+// port.onmessage は、AudioWorkletNode を作った直後 (ワークレット側のクラスが作られる前) に登録する。
+// ワークレットが先に送ってしまっても、メッセージは登録まで保持されるので、取りこぼさない
 export const newWorkletNode = (ctx) => (name) => (channels) => (processorOptions) => () => {
   const opts = wasmEnabled() ? Object.assign({}, processorOptions, { wasm: { simd: wasmSimd, scalar: wasmScalar } }) : processorOptions;
   const node = new AudioWorkletNode(ctx, name, { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [channels], processorOptions: opts });
   if (!(ctx instanceof OfflineAudioContext)) {
     node.port.onmessage = (e) => {
+      // 音源の種類の知らせだけを扱う (ほかのメッセージは無視する)
       if (!e.data || !e.data.engine) return;
+      // <html> の data-engine に置く (テストなど、画面の外から確かめられるように)
       document.documentElement.dataset.engine = e.data.engine;
+      // 「音声」の表示にカーソルを合わせたときの説明 (title)。名前の表に無い値は、そのまま出す
       const badge = document.getElementById('audioState');
       if (badge) badge.title = '音声合成: ' + ({ 'wasm-simd': 'WebAssembly (SIMD)', wasm: 'WebAssembly', js: 'JavaScript' }[e.data.engine] || e.data.engine);
     };

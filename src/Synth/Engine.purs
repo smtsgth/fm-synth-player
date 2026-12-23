@@ -55,6 +55,13 @@ import Synth.Wasm (Wasm)
 import Synth.Wasm as Wasm
 
 -- ------------------------------------------------------------------ 定数
+-- WebAssembly 版 (wasm/gen.mjs) にも、数字のまま書いてある値:
+--   envMax (96) / expSteps (64) / modIndex (2) / outScale (0.3) / noiseRate (4) / エンベロープの段階の番号 /
+--   次の「状態の配置」の番号 / 波形表の大きさ tabSize (4096) / フィードバックの係数 (render の * 0.5) / numVoices
+-- 変えるときは両方を直す (npm run test:wasm が、出力の一致で変え忘れを見つける)。
+-- 表そのもの (expTab・tables・routing) は、WebAssembly 版へ起動時に写すので、定義はここ 1 か所のまま (Synth.Wasm.setup)。
+-- 音色から各ボイスのパラメータ (位相の増分・レート・TL など) を計算する applyPatch は JS だけにある。WebAssembly 版は、
+-- その結果が入った st を読んで、サンプルごとの計算だけを行う
 envMax :: Number
 envMax = 96.0 -- これ以上の減衰 (dB) は無音として扱う
 
@@ -103,6 +110,9 @@ stRelease = 4.0 :: Number
 --   ボイス v の値      … st[v * voiceStride + 項目]
 --   オペレータ k の値  … st[v * voiceStride + opBase + k * opStride + 項目] (opAt が計算する)
 -- 以下の v〜 はボイス単位の項目の番号、o〜 はオペレータ単位の項目の番号
+-- この配置は WebAssembly 版 (wasm/gen.mjs。rd(b + 11) などの数字) と共通。番号や大きさを変えたら、そちらも直す。
+-- WebAssembly を使うときは、st は WebAssembly のメモリの上の Float64Array になる (Synth.Wasm.stateOf)。
+-- JS (発音・消音・音色の反映) と WebAssembly (render) が同じ配列を直接読み書きするので、状態を写し合う必要はない
 vActive = 0 :: Int
 vNote = 1 :: Int
 vGain = 2 :: Int
@@ -240,20 +250,27 @@ fallbackPatch =
 -- |   st      … 全ボイス・全オペレータの演算用の値 (上の「状態の配置」を参照)
 -- |   patches … 音色番号 → 音色。メインスレッドから SetPatch / SetPatches で更新される
 -- |   queue   … 発音・消音の予約。時刻 (サンプルフレーム) の昇順に並んでいる
--- |   wasm    … WebAssembly の音源 (Synth.Wasm)。ある間は、ボイスの計算 (render) をそちらに任せる。
--- |             st はその WebAssembly のメモリの上の配列なので、発音・消音・音色の反映はこれまでと同じように st へ書けばよい
+-- |   seed    … ノイズの乱数 (xorshift32) の状態。JS で計算するときだけ使う
+-- |   wasm    … WebAssembly の音源 (Synth.Wasm)。Just のあいだ、ボイスの計算 (render) をそちらに任せる。
+-- |             st はその WebAssembly のメモリの上の配列なので、発音・消音・音色の反映はこれまでと同じように st へ書けばよい。
+-- |             Nothing (WebAssembly が使えない環境) のときは、従来どおり全部 JS で計算する
 type Engine =
   { sr :: Number
   , st :: F64
   , patches :: Ref (M.Map Int Patch)
   , queue :: Ref (Array EngineEvent) -- 時刻順の予約
   , qpos :: Ref Int -- queue のうち処理済みの数
-  , seed :: Ref Int -- ノイズの乱数 (xorshift32)。WebAssembly を使うときは WebAssembly 側のものを使う
-  , wasm :: Maybe Wasm
+  , seed :: Ref Int -- ノイズの乱数 (xorshift32)。WebAssembly で計算するブロックでは、WebAssembly 側の乱数 (同じ初期値・同じ式) を使う
+  , wasm :: Maybe Wasm -- WebAssembly の音源 (無ければ JS で計算する)
   }
 
--- | エンジンを作る。sr はサンプルレート。全ボイスを無音の状態で初期化し、opts.events の予約を積む
--- | wasm があれば、状態の配列はその WebAssembly のメモリを使い、表も写して計算を任せる
+-- | エンジンを作る。sr はサンプルレート。全ボイスを無音の状態で初期化し、opts.events の予約を積む。
+-- | wasm (Synth.Worklet が、読み込めたときだけ渡す) があれば:
+-- |   ① 状態の配列 st を、新しく作る代わりに、その WebAssembly のメモリの上の配列にする
+-- |      (メモリはゼロで始まるので、以降の初期化はどちらの場合も同じ書き込みでよい)
+-- |   ② 表 (減衰 → 振幅・アルゴリズムの係数・波形) とサンプルレートを WebAssembly へ写す (Synth.Wasm.setup)。
+-- |      ノイズの乱数の種も、ここの seed と同じ値になる (WAV 書き出しの結果が JS だけで計算したときと一致する)
+-- | ② は、全ボイスの初期化の書き込みより前に行う (WebAssembly を使える状態にしてから、状態を書く流れにそろえてある)
 create :: Number -> Maybe Wasm -> Options -> Effect Engine
 create sr wasm opts = do
   st <- case wasm of
@@ -447,7 +464,10 @@ lfoSine :: Number -> Number
 lfoSine = readTab 0
 
 -- | ノイズ波形用の乱数。xorshift32 (軽く、周期が長い) で [-1, 1) の値を返す。
--- | 毎回同じ並びになるので、WAV 書き出しも毎回同じ結果になる
+-- | 毎回同じ並びになるので、WAV 書き出しも毎回同じ結果になる。
+-- | WebAssembly 版 (wasm/gen.mjs の rnd) も同じ初期値・同じ式なので、同じ並びになる。
+-- | ただし状態 (seed) は別々に持つ。1 ブロックが WebAssembly の上限を超えて JS で計算された場合だけ、
+-- | その間は JS 側の seed が進む (通常の 128 サンプルのブロックでは起きない)
 rnd :: Engine -> Effect Number
 rnd eng = do
   s0 <- Ref.read eng.seed
@@ -461,7 +481,10 @@ rnd eng = do
 -- | ボイス v のサンプル s〜e-1 を出力に足す。
 -- | 4 つのオペレータを 1 つのループで OP1→OP4 の順に計算する。
 -- | オペレータの状態は区間の始めに Ref へ読み、終わりに書き戻す。Ref は外へ出ないので JS の let になり、
--- | ループの中で配列に書くのは出力だけになる
+-- | ループの中で配列に書くのは出力だけになる。
+-- | WebAssembly が使えるあいだは呼ばれない (process が WebAssembly の render に任せる)。使えない環境と、
+-- | 1 ブロックが WebAssembly の上限を超えたときの代わりとして残してある。
+-- | 計算を変えたら、wasm/gen.mjs の render (と、SIMD 版の render2) も同じに直す
 render :: Engine -> Int -> Out -> Out -> Int -> Int -> Effect Unit
 render eng v outL outR s e = do
   let
@@ -640,7 +663,8 @@ opConsts st v k pm amAtt = do
 
 -- | オペレータを 1 サンプル進め、変調 md を受けた出力を y に書く。
 -- | 状態は位相・減衰量・段階・ノイズの位相・ノイズの値と、今の段階の係数 (add・mul・lim)。
--- | インライン展開される (Ref がローカル変数のままになるように)
+-- | インライン展開される (Ref がローカル変数のままになるように)。
+-- | wasm/gen.mjs のテンプレート op (と、SIMD 版の opV) が、これを 1 対 1 で写したもの
 opSample
   :: Engine -> OpK -> Ref Number -> Ref Number -> Ref Number -> Ref Number -> Ref Number
   -> Ref Number -> Ref Number -> Ref Number -> Number -> Ref Number -> Effect Unit
@@ -719,21 +743,32 @@ nextStage sg
   | otherwise = stOff
 
 -- | 出力バッファ (ゼロ埋め済み) に 1 ブロックを描く。frame はブロック先頭のサンプルフレーム。
--- | 予約の時刻でブロックを区切り、サンプル単位で正確に発音する
+-- | 予約の時刻でブロックを区切り、サンプル単位で正確に発音する。
+-- |
+-- | WebAssembly が使えるとき (eng.wasm が Just で、ブロックが上限 Wasm.capacity に収まるとき) の流れ:
+-- |   begin   … WebAssembly 側の出力 (左右、先頭 n サンプル) を 0 に戻す
+-- |   render  … 予約の時刻で区切った区間 [s, e) ごとに、鳴っているボイスすべてを WebAssembly が計算する
+-- |             (発音・消音の予約は区間の境目で、メッセージ (音色の更新など) はブロックの境目で、JS が処理する。状態の配列は両方が共有している)
+-- |   finish  … WebAssembly 側の出力を、渡された outL / outR へ足す (足すだけなので、ここへ来る前に 0 になっていれば値はそのまま写る)
+-- | 使えないとき、または 1 ブロックが上限 (4096 サンプル) を超えるときは、同じ区間を JS の render で 1 ボイスずつ計算する。
+-- | 状態の配列は共有なので、ブロックごとにどちらの方法に切り替わっても、途中の状態は引き継がれる
 process :: Engine -> Out -> Out -> Number -> Effect Unit
 process eng outL outR frame = do
   let
     n = outLen outL
-    -- WebAssembly が使えて、ブロックが収まるときだけ WebAssembly で計算する
+    -- WebAssembly が使えて、ブロックが WebAssembly 側の出力バッファ (最大 capacity サンプル) に収まるときだけ、WebAssembly で計算する。
+    -- 以降の wasm は、このブロックで WebAssembly を使うなら Just、使わないなら Nothing
     wasm = case eng.wasm of
       Just w | n <= Wasm.capacity w -> Just w
       _ -> Nothing
+  -- ブロックの始め (WebAssembly のとき): WebAssembly 側の出力を 0 に戻す
   for_ wasm \w -> runEffectFn2 Wasm.begin w n
   pos <- Ref.new 0
   whileE ((_ < n) <$> Ref.read pos) do
     s <- Ref.read pos
     next <- runDue eng (frame + toNumber s)
     let e = if next - frame < toNumber n then max (s + 1) (ceil (next - frame)) else n
+    -- 区間 [s, e) を描く。WebAssembly なら、鳴っているボイスすべてを 1 回の呼び出しで。JS なら、鳴っているボイスを 1 つずつ
     case wasm of
       Just w -> runEffectFn3 Wasm.render w s e
       Nothing ->
@@ -741,4 +776,5 @@ process eng outL outR frame = do
           a <- isActive eng v
           when a $ render eng v outL outR s e
     Ref.write e pos
+  -- ブロックの終わり (WebAssembly のとき): WebAssembly 側の出力を、渡されたバッファ (左右) へ足す
   for_ wasm \w -> runEffectFn4 Wasm.finish w outL outR n

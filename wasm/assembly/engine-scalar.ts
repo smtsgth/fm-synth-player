@@ -1,5 +1,32 @@
 // 自動生成 (gen.mjs)。直接は編集しない。
 // 状態の配置は src/Synth/Engine.purs の「状態の配置」と同じ (ボイス 1 つ = 84 個の f64、オペレータ 1 つ = 16 個)。
+//
+// 状態の配列 st の項目の位置:
+//   ボイス単位 (st[v * 84 + 項目])
+//     0 active (鳴っているか)  1 note  2 gain  3 panL  4 panR  5 patch  6 alg  7 fbs (フィードバックの強さ)  8 fb1  9 fb2
+//     10 lfoPh (LFO の位相)  11 lfoFreq  12 pmd  13 amd  14 pegStart  15 pegTime  16 pegT (発音からの経過秒)
+//   オペレータ単位 (st[v * 84 + 20 + k * 16 + 項目]。k は 0〜3)
+//     0 phase  1 inc  2 env  3 stage  4 arK  5 drD  6 srD  7 rrD  8 slDb  9 tlDb  10 am  11 tab  12 noise  13 nph  14 nv
+//   段階 (stage): 0 止まっている  1 アタック  2 ディケイ  3 サステイン  4 リリース
+//
+// 呼び出す側 (Synth/Worklet.js・Synth/Wasm.js・tools/test_wasm.mjs・bench/wasm/bench.mjs) が使うもの:
+//   ST EXP ROUT TAB OUTL OUTR SEED         メモリの配置 (バイト位置。下の表)。JS 側がそこへ表や状態の窓 (Float64Array など) を作る
+//   init(sr)                                サンプルレートを設定する
+//   clearOut(n)                             出力の先頭 n サンプルを 0 に戻す
+//   renderScalar(s, e)   区間 [s, e) を描いて出力に足す (アプリが使う)
+//   processBlock(n)   clearOut + render (テスト・ベンチ用)
+//   activeVoices()                          鳴っているボイスの数 (テスト・ベンチ用)
+//   memory                                  WebAssembly のメモリ
+//
+// メモリの配置 (バイト位置)。このモジュールは静的データもヒープ (new) も使わないので、メモリは JS が置く表・状態と出力バッファだけで使われる。
+// 先頭の 64 KiB を空けてあるのは、AssemblyScript が将来静的データを置いても重ならないようにする余裕 (今は何も置いていない)。
+//   ST    全ボイスの状態。f64 が 264 × 84 個。Engine.purs の st と同じもので、JS 側 (発音・消音・音色の反映) もここを直接読み書きする
+//   EXP   減衰 (dB) → 振幅の表。f64 が 6146 個 (0〜96 dB を 1/64 dB 刻み)
+//   ROUT  アルゴリズムの係数。f64 が 8 × 16 個
+//   TAB   波形表。f32 が 5 波形 × 4097 個 (単精度にしてメモリを小さくしてある。JS 版の Wave と同じ)
+//   OUTL / OUTR  出力 (左・右)。f32 が 4096 個ずつ (1 ブロックに描ける上限)
+//   SEED  ノイズの乱数の状態 (xorshift32)。i32 が 1 個
+// 表 (EXP / ROUT / TAB) の中身は、起動時に JS が Engine.purs の値を写す (Synth.Wasm.setup)。長さが合っているかは tools/test_wasm.mjs が確かめる。
 
 export const ST: i32 = 65536;                       // f64[264 * 84]  全ボイスの状態
 export const EXP: i32 = ST + 264 * 84 * 8;          // f64[6146]      減衰 (dB) → 振幅の表
@@ -9,14 +36,20 @@ export const OUTL: i32 = (TAB + 20485 * 4 + 15) & ~15; // f32[4096]  出力の�
 export const OUTR: i32 = OUTL + 16384;                    // f32[4096]  出力の右
 export const SEED: i32 = OUTR + 16384;                // i32            ノイズの乱数 (xorshift32)
 
+// 1 ボイスあたりの f64 の数 (Engine.purs の voiceStride)
 const VS: i32 = 84;
+// サンプルレート (Hz)。init で設定する (音色から位相の増分などを計算するのは JS 側。ここでは区間の長さを秒にするためだけに使う)
 let SR: f64 = 44100.0;
 export function init(sr: f64): void { SR = sr; }
 
+// 状態の配列 (ST から始まる f64 の並び) の i 番目を読む / 書く。i は f64 の番号 (バイト位置ではない)
 @inline function rd(i: i32): f64 { return load<f64>(ST + (i << 3)); }
 @inline function wr(i: i32, x: f64): void { store<f64>(ST + (i << 3), x); }
+// ボイス v のオペレータ k (0〜3) の先頭の番号 (Engine.purs の opAt)。ボイス単位の項目が 20 個あり、そのあとに 16 個ずつ
 @inline function opAt(v: i32, k: i32): i32 { return v * VS + 20 + k * 16; }
 
+// ノイズ波形の乱数 (Engine.purs の rnd)。xorshift32 で、[-1, 1) の値を返す。
+// 状態 (SEED) は全ボイスで共有する。符号付き 32 ビット整数のまま計算するので、JS 版 (Int のビット演算) と同じ並びになる
 function rnd(): f64 {
   let s = load<i32>(SEED);
   s ^= s << 13;
@@ -26,6 +59,11 @@ function rnd(): f64 {
   return <f64>s / 2147483648.0;
 }
 
+// エンベロープの段階ごとの係数 (Engine.purs の stageAdd / stageMul / stageLim / nextStage)。
+// 1 サンプルで減衰量 e を  e + add - (e + 1) * mul  にし、アタックは lim 以下、それ以外は lim 以上になったら次の段階へ移る
+//   add: ディケイは DR、サステインは SR、リリースは RR の 1 サンプルの減衰 (dB)。アタックと止まっているときは 0
+//   (mul は、アタックのときだけアタックの係数 ar で、他は 0。式が短いので、呼ぶ側 (g1 == 1.0 ? ar : 0.0) に展開してある)
+//   lim: 次の段階へ移る境目。アタックは 0 dB、ディケイは SL、止まっているときは無限大 (移らない)、サステイン・リリースは 96 dB (無音)
 @inline function nextStage(sg: f64): f64 { return sg == 1.0 ? 2.0 : sg == 2.0 ? 3.0 : 0.0; }
 @inline function stageAdd(sg: f64, dr: f64, sr: f64, rr: f64): f64 {
   return sg == 2.0 ? dr : sg == 3.0 ? sr : sg == 4.0 ? rr : 0.0;
@@ -34,7 +72,8 @@ function rnd(): f64 {
   return sg == 1.0 ? 0.0 : sg == 2.0 ? sl : sg == 0.0 ? f64.POSITIVE_INFINITY : 96.0;
 }
 
-// 波形表 0 番 (サイン) の線形補間 (LFO 用)
+// 波形表 0 番 (サイン波) を、位相 p (単位: 周期) で線形補間して読む (LFO 用。Engine.purs の lfoSine = readTab 0)。
+// op の中の表の読み出しと同じ計算で、表の開始位置が 0 のもの
 function lfoSine(p: f64): f64 {
   const x = (p - floor<f64>(p)) * 4096.0;
   const i = <i32>x;
@@ -42,7 +81,11 @@ function lfoSine(p: f64): f64 {
   return a + (<f64>load<f32>(TAB + (i << 2), 4) - a) * (x - <f64>i);
 }
 
-// LFO とピッチエンベロープを dt 秒進めて、このブロックのピッチ倍率 PM と AM の深さ AMATT を出す (区間ごとに 1 回、スカラ)
+// LFO とピッチエンベロープを dt 秒 (= 区間の長さ) 進めて、この区間のピッチ倍率 PM と AM の深さ AMATT (dB) を求める
+// (Engine.purs の lfoStep / pegStep と、render の pm / amAtt の計算)。サンプルごとではなく、区間に 1 回だけ計算する。
+// AssemblyScript は 2 つの値を割り当てなしには返せないので、結果は 2 つのグローバル変数に置く。
+//   LFO:  位相を freq × dt 進め、l = サイン (-1〜1)。ピッチは 2^(l × pmd / 1200) 倍 (pmd はセント)、AM は (1 - l) × 0.5 × amd dB
+//   ピッチエンベロープ: 発音から t 秒後に、開始値 (半音) が exp(-t / tc) で 0 へ戻る。ピッチは 2^(その半音 / 12) 倍。tc は pegTime
 let PM: f64 = 1.0;
 let AMATT: f64 = 0.0;
 function prep(v: i32, dt: f64): void {
@@ -69,7 +112,10 @@ function prep(v: i32, dt: f64): void {
   AMATT = lfoOn ? (1.0 - l) * 0.5 * amd : 0.0;
 }
 
-// ボイス v のサンプル s〜e-1 を出力に足す (Engine.purs の render)
+// ボイス v のサンプル s〜e-1 を出力に足す (Engine.purs の render)。流れ:
+//   ① prep で LFO・ピッチエンベロープを進める → ② 4 つのオペレータの値と状態をローカル変数へ読む (load)
+//   → ③ アルゴリズムの係数・音量を読む → ④ サンプルごとに OP1 → OP4 の順に計算して出力へ足す → ⑤ 状態を書き戻す (save)
+//   全オペレータが止まったら、ボイスを空ける (active を 0 にして、以降の区間では計算しない)
 function render(v: i32, s: i32, e: i32): void {
   const b = v * VS;
   const dt = <f64>(e - s) / SR;
@@ -77,6 +123,7 @@ function render(v: i32, s: i32, e: i32): void {
   const pm = PM;
   const amAtt = AMATT;
 
+  // OP1 の、区間のあいだ変わらない値 (位相の増分はピッチ倍率 pm を掛けたもの、AM は深さ amAtt を掛けたもの)
   const o1 = opAt(v, 0);
   const inc1 = rd(o1 + 1) * pm;
   const ar1 = rd(o1 + 4);
@@ -88,6 +135,7 @@ function render(v: i32, s: i32, e: i32): void {
   const am1 = rd(o1 + 10) * amAtt;
   const tab1 = <i32>rd(o1 + 11);
   const nz1: bool = rd(o1 + 12) != 0.0;
+  // OP1 の、区間のあいだに変わる状態。ad / mu / li は今の段階 (sg) の係数
   let ph1 = rd(o1);
   let en1 = rd(o1 + 2);
   let sg1 = rd(o1 + 3);
@@ -97,6 +145,7 @@ function render(v: i32, s: i32, e: i32): void {
   let mu1 = sg1 == 1.0 ? ar1 : 0.0;
   let li1 = stageLim(sg1, sl1);
   let y1 = 0.0;
+  // OP2 の、区間のあいだ変わらない値 (位相の増分はピッチ倍率 pm を掛けたもの、AM は深さ amAtt を掛けたもの)
   const o2 = opAt(v, 1);
   const inc2 = rd(o2 + 1) * pm;
   const ar2 = rd(o2 + 4);
@@ -108,6 +157,7 @@ function render(v: i32, s: i32, e: i32): void {
   const am2 = rd(o2 + 10) * amAtt;
   const tab2 = <i32>rd(o2 + 11);
   const nz2: bool = rd(o2 + 12) != 0.0;
+  // OP2 の、区間のあいだに変わる状態。ad / mu / li は今の段階 (sg) の係数
   let ph2 = rd(o2);
   let en2 = rd(o2 + 2);
   let sg2 = rd(o2 + 3);
@@ -117,6 +167,7 @@ function render(v: i32, s: i32, e: i32): void {
   let mu2 = sg2 == 1.0 ? ar2 : 0.0;
   let li2 = stageLim(sg2, sl2);
   let y2 = 0.0;
+  // OP3 の、区間のあいだ変わらない値 (位相の増分はピッチ倍率 pm を掛けたもの、AM は深さ amAtt を掛けたもの)
   const o3 = opAt(v, 2);
   const inc3 = rd(o3 + 1) * pm;
   const ar3 = rd(o3 + 4);
@@ -128,6 +179,7 @@ function render(v: i32, s: i32, e: i32): void {
   const am3 = rd(o3 + 10) * amAtt;
   const tab3 = <i32>rd(o3 + 11);
   const nz3: bool = rd(o3 + 12) != 0.0;
+  // OP3 の、区間のあいだに変わる状態。ad / mu / li は今の段階 (sg) の係数
   let ph3 = rd(o3);
   let en3 = rd(o3 + 2);
   let sg3 = rd(o3 + 3);
@@ -137,6 +189,7 @@ function render(v: i32, s: i32, e: i32): void {
   let mu3 = sg3 == 1.0 ? ar3 : 0.0;
   let li3 = stageLim(sg3, sl3);
   let y3 = 0.0;
+  // OP4 の、区間のあいだ変わらない値 (位相の増分はピッチ倍率 pm を掛けたもの、AM は深さ amAtt を掛けたもの)
   const o4 = opAt(v, 3);
   const inc4 = rd(o4 + 1) * pm;
   const ar4 = rd(o4 + 4);
@@ -148,6 +201,7 @@ function render(v: i32, s: i32, e: i32): void {
   const am4 = rd(o4 + 10) * amAtt;
   const tab4 = <i32>rd(o4 + 11);
   const nz4: bool = rd(o4 + 12) != 0.0;
+  // OP4 の、区間のあいだに変わる状態。ad / mu / li は今の段階 (sg) の係数
   let ph4 = rd(o4);
   let en4 = rd(o4 + 2);
   let sg4 = rd(o4 + 3);
@@ -157,6 +211,9 @@ function render(v: i32, s: i32, e: i32): void {
   let mu4 = sg4 == 1.0 ? ar4 : 0.0;
   let li4 = stageLim(sg4, sl4);
   let y4 = 0.0;
+  // アルゴリズムの係数 (ROUT の 1 アルゴリズム = f64 が 16 個): 3〜11 番は「OP2〜4 が OP1〜3 から受ける変調」の有無、12〜15 番は出力に足すか。
+  // 変調はフルスケールで ±2 周期 (modIndex = 2.0)。m の添字は「変調を受けるオペレータ」「与えるオペレータ」。
+  // fbs は OP1 のフィードバックの強さ、gL / gR は左右の音量 (パン × ボイスの音量 × 基準レベル 0.3)
   const alg = <i32>rd(b + 6);
   const fbs = rd(b + 7) * 0.5;
   const gain = rd(b + 2) * 0.3;
@@ -175,10 +232,17 @@ function render(v: i32, s: i32, e: i32): void {
   const w4 = load<f64>(r, 15 * 8);
   let fb1 = rd(b + 8);
   let fb2 = rd(b + 9);
+  // サンプルループ。OP1 の変調入力は、自分の直前 2 サンプルの出力の平均にフィードバックの強さを掛けたもの (fbs に 0.5 を含めてある)。
+  // OP2〜4 は、前のオペレータの出力 (c1〜c3) に係数を掛けて足したもの
   for (let i = s; i < e; i++) {
 
-    // ---- OP1: エンベロープ → 波形表の線形補間 → 位相を進める → (ノイズ)
+    // ---- OP1
     {
+      // ① エンベロープ: 減衰量 (dB) en を、1 サンプルで  e + ad - (e + 1) * mu  に更新する。
+      //    アタック (段階 1) は ad = 0・mu = ar で、減衰量が毎サンプル一定の割合で減る (最初は急に、だんだんなだらかに音が立ち上がる)。
+      //    それ以外は mu = 0 で、ad = 1 サンプルの減衰 (dB) だけ直線的に増える (振幅では指数的な減衰)。
+      //    done は今の段階の終点に着いたか (アタックは 0 dB 以下、ほかは li 以上)。着いたら、次の段階の係数 (ad / mu / li) へ切り替える。
+      //    att は、これに TL と LFO のトレモロ (AM) を足した、このサンプルの減衰量 (dB)
       const g0 = sg1;
       const e0 = en1;
       const x = e0 + ad1 - (e0 + 1.0) * mu1;
@@ -193,6 +257,8 @@ function render(v: i32, s: i32, e: i32): void {
         mu1 = g1 == 1.0 ? ar1 : 0.0;
         li1 = stageLim(g1, sl1);
       }
+      // ② 波形表の線形補間: pm = 位相 + 変調 (負にもなるので、floor で 0〜1 に折り返す)。
+      //    tx = 表の中の位置 (0〜4096)、ti = その整数部。表は 1 波形あたり 4097 要素 (末尾に先頭の値を重ねてある) なので、次の要素 (ti + 1) も読める
       const p = ph1;
       const pm = p + ((fb1 + fb2) * fbs);
       const tx = (pm - floor<f64>(pm)) * 4096.0;
@@ -200,10 +266,15 @@ function render(v: i32, s: i32, e: i32): void {
       const tp = TAB + ((tab1 + ti) << 2);
       const ta = <f64>load<f32>(tp);
       const wv = ta + (<f64>load<f32>(tp, 4) - ta) * (tx - <f64>ti);
+      // ③ 出力 y: 止まっている (段階 0) か、減衰が 96 dB 以上なら 0。そうでなければ、
+      //    (ノイズ波形なら今のノイズの値、それ以外は ② の波形) × 減衰の表 (1/64 dB 刻み。番号は四捨五入)
       y1 = (g0 == 0.0 || att >= 96.0) ? 0.0
         : (nz1 ? nv1 : wv) * load<f64>(EXP + ((<i32>(att * 64.0 + 0.5)) << 3));
+      // ④ 位相を進める (増分 inc は 1 より小さいので、1 周期を超えたら 1 を引くだけでよい)
       const pn = p + inc1;
       ph1 = pn >= 1.0 ? pn - 1.0 : pn;
+      // ⑤ ノイズ波形: ノイズ用の位相 np を inc × 4 ずつ進め、1 周期ごとに乱数 nv を更新する
+      //    (更新の細かさがオペレータの周波数に比例するので、音程のあるざらざらした音になる)
       if (nz1) {
         const q = np1 + inc1 * 4.0;
         if (q >= 1.0) { np1 = q - floor<f64>(q); nv1 = rnd(); }
@@ -214,8 +285,13 @@ function render(v: i32, s: i32, e: i32): void {
     fb2 = fb1;
     fb1 = c1;
 
-    // ---- OP2: エンベロープ → 波形表の線形補間 → 位相を進める → (ノイズ)
+    // ---- OP2
     {
+      // ① エンベロープ: 減衰量 (dB) en を、1 サンプルで  e + ad - (e + 1) * mu  に更新する。
+      //    アタック (段階 1) は ad = 0・mu = ar で、減衰量が毎サンプル一定の割合で減る (最初は急に、だんだんなだらかに音が立ち上がる)。
+      //    それ以外は mu = 0 で、ad = 1 サンプルの減衰 (dB) だけ直線的に増える (振幅では指数的な減衰)。
+      //    done は今の段階の終点に着いたか (アタックは 0 dB 以下、ほかは li 以上)。着いたら、次の段階の係数 (ad / mu / li) へ切り替える。
+      //    att は、これに TL と LFO のトレモロ (AM) を足した、このサンプルの減衰量 (dB)
       const g0 = sg2;
       const e0 = en2;
       const x = e0 + ad2 - (e0 + 1.0) * mu2;
@@ -230,6 +306,8 @@ function render(v: i32, s: i32, e: i32): void {
         mu2 = g1 == 1.0 ? ar2 : 0.0;
         li2 = stageLim(g1, sl2);
       }
+      // ② 波形表の線形補間: pm = 位相 + 変調 (負にもなるので、floor で 0〜1 に折り返す)。
+      //    tx = 表の中の位置 (0〜4096)、ti = その整数部。表は 1 波形あたり 4097 要素 (末尾に先頭の値を重ねてある) なので、次の要素 (ti + 1) も読める
       const p = ph2;
       const pm = p + (m21 * c1);
       const tx = (pm - floor<f64>(pm)) * 4096.0;
@@ -237,10 +315,15 @@ function render(v: i32, s: i32, e: i32): void {
       const tp = TAB + ((tab2 + ti) << 2);
       const ta = <f64>load<f32>(tp);
       const wv = ta + (<f64>load<f32>(tp, 4) - ta) * (tx - <f64>ti);
+      // ③ 出力 y: 止まっている (段階 0) か、減衰が 96 dB 以上なら 0。そうでなければ、
+      //    (ノイズ波形なら今のノイズの値、それ以外は ② の波形) × 減衰の表 (1/64 dB 刻み。番号は四捨五入)
       y2 = (g0 == 0.0 || att >= 96.0) ? 0.0
         : (nz2 ? nv2 : wv) * load<f64>(EXP + ((<i32>(att * 64.0 + 0.5)) << 3));
+      // ④ 位相を進める (増分 inc は 1 より小さいので、1 周期を超えたら 1 を引くだけでよい)
       const pn = p + inc2;
       ph2 = pn >= 1.0 ? pn - 1.0 : pn;
+      // ⑤ ノイズ波形: ノイズ用の位相 np を inc × 4 ずつ進め、1 周期ごとに乱数 nv を更新する
+      //    (更新の細かさがオペレータの周波数に比例するので、音程のあるざらざらした音になる)
       if (nz2) {
         const q = np2 + inc2 * 4.0;
         if (q >= 1.0) { np2 = q - floor<f64>(q); nv2 = rnd(); }
@@ -249,8 +332,13 @@ function render(v: i32, s: i32, e: i32): void {
     }
     const c2 = y2;
 
-    // ---- OP3: エンベロープ → 波形表の線形補間 → 位相を進める → (ノイズ)
+    // ---- OP3
     {
+      // ① エンベロープ: 減衰量 (dB) en を、1 サンプルで  e + ad - (e + 1) * mu  に更新する。
+      //    アタック (段階 1) は ad = 0・mu = ar で、減衰量が毎サンプル一定の割合で減る (最初は急に、だんだんなだらかに音が立ち上がる)。
+      //    それ以外は mu = 0 で、ad = 1 サンプルの減衰 (dB) だけ直線的に増える (振幅では指数的な減衰)。
+      //    done は今の段階の終点に着いたか (アタックは 0 dB 以下、ほかは li 以上)。着いたら、次の段階の係数 (ad / mu / li) へ切り替える。
+      //    att は、これに TL と LFO のトレモロ (AM) を足した、このサンプルの減衰量 (dB)
       const g0 = sg3;
       const e0 = en3;
       const x = e0 + ad3 - (e0 + 1.0) * mu3;
@@ -265,6 +353,8 @@ function render(v: i32, s: i32, e: i32): void {
         mu3 = g1 == 1.0 ? ar3 : 0.0;
         li3 = stageLim(g1, sl3);
       }
+      // ② 波形表の線形補間: pm = 位相 + 変調 (負にもなるので、floor で 0〜1 に折り返す)。
+      //    tx = 表の中の位置 (0〜4096)、ti = その整数部。表は 1 波形あたり 4097 要素 (末尾に先頭の値を重ねてある) なので、次の要素 (ti + 1) も読める
       const p = ph3;
       const pm = p + (m31 * c1 + m32 * c2);
       const tx = (pm - floor<f64>(pm)) * 4096.0;
@@ -272,10 +362,15 @@ function render(v: i32, s: i32, e: i32): void {
       const tp = TAB + ((tab3 + ti) << 2);
       const ta = <f64>load<f32>(tp);
       const wv = ta + (<f64>load<f32>(tp, 4) - ta) * (tx - <f64>ti);
+      // ③ 出力 y: 止まっている (段階 0) か、減衰が 96 dB 以上なら 0。そうでなければ、
+      //    (ノイズ波形なら今のノイズの値、それ以外は ② の波形) × 減衰の表 (1/64 dB 刻み。番号は四捨五入)
       y3 = (g0 == 0.0 || att >= 96.0) ? 0.0
         : (nz3 ? nv3 : wv) * load<f64>(EXP + ((<i32>(att * 64.0 + 0.5)) << 3));
+      // ④ 位相を進める (増分 inc は 1 より小さいので、1 周期を超えたら 1 を引くだけでよい)
       const pn = p + inc3;
       ph3 = pn >= 1.0 ? pn - 1.0 : pn;
+      // ⑤ ノイズ波形: ノイズ用の位相 np を inc × 4 ずつ進め、1 周期ごとに乱数 nv を更新する
+      //    (更新の細かさがオペレータの周波数に比例するので、音程のあるざらざらした音になる)
       if (nz3) {
         const q = np3 + inc3 * 4.0;
         if (q >= 1.0) { np3 = q - floor<f64>(q); nv3 = rnd(); }
@@ -284,8 +379,13 @@ function render(v: i32, s: i32, e: i32): void {
     }
     const c3 = y3;
 
-    // ---- OP4: エンベロープ → 波形表の線形補間 → 位相を進める → (ノイズ)
+    // ---- OP4
     {
+      // ① エンベロープ: 減衰量 (dB) en を、1 サンプルで  e + ad - (e + 1) * mu  に更新する。
+      //    アタック (段階 1) は ad = 0・mu = ar で、減衰量が毎サンプル一定の割合で減る (最初は急に、だんだんなだらかに音が立ち上がる)。
+      //    それ以外は mu = 0 で、ad = 1 サンプルの減衰 (dB) だけ直線的に増える (振幅では指数的な減衰)。
+      //    done は今の段階の終点に着いたか (アタックは 0 dB 以下、ほかは li 以上)。着いたら、次の段階の係数 (ad / mu / li) へ切り替える。
+      //    att は、これに TL と LFO のトレモロ (AM) を足した、このサンプルの減衰量 (dB)
       const g0 = sg4;
       const e0 = en4;
       const x = e0 + ad4 - (e0 + 1.0) * mu4;
@@ -300,6 +400,8 @@ function render(v: i32, s: i32, e: i32): void {
         mu4 = g1 == 1.0 ? ar4 : 0.0;
         li4 = stageLim(g1, sl4);
       }
+      // ② 波形表の線形補間: pm = 位相 + 変調 (負にもなるので、floor で 0〜1 に折り返す)。
+      //    tx = 表の中の位置 (0〜4096)、ti = その整数部。表は 1 波形あたり 4097 要素 (末尾に先頭の値を重ねてある) なので、次の要素 (ti + 1) も読める
       const p = ph4;
       const pm = p + (m41 * c1 + m42 * c2 + m43 * c3);
       const tx = (pm - floor<f64>(pm)) * 4096.0;
@@ -307,10 +409,15 @@ function render(v: i32, s: i32, e: i32): void {
       const tp = TAB + ((tab4 + ti) << 2);
       const ta = <f64>load<f32>(tp);
       const wv = ta + (<f64>load<f32>(tp, 4) - ta) * (tx - <f64>ti);
+      // ③ 出力 y: 止まっている (段階 0) か、減衰が 96 dB 以上なら 0。そうでなければ、
+      //    (ノイズ波形なら今のノイズの値、それ以外は ② の波形) × 減衰の表 (1/64 dB 刻み。番号は四捨五入)
       y4 = (g0 == 0.0 || att >= 96.0) ? 0.0
         : (nz4 ? nv4 : wv) * load<f64>(EXP + ((<i32>(att * 64.0 + 0.5)) << 3));
+      // ④ 位相を進める (増分 inc は 1 より小さいので、1 周期を超えたら 1 を引くだけでよい)
       const pn = p + inc4;
       ph4 = pn >= 1.0 ? pn - 1.0 : pn;
+      // ⑤ ノイズ波形: ノイズ用の位相 np を inc × 4 ずつ進め、1 周期ごとに乱数 nv を更新する
+      //    (更新の細かさがオペレータの周波数に比例するので、音程のあるざらざらした音になる)
       if (nz4) {
         const q = np4 + inc4 * 4.0;
         if (q >= 1.0) { np4 = q - floor<f64>(q); nv4 = rnd(); }
@@ -318,12 +425,14 @@ function render(v: i32, s: i32, e: i32): void {
       }
     }
     const c4 = y4;
+    // 出力: キャリア (w = 1 のオペレータ) を足して左右の音量を掛け、出力バッファ (単精度) へ足す。足すたびに f32 に丸められる
     const out = w1 * c1 + w2 * c2 + w3 * c3 + w4 * c4;
     const pl = OUTL + (i << 2);
     const pr = OUTR + (i << 2);
     store<f32>(pl, <f32>(<f64>load<f32>(pl) + out * gL));
     store<f32>(pr, <f32>(<f64>load<f32>(pr) + out * gR));
   }
+  // 状態の書き戻し (ad / mu / li は段階から作り直せるので書かない)
 
   wr(o1, ph1); wr(o1 + 2, en1); wr(o1 + 3, sg1); wr(o1 + 13, np1); wr(o1 + 14, nv1);
   wr(o2, ph2); wr(o2 + 2, en2); wr(o2 + 3, sg2); wr(o2 + 13, np2); wr(o2 + 14, nv2);
@@ -340,7 +449,7 @@ export function clearOut(n: i32): void {
   memory.fill(OUTR, 0, n << 2);
 }
 
-// 区間 [s, e) を描いて出力に足す。鳴っているボイスだけ計算する (Engine.purs の process の内側のループ)。
+// 区間 [s, e) を描いて出力に足す。鳴っているボイス (active != 0) だけ計算する (Engine.purs の process の内側のループ)。
 // 発音・消音の予約の時刻でブロックを区切るため、1 ブロックのうちに区間を変えて何回も呼ばれる
 export function renderScalar(s: i32, e: i32): void {
   for (let v = 0; v < 264; v++) {
@@ -348,12 +457,14 @@ export function renderScalar(s: i32, e: i32): void {
   }
 }
 
+// テスト・ベンチ用: clearOut + renderScalar (アプリは clearOut と renderScalar / renderSimd を別々に呼ぶ)
 export function processBlock(n: i32): void {
   clearOut(n);
   renderScalar(0, n);
 }
 
 
+// 鳴っているボイスの数 (テスト・ベンチ用)
 export function activeVoices(): i32 {
   let c = 0;
   for (let v = 0; v < 264; v++) if (rd(v * VS) != 0.0) c++;

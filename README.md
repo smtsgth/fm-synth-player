@@ -17,6 +17,21 @@ npm run build    # src/*.purs → output-es/ (purs-backend-es) → WebAssembly �
 npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あり・なし) で一致するか確かめる
 ```
 
+`package.json` の scripts (JSON にはコメントを書けないので、ここに説明します):
+
+| コマンド | 内容 |
+|---|---|
+| `npm run build` | 次の 5 つを順に実行する (これだけでよい): `spago build` で PureScript をコンパイル → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
+| `npm run build:wasm` | WebAssembly の音源だけ作り直す。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
+| `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、Blob URL から読み込む |
+| `npm run bundle:app` | アプリ本体を `dist/app.js` にまとめる。`.txt` (ワークレットの JS・字形データ) は文字列として、`.wasm` はバイト列として埋め込む (`--loader:.txt=text --loader:.wasm=binary`) |
+| `npm run test:wasm` | `tools/test_wasm.mjs`。JS・WebAssembly (SIMD なし)・WebAssembly (SIMD) の出力が一致するか確かめる (`build` のあとに実行する) |
+| `npm run bench:wasm` | `bench/wasm/bench.mjs`。3 つの音源の速さを比べる。引数でブロック数を変えられる (`node bench/wasm/bench.mjs 3000`) |
+
+`build:wasm` の `asc` の指定: `--use Math=JSMath` (pow / exp を JS の `Math` から取り込み、JS 版と結果をビット単位で一致させる)、
+`--runtime stub` (確保したメモリを解放しない最小の実行環境。この音源はメモリを確保しないので、実質的に何も入らない)、`--noAssert` (assert を取り除く)、`--optimizeLevel 3 --shrinkLevel 0` (大きさより速さを優先)、
+`--initialMemory 16` (メモリ 16 ページ = 1 MiB。使うのは約 400 KB で、増やさない)、`--enable simd` (SIMD 版だけ)。
+
 音源ワークレット (`src/Synth/Worklet.purs`) は別に束ねて文字列として `dist/app.js` に埋め込み、Blob URL から読み込みます。
 そのため `index.html` をファイルとして直接開いても (file://) 動きます。
 

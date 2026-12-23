@@ -1,6 +1,13 @@
+# 依存パッケージ (npm install で入る)
 node_modules/
+# コンパイル結果の出力先 (ビルドで作り直せるのでコミットしない。コミットするのは dist/app.js だけ)
 output/
+# PureScript (purs-backend-es) の出力と、npm run build の途中でできるファイル
+# (WebAssembly の音源 engine.wasm / engine-simd.wasm、ワークレットの JS fm-worklet.txt など)
 output-es/
+# spago のキャッシュ
 .spago/
+# Python (tools/*.py) のバイトコード
 __pycache__/
+# ベンチ (bench/wasm/bench.mjs) が、JS 版の音源をまとめ直した結果
 bench/wasm/build/
