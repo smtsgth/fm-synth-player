@@ -44,6 +44,7 @@ import Score.Model as SM
 import Util (clampI, clampN, fromCharCodes, sortWithImpl, toN, truncI, utf8Bytes)
 
 
+-- | MML と同じ 1 四分音符あたりのティック数 (Number 版)
 tpq :: Number
 tpq = toN Mml.tpq
 
@@ -230,15 +231,20 @@ snap t =
   in
     if N.abs (b - t) < N.abs (a - t) - 0.01 then b else a
 
+-- | 音の長さをきれいな音価に丸めるときの候補 (ティック。全音符 192〜64 分音符、付点、3 連符など)
 niceLens :: Array Number
 niceLens = [ 192.0, 96.0, 48.0, 24.0, 12.0, 6.0, 144.0, 72.0, 36.0, 18.0, 9.0, 64.0, 32.0, 16.0, 8.0, 288.0, 384.0 ]
 
+-- | MIDI の値 (ベロシティ・CC7・CC11, 0〜127) → dB。127 を 0 dB とし、40 log10 の二乗則に近い曲線で、0 は -96 dB
 dbOf :: Number -> Number
 dbOf x = if x <= 0.0 then -96.0 else 40.0 * (N.log (x / 127.0) / N.ln10)
 
+-- | ベロシティ・チャンネル音量 (CC7)・エクスプレッション (CC11) を足し合わせて MML の音量 (1〜15) にする。
+-- | MML の音量は 1 段が約 2 dB なので、dB の和を 2 で割る
 volOf :: Int -> Int -> Int -> Int
 volOf vel cc7 cc11 = clampI 1 15 (truncI (N.round (15.0 + (dbOf (toN vel) + dbOf (toN cc7) + dbOf (toN cc11)) / 2.0)))
 
+-- | パート名を n 個作る (A, B, … Z, 続いて A1 …)
 partNames :: Int -> Array String
 partNames n = A.take n do
   k <- A.range 0 9
@@ -246,6 +252,7 @@ partNames n = A.take n do
   let l = fromCharCodes [ 65 + c ]
   if l == "R" then [] else [ if k > 0 then l <> show (k + 1) else l ]
 
+-- | 配列の最頻値 (空なら def)。曲全体の拍子・テンポなどの代表値を選ぶのに使う
 mostCommon :: Array Int -> Int -> Int
 mostCommon arr def = (foldl step { m: Map.empty, best: def, bc: 0 } arr).best
   where
@@ -257,6 +264,9 @@ type RawNote = { start :: Number, end :: Number, ch :: Int, note :: Int, vel :: 
 
 type QNote = { tick :: Number, len :: Number, note :: Int, vol :: Int, patch :: Int, pan :: Int }
 
+-- | SMF (標準 MIDI ファイル) のバイト列を楽譜モデルに変換する。
+-- | トラック・チャンネルを MML のパートに振り分け、休符やタイを入れて、長さを niceLens に丸める。
+-- | 失敗したら Left (理由)、成功したら楽譜と警告 (パート数の超過など) を返す
 toScore :: Array Int -> { maxParts :: Int, keepLeadingRest :: Boolean } -> Either String { score :: SM.Score, warnings :: Array String }
 toScore buf opts = case parse buf of
   Left e -> Left e
@@ -460,6 +470,7 @@ vlqBytes v0 =
 
 type TEv = { tick :: Number, order :: Number, bytes :: Array Int }
 
+-- | トラック 1 つ分のイベントを時刻順に並べて、SMF のトラックのバイト列にする (デルタタイム + イベント)
 trackBytes :: Array TEv -> Array Int
 trackBytes events =
   let
@@ -468,9 +479,12 @@ trackBytes events =
   in
     r.out <> vlqBytes 0.0 <> [ 0xff, 0x2f, 0x00 ]
 
+-- | メタイベント (FF タイプ 長さ データ) のバイト列
 metaBytes :: Int -> Array Int -> Array Int
 metaBytes typ dat = [ 0xff, typ ] <> vlqBytes (toN (A.length dat)) <> dat
 
+-- | MML のテキストから SMF (MIDI ファイル) のバイト列を作る (MIDI の書き出し)。
+-- | gmOf は音色番号 → GM のプログラム番号。コンパイルしたイベントを MIDI のノートオン・オフにする
 fromMML :: String -> (Int -> Int) -> { bytes :: Array Int, errors :: Array String }
 fromMML text gmOf =
   let

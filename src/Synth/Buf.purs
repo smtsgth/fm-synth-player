@@ -51,9 +51,11 @@ type Wave = Float32Array
 newF64 :: Int -> Effect F64
 newF64 = T.empty
 
+-- | 出力バッファの長さ (サンプル数)
 outLen :: Out -> Int
 outLen = T.length
 
+-- | 出力バッファを 0 で埋める (ブロックごとに、各ボイスの出力を足す前に呼ぶ)
 clearOut :: Out -> Effect Unit
 clearOut o = T.fill (f32 0.0) 0 (T.length o) o
 
@@ -69,9 +71,11 @@ wave xs = unsafePerformEffect (T.fromArray (map f32 xs))
 waveAt :: Wave -> Int -> Number
 waveAt t i = num (unsafePerformEffect (unsafePartial (T.unsafeAt t i)))
 
+-- | 配列の i 番目を読む (範囲外の確認はしない。呼ぶ側が範囲内を保証する)
 rd :: F64 -> Int -> Effect Number
 rd a i = unsafePartial (T.unsafeAt a i)
 
+-- | 配列の i 番目に書く
 wr :: F64 -> Int -> Number -> Effect Unit
 wr a i x = T.fill x i (i + 1) a
 
@@ -93,6 +97,7 @@ toIdx x = (unsafeCoerce x :: Int) .|. 0
 f32 :: Number -> Float32
 f32 = unsafeCoerce
 
+-- | Float32 の要素を Number として扱う (中身は同じ JS の数値なので型だけ変える)
 num :: Float32 -> Number
 num = unsafeCoerce
 

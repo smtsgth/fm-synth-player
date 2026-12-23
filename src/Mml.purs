@@ -55,12 +55,15 @@ import Data.Array.NonEmpty as NEA
 import Data.Tuple.Nested ((/\))
 import Util (clampI, clampN, codeAt, fromCharCodes, parseNum, sortWithImpl, truncI, toN)
 
+-- | 1 四分音符あたりのティック数 (時間の最小単位)。48 なら 32 分音符 = 6 ティック、3 連符も割り切れる
 tpq :: Int
 tpq = 48
 
+-- | 全音符の長さ (ティック)
 whole :: Number
 whole = toN (tpq * 4)
 
+-- | トラック (パート) の最大数。これを超える分は無視してエラーにする
 maxTracks :: Int
 maxTracks = 32
 
@@ -68,6 +71,9 @@ maxTracks = 32
 melodicVoices :: Int
 melodicVoices = 224
 
+-- | リズムトラックの文字の並び。文字の位置がドラム番号 (0〜17) になる
+-- | B バスドラム S スネア H クローズHH O オープンHH C クラッシュ Y ライド T ハイタム M ミッドタム L ロータム
+-- | P クラップ W リム K カウベル F フロアタム G ハイコンガ U ローコンガ N タンバリン X シェイカー Q クラベス
 drums :: String
 drums = "BSHOCYTMLPWKFGUNXQ"
 
@@ -83,15 +89,19 @@ drumVoiceBase = melodicVoices
 drumVoice :: Int -> Int
 drumVoice k = fromMaybe 0 (A.index [ 0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 ] k)
 
+-- | 文字 → ドラム番号 (無ければ -1)
 drumIndex :: Char -> Int
 drumIndex c = fromMaybe (-1) (SCU.indexOf (S.Pattern (SCU.singleton c)) drums)
 
+-- | 繰り返し ([ ] と :) を展開した後の最大文字数。入れ子の繰り返しで巨大になって固まるのを防ぐ
 maxExpanded :: Int
 maxExpanded = 2000000
 
+-- | 1 つの和音に書ける音の最大数
 maxChord :: Int
 maxChord = 16
 
+-- | リズムトラックの名前 (パート名 R)
 rhythmName :: String
 rhythmName = "R"
 
@@ -154,6 +164,8 @@ type Song =
 -- 文字コード
 cSpace :: Int
 cSpace = 32
+-- | 以下 c〜 は文字コード (数) の別名。MML を 1 文字ずつ数値で調べるので、記号に名前を付けてある
+-- | (Space/Tab/LF/CR、| & ^ % . + - # ' [ ] : > <)
 cTab :: Int
 cTab = 9
 cLF :: Int
@@ -189,15 +201,19 @@ cGt = 62
 cLt :: Int
 cLt = 60
 
+-- | 文字コードが数字 (0〜9) か
 isDigit :: Int -> Boolean
 isDigit c = c >= 48 && c <= 57
 
+-- | 文字コードが空白か (半角・全角スペース、タブ、改行などを含む)
 isWs :: Int -> Boolean
 isWs c = c == cSpace || c == cTab || c == cLF || c == cCR || c == 11 || c == 12 || c == 160 || c == 0x3000
 
+-- | 文字コードが英大文字か
 isUpper :: Int -> Boolean
 isUpper c = c >= 65 && c <= 90
 
+-- | 英大文字なら小文字にする (MML の音名・コマンドは大文字小文字を区別しない)
 lower :: Int -> Int
 lower c = if isUpper c then c + 32 else c
 
@@ -213,6 +229,7 @@ noteOff c = case c of
   98 -> 11
   _ -> -1
 
+-- | 文字コード → 1 文字の文字列 (負なら空)
 chr :: Int -> String
 chr c = if c < 0 then "" else fromCharCodes [ c ]
 
@@ -338,6 +355,7 @@ scanPlain s i len inLoop = go (i + 1)
     | otherwise =
         let c = codeAt j s in if c == cLBr || c == cRBr || (c == cColon && inLoop) then j else go (j + 1)
 
+-- | s の i 番目から数字が何文字続くか
 countDigits :: String -> Int -> Int
 countDigits s i = go i
   where
@@ -696,6 +714,7 @@ compileBody name s tempos errors = do
     Nothing -> 1
     Just x -> truncI x
 
+-- | 文字コード → ドラム番号 (drums の位置。無ければ -1)
 drumIndexCode :: Int -> Int
 drumIndexCode c = go 0
   where
@@ -725,6 +744,7 @@ makeTempoMap tempos =
   in
     foldl step [] list
 
+-- | ティック → 秒。tick を含むテンポ区切りを探し、その区切りの開始秒に (経過ティック × 1 ティックの秒数) を足す
 toSecWith :: Array TempoSeg -> Number -> Number
 toSecWith segs tick =
   let
@@ -735,6 +755,13 @@ toSecWith segs tick =
   -- 区切りは時刻順なので、tick 以前のものだけ
   takeWhileTick ss = A.takeWhile (\s -> s.tick <= tick) ss
 
+-- | MML のテキストを曲にする (このモジュールの本体)。
+-- | 1. トラックに分ける (splitTracks)。
+-- | 2. トラックごとに、繰り返しを展開して 1 文字ずつ読み、音符・休符・コマンド (T テンポ、@ 音色、V 音量、O オクターブ、
+-- |    L 長さ、タイ・スラー、和音、リズムなど) を、ティック単位の発音・消音イベントに変える。
+-- | 3. テンポの区切りで、ティックを秒に直す。
+-- | 4. 全トラックのイベントを時刻順に並べる。
+-- | エラーは例外にせず errors に溜め、読める所までは曲にして返す
 compile :: String -> Song
 compile text = run do
   errors <- STA.new
