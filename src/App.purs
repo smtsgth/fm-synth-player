@@ -319,6 +319,11 @@ init = do
   buildDrumPads env
   setupPcKeys env
   setupKeyHintMode env
+  -- 同時発音数の上限は localStorage に覚える
+  polySel <- D.qs "#polyLimit"
+  saved <- D.lsGet "fmPolyLimit"
+  for_ (toMaybe saved) \v -> D.setValue polySel v
+  D.on polySel "change" \_ -> void (D.lsSet "fmPolyLimit" =<< D.getValue polySel)
   setOctave env =<< Ref.read env.kbdOctave
   D.on' "#octDown" "click" (setOctave env <<< (_ - 1) =<< Ref.read env.kbdOctave)
   D.on' "#octUp" "click" (setOctave env <<< (_ + 1) =<< Ref.read env.kbdOctave)

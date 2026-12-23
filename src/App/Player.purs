@@ -163,7 +163,10 @@ schedule env = do
       let out = collect song start (now + (if hidden then 1.5 else 0.3)) loop c0 lo0
       Ref.write out.cursor env.cursor
       Ref.write out.loopOffset env.loopOffset
-      Au.postEvents (out.batch <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
+      -- 同時発音数の上限: 上限を超えるボイスの発音だけを送らない (止める命令は常に送る)
+      lim <- fromMaybe 224 <<< Int.fromString <$> (D.getValue =<< D.qs "#polyLimit")
+      let audible = A.filter (\b -> not b.ev.on || b.ev.drum >= 0 || b.ev.v < lim) out.batch
+      Au.postEvents (audible <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
       unless (A.null out.batch) $ Ref.modify_ (_ <> map (\b -> { time: b.t, ev: b.ev }) out.batch) env.uiQueue
       when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + 0.3) do
         stop env

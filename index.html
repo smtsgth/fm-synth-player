@@ -38,6 +38,7 @@
           <button id="btnNext" title="曲リストの次の曲">⏭</button>
           <label class="check" title="曲リストの順に、曲が終わると次の曲へ進みます"><input type="checkbox" id="chkList"> リスト再生</label>
           <label class="check"><input type="checkbox" id="chkLoop" checked> ループ</label>
+          <label class="inline" title="演奏で同時に鳴らすメロディの音数の上限。重いときは小さくします。超えた分の音は鳴りません (WAV 書き出しには影響しません)">同時発音数 <select id="polyLimit"><option value="224">制限なし</option><option value="128">128</option><option value="96">96</option><option value="64">64</option><option value="48">48</option><option value="32">32</option><option value="16">16</option></select></label>
           <span id="position" class="mono pos">0:00.0 / 0:00.0</span>
           <span class="files">
             <label class="filebtn" title="MML ファイルまたは MIDI ファイル (.mid) を開く">開く (MML / MIDI)<input type="file" id="fileMml" accept=".mml,.txt,.mid,.midi,.rmi,text/plain,audio/midi,audio/x-midi" hidden></label>
