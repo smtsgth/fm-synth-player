@@ -104,7 +104,7 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Score/Editor/Panel.purs` | パネル (パート一覧・設定・ツールバー) の組み立て |
 | `src/Presets.purs` | プリセット音色 |
 | `src/Songs.purs` | サンプル曲 |
-| `src/Songs/Classic.purs` | クラシック名曲 98 曲の主題 (パブリックドメインの曲を旋律と伴奏に編曲した抜粋) |
+| `src/Songs/Classic.purs` | クラシック名曲の組み込み編曲 (いまは空。名曲はすべて `songs/` の全曲版に置き換えた) |
 | `songs/` | 全曲版の MML 564 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
 | `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |
 | `src/Score/Editor/Font.purs` / `.js` / `glyphs.txt` | 楽譜の記号用フォント (Bravura の必要な記号だけを抜き出して埋め込み。ライセンスは `fonts/Bravura-OFL.txt`) |
