@@ -40,6 +40,7 @@ type Scope =
 silence :: Number
 silence = 1.0e-4
 
+-- | オシロスコープを用意する。キャンバスの大きさが変わったら記憶を更新する (ここで測る方が毎フレーム測るより軽い)
 newScope :: Effect Scope
 newScope = do
   cv <- D.qs "#scope"
@@ -55,6 +56,7 @@ newScope = do
     Ref.write { w: w', h: h' } css
   pure { cv, g, css, drawn, flat }
 
+-- | 配列の i 番目を読む (範囲外の確認なし。呼ぶ側が保証する)
 sampleAt :: Float32Array -> Int -> Number
 sampleAt b i = unsafeCoerce (unsafePerformEffect (unsafePartial (TA.unsafeAt b i)))
 
@@ -67,6 +69,7 @@ peakOf b = do
     Ref.modify_ (max a) m
   Ref.read m
 
+-- | 波形を 1 フレーム描く。音が無いとき (silence 未満) は線だけにして、無駄に描き直さない
 drawScope :: Scope -> Effect Unit
 drawScope sc = do
   dpr <- D.devicePixelRatio

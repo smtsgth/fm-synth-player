@@ -64,12 +64,15 @@ type Live =
 live :: Ref (Maybe Live)
 live = unsafePerformEffect (Ref.new Nothing)
 
+-- | 音源ワークレットの JS を Blob URL にしたもの (最初に使うときに 1 度だけ作って使い回す)
 workletUrl :: Ref (Maybe String)
 workletUrl = unsafePerformEffect (Ref.new Nothing)
 
+-- | オシロスコープ用に波形を読み出すバッファ (2048 サンプル。毎フレーム使い回して割り当てを避ける)
 scopeBuf :: Float32Array
 scopeBuf = unsafePerformEffect (TA.empty 2048)
 
+-- | ワークレットの Blob URL を返す (無ければ作る)
 getWorkletUrl :: Effect String
 getWorkletUrl = Ref.read workletUrl >>= case _ of
   Just u -> pure u
@@ -138,12 +141,15 @@ ensure getPatches getGain onState onError onReady = Ref.read live >>= case _ of
         onState
         for_ ws identity
 
+-- | 音源ワークレットへメッセージを送る (音声がまだ始まっていなければ何もしない)
 postMsg :: Msg -> Effect Unit
 postMsg msg = Ref.read live >>= \l -> for_ (l >>= _.node) \n -> W.postMessage n msg
 
+-- | AudioContext の現在時刻 (秒)。始まっていなければ 0。曲の再生位置はこれを基準にする
 currentTime :: Effect Number
 currentTime = Ref.read live >>= maybe (pure 0.0) (W.currentTime <<< _.ctx)
 
+-- | AudioContext のサンプルレート (始まっていなければ 44100)
 sampleRate :: Effect Number
 sampleRate = Ref.read live <#> maybe 44100.0 (W.sampleRate <<< _.ctx)
 
@@ -151,9 +157,11 @@ sampleRate = Ref.read live <#> maybe 44100.0 (W.sampleRate <<< _.ctx)
 audioState :: Effect String
 audioState = Ref.read live >>= maybe (pure "none") (W.state <<< _.ctx)
 
+-- | 音源ワークレットが使える状態か
 hasNode :: Effect Boolean
 hasNode = Ref.read live <#> \l -> isJust (l >>= _.node)
 
+-- | マスター音量を変える。急に変えるとプチッと鳴るので、0.02 秒かけて滑らかに変える
 setMasterGain :: Number -> Effect Unit
 setMasterGain g = Ref.read live >>= \ml -> for_ ml \l -> for_ l.master \m -> do
   t <- W.currentTime l.ctx
@@ -168,18 +176,23 @@ scopeData = Ref.read live >>= \l -> case l >>= _.analyser of
     W.getFloatTimeDomainData an scopeBuf
     pure (Just scopeBuf)
 
+-- | 発音・消音の予約を送る (空なら送らない)
 postEvents :: Array EngineEvent -> Effect Unit
 postEvents evs = unless (A.null evs) $ postMsg (Events evs)
 
+-- | 音色 1 つの更新を送る (鳴っている音にも反映される)
 postPatch :: Int -> Patch -> Effect Unit
 postPatch i p = postMsg (SetPatch i p)
 
+-- | 音色の全部を入れ替える
 postPatches :: Array Patch -> Effect Unit
 postPatches = postMsg <<< SetPatches
 
+-- | 指定したボイスの予約を捨て、鳴っている音をリリースへ (曲の停止)
 postStop :: Array Int -> Effect Unit
 postStop = postMsg <<< Stop
 
+-- | 全ボイスを即座に止め、予約もすべて捨てる
 postPanic :: Effect Unit
 postPanic = postMsg Panic
 

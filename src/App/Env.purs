@@ -30,6 +30,9 @@ type TrackView =
 type TrackState =
   { label :: Maybe String, midi :: Maybe Int, notes :: Map.Map Int Int, level :: Number, patch :: Maybe Int, iconKey :: String, ptext :: String, ntext :: String, meter :: Int }
 
+-- | パートの状態の初期値 (何も鳴っていない)。
+-- | label 画面に出す音名、midi 一番低い鳴っている音、notes ボイス → 音、level メーターの値、
+-- | patch 音色番号、iconKey/ptext/ntext/meter は前回画面に書いた値 (変わったときだけ書き換えるための記憶)
 emptyTrackState :: TrackState
 emptyTrackState = { label: Nothing, midi: Nothing, notes: Map.empty, level: 0.0, patch: Nothing, iconKey: "", ptext: "", ntext: "-", meter: -1 }
 
@@ -72,6 +75,7 @@ type Env =
   , onEnd :: Ref.Ref (Effect Unit)
   }
 
+-- | アプリの状態をすべて作る (音色バンクを読み込み、Ref を初期化する)
 newEnv :: Effect Env
 newEnv = do
   b <- loadBank
@@ -106,19 +110,23 @@ newEnv = do
     , held, voiceLastUse, useCounter, kbdOctave, keyEls, pcHeld, lastKeyState, previewSeq, songDirty, saveSongTimer, lastSel, songLoaded, onEnd
     }
 
+-- | 番号の音色を返す (範囲外なら Nothing)
 getPatch :: Env -> Int -> Effect (Maybe Patch)
 getPatch env i = A.index <$> Ref.read env.bank <@> i
 
+-- | いま選んでいる音色 (無ければ初期値)
 curPatchOf :: Env -> Effect Patch
 curPatchOf env = do
   i <- Ref.read env.curPatch
   fromMaybe (preset i) <$> getPatch env i
 
+-- | いま選んでいる音色を関数で書き換える
 modifyCur :: Env -> (Patch -> Patch) -> Effect Unit
 modifyCur env f = do
   i <- Ref.read env.curPatch
   Ref.modify_ (\b -> fromMaybe b (A.modifyAt i f b)) env.bank
 
+-- | 音色バンクを localStorage に保存する。編集のたびに書くと重いので、最後の編集から 0.3 秒後にまとめて書く
 saveBank :: Env -> Effect Unit
 saveBank env = do
   D.clearTimeout =<< Ref.read env.saveTimer
@@ -127,6 +135,7 @@ saveBank env = do
     void $ D.lsSet storageKey (BJ.stringifyBank false (jsBank b))
   Ref.write t env.saveTimer
 
+-- | MML のエラーを画面に出す (無ければ欄を隠す)
 showErrors :: Array String -> Effect Unit
 showErrors list = do
   el <- D.qs "#mmlErrors"

@@ -39,6 +39,8 @@ import Songs.Readings (composerOf, readingOf)
 import Util (fromCharCodes, jsonStringify, readSavedSong)
 import Web.Dom as D
 
+-- | 画面の更新ループ (requestAnimationFrame で毎フレーム呼ばれる)。
+-- | 再生状態・鍵盤・オシロスコープを更新して、次のフレームを予約する
 frame :: Env -> Scope -> Effect Unit
 frame env sc = do
   now <- Au.currentTime
@@ -57,6 +59,7 @@ saveSongSoon env = do
     void $ D.lsSet songKey (jsonStringify { text, dirty })
   Ref.write t env.saveSongTimer
 
+-- | 曲が編集されたと記録する (編集中の印を付け、曲の選択を「編集中」に戻して、自動保存を予約する)
 markEdited :: Env -> Effect Unit
 markEdited env = do
   Ref.write true env.songDirty
@@ -107,6 +110,9 @@ gmOf bank patch
         Just p | p.gm >= 0 -> p.gm
         _ -> 0
 
+-- | アプリを組み立てる入口。
+-- | 状態を作り、各部品 (鍵盤・パッド・音色エディタ・曲選択・楽譜エディタ・再生ボタンなど) に操作を結び付け、
+-- | 保存された曲・音色を復元して、画面の更新ループを始める。外から呼ぶ操作を AppApi として返す
 init :: Effect AppApi
 init = do
   env <- newEnv

@@ -9,9 +9,11 @@ import Data.String as S
 import Effect (Effect)
 import Util (at, codeAt)
 
+-- | 1 オクターブの音名 (C, C#, D …)
 noteNames :: Array String
 noteNames = [ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" ]
 
+-- | MIDI のノート番号 → 音名とオクターブ (60 → "C4")
 noteName :: Int -> String
 noteName n = at "" (n `mod` 12) noteNames <> show (Int.floor (Int.toNumber n / 12.0) - 1)
 
@@ -25,9 +27,11 @@ trackColor name
       in
         "hsl(" <> show ((n * 47 + 175) `mod` 360) <> " 70% " <> (if n `mod` 16 < 8 then "62" else "52") <> "%)"
 
+-- | PC・マウスで押さえている鍵の色 (パートの色と区別するオレンジ)
 kbdColor :: String
 kbdColor = "#f6ad55"
 
+-- | ドラム番号 → 日本語名 (Mml.drums の文字の順)
 drumJa :: Array String
 drumJa =
   [ "バスドラム", "スネア", "クローズHH", "オープンHH", "クラッシュ", "ライド", "ハイタム", "ミッドタム", "ロータム", "クラップ", "リム", "カウベル"

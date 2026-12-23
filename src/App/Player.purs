@@ -27,12 +27,14 @@ import Util (clampN, toFixed, truncI)
 import Web.Dom as D
 import Web.Fall as Fall
 
+-- | マスター音量のスライダー (0〜100) → 音量。二乗にして耳の感覚に合わせ、最大 1.4 倍まで上げられる
 masterGain :: Effect Number
 masterGain = do
   v <- D.getValue =<< D.qs "#masterVol"
   let x = fromMaybe 70.0 (N.fromString v) / 100.0
   pure (x * x * 1.4)
 
+-- | 画面の「音声」の表示を更新する (AudioContext の状態とサンプルレート)
 updateAudioBadge :: Effect Unit
 updateAudioBadge = do
   b <- D.qs "#audioState"
@@ -70,6 +72,7 @@ loopOn = do
   li <- D.getChecked =<< D.qs "#chkList"
   pure (l && not li)
 
+-- | MML 入力欄のテキストを曲にする。音色の指定にはいまの音色バンクを使う
 compileSong :: Env -> Effect Mml.Song
 compileSong env = do
   text <- D.getValue =<< D.qs "#mml"
@@ -80,6 +83,9 @@ compileSong env = do
     errs = missing <#> \m -> "音色 @" <> show m <> " は存在しないため @0 で鳴らします (@0〜@" <> show (bankSize - 1) <> ")"
   pure song { errors = song.errors <> errs }
 
+-- | from0 秒から再生を始める。
+-- | MML を読み直し、音声を準備し、再生を一度止めてから、先読みのタイマー (25ms ごとの schedule) を動かす。
+-- | 曲の後ろへ飛んだときは先頭から。ピアノロール用に音符の一覧も作る
 play :: Env -> Number -> Effect Unit
 play env from0 = do
   let from1 = if from0 > 0.0 then from0 else 0.0
@@ -107,6 +113,8 @@ play env from0 = do
     btn <- D.qs "#btnPlay"
     D.setClass btn "active" true
 
+-- | 再生を止める。タイマーを止め、鳴っている曲のボイスをリリースへ、画面の鳴っている音の表示も消す。
+-- | 鍵盤・パッドで弾いている音 (seqVoices 以降のボイス) は止めない
 stop :: Env -> Effect Unit
 stop env = do
   clearIntervalRef env.timer
@@ -127,6 +135,9 @@ stop env = do
 -- | 先読みしたイベントを集める (純粋な計算): 進んだ位置と送るイベント
 type SchedOut = { cursor :: Int, loopOffset :: Number, batch :: Array { t :: Number, ev :: Mml.Event } }
 
+-- | 先読み。cursor 番目以降のイベントのうち、時刻 (start + loopOffset + イベント時刻) が horizon までのものを集める。
+-- | ループのときは曲の最後まで来たら先頭に戻り、loopOffset を曲の長さぶん進める。
+-- | 副作用のない計算なので、ワークレットへ送る前に単体で確かめやすい
 collect :: Mml.Song -> Number -> Number -> Boolean -> Int -> Number -> SchedOut
 collect song start horizon loop = go []
   where
@@ -173,6 +184,7 @@ schedule env = do
         join (Ref.read env.onEnd)
     _ -> pure unit
 
+-- | 「パートの鳴っている状態」の行 (名前・音色・音名・メーター) を曲のパートごとに作る
 buildTrackMonitor :: Env -> Mml.Song -> Effect Unit
 buildTrackMonitor env song = do
   box <- D.qs "#tracks"
@@ -195,6 +207,10 @@ buildTrackMonitor env song = do
   where
   for' xs f = A.foldM (\acc x -> A.snoc acc <$> f x) [] xs
 
+-- | 毎フレーム呼ばれ、画面を更新する。
+-- | 1. 鳴る時刻を過ぎたイベントをパートの状態に反映 (音名・メーター・鳴っている音)。
+-- | 2. 表示は変わったときだけ書き換える (毎フレーム書くとレイアウト計算が走って重いため)。
+-- | 3. 再生位置 (時間表示) とピアノロールを更新
 updatePlayerUI :: Env -> Number -> Effect Unit
 updatePlayerUI env now = do
   q <- Ref.read env.uiQueue
@@ -264,9 +280,11 @@ updatePlayerUI env now = do
             Nothing -> st1 { midi = Nothing, label = Nothing }
             Just lo -> st1 { midi = Just lo, label = Just (noteName lo <> (if A.length ns > 1 then "+" <> show (A.length ns - 1) else "")) }
 
+-- | 小数の余り (a mod b)。ループ再生の位置を曲の長さの中に戻すのに使う
 fmodN :: Number -> Number -> Number
 fmodN a b = a - b * N.trunc (a / b)
 
+-- | 秒 → "m:ss.s" 形式の文字列
 fmtTime :: Number -> String
 fmtTime t =
   let
@@ -276,9 +294,11 @@ fmtTime t =
   where
   padStart n s = if S.length s >= n then s else padStart n ("0" <> s)
 
+-- | ファイル名に使えない文字を取り除く
 safeName :: String -> String
 safeName s = S.trim (Re.replace (Re.unsafeRegex "[\\\\/:*?\"<>|「」]" Re.global) "" s)
 
+-- | 曲を WAV ファイルにして保存する。音声エンジンを画面とは別にオフラインで回すので、同時発音数の上限は使わず全音を書き出す
 exportWav :: Env -> Effect Unit
 exportWav env = do
   song <- compileSong env

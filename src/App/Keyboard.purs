@@ -26,12 +26,16 @@ import Synth.Types (numVoices)
 import Util (at, clampI, numStr, toN)
 import Web.Dom as D
 
+-- | 画面の鍵盤の範囲 (MIDI ノート番号。36 = C2 から 96 = C7)。ピアノロール (Web.Fall) も同じ範囲を使う
 kbdLow :: Int
 kbdLow = 36
 
+-- | 画面の鍵盤の最高音 (96 = C7)
 kbdHigh :: Int
 kbdHigh = 96
 
+-- | 鍵盤・パッド用のボイス (keyVoiceStart 以降) から、次に使うものを選ぶ。
+-- | 空いているボイスのうち一番長く使っていないものを選び、全部使用中なら一番古いものを奪う
 allocVoice :: Env -> Effect Int
 allocVoice env = do
   held <- Ref.read env.held
@@ -65,6 +69,7 @@ voiceOn env key patch note pan = do
         vel <- fromMaybe 100.0 <<< N.fromString <$> (D.getValue =<< D.qs "#velocity")
         Au.postEvents [ { t: 0.0, on: true, v, note, gain: N.pow (vel / 127.0) 1.5, pan, patch } ]
 
+-- | 押さえているキーを離して、そのボイスを消音する
 voiceOff :: Env -> HeldKey -> Effect Unit
 voiceOff env key = do
   h <- Ref.read env.held
@@ -72,17 +77,23 @@ voiceOff env key = do
     Ref.modify_ (Map.delete key) env.held
     Au.postEvents [ { t: 0.0, on: false, v, note: 0, gain: 0.0, pan: 64, patch: 0 } ]
 
+-- | 鍵盤の音を鳴らす (現在選んでいる音色で、定位は中央)
 kbdNoteOn :: Env -> Int -> Effect Unit
 kbdNoteOn env note = when (note >= 0 && note <= 127) do
   p <- Ref.read env.curPatch
   voiceOn env (KNote note) p note 64
 
+-- | 鍵盤の音を止める
 kbdNoteOff :: Env -> Int -> Effect Unit
 kbdNoteOff env note = voiceOff env (KNote note)
 
+-- | ノート番号が黒鍵か (C から数えて 1, 3, 6, 8, 10 番目)
 isBlack :: Int -> Boolean
 isBlack n = A.elem (n `mod` 12) [ 1, 3, 6, 8, 10 ]
 
+-- | 鍵盤の要素を作る。
+-- | 位置と幅は % で指定し (白鍵の数で等分、黒鍵は白鍵の境目に重ねる)、画面の幅が変わっても崩れないようにする。
+-- | マウス・タッチはポインタごとに追い、押したまま動かすとグリッサンドになる
 buildKeyboard :: Env -> Effect Unit
 buildKeyboard env = do
   kb <- D.qs "#keyboard"
@@ -142,6 +153,7 @@ buildKeyboard env = do
   D.on kb "pointerup" up
   D.on kb "pointercancel" up
 
+-- | ドラムパッドを作る (割り当ての PC キーとアイコン付き。右クリックでドラム音色の編集)
 buildDrumPads :: Env -> Effect Unit
 buildDrumPads env = do
   box <- D.qs "#drumPads"
@@ -180,6 +192,8 @@ keymap = Map.fromFoldable
   , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28
   ]
 
+-- | PC キーボードで演奏できるようにする。下段 (Z〜/) と上段 (Q〜P、1 オクターブ上) が鍵盤、← → でオクターブ移動、ドラムは英字キー。
+-- | 文字入力中や Ctrl / Alt を押しているときは反応しない
 setupPcKeys :: Env -> Effect Unit
 setupPcKeys env = do
   D.onWindow "keydown" \e -> unless (D.isTyping e || D.evCtrl e || D.evAlt e) do
@@ -208,6 +222,7 @@ setupPcKeys env = do
     for_ (Map.values ph) (kbdNoteOff env)
     Ref.write Map.empty env.pcHeld
 
+-- | PC キー下段のオクターブを変える (0〜7)。表示と、鍵盤上のキー表示も更新する
 setOctave :: Env -> Int -> Effect Unit
 setOctave env o = do
   let c = clampI 0 7 o
@@ -216,6 +231,9 @@ setOctave env o = do
   D.setText el ("C" <> show c)
   updateKeyHints c
 
+-- | 鍵盤の点灯を更新する (毎フレーム)。
+-- | 曲のパートが鳴らしている音はパートの色、PC・マウスで押さえている音はオレンジで光らせる。
+-- | 前のフレームと変わった鍵だけ DOM を書き換える
 updateKeyboardUI :: Env -> Effect Unit
 updateKeyboardUI env = do
   tv <- Ref.read env.tracks
@@ -246,12 +264,14 @@ lowerRow =
   , Tuple "KeyH" 8, Tuple "KeyN" 9, Tuple "KeyJ" 10, Tuple "KeyM" 11
   , Tuple "Comma" 12, Tuple "KeyL" 13, Tuple "Period" 14, Tuple "Semicolon" 15, Tuple "Slash" 16 ]
 
+-- | 上段のキー (Q〜P と数字キー) → 下段の最低音からの半音数 (12 から。1 オクターブ上の鍵盤)
 upperRow :: Array (Tuple String Int)
 upperRow =
   [ Tuple "KeyQ" 12, Tuple "Digit2" 13, Tuple "KeyW" 14, Tuple "Digit3" 15, Tuple "KeyE" 16, Tuple "KeyR" 17, Tuple "Digit5" 18
   , Tuple "KeyT" 19, Tuple "Digit6" 20, Tuple "KeyY" 21, Tuple "Digit7" 22, Tuple "KeyU" 23, Tuple "KeyI" 24, Tuple "Digit9" 25
   , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28 ]
 
+-- | キーのコード ("Comma" など) → 鍵盤に表示する短い文字
 codeLabel :: String -> String
 codeLabel c = case c of
   "Comma" -> ","
@@ -270,6 +290,8 @@ keyGeom n =
   in
     if isBlack n then { left: wi * ww - ww * 0.32, width: ww * 0.64 } else { left: wi * ww, width: ww }
 
+-- | 鍵盤の上に、割り当てキーの絵 (上段・下段) を重ねて表示する。
+-- | oct は下段のオクターブ。表示の入切は hintOn が localStorage から読む
 updateKeyHints :: Int -> Effect Unit
 updateKeyHints oct = do
   box <- D.qs "#kbdHintsTop"
@@ -298,6 +320,7 @@ updateKeyHints oct = do
   when loOn $ put false lowerRow
   when upOn $ put true upperRow
 
+-- | キー表示の入切の設定を読む (row は "upper" か "lower"、保存されていなければ dflt)
 hintOn :: String -> Boolean -> Effect Boolean
 hintOn row dflt = do
   v <- toMaybe <$> D.lsGet ("fmKbdHint_" <> row)

@@ -20,16 +20,20 @@ foreign import jsonStringify :: forall a. a -> String
 foreign import jsonStringifyPretty :: forall a. a -> String
 foreign import fromCharCodes :: Array Int -> String
 
+-- | 文字列 → 数 (JS の parseFloat。数でなければ Nothing)
 parseNum :: String -> Maybe Number
 parseNum s = let x = parseFloatImpl s in if isFiniteNum x then Just x else Nothing
 
+-- | 小数 n 桁の文字列にする (JS の toFixed)
 toFixed :: Int -> Number -> String
 toFixed = toFixedImpl
 
 
+-- | 整数 x を lo〜hi の範囲に収める (clampI lo hi x)
 clampI :: Int -> Int -> Int -> Int
 clampI lo hi x = max lo (min hi x)
 
+-- | 小数 x を lo〜hi の範囲に収める (clampN lo hi x)
 clampN :: Number -> Number -> Number -> Number
 clampN lo hi x = max lo (min hi x)
 
@@ -37,6 +41,7 @@ clampN lo hi x = max lo (min hi x)
 truncI :: Number -> Int
 truncI x = fromMaybe 0 (Int.fromNumber (if x < 0.0 then N.ceil x else N.floor x))
 
+-- | 整数 → 小数
 toN :: Int -> Number
 toN = Int.toNumber
 
