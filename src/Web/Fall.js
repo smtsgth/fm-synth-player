@@ -1,6 +1,8 @@
 // 鍵盤の上を落ちてくるピアノロール (Canvas 2D)
+// 音符を「1 秒ごとの箱」に分けて持つ。buckets[i] は、i 秒〜i+1 秒のあいだに鳴っている音符の一覧。
+// 描くときは見えている範囲の箱だけを見ればよく、曲が長くても重くならない。
 let buckets = [];
-let dur = 0;
+let dur = 0; // 曲の長さ (最後のイベントの時刻)
 
 // events: Mml.Event の配列 (時刻順)。colorOf: トラック名 → 色
 export const setNotes = (events) => (colorOf) => () => {
@@ -30,15 +32,21 @@ export const setNotes = (events) => (colorOf) => () => {
   }
 };
 
+// 黒鍵か (C から数えて 1, 3, 6, 8, 10 番目)
 const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
 
-// el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
+// 描画の状態。キャンバスと設定欄の要素は最初に 1 回だけ探す。
+// lastEl 前回描いた再生位置、lastT 前回描いた時刻 (間引き用)、visible 画面に見えているか、
+// frameId 重複描画を避ける番号、xs/ws/blk 音ごとの x 位置・幅・黒鍵 (幅が変わったときだけ作り直す)
 let cvEl = null, onEl = null, ctx = null;
 let visible = true, io = null;
 let sizeW = 0, sizeH = 0, ro = null, lastT = 0;
 let lastEl = -1, lastW = 0, lastH = 0, lastKey = '', frameId = 0, skip = 0;
 let xs = null, ws = null, blk = null;
 
+// ピアノロールを 1 回描く。low〜high は鍵盤の範囲 (ノート番号)。
+// el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
+// 毎フレーム呼ばれるが、停止中・画面外・非表示・間引き (約 15 コマ/秒) のときは何も描かない。
 export const draw = (low) => (high) => (el) => (win) => (loop) => (total) => () => {
   if (!cvEl) {
     cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn');

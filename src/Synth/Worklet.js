@@ -1,5 +1,8 @@
 // AudioWorkletProcessor を継承したクラスの登録 (処理はすべて PureScript の Synth.Worklet / Synth.Engine)
 /* global AudioWorkletProcessor, registerProcessor, sampleRate, currentFrame */
+// AudioWorkletProcessor を継承したクラスを登録する。
+// コンストラクタで音色・予約の初期値を受け取って処理 (this.h) を作り、port のメッセージはそのまま処理へ渡す。
+// process はブロック (通常 128 サンプル) ごとに呼ばれ、出力の左右のバッファに音を足す。true を返して処理を続ける
 export const defineProcessor = (name) => (make) => () => {
   registerProcessor(name, class extends AudioWorkletProcessor {
     constructor(options) {
