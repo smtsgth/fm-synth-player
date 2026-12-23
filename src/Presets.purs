@@ -50,21 +50,27 @@ type Patch =
   , pan :: Int
   }
 
+-- | オペレータの波形の名前 (番号 0〜5 の順。Synth.Engine の波形表と対応)
 waveNames :: Array String
 waveNames = [ "サイン", "ハーフサイン", "絶対値サイン", "矩形", "ノコギリ", "ノイズ" ]
 
+-- | ドラムの PC キーの並び (ドラム番号の順。Mml.drums と同じ並び)
 drumKeys :: String
 drumKeys = "BSHOCYTMLPWKFGUNXQ"
 
+-- | 拡張音色 (GM 128 音の外に足した音色) の最初の番号
 extFirst :: Int
 extFirst = 128
 
+-- | ドラム音色の最初の番号 (160〜177 の 18 種)
 drumFirst :: Int
 drumFirst = 160
 
+-- | 音色バンクの大きさ (メロディ + 拡張 + ドラム 18)
 bankSize :: Int
 bankSize = drumFirst + 18
 
+-- | 音色の系統 (8 音ごとの GM の分類名。拡張の系統を含む)
 patchFamilies :: Array String
 patchFamilies =
   [ "ピアノ", "クロマチック・パーカッション", "オルガン", "ギター", "ベース", "ストリングス", "アンサンブル", "ブラス"
@@ -72,9 +78,11 @@ patchFamilies =
   , "拡張: FM キー・ベル", "拡張: FM ベース・リード", "拡張: チップチューン", "拡張: パッド・効果"
   ]
 
+-- | 波形番号: ノイズ
 noise :: Int
 noise = 5
 
+-- | 波形番号: 矩形
 square :: Int
 square = 3
 
@@ -82,30 +90,38 @@ square = 3
 o :: Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Op
 o ar dr sr rr sl tl ks mul dt wave am = { ar, dr, sr, rr, sl, tl, ks, mul, dt, am: am /= 0, wave }
 
+-- | オペレータ (dt・波形・AM を既定にした短い書き方)
 o8 :: Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Op
 o8 ar dr sr rr sl tl ks mul = o ar dr sr rr sl tl ks mul 0 0 0
 
+-- | 鳴らさないオペレータ (TL を最大にして無音)。アルゴリズムの穴埋めに使う
 offOp :: Op
 offOp = o8 31 0 0 15 0 127 0 1
 
+-- | 音色を作る (名前・アルゴリズム・フィードバック・オペレータ 4 つ・LFO・ピッチ)。GM 番号は -1、音程 60、定位中央
 mk :: String -> Int -> Int -> Array Op -> Lfo -> Pitch -> Patch
 mk name alg fb ops lfo pitch = { name, alg, fb, lfo, pitch, ops, gm: -1, note: 60, pan: 64 }
 
+-- | LFO を作る (周波数 Hz・ビブラートの深さ cent・トレモロの深さ dB)
 lfoOf :: Number -> Number -> Number -> Lfo
 lfoOf freq pmd amd = { freq, pmd, amd }
 
+-- | 既定の LFO (5 Hz、効果なし)
 defLfo :: Lfo
 defLfo = lfoOf 5.0 0.0 0.0
 
+-- | 既定のピッチエンベロープ (なし)
 defPitch :: Pitch
 defPitch = { start: 0.0, time: 0.05 }
 
+-- | レートを b だけ上げる (上限 31)
 up :: Int -> Int -> Int
 up a b = min 31 (a + b)
 
 -- ---- 音色ジェネレータの引数 (名前 /\ 値 の並び。JS 版の { bright: 28, ... } にあたる)
 type P = Array (Tuple String Number)
 
+-- | ジェネレータの引数から名前の値を探す
 look :: P -> String -> Maybe Number
 look p k = snd <$> A.find (\t -> fst t == k) p
 
@@ -124,11 +140,15 @@ lfoP p d = case look p "lfo0", look p "lfo1", look p "lfo2" of
   Just a, Just b, Just c -> lfoOf a b c
   _, _, _ -> d
 
+-- | p にピッチエンベロープの指定 (pitch0・pitch1) があればそれ、なければ d
 pitchP :: P -> Pitch -> Pitch
 pitchP p d = case look p "pitch0", look p "pitch1" of
   Just a, Just b -> { start: a, time: b }
   _, _ -> d
 
+-- | 鍵盤系 (ピアノ・エレピなど) のジェネレータ。bright (明るさ) などの引数から音色を作る。
+-- | 以下のジェネレータも同じ形 (名前と引数 → 音色): mallet マレット・鉄琴 / organ オルガン / pluck 撥弦 /
+-- | bass ベース / bowed 弓弦 / brass 金管 / reed リード / pipe 笛 / lead リード音 / voice 声 / perc 打楽器 / nfx 効果音
 keys :: String -> P -> Patch
 keys n p =
   let
@@ -373,9 +393,11 @@ chip n p =
   in
     mk n (if hasMod then 4 else 7) 0 ops (lfoP p (lfoOf 6.0 (toN (g p "vib" 0)) 0.0)) (pitchP p defPitch)
 
+-- | 音色に GM のプログラム番号を付ける (MIDI の読み書きで使う)
 gm :: Int -> Patch -> Patch
 gm prog patch = patch { gm = prog }
 
+-- | メロディ用の 128 音色 (GM の並び)
 melodic :: Array Patch
 melodic =
   [ keys "Grand Piano" [ "bright" /\ 28.0 , "mdr" /\ 9.0 , "fb" /\ 2.0 ]
@@ -508,6 +530,7 @@ melodic =
   , perc "Gunshot" [ "noise" /\ 0.0 , "ndr" /\ 9.0 , "dr" /\ 14.0 , "mod" /\ 127.0 , "tl" /\ 127.0 ]
   ]
 
+-- | 拡張音色 (128〜159)。GM にない音色を足したもの
 ext :: Array Patch
 ext =
   let
@@ -553,15 +576,18 @@ ext =
 drum :: String -> Int -> Int -> Patch -> Patch
 drum name note pan patch = patch { name = name, note = note, pan = pan }
 
+-- | ハイハットの音色。cdr は減衰の速さ、crr は消える速さ (クローズ・オープンで値を変える)
 hat :: Int -> Int -> Patch
 hat cdr crr = mk "" 4 0 [ offOp, offOp, o 31 0 0 crr 0 4 0 15 0 noise 0, o8 31 cdr cdr crr 15 6 0 13 ] defLfo defPitch
 
+-- | タムの共通の土台 (ピッチが下がる音)。音程・定位でハイ・ミッド・ロー・フロアに分ける
 tom :: Patch
 tom = mk "" 6 0
   [ o8 31 14 14 10 15 44 0 1, o8 31 11 10 10 15 0 0 1, o 31 18 18 12 15 30 0 15 0 noise 0, offOp ]
   defLfo
   { start: 7.0, time: 0.08 }
 
+-- | ドラム音色 18 種 (drumFirst から)
 drumPatches :: Array Patch
 drumPatches =
   [ drum "Bass Drum" 36 64 (mk "" 6 0 [ o8 31 16 16 10 15 36 0 1, o8 31 11 11 10 15 0 0 1, o 31 24 24 15 15 24 0 15 0 noise 0, offOp ] defLfo { start: 24.0, time: 0.025 })
@@ -584,5 +610,6 @@ drumPatches =
   , drum "Claves" 84 28 (mk "" 4 0 [ offOp, offOp, o8 31 22 22 15 15 40 0 3, o8 31 19 19 14 15 0 0 1 ] defLfo defPitch)
   ]
 
+-- | 工場出荷時の音色バンク全体 (メロディ + 拡張 + ドラム)
 presetBank :: Array Patch
 presetBank = melodic <> ext <> drumPatches

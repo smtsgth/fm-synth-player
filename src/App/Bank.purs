@@ -17,6 +17,7 @@ import Presets (Op, Patch, bankSize, drumFirst, offOp, presetBank, waveNames)
 import Util (clampN, fmtNum, toN, truncI)
 import Web.Dom as D
 
+-- | 音色バンクを localStorage に保存するときのキー (形式を変えたら版数を上げて、古い保存と混ざらないようにする)
 storageKey :: String
 storageKey = "fme.bank.v3"
 
@@ -24,6 +25,7 @@ storageKey = "fme.bank.v3"
 oldStorageKey :: String
 oldStorageKey = "fme.bank.v2"
 
+-- | 編集中の曲 (MML) を localStorage に保存するときのキー
 songKey :: String
 songKey = "fme.song.v1"
 
@@ -35,15 +37,18 @@ seqVoices = 248
 keyVoiceStart :: Int
 keyVoiceStart = 248
 
+-- | 音色番号がドラム (160 以降) か
 isDrum :: Int -> Boolean
 isDrum id = id >= drumFirst
 
 type ParamDef =
   { key :: String, label :: String, min :: Number, max :: Number, step :: Number, unit :: Maybe String, tip :: String, drum :: Boolean, fmt :: Number -> String }
 
+-- | パラメータ定義を作る (キー・ラベル・最小・最大・刻み・単位・説明)。ドラム専用でなく、表示は fmtNum (小数があれば最大 3 桁)
 pdef :: String -> String -> Number -> Number -> Number -> Maybe String -> String -> ParamDef
 pdef key label min max step unit tip = { key, label, min, max, step, unit, tip, drum: false, fmt: fmtNum }
 
+-- | オペレータごとのパラメータの一覧 (音色エディタの行になる)。AR/DR/SR/RR/SL/TL/KS/MUL/DT/波形/AM
 opParams :: Array ParamDef
 opParams =
   [ pdef "ar" "AR" 0.0 31.0 1.0 Nothing "アタックレート (大きいほど速い。0 で発音しない)"
@@ -57,6 +62,7 @@ opParams =
   , pdef "dt" "DT" (-7.0) 7.0 1.0 Nothing "デチューン (1 段 2.5 セント)"
   ]
 
+-- | 音色全体のパラメータ (ALG・FB・LFO・ピッチエンベロープ・ドラムの音程と定位)
 globalParams :: Array ParamDef
 globalParams =
   [ pdef "fb" "FB" 0.0 7.0 1.0 Nothing "OP1 のセルフフィードバック量"
@@ -69,6 +75,7 @@ globalParams =
   , (pdef "pan" "パン" 0.0 127.0 1.0 (Just "") "リズムトラックで鳴らすときの定位 (64 が中央)") { drum = true }
   ]
 
+-- | オペレータの項目 (キーで指定) を数として読む
 getOp :: String -> Op -> Number
 getOp k o = toN case k of
   "ar" -> o.ar
@@ -82,6 +89,7 @@ getOp k o = toN case k of
   "dt" -> o.dt
   _ -> 0
 
+-- | オペレータの項目を書き換えた新しいオペレータを返す (元の値は変えない)
 setOp :: String -> Int -> Op -> Op
 setOp k v o = case k of
   "ar" -> o { ar = v }
@@ -95,6 +103,7 @@ setOp k v o = case k of
   "dt" -> o { dt = v }
   _ -> o
 
+-- | 音色全体の項目を読む (id は音色番号。ドラムだけの項目はドラム以外で Nothing)
 getGlobal :: String -> Int -> Patch -> Maybe Number
 getGlobal k id p = case k of
   "fb" -> Just (toN p.fb)
@@ -107,6 +116,7 @@ getGlobal k id p = case k of
   "pan" -> if isDrum id then Just (toN p.pan) else Nothing
   _ -> Nothing
 
+-- | 音色全体の項目を書き換えた新しい音色を返す
 setGlobal :: String -> Number -> Patch -> Patch
 setGlobal k v p = case k of
   "fb" -> p { fb = truncI v }
@@ -119,6 +129,7 @@ setGlobal k v p = case k of
   "pan" -> p { pan = truncI v }
   _ -> p
 
+-- | 工場出荷時の音色。番号が範囲外なら 0 番
 preset :: Int -> Patch
 preset id = fromMaybe (at' 0) (A.index presetBank id)
   where
@@ -159,6 +170,7 @@ sanitize id p =
     , pan: if isDrum id then truncI (N.round (num p.pan 0.0 127.0 (toN base.pan))) else base.pan
     }
 
+-- | ゆるく読んだオペレータ (JSON 由来で型が不確か) から項目を数で取り出す。無い項目は NaN
 looseOpField :: String -> BJ.LooseOp -> Number
 looseOpField k o = case k of
   "ar" -> o.ar
@@ -186,11 +198,15 @@ migrateOld arr = map (\i ->
   else if i >= drumFirst && i < drumFirst + 12 then join (A.index arr (128 + i - drumFirst))
   else Nothing) (A.range 0 (bankSize - 1))
 
+-- | 保存された文字列 → 音色の配列 (JSON として読めなかったり空なら Nothing)
 readBank :: String -> Maybe (Array (Maybe BJ.LoosePatch))
 readBank s = case BJ.parseBank s of
   Just arr | not (A.null arr) -> Just arr
   _ -> Nothing
 
+-- | 起動時の音色バンクを作る。
+-- | 今の形式の保存があればそれを読み、無ければ旧形式 (メロディ 128 + ドラム 12) を今の並びに直して読む。
+-- | どちらも無ければ工場出荷時のまま。足りない分・壊れた値は preset と範囲内に直した値で埋める
 loadBank :: Effect (Array Patch)
 loadBank = do
   s <- D.lsGet storageKey
@@ -202,5 +218,6 @@ loadBank = do
         Just arr -> bankFrom (migrateOld arr)
         Nothing -> presetBank
 
+-- | 音色バンクを保存・書き出し用の JSON にする
 jsBank :: Array Patch -> Array Json
 jsBank = A.mapWithIndex (\i p -> BJ.encodePatch (isDrum i) p)

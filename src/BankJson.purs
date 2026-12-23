@@ -39,6 +39,7 @@ type LoosePatch =
 obj :: Array (Tuple String Json) -> Json
 obj = J.fromObject <<< O.fromFoldable
 
+-- | 整数を JSON の数にする
 int :: Int -> Json
 int = J.fromNumber <<< toN
 
@@ -70,6 +71,7 @@ stringifyBank pretty ps = (if pretty then J.stringifyWithIndent 1 else J.stringi
 -- | songs/index.json: 外のファイルにある曲の一覧
 type LibSong = { group :: String, name :: String, file :: String, reading :: String, composer :: String }
 
+-- | songs/index.json (曲の一覧) を読む。形が違う要素は飛ばし、無い項目は既定値 (読み = 空、作曲者 = その他)
 parseLibrary :: String -> Array LibSong
 parseLibrary s = case jsonParser s >>= \j -> maybe (Left "") Right (J.toArray j) of
   Right arr -> A.mapMaybe one arr
@@ -83,6 +85,7 @@ parseLibrary s = case jsonParser s >>= \j -> maybe (Left "") Right (J.toArray j)
     file <- str "file"
     pure { group, name, file, reading: fromMaybe "" (str "reading"), composer: fromMaybe "その他" (str "composer") }
 
+-- | 音色バンクの JSON を読む。null の要素は Nothing。各音色は型が不確かでも読めるようにゆるく読む
 parseBank :: String -> Maybe (Array (Maybe LoosePatch))
 parseBank s = do
   json <- hush (jsonParser s)
@@ -106,9 +109,11 @@ num = maybe N.nan \v ->
 truthy :: Json -> Boolean
 truthy = J.caseJson (const false) identity (\x -> x /= 0.0 && not (N.isNaN x)) (_ /= "") (const true) (const true)
 
+-- | オブジェクトの項目 (オブジェクトが無ければ Nothing)
 field :: String -> Maybe (O.Object Json) -> Maybe Json
 field k o = o >>= O.lookup k
 
+-- | JSON の音色を、欠けた項目・型の違う項目があっても読んで LoosePatch にする (後で sanitize が範囲内に直す)
 loosePatch :: Json -> LoosePatch
 loosePatch json =
   let

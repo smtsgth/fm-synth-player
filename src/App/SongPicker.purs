@@ -35,29 +35,36 @@ type Picker =
   , sel :: D.Element
   }
 
+-- | 曲の選択ダイアログの、自分で作る曲リストのタブ名
 listTab :: String
 listTab = "★ 曲リスト"
 
+-- | 曲を特定するキー (グループ名とタブ区切りの曲名。曲リストの保存に使う)
 keyOf :: Entry -> String
 keyOf e = e.group <> "\t" <> e.name
 
+-- | 作業中の曲リストの localStorage のキー
 storeKey :: String
 storeKey = "fmPlaylist"
 
+-- | 作業中の曲リストを読む (壊れていれば空)
 loadKeys :: Effect (Array String)
 loadKeys = do
   v <- D.lsGet storeKey
   pure (fromMaybe [] (toMaybe v >>= \s -> hush (jsonParser s) >>= J.toArray >>= traverse J.toString))
 
+-- | 作業中の曲リストを保存する
 saveKeys :: Array String -> Effect Unit
 saveKeys ks = void (D.lsSet storeKey (jsonStringify ks))
 
 -- | 名前を付けて保存した曲リスト
 type Saved = { name :: String, keys :: Array String }
 
+-- | 名前を付けて保存した曲リストの localStorage のキー
 savedStoreKey :: String
 savedStoreKey = "fmPlaylists"
 
+-- | 名前付きの曲リストを読む (壊れた要素は飛ばす)
 loadSaved :: Effect (Array Saved)
 loadSaved = do
   v <- D.lsGet savedStoreKey
@@ -69,6 +76,7 @@ loadSaved = do
     keys <- O.lookup "keys" o >>= J.toArray >>= traverse J.toString
     pure { name, keys }
 
+-- | 名前付きの曲リストを保存する
 storeSaved :: Array Saved -> Effect Unit
 storeSaved xs = void (D.lsSet savedStoreKey (jsonStringify xs))
 
@@ -121,6 +129,7 @@ shuffle arr0 = go (A.length arr0 - 1) arr0
         let j = Int.floor (r * Int.toNumber (i + 1))
         go (i - 1) (swapAt i j arr)
 
+-- | 配列の i 番目と j 番目を入れ替える (範囲外なら変えない。シャッフルと並べ替えに使う)
 swapAt :: forall a. Int -> Int -> Array a -> Array a
 swapAt i j arr = case A.index arr i, A.index arr j of
   Just a, Just b -> fromMaybe arr (A.updateAt i b arr >>= A.updateAt j a)
@@ -192,6 +201,7 @@ subLabel composer g
       Just r -> r
       Nothing -> g
 
+-- | 曲を一覧に足す (作曲者・グループ・曲名・読み・値)
 addEntry :: Picker -> String -> String -> String -> String -> String -> Effect Unit
 addEntry pk composer group name reading value = Ref.modify_ (_ `A.snoc` { composer, group, name, value, reading }) pk.entries
 
@@ -207,6 +217,7 @@ normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
     let n = fromEnum c
     in if n >= 0x30A1 && n <= 0x30F6 then fromMaybe c (toEnum (n - 0x60)) else c
 
+-- | 曲の選択を作る。曲の一覧・曲リスト・名前付きの曲リストを読み込み、選択欄 (sel) と連動させる
 newPicker :: D.Element -> Effect Picker
 newPicker sel = do
   entries <- Ref.new ([] :: Array Entry)

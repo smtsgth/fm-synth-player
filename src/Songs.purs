@@ -13,21 +13,27 @@ import Presets (drumFirst, extFirst, patchFamilies, presetBank)
 
 type SongEntry = { group :: String, name :: String, mml :: String }
 
+-- | 曲のグループ名: オリジナル
 orig :: String
 orig = "オリジナル曲"
 
+-- | 曲のグループ名: パブリックドメインの曲
 pd :: String
 pd = "クラシック・民謡 (パブリックドメイン)"
 
+-- | 曲のグループ名: テスト用
 test :: String
 test = "テスト"
 
+-- | 組み込み曲を作る (グループ・曲名・MML)
 song :: String -> String -> String -> SongEntry
 song group name mml = { group, name, mml }
 
+-- | 音色番号 → 音色名 (音色一覧の曲の説明用)
 patchName :: Int -> String
 patchName i = fromMaybe "" ((_.name) <$> A.index presetBank i)
 
+-- | 8 音ごとの先頭で、系統名のコメント行を返す (それ以外は空)
 family :: Int -> String
 family i = if i `mod` 8 == 0 then "; --- " <> fromMaybe "" (A.index patchFamilies (i / 8)) <> "\n" else ""
 
@@ -47,6 +53,7 @@ extPatchesTour = song test "拡張音色めぐり" $
 sampleSongs :: Array SongEntry
 sampleSongs = A.filter (_.group >>> (_ /= test)) baseSongs <> classicSongs <> A.filter (_.group >>> (_ == test)) baseSongs
 
+-- | アプリに最初から入っている曲 (オリジナル・テスト用。多くの曲は songs/ のファイルから読み込む)
 baseSongs :: Array SongEntry
 baseSongs =
   [ song orig "Night Drive"

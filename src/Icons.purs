@@ -41,6 +41,7 @@ sw = 1.8
 mk :: String -> String -> String -> Number -> Layer
 mk d fill stroke w = { d, fill, stroke, w }
 
+-- | アイコン名 → 重ねて描く層 (SVG パスの d・塗り・線・線の太さ)。24×24 の枠で描く
 icons :: Array (Tuple String (Array Layer))
 icons =
   [ Tuple "piano"
@@ -422,6 +423,7 @@ icons =
     ]
   ]
 
+-- | アイコン名の一覧
 iconNames :: Array String
 iconNames = map fst icons
 
@@ -430,6 +432,7 @@ family :: Array String
 family = [ "piano", "mallet", "organ", "guitar", "bass", "violin", "ensemble", "brass", "reed", "pipe"
   , "lead", "pad", "sparkle", "ethnic", "drum", "sfx", "bell", "square", "chip", "cloud" ]
 
+-- | 名前がアイコンの中にあればそのまま、無ければ "piano"
 keyOf :: String -> String
 keyOf k = if A.elem k iconNames then k else "piano"
 
@@ -454,6 +457,7 @@ keyOfPatch p
   | p >= 48 && p <= 51 = "violin"
   | otherwise = fromMaybe "piano" (A.index family (p / 8))
 
+-- | アイコン名の層 (無ければ空)
 layersOf :: String -> Array Layer
 layersOf k = fromMaybe [] (snd <$> A.find (\t -> fst t == k) icons)
 
@@ -509,6 +513,7 @@ svgFile k0 size pad =
     "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"" <> vb <> "\" width=\"" <> show size <> "\" height=\"" <> show size <> "\">\n  "
       <> S.replaceAll (S.Pattern "/><") (S.Replacement "/>\n  <") (body k bx) <> "\n</svg>\n"
 
+-- | アイコンをキャンバスに描く (k0 は名前、x y は左上、size は一辺)
 draw :: C.Ctx -> String -> Number -> Number -> Number -> Effect Unit
 draw c k0 x y size = do
   let
