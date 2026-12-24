@@ -729,8 +729,8 @@ readChordNotes rd len = do
       else pushNote rd { tick, gate: max 1.0 ((dur * q) / 8.0), len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato: false, lane }
     void $ Ref.write (tick + dur) rd.tick
 
--- | 休符を読む (r は読み済み)。&長さ (^長さ) で伸ばせる。
--- | & のすぐ後ろが長さでないときは & を残す (次の周で、知らない文字としてエラーになる)
+-- | 休符を読む (r は読み済み)。&長さ (^長さ) で伸ばせる。音符のタイと同じく、& の前後の空白と小節線は飛ばす。
+-- | & の後ろが長さでないときは & を残す (次の周で、知らない文字としてエラーになる)
 readRest :: forall r. Reader r -> Number -> ST r Unit
 readRest rd len = do
   d <- readLength rd len
@@ -738,14 +738,13 @@ readRest rd len = do
   goR <- Ref.new true
   while (Ref.read goR) do
     save <- Ref.read rd.pos
-    skipWs rd
-    j <- Ref.read rd.pos
-    if (codeAt j rd.src == cAmp || codeAt j rd.src == cHat) && isLenStart (codeAt (j + 1) rd.src) then do
-      advance rd 1
+    marked <- tieMark rd
+    c <- peek rd
+    if marked && isLenStart c then do
       d2 <- readLength rd len
       void $ Ref.modify (_ + d2) rd.tick
     else do
-      _ <- Ref.write save rd.pos
+      _ <- Ref.write save rd.pos -- 伸ばす長さがなければ、& も読まなかったことにする
       void $ Ref.write false goR
 
 -- | ドラムを読む。続けて書いた大文字 (例 BH8) は同時に鳴らす 1 打にまとめ、その後ろの音長
