@@ -411,7 +411,7 @@ initPatchPicker selector = do
   fams <- D.qs "#patchFams"
   list <- D.qs "#patchList"
   sel <- D.qs selector
-  active <- Ref.new 0
+  active <- Ref.new 0 -- 開いている系統のタブの番号
   isOpen <- Ref.new false
   let
     close :: Effect Unit
@@ -419,6 +419,7 @@ initPatchPicker selector = do
       Ref.write false isOpen
       D.setHidden dlg true
 
+    -- 系統のタブ (選択欄にある系統だけ) と、開いている系統の音色の一覧を作り直す
     render :: Effect Unit
     render = do
       af <- Ref.read active
@@ -457,6 +458,7 @@ initPatchPicker selector = do
             close
           D.appendChild list b
 
+    -- いま選んでいる音色の系統を開く (選択欄が使えないとき = リズムパートは何もしない)
     open :: Effect Unit
     open = do
       off <- D.isDisabled sel
@@ -466,6 +468,7 @@ initPatchPicker selector = do
         Ref.write true isOpen
         render
         D.setHidden dlg false
+  -- 標準のドロップダウンは出さずに (preventDefault)、このダイアログを開く
   D.on sel "mousedown" \e -> do
     off <- D.isDisabled sel
     unless off do
@@ -487,7 +490,9 @@ groupOf i = if i >= 160 then A.length patchFamilies else i / 8
 
 -- ---------------------------------------------------------------- 音色エディタの操作
 
--- | 音色エディタを組み立て、音色の選択・名前・コピー・貼り付け・リセット・書き出し・読み込みを結び付ける
+-- | 音色エディタを組み立て、音色の選択・名前・コピー・貼り付け・リセット・書き出し・読み込みを結び付ける。
+-- | 音色 1 つを変えたら onPatchEdited (音源へ送って保存し、図を描き直す)、
+-- | バンク全体を入れ替えたら下の replaced を呼ぶ
 setupPatchEditor :: Env -> Effect Unit
 setupPatchEditor env = do
   buildEditor env
@@ -500,6 +505,7 @@ setupPatchEditor env = do
   D.on' "#patchPrev" "click" (selectPatch env <<< (_ - 1) =<< Ref.read env.curPatch)
   D.on' "#patchNext" "click" (selectPatch env <<< (_ + 1) =<< Ref.read env.curPatch)
   nameEl <- D.qs "#patchName"
+  -- 名前は 24 文字まで (空なら Patch)。選択欄の表示もすぐ直す
   D.on nameEl "input" \_ -> do
     v <- D.getValue nameEl
     let nm = SCU.take 24 v
@@ -508,6 +514,7 @@ setupPatchEditor env = do
     bank <- Ref.read env.bank
     D.setOptionText patchSel (show i) (patchLabel bank i)
     saveBank env
+  -- コピー先はアプリの中だけ (OS のクリップボードは使わない)
   D.on' "#btnCopy" "click" do
     p <- curPatchOf env
     Ref.write (Just p) env.clipboard
@@ -517,6 +524,8 @@ setupPatchEditor env = do
       onPatchEdited env
       refreshPatchSelect env
       refreshEditor env
+  -- 貼り付け先の役割は変えない: MIDI 書き出しの楽器番号 (gm) は貼り付け先のプリセットのもの、
+  -- 音程と定位は、ドラムなら今のものを残し、ほかはプリセットのものにする
   D.on' "#btnPaste" "click" do
     clip <- Ref.read env.clipboard
     for_ clip \c -> do
@@ -538,6 +547,7 @@ setupPatchEditor env = do
     when ok do
       Ref.write presetBank env.bank
       replaced
+  -- バンク全体 (全音色) を JSON で書き出す・読み込む。読み込みは、140 個だった古い形式も移し替える
   D.on' "#btnExport" "click" do
     b <- Ref.read env.bank
     D.downloadText "fm-bank.json" (stringifyBank true (jsBank b)) "application/json"
@@ -553,7 +563,7 @@ setupPatchEditor env = do
           replaced
   D.onWindow "resize" \_ -> drawPatchVisuals env
   where
-  -- バンク全体を入れ替えた後
+  -- バンク全体を入れ替えた後: 全音色を音源へ送って保存し、選択欄と編集画面を作り直す
   replaced = do
     syncAllPatches env
     refreshPatchSelect env

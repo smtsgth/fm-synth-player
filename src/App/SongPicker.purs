@@ -2,6 +2,11 @@
 -- | 「曲を選ぶ…」ボタンから開く一覧画面で選ぶと select の値を変えて change を送る。
 -- | 上段のタブは作曲者、下段のタブはその作曲者のグループ (全曲版・名曲の主題など)。
 -- | 先頭の「曲リスト」タブはプレイリスト (曲を足す・並べ替える・順に連続再生する)。
+-- |
+-- | このモジュールの中身
+-- |   前半: 曲の一覧 (songs/index.json) と、曲リストの保存 (localStorage)・JSON・並べ替え・前後の曲
+-- |   後半: ダイアログの組み立てと描画 (newPicker → render → renderSongs か renderPlaylist)
+-- | 描画は、操作のたびに中身を作り直す方式 (render)。行やボタンの処理は、描いた時点の値を使う
 module App.SongPicker (Entry, LibSong, Picker, parseLibrary, newPicker, addEntry, advance, takePending) where
 
 import Prelude
@@ -26,16 +31,18 @@ import Effect (Effect)
 import Effect.Ref as Ref
 import Web.Dom as D
 
+-- | 一覧の 1 曲。value は選択欄 (#songSelect) の値 (曲の番号)、reading は読み (ひらがな)
 type Entry = { composer :: String, group :: String, name :: String, value :: String, reading :: String }
 
+-- | 曲の選択の状態 (App が持つ)
 type Picker =
-  { entries :: Ref.Ref (Array Entry)
+  { entries :: Ref.Ref (Array Entry) -- 一覧の全曲 (addEntry で足す。選択欄と同じ並び)
   , keys :: Ref.Ref (Array String) -- 曲リスト (曲の識別子の並び)
   , pending :: Ref.Ref Boolean -- 曲を読み込んだら再生する
-  , sel :: D.Element
+  , sel :: D.Element -- 選択欄 (#songSelect)
   }
 
--- | songs/index.json: 外のファイルにある曲の一覧
+-- | songs/index.json の 1 曲: グループ名、曲名、ファイル名 (songs/ の中)、読み、作曲者
 type LibSong = { group :: String, name :: String, file :: String, reading :: String, composer :: String }
 
 -- | songs/index.json (曲の一覧) を読む。形が違う要素は飛ばし、無い項目は既定値 (読み = 空、作曲者 = その他)
@@ -232,26 +239,28 @@ normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
     let n = fromEnum c
     in if n >= 0x30A1 && n <= 0x30F6 then fromMaybe c (toEnum (n - 0x60)) else c
 
--- | 曲の選択ダイアログの状態と要素
+-- | 曲の選択ダイアログの状態と要素。描画やボタンの関数はこれを受け取る (newPicker で 1 度だけ作る)
 type Dialog =
   { picker :: Picker
   , saved :: Ref.Ref (Array Saved) -- 名前を付けて保存した曲リスト
   , selSaved :: Ref.Ref String -- 選んでいる保存済みの曲リストの名前
-  , composer :: Ref.Ref String -- 上段のタブ
-  , group :: Ref.Ref String -- 下段のタブ
-  , filter :: Ref.Ref String -- 絞り込みの文字
-  , isOpen :: Ref.Ref Boolean
-  , dlg :: D.Element
-  , cats :: D.Element
-  , tabs :: D.Element
-  , list :: D.Element
-  , filterBox :: D.Element
+  , composer :: Ref.Ref String -- 上段のタブ (作曲者名か listTab)
+  , group :: Ref.Ref String -- 下段のタブ (グループ名)
+  , filter :: Ref.Ref String -- 絞り込みの文字 (空でなければ全曲から探す)
+  , isOpen :: Ref.Ref Boolean -- 開いているか (Esc キーで閉じるために使う)
+  , dlg :: D.Element -- ダイアログ全体 (背景をクリックすると閉じる)
+  , cats :: D.Element -- 上段のタブを入れる場所
+  , tabs :: D.Element -- 下段のタブを入れる場所
+  , list :: D.Element -- 曲の一覧を入れる場所
+  , filterBox :: D.Element -- 絞り込みの入力欄
   }
 
--- | 描き直すときに読んだ値 (行やボタンの処理は、描いた時点の値を使う)
+-- | 描き直すときに読んだ値 (行やボタンの処理は、描いた時点の値を使う)。
+-- | es 全曲、ks 曲リスト、cur 選んでいる曲の値、q 絞り込みの文字 (normalize 済み)
 type View = { es :: Array Entry, ks :: Array String, cur :: String, q :: String }
 
--- | 曲の選択を作る。曲の一覧・曲リスト・名前付きの曲リストを読み込み、選択欄 (sel) と連動させる
+-- | 曲の選択を作る。曲の一覧・曲リスト・名前付きの曲リストを読み込み、選択欄 (sel) と連動させる。
+-- | 返すのは App が使う Picker だけで、ダイアログの状態 (Dialog) はこのモジュールの中に閉じる
 newPicker :: D.Element -> Effect Picker
 newPicker sel = do
   entries <- Ref.new ([] :: Array Entry)
@@ -270,6 +279,7 @@ newPicker sel = do
   list <- D.qs "#songList"
   filterBox <- D.qs "#songFilter"
   let ui = { picker, saved, selSaved, composer, group, filter, isOpen, dlg, cats, tabs, list, filterBox }
+  -- ダイアログの操作: 開く・閉じる (×・背景・Esc)・絞り込み
   setupReadingToggle dlg
   D.on' "#btnPickSong" "click" (open ui)
   D.on' "#songDlgClose" "click" (close ui)
@@ -283,7 +293,7 @@ newPicker sel = do
     when (o && D.evKey e == "Escape") (close ui)
   pure picker
 
--- | 読みの表示の切り替え (ブラウザに保存)
+-- | 読み (ひらがな) の表示の切り替え (ブラウザに保存。最初は表示)。隠すときはクラス noyomi を付ける (CSS)
 setupReadingToggle :: D.Element -> Effect Unit
 setupReadingToggle dlg = do
   yomi <- D.qs "#songYomi"
@@ -296,7 +306,8 @@ setupReadingToggle dlg = do
     D.setClass dlg "noyomi" (not on)
     void (D.lsSet "fmShowYomi" (if on then "1" else "0"))
 
--- | 開く: 選んでいる曲のタブを出し、絞り込みを空にする
+-- | 開く: 絞り込みを空にして、選んでいる曲のタブを出す。選んでいる曲が一覧に無ければ (編集中の曲など)、
+-- | 前に見ていたタブ (初めてなら先頭の作曲者)
 open :: Dialog -> Effect Unit
 open ui = do
   es <- Ref.read ui.picker.entries
@@ -316,12 +327,13 @@ open ui = do
   D.setHidden ui.dlg false
   D.focus ui.filterBox
 
+-- | ダイアログを閉じる
 close :: Dialog -> Effect Unit
 close ui = do
   Ref.write false ui.isOpen
   D.setHidden ui.dlg true
 
--- | 曲リストを変えて保存し、描き直す
+-- | 曲リストを f で変え、保存して描き直す。曲リストを変える操作はすべてここを通る
 changeKeys :: Dialog -> (Array String -> Array String) -> Effect Unit
 changeKeys ui f = do
   Ref.modify_ f ui.picker.keys
@@ -335,7 +347,8 @@ renderKeep ui = do
   render ui
   D.setScrollTop ui.list st
 
--- | 描き直す: タブと、曲リストのタブなら曲リスト、それ以外は曲の一覧 (絞り込み中は検索結果)
+-- | 描き直す: タブと、曲リストのタブなら曲リスト、それ以外は曲の一覧 (絞り込み中は全曲の検索結果)。
+-- | 中身を一度空にしてから作り直す。曲リストはクラス pl を付けて 1 列にする
 render :: Dialog -> Effect Unit
 render ui = do
   es <- Ref.read ui.picker.entries
@@ -355,7 +368,8 @@ render ui = do
   if playlist then renderPlaylist ui view
   else renderSongs ui view (if q == "" then A.filter (\e -> e.composer == ac && e.group == ag) es else search q es)
 
--- | 上段 (作曲者) と下段 (グループ) のタブ
+-- | 上段 (★ 曲リストと作曲者。曲数を添える) と下段 (選んだ作曲者のグループ) のタブ。
+-- | 下段はグループが 2 つ以上あるときだけ出す。絞り込み中は、どのタブも選んでいない表示にする
 renderTabs :: Dialog -> Array Entry -> { ac :: String, ag :: String, q :: String, listLength :: Int } -> Effect Unit
 renderTabs ui es { ac, ag, q, listLength } = do
   let
@@ -403,7 +417,7 @@ search q = A.filter hit
 
 -- ---------------------------------------------------------------- 曲の一覧
 
--- | 曲の一覧 (タブの曲か検索結果)
+-- | 曲の一覧 (タブの曲か検索結果)。先頭に「全て曲リストに追加」、続けて 1 曲ずつの行
 renderSongs :: Dialog -> View -> Array Entry -> Effect Unit
 renderSongs ui { ks, cur, q } shown = do
   -- いま見えている曲 (タブの曲、または検索結果) を、まだ入っていないものだけ一括で曲リストに加える
@@ -425,7 +439,7 @@ renderSongs ui { ks, cur, q } shown = do
   for_ shown \e -> songRow ui ks cur e (labelOf e)
   when (A.null shown) $ emptyNote ui.list "該当する曲がありません"
 
--- | 曲の一覧の 1 行: 曲名 (読み込む) と ＋ / ✓ (曲リストに加える / 外す)
+-- | 曲の一覧の 1 行: 曲名 (押すと読み込んで閉じる。再生はしない) と ＋ / ✓ (曲リストに加える / 外す)
 songRow :: Dialog -> Array String -> String -> Entry -> String -> Effect Unit
 songRow ui ks cur e label = do
   row <- element "div" "songrow"
@@ -446,7 +460,7 @@ songRow ui ks cur e label = do
 
 -- ---------------------------------------------------------------- 曲リスト (「★ 曲リスト」タブ)
 
--- | 保存・書き出しの操作と、曲の並び
+-- | 「★ 曲リスト」タブ: 保存・書き出しの操作、シャッフル・空にする、曲の並び (空なら使い方の説明)
 renderPlaylist :: Dialog -> View -> Effect Unit
 renderPlaylist ui view@{ ks } = do
   playlistTools ui view
@@ -471,6 +485,7 @@ playlistTools :: Dialog -> View -> Effect Unit
 playlistTools ui { es, ks } = do
   sv <- Ref.read ui.saved
   selN0 <- Ref.read ui.selSaved
+  -- 選んでいた保存済みの曲リストが削除されていたら、選んでいない状態にする
   let
     selN = if A.any (\s -> s.name == selN0) sv then selN0 else ""
     chosen = A.find (\s -> s.name == selN) sv
@@ -533,7 +548,9 @@ saveAs ui sv selN = do
       ok <- if A.any (\s -> s.name == name) sv then D.confirm ("「" <> name <> "」はすでにあります。上書きします。よろしいですか?") else pure true
       when ok $ storeLists ui (A.filter (\s -> s.name /= name) sv `A.snoc` { name, keys: cur }) name
 
--- | JSON を読み込むボタン (append なら追加、そうでなければ置き換え)
+-- | JSON を読み込むボタン (append なら追加、そうでなければ置き換え)。
+-- | label の中に隠した file 入力を置くので、label を押すとファイル選択が開く。
+-- | 同じファイルをもう一度読み込めるように、値は毎回空にする
 importButton :: Dialog -> String -> String -> Boolean -> Effect D.Element
 importButton ui label title append = do
   button <- D.createElement "label"
@@ -555,7 +572,8 @@ importButton ui label title append = do
         Just songs -> importSongs ui append songs
   pure button
 
--- | 読み込んだ曲を曲リストに入れる (append なら、入っていない曲を後ろに足す)
+-- | 読み込んだ曲を曲リストに入れる (append なら、入っていない曲を後ろに足す)。
+-- | このアプリに無い曲もそのまま入れて (一覧では「読み込めません」と出る)、その数を知らせる
 importSongs :: Dialog -> Boolean -> Array { group :: String, name :: String } -> Effect Unit
 importSongs ui append songs = do
   es <- Ref.read ui.picker.entries
@@ -621,6 +639,7 @@ dragGrip ui row i = do
       for_ rows \r -> do
         D.setClass r "over" false
         D.setClass r "drag" false
+  -- 押している間はポインタをつかんだままにして (指が行の外へ出ても届く)、指の下の行を移動先にする
   D.on grip "pointerdown" \e -> do
     D.preventDefault e
     D.setPointerCapture grip (D.evPointerId e)

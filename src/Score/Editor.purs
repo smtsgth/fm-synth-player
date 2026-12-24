@@ -187,7 +187,9 @@ keyNameIn lang k = case lang of
 keyLabel :: String -> Int -> String
 keyLabel lang k = (if k > 0 then "♯" <> show k else if k < 0 then "♭" <> show (-k) else "♮") <> "  " <> keyNameIn lang k
 
--- | 楽譜エディタのツールバーやパネルの部品を作り、操作を結び付ける
+-- | 楽譜エディタのツールバーやパネルの部品を作り、操作を結び付ける (部品ごとの関数に分けてある)。
+-- | 楽譜を変える操作は、pushUndo で元に戻せるようにしてから env.st を変え、changed env false で
+-- | 画面の描き直しと MML への書き戻しをする (第 2 引数は「書き戻さない」の指定)
 setupPanel :: Env -> Effect Unit
 setupPanel env = do
   buildPatchSelect env
@@ -205,6 +207,7 @@ setupPanel env = do
 setupEditButtons :: Env -> Effect Unit
 setupEditButtons env = do
   let refocus = D.focus env.scroller
+  -- 音長と入力モードのボタンは、data-len・data-mode の値を使う
   lens <- D.qsa "#scLens button"
   for_ lens \b -> D.on b "click" \_ -> do
     l <- D.getData b "len"
@@ -229,7 +232,7 @@ setupEditButtons env = do
   D.on' "#scSemiUp" "click" (transposeSel env 1 *> refocus)
   D.on' "#scSemiDown" "click" (transposeSel env (-1) *> refocus)
 
--- | 調号の選択欄 (調の名前の言語は localStorage に覚える)
+-- | 調号の選択欄 (♯7〜♭7。調の名前の言語は localStorage に覚える)。調号は MML の #key に書かれる
 setupKeySelect :: Env -> Effect Unit
 setupKeySelect env = do
   ks <- D.qs "#scKey"
@@ -254,7 +257,7 @@ setupKeySelect env = do
     Ref.modify_ (\st -> st { score = st.score { key = Just (fromMaybe 0 (Int.fromString v)) } }) env.st
     changed env false
 
--- | 元に戻す・やり直し・再生・停止
+-- | 元に戻す・やり直し・再生 (カーソル位置から)・最初から再生・停止
 setupPlayButtons :: Env -> Effect Unit
 setupPlayButtons env = do
   D.on' "#scUndo" "click" (undo env)
@@ -281,6 +284,7 @@ setupSongSettings env = do
             st { score = s1 { endTick = max (barTicks s1 * bars) 1.0 } }) env.st
         changed env false
       _ -> pure unit
+  -- 曲頭のテンポ: 時刻 0 の指定があれば書き換え、なければ足す (空欄などは 120、範囲は 20〜400)
   tempoEl <- D.qs "#scTempo"
   D.on tempoEl "change" \_ -> do
     s <- D.getValue tempoEl
@@ -298,6 +302,7 @@ setupSongSettings env = do
         st { score = st.score { tempos = ts2 } }) env.st
     changed env false
   D.on' "#scTempoAt" "click" (tempoAtCursor env)
+  -- 小節数 (1〜999) を変える = 楽譜の終わりの位置を変える
   barsEl <- D.qs "#scBars"
   D.on barsEl "change" \_ -> do
     s <- D.getValue barsEl
@@ -308,7 +313,8 @@ setupSongSettings env = do
     Ref.modify_ (\st -> st { score = st.score { endTick = toN n * barTicks st.score } }) env.st
     changed env false
 
--- | カーソル位置からのテンポを尋ねて設定する (空欄なら、その位置のテンポ変更を削除)
+-- | カーソル位置からのテンポを尋ねて設定する (空欄なら、その位置のテンポ変更を削除)。
+-- | 入力欄には、いまその位置で効いているテンポを入れておく
 tempoAtCursor :: Env -> Effect Unit
 tempoAtCursor env = do
   st <- Ref.read env.st
@@ -349,6 +355,7 @@ setupZoom env = do
 -- | パートの追加・削除・並べ替え
 setupPartButtons :: Env -> Effect Unit
 setupPartButtons env = do
+  -- メロディのパートは、リズムパートの前に入れる (32 個まで)。名前は使っていない次の文字
   D.on' "#scAddPart" "click" do
     st <- Ref.read env.st
     when (melodicCount st.score < Mml.maxTracks) $ for_ (nextPartName st.score) \name -> do
@@ -360,6 +367,7 @@ setupPartButtons env = do
       Ref.write st { score = st.score { parts = fromMaybe st.score.parts (A.insertAt at' p st.score.parts) }, cur = at', sel = Set.empty } env.st
       changed env false
       selectPart env at' false
+  -- リズムパート R は 1 つだけ
   D.on' "#scAddDrum" "click" do
     st <- Ref.read env.st
     unless (A.any _.rhythm st.score.parts) do
@@ -367,6 +375,7 @@ setupPartButtons env = do
       let parts = A.snoc st.score.parts (SM.newPart "R" true 0)
       Ref.write st { score = st.score { parts = parts }, cur = A.length parts - 1, sel = Set.empty } env.st
       changed env false
+  -- 最後の 1 つは消せない。音があるパートは確認する
   D.on' "#scPartDel" "click" do
     st <- Ref.read env.st
     when (A.length st.score.parts > 1) do
@@ -403,6 +412,7 @@ setupPartFields env = do
   partField env "#scPan" "pan" "#scPanV"
   partField env "#scQ" "q" "#scQV"
   partField env "#scClef" "clef" ""
+  -- 音部記号のボタンは、隠した選択欄の値を変えて、同じ処理を通す
   clefSel <- D.qs "#scClef"
   clefBtns <- D.qsa "#scClefBtns button"
   for_ clefBtns \b -> D.on b "click" \_ -> do
@@ -436,6 +446,7 @@ partField env id key fmtId = do
         "q" -> p { q = vn, notes = map (\n -> if n.q == vn then n { q = -1.0 } else n) p.notes }
         _ -> p { clef = sv }
     Ref.write (modifyPart (const p2) st) env.st
+    -- 音色を変えたら、試しに 1 音鳴らす
     when (key == "patch" && not p.rhythm && p.patch /= vi) $ env.api.previewNote vi (lastPitchBefore p st.cursor) 400 p.pan
     when (fmtId /= "") $ flip D.setText (if key == "q" then fmtNum vn else show vi) =<< D.qs fmtId
     changed env false

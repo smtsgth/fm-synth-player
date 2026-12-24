@@ -279,6 +279,7 @@ expandLoops src track = run do
   iR <- Ref.new 0
   totalR <- Ref.new 0
   errs <- STA.new
+  -- 位置と長さは UTF-16 単位 (codeAt・SCU.slice と同じ数え方。下の Reader の説明を参照)
   let len = SCU.length src
   -- seq: 部分 (':' で区切る) の配列を返す。展開が大きすぎれば Left
   let
@@ -377,7 +378,17 @@ compileTrack name src tempos errors = do
     Left e -> pure (Left e)
     Right s -> Right <$> compileBody name s tempos errors
 
--- | 展開済みのトラック 1 本を先頭から 1 文字ずつ読み、音符の列にする
+-- | 展開済みのトラック 1 本を先頭から 1 文字ずつ読み、音符の列にする。
+-- |
+-- | 最初の 1 文字を見て、次の読み取り関数へ渡す (途中の状態は Reader にまとめてある)。
+-- |   空白・小節線 '|'              読み飛ばす
+-- |   大文字 (リズムトラックのみ)   readDrums       ドラムの打撃
+-- |   a〜g                          readNote        音符
+-- |   '                             readChordNotes  和音
+-- |   r                             readRest        休符
+-- |   それ以外                      readCommand     o l t v @ q p k などの指定
+-- | メロディのトラックは大文字・小文字を区別しない。リズムトラックでは大文字がドラム、小文字が休符と指定になる。
+-- | 返り値の lanes はこのトラックが同時に使う音の数 (和音の最大音数。ボイスの割り当てに使う)
 compileBody
   :: forall r
    . String
@@ -390,12 +401,13 @@ compileBody name s tempos errors = do
   let rhythm = name == rhythmName
   while ((_ < rd.end) <$> Ref.read rd.pos) do
     raw <- peek rd
-    let c = lower raw
+    let c = lower raw -- 音符とコマンドは小文字にそろえて調べる
     if isWs c || c == cBar then advance rd 1
+    -- ドラムはここでは読み進めない (readDrums が、続く大文字もまとめて読む)
     else if rhythm && isUpper raw then readDrums rd
     else do
-      advance rd 1
-      len <- Ref.read rd.len
+      advance rd 1 -- 下の読み取り関数は、最初の 1 文字を読んだ後の位置から読む
+      len <- Ref.read rd.len -- 既定の音長 (l)。音長を省略した音符・和音・休符が使う
       if noteOff c >= 0 then
         if rhythm then do
           report rd ("リズムトラックでは音符 '" <> chr raw <> "' は使えません (ドラムは大文字)")
@@ -416,10 +428,17 @@ compileBody name s tempos errors = do
 
 -- ------------------------------------------------------------------ 読み取り中の状態と、小さな読み取り
 
--- | トラック 1 本を読んでいる途中の状態。読み位置と、コマンドで変わる現在値を ST の参照で持つ
+-- | トラック 1 本を読んでいる途中の状態。読み位置と、指定 (コマンド) で変わる現在値を ST の参照で持つ。
+-- |
+-- | 読み取り関数はこの Reader を受け取り、pos を進めながら notes などへ書き足す。
+-- | ST を使うので、compile は外から見て純粋な関数のまま、中では手続き型の読み取りができる。
+-- |
+-- | 位置は UTF-16 単位 (codeAt や Data.String.CodeUnits と同じ数え方)。
+-- | Data.String の length・slice はコードポイント単位で、呼ぶたびに長さに比例した時間がかかるので使わない
+-- | (使うと長い曲でとても遅くなり、絵文字などがあると位置もずれる)
 type Reader r =
-  { src :: String
-  , name :: String
+  { src :: String -- 読んでいる本文 (繰り返しは展開済み)
+  , name :: String -- トラック名 (エラーの表示に使う)
   , end :: Int -- src の長さ
   , pos :: STRef r Int -- 読み位置 (文字の番号)
   , tick :: STRef r Number -- 現在の時刻 (ティック)
@@ -430,12 +449,14 @@ type Reader r =
   , pan :: STRef r Int -- 定位 (p)
   , q :: STRef r Number -- ゲート (q。音長の q/8 だけ鳴らす)
   , trans :: STRef r Int -- 移調 (k)
-  , errCount :: STRef r Int
-  , notes :: STA.STArray r Note
-  , tempos :: STA.STArray r Tempo
-  , errors :: STA.STArray r String
+  , errCount :: STRef r Int -- このトラックのエラーの数 (記録するのは 5 件まで)
+  , notes :: STA.STArray r Note -- 読み取った音符 (出てきた順)
+  , tempos :: STA.STArray r Tempo -- テンポの指定 t (全トラックで共有する)
+  , errors :: STA.STArray r String -- エラーの一覧 (全トラックで共有する)
   }
 
+-- | 読み始めの状態を作る。最初の値は o4 (このとき c が中央のド = 60)、l4、v12、@0、p64 (中央)、
+-- | q7 (音長の 7/8 だけ鳴らす)、移調なし
 newReader :: forall r. String -> String -> STA.STArray r Tempo -> STA.STArray r String -> ST r (Reader r)
 newReader name src tempos errors = do
   notes <- STA.new
@@ -455,6 +476,7 @@ newReader name src tempos errors = do
 peek :: forall r. Reader r -> ST r Int
 peek rd = (\i -> codeAt i rd.src) <$> Ref.read rd.pos
 
+-- | 読み位置を n 文字進める
 advance :: forall r. Reader r -> Int -> ST r Unit
 advance rd n = void $ Ref.modify (_ + n) rd.pos
 
@@ -464,10 +486,12 @@ report rd msg = do
   n <- Ref.modify (_ + 1) rd.errCount
   when (n <= 5) $ void $ STA.push ("トラック" <> rd.name <> ": " <> msg) rd.errors
 
+-- | 読み取った音符を 1 つ追加する
 pushNote :: forall r. Reader r -> Note -> ST r Unit
 pushNote rd n = void $ STA.push n rd.notes
 
--- | 数を読む (/\d+(\.\d+)?/)。数字がなければ Nothing
+-- | 符号のない数を読む (/\d+(\.\d+)?/)。数字がなければ Nothing (読み位置はそのまま)。
+-- | 小数はテンポ (t92.5) などで使う
 readUInt :: forall r. Reader r -> ST r (Maybe Number)
 readUInt rd = do
   i <- Ref.read rd.pos
@@ -481,7 +505,8 @@ readUInt rd = do
     _ <- Ref.write e rd.pos
     pure (parseNum (SCU.slice i e rd.src))
 
--- | 符号つきの整数を読む (/[+-]?\d+/)
+-- | 符号つきの整数を読む (/[+-]?\d+/)。移調 k で使う。
+-- | 数字がなければ Nothing (符号だけのときは読み進めない)
 readInt :: forall r. Reader r -> ST r (Maybe Int)
 readInt rd = do
   i <- Ref.read rd.pos
@@ -495,7 +520,7 @@ readInt rd = do
     let n = fromMaybe 0 (Int.fromString (SCU.slice st (st + d) rd.src))
     pure (Just (if sign == cMinus then -n else n))
 
--- | 空白と小節線を読み飛ばす
+-- | 空白と小節線 '|' を読み飛ばす (タイ '&' の前後などで使う)
 skipWs :: forall r. Reader r -> ST r Unit
 skipWs rd = do
   i <- Ref.read rd.pos
@@ -503,7 +528,12 @@ skipWs rd = do
     go j = if j < rd.end && (isWs (codeAt j rd.src) || codeAt j rd.src == cBar) then go (j + 1) else j
   void $ Ref.write (go i) rd.pos
 
--- | 音長: 数字 (n 分音符) / %数字 (ティック) / 省略時は既定値 def。続く '.' は付点
+-- | 音長を読んで、ティック数で返す。
+-- |   数字 n   n 分音符 (4 = 48 ティック、8 = 24、12 = 3 連の 8 分 = 16)
+-- |   %n       n ティックそのまま
+-- |   省略     既定値 def
+-- | 続く '.' は付点。直前に足した長さの半分をさらに足す (4.. なら 48 + 24 + 12)。
+-- | 数字の 0 はエラーにして def を使う
 readLength :: forall r. Reader r -> Number -> ST r Number
 readLength rd def = do
   c <- peek rd
@@ -526,7 +556,9 @@ readLength rd def = do
     void $ Ref.modify (_ + d) tR
   Ref.read tR
 
--- | 音名の文字を読んだ後の # + - を読み、オクターブと移調を足したノート番号にする
+-- | 音名の文字 letter (小文字の文字コード。読み済み) に続く # + - を読み、MIDI ノート番号を返す。
+-- | # と + は半音上げ、- は半音下げで、いくつでも重ねられる。
+-- | 番号 = (オクターブ + 1) × 12 + 半音 + 移調。0〜127 に入るかは呼ぶ側で調べる
 readPitch :: forall r. Reader r -> Int -> ST r Int
 readPitch rd letter = do
   semi <- Ref.new (noteOff letter)
@@ -542,7 +574,11 @@ readPitch rd letter = do
   sm <- Ref.read semi
   pure ((o + 1) * 12 + sm + tr)
 
--- | ' の直後から閉じ ' までを読んで音程の配列 (低い順) を返す。中のオクターブ指定は和音の中だけ
+-- | ' の直後から閉じ ' までを読んで、音程の配列 (低い順、重複なし) を返す。
+-- |   - 中のオクターブ指定 (o > <) は和音の中だけで、閉じると元に戻る
+-- |   - 音名の後ろの数字は無視する (和音の音長は閉じ ' の後ろに書く)
+-- |   - maxChord (16) 音を超えた分は、高い音から省く
+-- |   - 閉じ ' がないときと、音が 1 つもないときは Nothing
 readChord :: forall r. Reader r -> ST r (Maybe (Array Int))
 readChord rd = do
   saveOct <- Ref.read rd.oct
@@ -591,7 +627,8 @@ readChord rd = do
 isLenStart :: Int -> Boolean
 isLenStart c = isDigit c || c == cPct || c == cDot
 
--- | タイ / スラーの '&' '^' を読む準備: 空白を飛ばして & があれば読み進めて true (なければ位置を戻す)
+-- | タイ・スラーの印 '&' ('^' も同じ) があるか調べる。空白と小節線を飛ばした先にあれば、
+-- | その後ろの空白も飛ばして true。なければ読み位置を元に戻して false
 tieMark :: forall r. Reader r -> ST r Boolean
 tieMark rd = do
   save <- Ref.read rd.pos
@@ -602,15 +639,23 @@ tieMark rd = do
 
 -- ------------------------------------------------------------------ 音符・和音・休符・ドラム・コマンド
 
--- | 音符 1 つ (音名は読み済み)。続く & (^) でタイ・スラーをつなぐ
+-- | 音符 1 つを読む (音名の文字 letter は読み済み)。len は音長を省略したときの長さ。
+-- | 音程 (# -)、音長の順に読み、続く & (^) でつなぐ。& の後ろが
+-- |   音長 (c4&8)          タイ。長さを足す
+-- |   同じ高さ (c4&c8)     タイ。長さを足す
+-- |   違う高さ (c4&d4)     スラー。この音は次の音まで切れ目なく鳴らす (legato)。
+-- |                        次の音は読まずに残し、次の周で普通の音符として読む
+-- |   そのほか             & を読み捨てる
+-- | 鳴らす長さ (gate) は、legato なら音長の全部、そうでなければ q/8。
+-- | 音量 0 の音は鳴らさず、時間だけ進める
 readNote :: forall r. Reader r -> Number -> Int -> ST r Unit
 readNote rd len letter = do
   midi <- readPitch rd letter
   d0 <- readLength rd len
-  durR <- Ref.new d0
-  legR <- Ref.new false
+  durR <- Ref.new d0 -- タイで足した後の長さ
+  legR <- Ref.new false -- 次の音へスラーでつながるか
   -- タイ / スラー: '&' の後が音長ならタイ、同じ音ならタイ、違う音ならスラー (レガート)
-  goR <- Ref.new true
+  goR <- Ref.new true -- & が続くあいだ読む
   while (Ref.read goR) do
     ok <- tieMark rd
     if not ok then void $ Ref.write false goR
@@ -620,7 +665,7 @@ readNote rd len letter = do
         d <- readLength rd len
         void $ Ref.modify (_ + d) durR
       else if noteOff nc >= 0 then do
-        back <- Ref.read rd.pos
+        back <- Ref.read rd.pos -- 違う高さだったらここへ戻す
         advance rd 1
         m2 <- readPitch rd nc
         if m2 == midi then do
@@ -644,7 +689,9 @@ readNote rd len letter = do
   else when (midi < 0 || midi >= 128) $ report rd ("音域外の音があります (" <> show midi <> ")")
   void $ Ref.write (tick + dur) rd.tick
 
--- | 和音 ' ' 1 つ (最初の ' は読み済み)。タイは &長さ か &'同じ和音'
+-- | 和音 1 つを読む (最初の ' は読み済み)。音長は閉じ ' の後ろに書く。
+-- | タイは &長さ か、まったく同じ音の和音 &'…' でつなぐ。和音にスラーはなく、q の割合だけ鳴らす。
+-- | 音には低い順に lane = 0, 1, 2 … を付ける (トラックは lane の数だけボイスを使う)
 readChordNotes :: forall r. Reader r -> Number -> ST r Unit
 readChordNotes rd len = do
   mp <- readChord rd
@@ -661,7 +708,7 @@ readChordNotes rd len = do
           d <- readLength rd len
           void $ Ref.modify (_ + d) durR
         else if nc == cQuote then do
-          back <- Ref.read rd.pos
+          back <- Ref.read rd.pos -- 違う和音だったらここへ戻す
           advance rd 1
           p2 <- readChord rd
           if p2 == Just pitches then do
@@ -682,7 +729,8 @@ readChordNotes rd len = do
       else pushNote rd { tick, gate: max 1.0 ((dur * q) / 8.0), len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato: false, lane }
     void $ Ref.write (tick + dur) rd.tick
 
--- | 休符 r (r は読み済み。&長さ で伸ばせる)
+-- | 休符を読む (r は読み済み)。&長さ (^長さ) で伸ばせる。
+-- | & のすぐ後ろが長さでないときは & を残す (次の周で、知らない文字としてエラーになる)
 readRest :: forall r. Reader r -> Number -> ST r Unit
 readRest rd len = do
   d <- readLength rd len
@@ -700,7 +748,9 @@ readRest rd len = do
       _ <- Ref.write save rd.pos
       void $ Ref.write false goR
 
--- | ドラム: 続けて書いた大文字は同時に鳴らし、その後の音長だけ進む
+-- | ドラムを読む。続けて書いた大文字 (例 BH8) は同時に鳴らす 1 打にまとめ、その後ろの音長
+-- | (省略なら l の長さ) だけ進む。gate は音長の全部。
+-- | 音色と定位は再生するときにドラム音色から取るので、ここでは仮の値を入れる
 readDrums :: forall r. Reader r -> ST r Unit
 readDrums rd = do
   hits <- Ref.new []
@@ -719,12 +769,19 @@ readDrums rd = do
     pushNote rd { tick, gate: dur, len: dur, note: -1, drum: k, gain: volToGain vol, vol, patch: 0, pan: 64, legato: false, lane: 0 }
   void $ Ref.write (tick + dur) rd.tick
 
--- | 音符・休符以外のコマンド (c は小文字にした文字コード、raw は書かれたままの文字コード)
+-- | 音符・休符以外の指定を読む (c は小文字にした文字コード、raw は書かれたままの文字コード。
+-- | 指定の文字は読み済み)。
+-- |   o n      オクターブ (0〜8)           > <         オクターブを 1 つ上げる・下げる
+-- |   l 音長   既定の音長                  t n         テンポ (20〜400 BPM。この時刻から全トラックに効く)
+-- |   v n      音量 (0〜15)                ( n、) n    音量を n 下げる・上げる (省略は 1)
+-- |   @ n      音色番号                    q n         ゲート (1〜8。音長の q/8 だけ鳴らす)
+-- |   p n      定位 (0〜127、64 が中央)    k ±n        移調 (半音)
+-- | 必要な数字がないときや、知らない文字はエラーにする
 readCommand :: forall r. Reader r -> Number -> Int -> Int -> ST r Unit
 readCommand rd len c raw
   | c == 111 = withNumber rd "'o' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 8 (truncI x)) rd.oct -- o
-  | c == cGt = void $ Ref.modify (\o -> min 8 (o + 1)) rd.oct
-  | c == cLt = void $ Ref.modify (\o -> max 0 (o - 1)) rd.oct
+  | c == cGt = void $ Ref.modify (\o -> min 8 (o + 1)) rd.oct -- >
+  | c == cLt = void $ Ref.modify (\o -> max 0 (o - 1)) rd.oct -- <
   | c == 108 = do -- l
       nc <- peek rd
       if not (isDigit nc || nc == cPct) then report rd "'l' の後に音長が必要です"
@@ -735,10 +792,10 @@ readCommand rd len c raw
       tick <- Ref.read rd.tick
       void $ STA.push { tick, bpm: clampN 20.0 400.0 x } rd.tempos
   | c == 118 = withNumber rd "'v' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 15 (truncI x)) rd.vol -- v
-  | c == 40 = do -- (
+  | c == 40 = do -- ( (音量を下げる)
       n <- readUInt rd -- 省略は 1
       void $ Ref.modify (\v -> max 0 (v - maybe 1 truncI n)) rd.vol
-  | c == 41 = do -- )
+  | c == 41 = do -- ) (音量を上げる)
       n <- readUInt rd
       void $ Ref.modify (\v -> min 15 (v + maybe 1 truncI n)) rd.vol
   | c == 64 = withNumber rd "'@' の後に音色番号が必要です" \x -> void $ Ref.write (truncI x) rd.patch -- @

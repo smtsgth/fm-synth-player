@@ -4,6 +4,10 @@
 -- | toScore bytes opts   → { score, warnings }   楽譜モデル (Score.Model) に変換
 -- | fromMML text gmOf    → { bytes, errors }     (SMF フォーマット 1、分解能 48)
 -- |
+-- | 中の流れ
+-- |   読み込み  parse (バイト列 → イベント) → readEvents (時刻順に音を組み立てる) → buildScore (楽譜にする)
+-- |   書き出し  fromMML (MML を演奏イベントにして、トラックごとのバイト列にする)
+-- |
 -- | 読み込み時の変換
 -- |   - 時刻は 4 分音符 = 48 ティックに直し、32 分音符 (6) か 16 分 3 連符 (8) の近い方に寄せる
 -- |   - チャンネルごとに音を「同時に始まり同じ長さの音 = 和音」にまとめ、重なる音は別パートに分ける
@@ -86,13 +90,17 @@ type MidiFile = { format :: Int, division :: Int, tracks :: Array (Array MidiEve
 
 -- ================================================================== 読み込み
 
--- | ファイルを読み進める位置と、最初に起きたエラー
+-- | ファイルを読み進める位置と、最初に起きたエラー。
+-- | エラーが起きても例外にはせず err に記録して読み続け (末尾より先は 0 として読む)、
+-- | 区切りのところで err を見て打ち切る
 type Bytes r =
-  { d :: Array Int
-  , pos :: STRef r Int
-  , err :: STRef r (Maybe String)
+  { d :: Array Int -- ファイル全体 (1 バイトずつ)
+  , pos :: STRef r Int -- 読み位置
+  , err :: STRef r (Maybe String) -- 最初のエラー (無ければ Nothing)
   }
 
+-- | SMF のバイト列を、ヘッダの値と、トラックごとのイベント列にする。
+-- | RIFF でくるまれた RMID も読む。時間の単位が SMPTE 形式のファイルには対応しない
 parse :: Array Int -> Either String MidiFile
 parse d = run do
   pos <- Ref.new 0
@@ -103,11 +111,12 @@ parse d = run do
   th <- tag bs
   if not okHead || th /= "MThd" then pure (Left "MIDI ファイルではありません (MThd がありません)")
   else do
-    hlen <- u32 bs
+    hlen <- u32 bs -- ヘッダの長さ (普通は 6)
     hstart <- Ref.read pos
     format <- u16 bs
     ntrks <- u16 bs
     division <- u16 bs
+    -- ヘッダが 6 バイトより長いときは、残りを飛ばす
     _ <- Ref.write (chunkEnd (A.length d) hstart hlen) pos
     if division .&. 0x8000 /= 0 then pure (Left "SMPTE 形式の時間単位には対応していません")
     else do
@@ -117,9 +126,11 @@ parse d = run do
         Just msg -> Left msg
         Nothing -> Right { format, division, tracks }
 
+-- | i 番目のバイト (範囲外は 0)
 byteAt :: Array Int -> Int -> Int
 byteAt d i = fromMaybe 0 (A.index d i)
 
+-- | エラーを記録する (残すのは最初の 1 つ)
 failWith :: forall r. Bytes r -> String -> ST r Unit
 failWith bs msg = do
   e <- Ref.read bs.err
@@ -139,6 +150,8 @@ consume bs n = do
   _ <- Ref.write (p + n) bs.pos
   pure p
 
+-- | u8・u16・u32: 符号なしの整数を 1・2・4 バイト読む (上の桁が先 = ビッグエンディアン)。
+-- | u32 の zshr 0 は、2^31 以上の値を負にしないため
 u8 :: forall r. Bytes r -> ST r Int
 u8 bs = byteAt bs.d <$> consume bs 1
 
@@ -153,6 +166,7 @@ u32 bs = consume bs 4 <#> \p -> (shl (byteAt bs.d p) 24 .|. shl (byteAt bs.d (p 
 chunkEnd :: Int -> Int -> Int -> Int
 chunkEnd fileLen start l = if l < 0 || l > fileLen - start then fileLen else start + l
 
+-- | i 番目からの 4 バイトを文字列にする
 tagAt :: Array Int -> Int -> String
 tagAt d p = fromCharCodes (map (byteAt d) [ p, p + 1, p + 2, p + 3 ])
 
@@ -160,7 +174,7 @@ tagAt d p = fromCharCodes (map (byteAt d) [ p, p + 1, p + 2, p + 3 ])
 tag :: forall r. Bytes r -> ST r String
 tag bs = tagAt bs.d <$> consume bs 4
 
--- | 可変長の数 (最大 4 バイト)
+-- | 可変長の数 (最大 4 バイト)。各バイトの下位 7 ビットが値で、最上位ビットが 1 なら次のバイトに続く
 vlq :: forall r. Bytes r -> ST r Int
 vlq bs = do
   vR <- Ref.new 0
@@ -173,7 +187,8 @@ vlq bs = do
     when (b .&. 0x80 == 0) $ void $ Ref.write true doneR
   Ref.read vR
 
--- | RIFF でくるまれた RMID にも対応する: RIFF なら data チャンクの中身の先頭へ、そうでなければ先頭へ
+-- | RIFF でくるまれた RMID にも対応する: RIFF なら data チャンクの中身の先頭へ、そうでなければ先頭へ。
+-- | RIFF の長さは SMF と逆の下の桁が先 (リトルエンディアン) で、奇数の長さのチャンクは 1 バイト詰め物がある
 skipRmid :: forall r. Bytes r -> ST r Unit
 skipRmid bs = do
   t0 <- tag bs
@@ -190,7 +205,8 @@ skipRmid bs = do
       else void $ Ref.write (chunkEnd (A.length bs.d) (p + 8) (l + (l .&. 1))) bs.pos
   else void $ Ref.write 0 bs.pos
 
--- | ヘッダの後のトラックを順に読む (MTrk でないチャンクは飛ばす)
+-- | ヘッダの後のトラックを順に読む (MTrk でないチャンクは飛ばす)。
+-- | 読むのはヘッダに書かれた本数まで。長さが壊れたチャンクは、ファイルの末尾までとみなす
 readTracks :: forall r. Bytes r -> Int -> ST r (Array (Array MidiEvent))
 readTracks bs ntrks = do
   tracks <- STA.new
@@ -208,7 +224,12 @@ readTracks bs ntrks = do
       void $ Ref.modify (_ + 1) tR
   STA.freeze tracks
 
--- | トラック 1 本 (end まで) のイベントを読む。ステータスバイトを省略した「ランニングステータス」にも対応する
+-- | トラック 1 本 (end まで) のイベントを読む。
+-- |   - 各イベントの前の可変長の数は、直前からの時間差。足していって、トラックの先頭からの時刻にする
+-- |   - ステータスバイトを省略した「ランニングステータス」にも対応する
+-- |   - メタイベントは残し、システムエクスクルーシブは飛ばす。ベロシティ 0 のノートオンはノートオフとして扱う
+-- |   - 使うのはノートオン・オフ、コントロールチェンジ、プログラムチェンジだけ
+-- | トラックの終わり (FF 2F) の後ろに余分なバイトがあっても、読み位置は end にそろえる
 readTrack :: forall r. Bytes r -> Int -> ST r (Array MidiEvent)
 readTrack bs end = do
   evs <- STA.new
@@ -292,8 +313,11 @@ mostCommon arr def = (foldl step { m: Map.empty, best: def, bc: 0 } arr).best
     let c = fromMaybe 0 (Map.lookup v st.m) + 1
     in if c > st.bc then { m: Map.insert v c st.m, best: v, bc: c } else st { m = Map.insert v c st.m }
 
+-- | MIDI から読み取った音 1 つ。時刻はティック (4 分音符 = 48)、vol は MML の音量 (1〜15)、
+-- | track はトラックの番号、k は鳴り始めの順の番号
 type RawNote = { start :: Number, end :: Number, ch :: Int, note :: Int, vel :: Int, program :: Int, vol :: Int, pan :: Int, track :: Int, k :: Int }
 
+-- | 開始と長さを整えた後の音 (パートの音符のもと)
 type QNote = { tick :: Number, len :: Number, note :: Int, vol :: Int, patch :: Int, pan :: Int }
 
 -- | リズムの打点
@@ -309,15 +333,25 @@ type Events =
 
 -- | SMF (標準 MIDI ファイル) のバイト列を楽譜モデルに変換する。
 -- | トラック・チャンネルを MML のパートに振り分け、休符やタイを入れて、長さを niceLens に丸める。
--- | 失敗したら Left (理由)、成功したら楽譜と警告 (パート数の超過など) を返す
+-- | 失敗したら Left (理由)、成功したら楽譜と警告 (パート数の超過など) を返す。
+-- | opts.maxParts はメロディのパートの上限、opts.keepLeadingRest は先頭の音のない小節を残すか
 toScore :: Array Int -> { maxParts :: Int, keepLeadingRest :: Boolean } -> Either String { score :: SM.Score, warnings :: Array String }
 toScore buf opts = parse buf >>= (readEvents >>> buildScore opts)
 
--- | 全トラックのイベントを時刻順に処理して、指定と音 (始まりと終わり) を集める。
+-- | 全トラックのイベントを時刻順に処理して、テンポ・拍子・調の指定と、音 (始まりと終わり) を集める。
 -- | コントロールチェンジが他のトラックにあることもあるので、トラックをまたいで時刻順に読む
+-- | (同じ時刻なら、トラックの順、トラックの中の順)。
+-- |   - 時刻はファイルの分解能から、4 分音符 = 48 ティックに直す
+-- |   - チャンネルごとの音色・音量 (CC7)・エクスプレッション (CC11)・パン (CC10) を覚えておき、
+-- |     音の始まりの時点の値を使う
+-- |   - ノートオフは、同じチャンネル・同じ高さで鳴っている一番古い音を終わらせる
+-- |   - 終わりのない音は 4 分音符にする
+-- | 音は番号をキーにした Map で持つ (配列は途中を 1 つ書き換えるたびに全体の写しができるので、
+-- | 大きなファイルではとても遅くなる)
 readEvents :: MidiFile -> Events
 readEvents mf =
   let
+    -- ファイルの 1 ティックが、MML の何ティックか (分解能が 0 なら 480 とみなす)
     scale = tpq / toN (if mf.division == 0 then 480 else mf.division)
     all = sortWithImpl (\x y -> if x.e.tick /= y.e.tick then toN (x.e.tick - y.e.tick) else if x.track /= y.track then toN (x.track - y.track) else toN (x.k - y.k))
       (A.concat (A.mapWithIndex (\ti evs -> A.mapWithIndex (\k e -> { e, track: ti, k }) evs) mf.tracks))
@@ -332,6 +366,7 @@ readEvents mf =
         nkey = e.ch * 128 + e.a
       in
         case e.kind of
+          -- 0x51 テンポ (4 分音符のマイクロ秒)、0x58 拍子 (分母は 2 の何乗か)、0x59 調 (♯ の数、符号つき 1 バイト)
           "meta"
             | e.meta == 0x51 && A.length e.dat >= 3 ->
                 let us = shl (byteAt e.dat 0) 16 .|. shl (byteAt e.dat 1) 8 .|. byteAt e.dat 2
@@ -362,7 +397,13 @@ readEvents mf =
   in
     { tempos: r.tempos, meters: r.meters, keys: r.keys, notes: map close (A.fromFoldable (Map.values r.notes)) }
 
--- | 読み取った指定と音から楽譜を組み立てる
+-- | 読み取った指定と音から楽譜を組み立てる。
+-- |   1. 拍子・調は曲の先頭の指定を使う (途中の拍子の変更は、警告して無視する)
+-- |   2. 音をトラック × チャンネルごとに分け、重なる音を別のレーンにする (splitVoices)
+-- |   3. レーンがパートの上限より多ければ、音の少ないものから省く (limitLanes)
+-- |   4. レーンごとにパートを作る (mkPart。ドラムはまとめて mkRhythmPart)
+-- |   5. 先頭の音のない小節を詰め、テンポの位置もそれに合わせる (shiftTempos)
+-- | 楽譜の終わりは、最後の音を含む小節の終わり
 buildScore :: { maxParts :: Int, keepLeadingRest :: Boolean } -> Events -> Either String { score :: SM.Score, warnings :: Array String }
 buildScore opts ev =
   let
@@ -397,7 +438,9 @@ buildScore opts ev =
       , warnings: w1 <> w2 <> w3
       }
 
--- | 音をトラック × チャンネルごとに分け (最初の音の時刻順)、チャンネル 10 はドラムの打点に、ほかはレーンにする
+-- | 音をトラック × チャンネルごとに分け (最初の音の時刻順)、チャンネル 10 はドラムの打点に、ほかはレーンにする。
+-- | レーンはパート 1 つ分の音の列。ドラムは全部まとめて 1 つ (rhythm) にする。
+-- | 対応する文字のない打楽器は数えて省く。打点の長さは 4 分音符まで
 splitVoices :: Array RawNote -> { rhythm :: Maybe (Array Hit), droppedDrums :: Int, lanes :: Array (Array QNote) }
 splitVoices notes = foldl add { rhythm: Nothing, droppedDrums: 0, lanes: [] } order
   where
@@ -421,7 +464,7 @@ splitVoices notes = foldl add { rhythm: Nothing, droppedDrums: 0, lanes: [] } or
     in
       { tick: s, len: min (e - s) tpq, drum: Mml.drumIndex k, vol: n.vol }
 
--- | パートが多すぎるときは、音の少ないレーンから落とす (残すレーンは元の順)
+-- | パートが多すぎるときは、音の少ないレーンから落とす (残すレーンは元の順)。dropped は落とした音の数
 limitLanes :: Int -> Array (Array QNote) -> { lanes :: Array (Array QNote), dropped :: Int }
 limitLanes maxParts lanes =
   if A.length lanes <= maxParts then { lanes, dropped: 0 }
@@ -432,7 +475,8 @@ limitLanes maxParts lanes =
     in
       { lanes: map _.ns keep, dropped: foldl (\m x -> m + A.length x.ns) 0 (A.drop maxParts sorted) }
 
--- | テンポは、詰めた位置で効いているものを先頭に置き、曲の終わりより後ろのものは捨てる
+-- | テンポを、詰めた分 (shift) だけ前へずらす。詰めた位置で効いているテンポを先頭 (0) に置き、
+-- | 曲の終わり (endTick) 以降のものは捨てる。同じ時刻のテンポは後のものを使う
 shiftTempos :: Number -> Number -> Array Mml.Tempo -> Array Mml.Tempo
 shiftTempos shift endTick tempos =
   let
@@ -442,6 +486,7 @@ shiftTempos shift endTick tempos =
   in
     map (\(Tuple tick bpm) -> { tick, bpm }) (Map.toUnfoldable tmap)
 
+-- | 整数の絶対値
 absI :: Int -> Int
 absI x = if x < 0 then -x else x
 
@@ -467,7 +512,7 @@ mkPart name ns =
             }
       }
 
--- | ドラムの打点 → リズムパート R
+-- | ドラムの打点 → リズムパート R。音量の揺れが小さければ (mkPart と同じ基準)、全部パートの音量にする
 mkRhythmPart :: Array Hit -> SM.Part
 mkRhythmPart hits =
   let
@@ -477,7 +522,14 @@ mkRhythmPart hits =
   in
     p0 { vol = vol, notes = map (\h -> (SM.mkNote h.tick h.len (-1) h.drum) { vol = if near >= 0.9 || h.vol == vol then -1 else h.vol }) hits }
 
--- | チャンネル 1 つ分の音を、和音 (同時に始まり同じ長さ) ごとにまとめ、重なる音は別のレーンへ
+-- | チャンネル 1 つ分の音を、和音 (同時に始まり同じ長さ) ごとにまとめ、重なる音は別のレーンへ。
+-- |   1. 開始と長さを、格子と音価にそろえる (下の q)
+-- |        次の音の始まりまでの隙間が小さい (16 分音符以下か、間隔の 4 分の 1 以下) なら、そこまで伸ばす。
+-- |        そうでなければ、実際の長さに近い単純な音価にする
+-- |   2. 1 音ずつレーンに置く (下の place)
+-- |        同じ時刻に始まり同じ長さのレーンがあれば和音にする (8 音まで)。
+-- |        無ければ、空いているレーンのうち直前の音の高さが一番近いところへ置く。
+-- |        空きも無ければ、レーンを増やす
 melodicLanes :: Array RawNote -> Array (Array QNote)
 melodicLanes list =
   let
@@ -501,6 +553,7 @@ melodicLanes list =
               Nothing -> e0
       in
         { tick: s, len: e - s, note: n.note, vol: n.vol, patch: n.program, pan: n.pan }
+    -- レーンは、置いた音 (notes) と、直前に置いた音の開始・長さ・高さ、その和音の音数、鳴り終わる時刻を持つ
     place lanes n =
       let
         sameChord = A.findIndex (\l -> l.lastTick == n.tick && l.lastLen == n.len && l.chordSize < 8) lanes
@@ -528,6 +581,8 @@ melodicLanes list =
     map _.notes (foldl place [] q)
 
 -- ================================================================== 書き出し
+
+-- | 可変長の数のバイト列 (読み込みの vlq の逆。負の数は 0 にする)
 vlqBytes :: Number -> Array Int
 vlqBytes v0 =
   let
@@ -536,9 +591,12 @@ vlqBytes v0 =
   in
     go (shr v 7) [ v .&. 0x7f ]
 
+-- | 書き出すイベント 1 つ。order は同じ時刻の中の順番で、小さいものが先になる:
+-- | 0 テンポ・拍子・トラック名など → 1 ノートオフ → 1.4 音量 → 1.5 音色・定位 → 2 ノートオン
 type TEv = { tick :: Number, order :: Number, bytes :: Array Int }
 
--- | トラック 1 つ分のイベントを時刻順に並べて、SMF のトラックのバイト列にする (デルタタイム + イベント)
+-- | トラック 1 つ分のイベントを時刻順に並べて、SMF のトラックのバイト列にする
+-- | (時間差 + イベントの並びで、最後にトラックの終わり FF 2F 00 を付ける)
 trackBytes :: Array TEv -> Array Int
 trackBytes events =
   let
@@ -553,7 +611,10 @@ metaBytes :: Int -> Array Int -> Array Int
 metaBytes typ dat = [ 0xff, typ ] <> vlqBytes (toN (A.length dat)) <> dat
 
 -- | MML のテキストから SMF (MIDI ファイル) のバイト列を作る (MIDI の書き出し)。
--- | gmOf は音色番号 → GM のプログラム番号。コンパイルしたイベントを MIDI のノートオン・オフにする
+-- | gmOf は音色番号 → GM のプログラム番号。コンパイルしたイベントを MIDI のノートオン・オフにする。
+-- |   - フォーマット 1。分解能は MML と同じ 48 なので、時刻はそのまま使える
+-- |   - トラック 0 はテンポ・拍子・調だけで、その後ろに MML のトラックを 1 本ずつ並べる
+-- | errors は MML のコンパイルのエラー (読めた部分は書き出す)
 fromMML :: String -> (Int -> Int) -> { bytes :: Array Int, errors :: Array String }
 fromMML text gmOf =
   let
@@ -561,6 +622,7 @@ fromMML text gmOf =
     meter = fromMaybe { num: 4, den: 4 } (SM.meterOf text)
     key = fromMaybe 0 (SM.keyOf text)
     -- 0 番トラック: テンポ・拍子・調
+    -- 0x58 拍子 (分母は 2 の何乗か。24・8 は決まった値)、0x59 調 (♯ の数と長調)、0x51 テンポ (4 分音符のマイクロ秒)
     cond =
       [ { tick: 0.0, order: 0.0, bytes: metaBytes 0x58 [ meter.num, truncI (N.round (N.log (toN meter.den) / N.ln2)), 24, 8 ] }
       , { tick: 0.0, order: 0.0, bytes: metaBytes 0x59 [ key .&. 0xff, 0 ] }
@@ -577,6 +639,7 @@ fromMML text gmOf =
     { bytes: header <> body, errors: res.errors }
 
 -- | メロディのトラックの MIDI チャンネル (10 は使わない)。15 トラック以下ならトラックごと、それ以上は同じ音色をまとめる
+-- | (音色は各トラックの最初の音のもの。それでも 15 を超えたら、チャンネルを順に使い回す)。返り値はトラック名 → チャンネル
 channelsFor :: Array Mml.Track -> Map.Map String Int
 channelsFor melodic =
   if A.length melodic <= A.length chans then Map.fromFoldable (A.mapWithIndex (\i t -> Tuple t.name (fromMaybe 0 (A.index chans i))) melodic)
@@ -591,11 +654,13 @@ channelsFor melodic =
         let c = fromMaybe 0 (A.index chans (Map.size acc.byPatch `mod` A.length chans))
         in { byPatch: Map.insert p c acc.byPatch, m: Map.insert t.name c acc.m }
 
--- | 音量 (1〜15) → ベロシティ
+-- | 音量 (1〜15) → ベロシティ。15 が 127。
+-- | ベロシティは音の大きさに 2 乗で効くとみなす (読み込みの dbOf と同じ) ので、音量 1 段が 2 dB になる
 velOf :: Int -> Int
 velOf vol = clampI 1 127 (truncI (N.round (127.0 * N.pow 10.0 (toN (vol - 15) / 20.0))))
 
--- | リズムトラックのイベント (チャンネル 10)
+-- | リズムトラックのイベント (チャンネル 10。0x99 がノートオン、0x89 がオフ)。
+-- | ドラムは長さに意味がないので、ノートオフは遅くとも 16 分音符の後に送る
 drumEvents :: Mml.Track -> Array TEv
 drumEvents t = A.concatMap (\n ->
   let
@@ -606,7 +671,8 @@ drumEvents t = A.concatMap (\n ->
     , { tick: on + toN (max 1 (min (truncI (N.round n.gate)) 12)), order: 1.0, bytes: [ 0x89, note, 0 ] }
     ]) t.notes
 
--- | メロディのトラックのイベント。音色と定位は、直前の音から変わったときだけ送る
+-- | メロディのトラックのイベント。音色と定位は、直前の音から変わったときだけ送る。
+-- | 先頭でチャンネル音量 (CC7) を 100 にする。音符のないトラックには、音色 0 を入れておく
 melodyEvents :: (Int -> Int) -> Int -> Mml.Track -> Array TEv
 melodyEvents gmOf ch t =
   A.concat (A.zipWith events t.notes (A.cons Nothing (map Just t.notes)))

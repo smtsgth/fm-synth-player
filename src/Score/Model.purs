@@ -388,7 +388,9 @@ lettersS = "cdefgab"
 -- | 楽譜 → MML テキスト。ヘッダ (#meter・#key・#clef・テンポ) とパートごとの本文を出す。
 -- | 和音・休符・タイ・ゲート・音量・音色・定位の変化を必要なときだけ書き、同じ時刻の音は和音にまとめる。title は先頭のコメントに入れる。
 -- | 調号が未設定なら音から推定する。テンポ変更は音の途中に書けないので、その時刻に音が鳴っていないパートの切れ目に置く。
--- | 本文は 4 小節ごとに改行し、先頭のパートには曲の終わりの位置を渡す (emitPart が使う)
+-- | 本文は 4 小節ごとに改行し、先頭のパートには曲の終わりの位置を渡す (emitPart が使う)。
+-- |
+-- | パートごとに emitPart で語 (@0、c4、r8、| など) の列を作り、下の partLines で行に組み立てる
 exportMML :: Score -> String -> String
 exportMML s title =
   let
@@ -401,13 +403,17 @@ exportMML s title =
       <>
       [ "; " <> (if title == "" then "楽譜エディタで編集した曲" else title)
       ]
+    -- 曲の終わり (楽譜の長さと、はみ出した音の終わりの遅い方)
     end = foldl max s.endTick (map (\p -> foldl (\m n -> max m (n.tick + n.len)) 0.0 p.notes) s.parts)
     -- テンポ変更はどこかのパートの「音の切れ目」に書く必要があるので、置けるパートを選ぶ
+    -- (その時刻に音が鳴っていない最初のパート。リズムは休符に分けて書けるのでいつでも置ける。
+    --  どこにも置けなければ先頭のパートに書き、その音はそこで切る)
     sortedTempos = sortWithImpl (\a b -> a.tick - b.tick) s.tempos
     placeOf tp =
       if tp.tick > 0.0 then fromMaybe 0 (A.findIndex (\p -> p.rhythm || not (A.any (\n -> n.tick < tp.tick && n.tick + n.len > tp.tick) p.notes)) s.parts)
       else 0
     tempoAt pi = A.filter (\tp -> placeOf tp == pi) sortedTempos
+    -- パート 1 つ分の行。行の頭はパート名 (3 文字幅にそろえる)
     partLines pi p =
       let
         tempos = tempoAt pi
@@ -432,30 +438,37 @@ exportMML s title =
 
 -- | パート 1 つを書き出すときの、途中で変わらない値
 type EmitCtx =
-  { part :: Part
+  { part :: Part -- 書き出すパート
   , bar :: Number -- 1 小節の長さ
   , cutTicks :: Array Number -- ここでタイを切る位置 (このパートに書くテンポ変更の時刻)
   , tempos :: Array Mml.Tempo -- このパートに書くテンポ変更
-  , key :: Int
+  , key :: Int -- 調号 (音名の綴り方に使う)
   , defTok :: String -- l で指定する既定の音長
   }
 
--- | 書き出しの途中の状態。out は新しい順 (末尾のトークンを直すことがあるので、逆順にためて最後に戻す)
+-- | 書き出しの途中の状態。書き出しの関数は Emit を受け取り、語を足した新しい Emit を返す。
+-- | out は新しい順 (末尾の語を直すことがあるので、逆順にためて最後に戻す)。
+-- | 配列の末尾に 1 つずつ足すと、そのたびに全体を写すので長い曲でとても遅くなるため、リストの先頭に足す
 type Emit =
   { out :: List String
-  , tick :: Number
-  , oct :: Maybe Int
+  , tick :: Number -- ここまで書いた時刻
+  , oct :: Maybe Int -- 今のオクターブ (まだ指定していなければ Nothing)
   , ti :: Int -- 次に書くテンポ変更の番号
-  , patch :: Int
-  , vol :: Int
-  , pan :: Int
-  , q :: Number
+  , patch :: Int -- 今の音色 (@)
+  , vol :: Int -- 今の音量 (v)
+  , pan :: Int -- 今の定位 (p)
+  , q :: Number -- 今のゲート (q)
   }
 
+-- | 「残りのテンポ変更を全部書く」ときに時刻として渡す、とても大きい値
 infinity :: Number
 infinity = 1.0e300
 
--- | パート 1 つ分のトークン列を作る (padTo0 まで休符で埋める)
+-- | パート 1 つ分のトークン列を作る (padTo0 まで休符で埋める)。
+-- |   1. 時刻 0 のテンポがあれば書き、先頭の指定 (@ v p q l。リズムは v l だけ) を書く。
+-- |      l には一番よく使う音長を指定して、同じ長さの音符は長さを省く
+-- |   2. 同じ時刻の音をまとめ (groupsOf)、順に書く (rhythmGroup か melodyGroup)。間が空けば休符を入れる
+-- |   3. 最後の音の後は padTo0 (と、書き残したテンポ変更の時刻) まで休符で埋め、残りのテンポを書く
 emitPart :: Part -> Number -> Array Number -> Array Mml.Tempo -> Number -> Int -> Array String
 emitPart p bar cutTicks tempos padTo0 key =
   let
@@ -477,6 +490,7 @@ emitPart p bar cutTicks tempos padTo0 key =
   in
     A.reverse (A.fromFoldable (pushTempoUpTo ctx infinity st3).out)
 
+-- | 語を 1 つ足す (リストの先頭 = 出力の末尾)
 push :: String -> Emit -> Emit
 push t st = st { out = t : st.out }
 
@@ -490,7 +504,7 @@ pushTempoUpTo ctx t st = case A.index ctx.tempos st.ti of
 lenTok :: EmitCtx -> Number -> Array String
 lenTok ctx ticks = A.mapWithIndex (\i x -> if i == 0 && x == ctx.defTok then "" else x) (lenParts ticks)
 
--- | 時刻 a〜b の中の、小節線とテンポ変更の位置
+-- | 時刻 a〜b の中 (両端を除く) の、小節線とテンポ変更の位置 (時刻順)。音や休符はここで区切って書く
 cuts :: EmitCtx -> Number -> Number -> Array Number
 cuts ctx a b =
   let
@@ -503,7 +517,8 @@ cuts ctx a b =
 barMark :: EmitCtx -> Number -> Emit -> Emit
 barMark ctx t st = if t > 0.0 && fmod t ctx.bar == 0.0 then push "|" st else st
 
--- | 時刻 a〜b の休符 (小節線とテンポ変更の位置で区切る)
+-- | 時刻 a〜b の休符 (小節線とテンポ変更の位置で区切る)。区切りごとに、小節線とテンポ変更を書いてから
+-- | r を書く。1 つの記号で書けない長さは r…&… にする
 rest :: EmitCtx -> Number -> Number -> Emit -> Emit
 rest ctx a b st0 =
   let
@@ -521,9 +536,12 @@ setOct o st = case st.oct of
   Just cur | o == cur - 1 -> push "<" st { oct = Just o }
   _ -> push ("o" <> show o) st { oct = Just o }
 
+-- | 同じ時刻に始まる音 (len はその中で一番長いもの)
 type Group = { tick :: Number, len :: Number, notes :: Array SNote }
 
--- | 同じ時刻の打撃をまとめて書く。次の打撃までより長い音は、次の打撃の位置で切る
+-- | 同じ時刻の打撃をまとめて書く (例 BH8)。ドラムはタイでつなげないので、1 つの記号で書けない長さや、
+-- | 小節線をまたぐ分は休符にする。次の打撃までより長い音は、次の打撃の位置で切る。
+-- | 音量は、同時に打つ音のうち一番大きいもの
 rhythmGroup :: EmitCtx -> Emit -> { g :: Group, next :: Maybe Group } -> Emit
 rhythmGroup ctx st { g, next } =
   if g.tick < st.tick then st -- 前の打撃と重なる (通常は起きない)
@@ -545,7 +563,10 @@ rhythmGroup ctx st { g, next } =
     in
       stF { tick = e }
 
--- | 同じ時刻の音 (1 音か和音) を書く。長い音は小節線とテンポ変更の位置でタイに分ける
+-- | 同じ時刻の音 (1 音か和音) を書く。長い音は小節線とテンポ変更の位置でタイに分ける。
+-- | 音色・音量などは一番低い音の指定を使い、長さは一番長い音に合わせる。
+-- | 次の音がすぐ後ろに続く違う高さの単音で、この単音にスラーが付いていれば、末尾に & を付ける。
+-- | 前の音と重なる分は書かない (重なりは resolveOverlaps で除いてあるので、通常は起きない)
 melodyGroup :: EmitCtx -> Emit -> { g :: Group, next :: Maybe Group } -> Emit
 melodyGroup ctx st { g, next } =
   if g.tick < st.tick then st
@@ -591,6 +612,7 @@ spelled key midi =
   where
   letterName k = SCU.slice k (k + 1) lettersS
 
+-- | 単音の音名 (text)。オクターブが変わるときは、先に o / > / < を書いた状態 (st) を返す
 noteBody :: EmitCtx -> Int -> Emit -> { text :: String, st :: Emit }
 noteBody ctx midi st =
   let sp = spelled ctx.key midi
@@ -606,7 +628,8 @@ chordBody ctx notes st =
   in
     { text: "'" <> inner.s <> "'", st: setOct o0 st }
 
--- | 音 (body) を時刻 a〜e の長さで書く。小節線とテンポ変更の位置で区切り、& でつなぐ
+-- | 音 (body) を時刻 a〜e の長さで書く。小節線とテンポ変更の位置で区切り、& でつなぐ (例 c4& | c8)。
+-- | テンポ変更がこの音の途中にくる (ほかに置けるパートがなかった) ときは、タイを切って弾き直す
 tied :: EmitCtx -> Number -> Number -> String -> Emit -> Emit
 tied ctx a e body st0 =
   (foldl step { st: st0, s0: a } (A.mapWithIndex Tuple (A.snoc (cuts ctx a e) e))).st
@@ -626,6 +649,7 @@ tied ctx a e body st0 =
     in
       { st: push tok acc1, s0: c }
 
+-- | 先頭 (最後に足した語) を f で変える
 modifyHead :: forall a. (a -> a) -> List a -> List a
 modifyHead f = case _ of
   x : xs -> f x : xs

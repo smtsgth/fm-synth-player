@@ -25,7 +25,9 @@ import Synth.Types (numVoices)
 import Util (at, clampI, drumJa, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
 import Web.Dom as D
 
--- | 鍵盤・ドラムパッド・PC キーの演奏と、オクターブのボタンを用意する
+-- | 鍵盤・ドラムパッド・PC キーの演奏と、オクターブのボタンを用意する。
+-- | 画面の鍵盤とパッド (マウス・タッチ)、PC キー (下段と上段の 2 列)、鍵に出すキー名の切り替えを結び付け、
+-- | いまのオクターブ (最初は C3) を表示に反映する
 setupKeyboard :: Env -> Effect Unit
 setupKeyboard env = do
   buildKeyboard env

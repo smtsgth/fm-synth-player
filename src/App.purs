@@ -45,7 +45,8 @@ frame env sc = do
   drawScope sc
   D.requestAnimationFrame \_ -> frame env sc
 
--- | 編集中の曲 (MML テキスト) は localStorage に自動保存する
+-- | 編集中の曲 (MML テキスト) は localStorage に自動保存する。
+-- | 入力中に何度も書かないように、400 ミリ秒のあいだ次の呼び出しがなければ書く
 saveSongSoon :: Env -> Effect Unit
 saveSongSoon env = do
   D.clearTimeout =<< Ref.read env.saveSongTimer
@@ -63,7 +64,9 @@ markEdited env = do
   D.setValue sel "-1"
   saveSongSoon env
 
--- | MML を差し替えて楽譜エディタなどへ知らせる
+-- | MML を差し替えて楽譜エディタなどへ知らせる。
+-- | 再生を止め、エラー表示を消し、曲の長さの表示を更新してから、songLoaded に登録された処理
+-- | (曲リストの続き再生、楽譜エディタの読み込み直し) を呼ぶ
 setSongText :: Env -> String -> Effect Unit
 setSongText env text = do
   stop env
@@ -77,7 +80,8 @@ setSongText env text = do
   ls <- Ref.read env.songLoaded
   foreachE ls identity
 
--- | 曲を読み込む。sampleSongs の後ろの番号は songs/ のファイルの曲 (選んだときに取得する)
+-- | 曲を読み込む。sampleSongs の後ろの番号は songs/ のファイルの曲 (選んだときに取得する)。
+-- | lib は songs/ の曲の一覧 (setupSongList が読み込む)。読み込んだ曲は「編集していない」状態になる
 loadSong :: Env -> Ref.Ref (Array SP.LibSong) -> Int -> Effect Unit
 loadSong env lib i = do
   Ref.write false env.songDirty
@@ -111,12 +115,14 @@ gmOf bank patch
 -- | 画面の更新ループを始める。楽譜エディタから呼ぶ操作を AppApi として返す
 init :: Effect AppApi
 init = do
-  env <- newEnv
+  env <- newEnv -- 状態 (保存した音色バンクもここで読み込む)
   songSel <- D.qs "#songSelect"
   mml <- D.qs "#mml"
   D.addOption songSel "編集中の曲 (自動保存)" "-1"
+  -- 音色の選択欄 (楽譜エディタと音色エディタ) を、押すとダイアログが開くようにする
   initPatchPicker "#scPatch"
   initPatchPicker "#patchSelect"
+  -- 曲: 一覧・曲選択画面・曲リスト → 保存した曲の復元 → 選び直し・ファイル・再生
   pk <- SP.newPicker songSel
   lib <- setupSongList songSel pk
   setupPlaylist env pk
@@ -124,19 +130,23 @@ init = do
   setupSongSelect env lib songSel mml
   setupSongFiles env songSel mml
   setupPlayback env mml
+  -- 音色エディタと鍵盤
   setupPatchEditor env
   setupKeyboard env
+  -- 画面の更新ループ
   updateAudioBadge
   sc <- newScope
   D.requestAnimationFrame \_ -> frame env sc
   pure (appApi env mml)
 
 -- | 選択欄と曲選択画面に曲の一覧を入れる。内蔵の曲に続けて、songs/index.json の曲 (全曲版) を足す。
--- | 返すのは全曲版の一覧 (読み込めるまで空)
+-- | 返すのは全曲版の一覧 (読み込めるまで空)。
+-- | 曲の番号 (選択欄の値) は内蔵の曲が 0 から、全曲版はその続き (loadSong はこの番号で見分ける)
 setupSongList :: D.Element -> SP.Picker -> Effect (Ref.Ref (Array SP.LibSong))
 setupSongList songSel pk = do
   groups <- Ref.new (Map.empty :: Map.Map String D.Element) -- 選択欄のグループ名 → <optgroup>
   let
+    -- 1 曲を選択欄と曲選択画面の両方に足す。<optgroup> はグループ名ごとに 1 つ作る
     add composer group name reading value = do
       g <- Map.lookup group <$> Ref.read groups >>= case _ of
         Just g -> pure g
@@ -156,7 +166,8 @@ setupSongList songSel pk = do
     (\_ -> pure unit)
   pure lib
 
--- | 曲リスト: 読み込んだ曲を再生する予定なら再生し、曲が終わったら次へ進む。◀ ▶ で前後の曲
+-- | 曲リスト: 読み込んだ曲を再生する予定なら再生し、曲が終わったら次へ進む。◀ ▶ で前後の曲。
+-- | 曲の読み込みは取得を待つことがあるので、再生は「読み込んだあと」の処理 (songLoaded) に登録する
 setupPlaylist :: Env -> SP.Picker -> Effect Unit
 setupPlaylist env pk = do
   Ref.modify_ (_ `A.snoc` (do
@@ -166,7 +177,8 @@ setupPlaylist env pk = do
   D.on' "#btnPrev" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl (-1))
   D.on' "#btnNext" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl 1)
 
--- | 自動保存した曲があれば戻し、なければ最初の内蔵曲を読み込む
+-- | 自動保存した曲があれば戻し、なければ最初の内蔵曲を読み込む。
+-- | 保存した内容が内蔵の曲と同じで、編集していなければ、その曲を選んだ状態にする
 restoreSong :: Env -> Ref.Ref (Array SP.LibSong) -> D.Element -> Effect Unit
 restoreSong env lib songSel = do
   saved <- readSavedSong <<< fromMaybe "null" <<< toMaybe <$> D.lsGet songKey
@@ -184,7 +196,8 @@ restoreSong env lib songSel = do
     D.setValue songSel "0"
     loadSong env lib 0
 
--- | 曲の選択 (編集中の曲を捨てるときは確認する) と、MML 欄の編集
+-- | 曲の選択 (編集中の曲を捨てるときは確認する) と、MML 欄の編集。
+-- | env.lastSel は直前の選択。「編集中の曲」を選んだときや、確認でやめたときは、そこへ戻す
 setupSongSelect :: Env -> Ref.Ref (Array SP.LibSong) -> D.Element -> D.Element -> Effect Unit
 setupSongSelect env lib songSel mml = do
   D.on songSel "change" \_ -> do
@@ -203,7 +216,8 @@ setupSongSelect env lib songSel mml = do
     Ref.write "-1" env.lastSel
     markEdited env
 
--- | MML / MIDI ファイルの保存と読み込み
+-- | MML / MIDI ファイルの保存と読み込み。MML は改行を CRLF にそろえて保存し、
+-- | MIDI に書き出すときに MML のエラーがあれば画面に出す
 setupSongFiles :: Env -> D.Element -> D.Element -> Effect Unit
 setupSongFiles env songSel mml = do
   -- 保存するファイルの名前 (曲を選んでいればその曲名、そうでなければ song)
@@ -227,13 +241,15 @@ setupSongFiles env songSel mml = do
   fileMml <- D.qs "#fileMml"
   D.on fileMml "change" \e -> do
     let files = D.evFiles e
-    D.setValue fileMml ""
+    D.setValue fileMml "" -- 同じファイルをもう一度選べるようにする
     for_ (A.head files) \f -> do
       dirty <- Ref.read env.songDirty
       ok <- if dirty then D.confirm "編集中の曲を破棄してファイルを読み込みます。よろしいですか?" else pure true
       when ok $ D.readFileBytes f (openFile env (D.fileName f))
 
--- | 読み込んだファイルを MML 欄に入れる。MIDI は楽譜モデルを経て MML に変換する
+-- | 読み込んだファイルを MML 欄に入れる。MIDI は楽譜モデルを経て MML に変換する。
+-- | 拡張子か先頭の 4 バイト (MThd・RIFF) で MIDI と判定し、それ以外は UTF-8 の MML とみなす。
+-- | 読み込んだ曲は「編集中の曲」の扱いにする
 openFile :: Env -> String -> Array Int -> Effect Unit
 openFile env name bytes =
   if isMidi then case Midi.toScore bytes { maxParts: 32, keepLeadingRest: false } of
@@ -253,7 +269,8 @@ openFile env name bytes =
     Ref.write "-1" env.lastSel
     markEdited env
 
--- | 再生・停止・WAV 書き出し・音量のボタン、MML 欄のキー操作、同時発音数の上限
+-- | 再生・停止・WAV 書き出し・音量のボタン、MML 欄のキー操作 (Ctrl+Enter 再生、Esc 停止、Tab 入力)、
+-- | 全消音 (停止して、押している鍵の記録も消す)、同時発音数の上限
 setupPlayback :: Env -> D.Element -> Effect Unit
 setupPlayback env mml = do
   D.on' "#btnPlay" "click" (play env 0.0)
@@ -286,12 +303,14 @@ setupPlayback env mml = do
 
 -- ------------------------------------------------------------------ 楽譜エディタ向けの窓口
 
--- | 楽譜エディタに渡す操作
+-- | 楽譜エディタに渡す操作 (Util.AppApi)。楽譜エディタはこれを通して、本体の MML の読み書き・再生・
+-- | 試聴・音色名を使う
 appApi :: Env -> D.Element -> AppApi
 appApi env mml =
   { getMML: D.getValue mml
   , setMML: \text -> do
       cur <- D.getValue mml
+      -- 中身が変わるときだけ書き換える (同じなら再生も止めない)
       when (cur /= text) do
         pl <- Ref.read env.playing
         when pl $ stop env
@@ -301,9 +320,11 @@ appApi env mml =
   , stop: stop env
   , isPlaying: Ref.read env.playing
   , songTime: songTime env
+  -- 音色が無ければ @0 で鳴らす
   , previewNote: \patch note ms pan -> when (note >= 0 && note <= 127) do
       p <- getPatch env patch
       preview env ms (if isJust p then patch else 0) note pan
+  -- ドラム d は、そのドラム音色の音程と定位で鳴らす
   , previewDrum: \d ms -> do
       let id = drumFirst + d
       p <- fromMaybe (preset id) <$> getPatch env id
@@ -312,7 +333,8 @@ appApi env mml =
   , onSongLoaded: \f -> Ref.modify_ (_ `A.snoc` f) env.songLoaded
   }
 
--- | 再生中なら曲の中の位置 (秒、ループ分は折り返す)
+-- | 再生中なら曲の中の位置 (秒、ループ分は折り返す)。
+-- | 再生していないときと、まだ鳴り始める時刻の前は Nothing
 songTime :: Env -> Effect (Maybe Number)
 songTime env = do
   pl <- Ref.read env.playing
@@ -329,7 +351,8 @@ songTime env = do
         else Just (if loop && song.duration > 0.0 then fmodN t song.duration else t)
     _ -> pure Nothing
 
--- | 試聴: ms ミリ秒だけ鳴らす
+-- | 試聴: ms ミリ秒だけ鳴らす。鍵盤と同じボイスを使う。
+-- | 呼ぶたびに別の番号 (KPreview) にするので、続けて呼んでも、前の音の消音は後の音に影響しない
 preview :: Env -> Int -> Int -> Int -> Int -> Effect Unit
 preview env ms patch note pan = do
   k <- Ref.modify (_ + 1) env.previewSeq

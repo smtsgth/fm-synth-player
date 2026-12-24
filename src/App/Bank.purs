@@ -237,6 +237,7 @@ type LoosePatch =
 -- ================================================================== 保存形式 (JSON) の書き出し
 -- | 書き出しは JSON.stringify と同じ形 (キーの並びも同じ) にする。
 
+-- | (キー, 値) の並びからオブジェクトを作る (キーの順はそのまま)
 jsonObj :: Array (Tuple String Json) -> Json
 jsonObj = J.fromObject <<< O.fromFoldable
 
