@@ -397,7 +397,7 @@ const build = (withSimd) => `// 自動生成 (gen.mjs)。直接は編集しな�
 //     0 phase  1 inc  2 env  3 stage  4 arK  5 drD  6 srD  7 rrD  8 slDb  9 tlDb  10 am  11 tab  12 noise  13 nph  14 nv
 //   段階 (stage): 0 止まっている  1 アタック  2 ディケイ  3 サステイン  4 リリース
 //
-// 呼び出す側 (Synth/Worklet.js・Synth/Wasm.js・tools/test_wasm.mjs・bench/wasm/bench.mjs) が使うもの:
+// 呼び出す側 (Synth/Worklet.js・Synth/Engine.js・tools/test_wasm.mjs・bench/wasm/bench.mjs) が使うもの:
 //   ST EXP ROUT TAB OUTL OUTR SEED         メモリの配置 (バイト位置。下の表)。JS 側がそこへ表や状態の窓 (Float64Array など) を作る
 //   init(sr)                                サンプルレートを設定する
 //   clearOut(n)                             出力の先頭 n サンプルを 0 に戻す
@@ -414,7 +414,7 @@ const build = (withSimd) => `// 自動生成 (gen.mjs)。直接は編集しな�
 //   TAB   波形表。f32 が 5 波形 × 4097 個 (単精度にしてメモリを小さくしてある。JS 版の Wave と同じ)
 //   OUTL / OUTR  出力 (左・右)。f32 が 4096 個ずつ (1 ブロックに描ける上限)
 //   SEED  ノイズの乱数の状態 (xorshift32)。i32 が 1 個
-// 表 (EXP / ROUT / TAB) の中身は、起動時に JS が Engine.purs の値を写す (Synth.Wasm.setup)。長さが合っているかは tools/test_wasm.mjs が確かめる。
+// 表 (EXP / ROUT / TAB) の中身は、起動時に JS が Engine.purs の値を写す (Engine.purs の wasmSetup)。長さが合っているかは tools/test_wasm.mjs が確かめる。
 
 export const ST: i32 = 65536;                       // f64[264 * 84]  全ボイスの状態
 export const EXP: i32 = ST + ${NUM_VOICES} * ${VOICE_STRIDE} * 8;          // f64[${EXP_N}]      減衰 (dB) → 振幅の表

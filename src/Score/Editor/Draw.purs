@@ -3,7 +3,6 @@ module Score.Editor.Draw where
 
 import Prelude
 
-import Common (drumJa, trackColor)
 import Data.Array as A
 import Data.Foldable (foldl, for_, maximum, minimum, sum)
 import Data.FoldableWithIndex (forWithIndex_)
@@ -20,12 +19,10 @@ import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Score.Editor.Font as F
-import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colCurRow, colCursor, colGhost, colLine, colNote, colOther, colPlay, colRest, colSel, curKeyOf, curLen, drumHeadOf, drumPos, flatPos, getView, gutterOf, headOff, header, log2i, ls, noteLabel, rowTop, shape3, shapesOf, sharpPos, songEnd, staffBottom, staffH, tpq, whole, xOf, yOfPos)
+import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colCurRow, colCursor, colGhost, colLine, colNote, colOther, colPlay, colRest, colSel, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headWhole, header, log2i, ls, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, tpq, whole, xOf, yOfPos)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (at, clampI, clampN, divF, fmtNum, modP, toN, truncI)
-import Web.Canvas as C
+import Util (at, clampI, clampN, divF, drumJa, fmtNum, modP, toN, trackColor, truncI)
 import Web.Dom as D
 
 -- | スクロール領域 (内側の要素) の大きさを、曲の長さ (終わり + 4 小節) とパート数に合わせて決める。
@@ -58,8 +55,8 @@ fitCanvas env = do
   let
     cw = max 1 (truncI (N.round (w * dpr)))
     ch = max 1 (truncI (N.round (h * dpr)))
-  C.setCanvasSize env.canvas cw ch
-  C.setCanvasSize env.base cw ch
+  D.setCanvasSize env.canvas cw ch
+  D.setCanvasSize env.base cw ch
   D.setStyle env.canvas "width" (fmtNum w <> "px")
   D.setStyle env.canvas "height" (fmtNum h <> "px")
   updateSize env
@@ -93,18 +90,18 @@ present env = do
   v <- getView env
   pt <- Ref.read env.playTick
   let c = env.ctx
-  C.setTransform c 1.0 0.0 0.0 1.0 0.0 0.0
-  C.clearRect c 0.0 0.0 (v.w * v.dpr + 1.0) (v.h * v.dpr + 1.0)
-  C.drawCanvas c env.base 0.0 0.0
-  C.setTransform c v.dpr 0.0 0.0 v.dpr 0.0 0.0
+  D.setTransform c 1.0 0.0 0.0 1.0 0.0 0.0
+  D.clearRect c 0.0 0.0 (v.w * v.dpr + 1.0) (v.h * v.dpr + 1.0)
+  D.drawCanvas c env.base 0.0 0.0
+  D.setTransform c v.dpr 0.0 0.0 v.dpr 0.0 0.0
   for_ pt \t -> do
-    C.save c
-    C.beginPath c
-    C.rectPath c v.gutter 0.0 (v.w - v.gutter) v.h
-    C.clip c
-    C.setFill c colPlay
-    C.fillRect c (xOf v t + headOff - 6.0) 0.0 2.0 v.h
-    C.restore c
+    D.save c
+    D.beginPath c
+    D.rectPath c v.gutter 0.0 (v.w - v.gutter) v.h
+    D.clip c
+    D.setFill c colPlay
+    D.fillRect c (xOf v t + headOff - 6.0) 0.0 2.0 v.h
+    D.restore c
   drawMaps env
 
 -- | 楽譜の下地 (五線・音符・小節線・調号など) を、見えている範囲だけ描く。
@@ -124,82 +121,82 @@ draw env = do
     end = songEnd s
     firstRow = max 0 (Int.floor ((v.sTop - header) / staffH))
     lastRow = min (A.length s.parts - 1) (Int.floor ((v.sTop + v.h) / staffH))
-  C.setTransform c v.dpr 0.0 0.0 v.dpr 0.0 0.0
-  C.clearRect c 0.0 0.0 v.w v.h
-  C.setFill c "#ffffff"
-  C.fillRect c 0.0 0.0 v.w v.h
-  C.save c
-  C.beginPath c
-  C.rectPath c v.gutter header (v.w - v.gutter) (v.h - header)
-  C.clip c
+  D.setTransform c v.dpr 0.0 0.0 v.dpr 0.0 0.0
+  D.clearRect c 0.0 0.0 v.w v.h
+  D.setFill c "#ffffff"
+  D.fillRect c 0.0 0.0 v.w v.h
+  D.save c
+  D.beginPath c
+  D.rectPath c v.gutter header (v.w - v.gutter) (v.h - header)
+  D.clip c
   forE firstRow (lastRow + 1) \r -> drawPartRow env st v r t0 t1 bar end
   -- カーソル・再生位置
   when (isJust (A.index s.parts st.cur)) do
     let
       x = xOf v st.cursor + headOff - 7.0
       y = rowTop v st.cur + 28.0
-    C.setFill c "rgba(221, 107, 32, 0.10)"
-    C.fillRect c x y (max 3.0 (curLen st * v.ppt)) (staffH - 32.0)
-    C.setFill c colCursor
-    C.fillRect c x y 2.0 (staffH - 32.0)
+    D.setFill c "rgba(221, 107, 32, 0.10)"
+    D.fillRect c x y (max 3.0 (curLen st * v.ppt)) (staffH - 32.0)
+    D.setFill c colCursor
+    D.fillRect c x y 2.0 (staffH - 32.0)
   for_ rub \rb -> do
-    C.setStroke c colSel
-    C.setFill c "rgba(13, 148, 136, 0.1)"
+    D.setStroke c colSel
+    D.setFill c "rgba(13, 148, 136, 0.1)"
     let
       x = min rb.x0 rb.x1
       y = min rb.y0 rb.y1
       w = N.abs (rb.x1 - rb.x0)
       h = N.abs (rb.y1 - rb.y0)
-    C.fillRect c x y w h
-    C.strokeRect c (x + 0.5) (y + 0.5) w h
-  C.restore c
+    D.fillRect c x y w h
+    D.strokeRect c (x + 0.5) (y + 0.5) w h
+  D.restore c
 
   -- 上の帯: 小節番号・テンポ
-  C.setFill c colBand
-  C.fillRect c 0.0 0.0 v.w header
-  C.save c
-  C.beginPath c
-  C.rectPath c v.gutter 0.0 (v.w - v.gutter) header
-  C.clip c
-  C.setFont c "bold 24px ui-monospace, Consolas, monospace"
-  C.setTextBaseline c "middle"
+  D.setFill c colBand
+  D.fillRect c 0.0 0.0 v.w header
+  D.save c
+  D.beginPath c
+  D.rectPath c v.gutter 0.0 (v.w - v.gutter) header
+  D.clip c
+  D.setFont c "bold 24px ui-monospace, Consolas, monospace"
+  D.setTextBaseline c "middle"
   let
     bw = bar * v.ppt
     every = if bw < 22.0 then 8 else if bw < 44.0 then 4 else if bw < 64.0 then 2 else 1
     b0 = Int.floor (t0 / bar)
     b1 = Int.ceil (t1 / bar)
   forE b0 (b1 + 1) \b -> when (toN b * bar < t1 && b `mod` every == 0) do
-    C.setFill c (if toN b * bar < end then "#3c4552" else "#b8bfca")
-    C.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
-  C.setFill c colCursor
-  C.setFont c "bold 30px ui-monospace, Consolas, monospace" -- 速さは大きく
+    D.setFill c (if toN b * bar < end then "#3c4552" else "#b8bfca")
+    D.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
+  D.setFill c colCursor
+  D.setFont c "bold 30px ui-monospace, Consolas, monospace" -- 速さは大きく
   for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
-    C.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
-  C.restore c
+    D.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
+  D.restore c
 
   -- 左の帯: パート名・音部記号・調号・拍子
-  C.setFill c "#fafbfc"
-  C.fillRect c 0.0 header v.gutter (v.h - header)
-  C.save c
-  C.beginPath c
-  C.rectPath c 0.0 header v.gutter (v.h - header)
-  C.clip c
+  D.setFill c "#fafbfc"
+  D.fillRect c 0.0 header v.gutter (v.h - header)
+  D.save c
+  D.beginPath c
+  D.rectPath c 0.0 header v.gutter (v.h - header)
+  D.clip c
   forE firstRow (lastRow + 1) \r -> drawGutter c st v r
-  C.restore c
-  C.setFill c colBandLine
-  C.fillRect c (v.gutter - 1.0) 0.0 1.0 v.h
-  C.fillRect c 0.0 (header - 1.0) v.w 1.0
+  D.restore c
+  D.setFill c colBandLine
+  D.fillRect c (v.gutter - 1.0) 0.0 1.0 v.h
+  D.fillRect c 0.0 (header - 1.0) v.w 1.0
   -- パート名 (五線の上。楽譜の側へはみ出してよい)
-  C.save c
-  C.beginPath c
-  C.rectPath c 0.0 header v.w (v.h - header)
-  C.clip c
+  D.save c
+  D.beginPath c
+  D.rectPath c 0.0 header v.w (v.h - header)
+  D.clip c
   forE firstRow (lastRow + 1) \r -> drawPartLabel env c st v r
-  C.restore c
+  D.restore c
   present env
 
 -- | 行の左端 (パート名・音部記号・調号・拍子) を描く
-drawGutter :: C.Ctx -> St -> View -> Int -> Effect Unit
+drawGutter :: D.Ctx -> St -> View -> Int -> Effect Unit
 drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
   let
     top = rowTop v r
@@ -207,40 +204,40 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
     clef = clefOf p
     k = curKeyOf st.score
   when (r == st.cur) do
-    C.setFill c "rgba(13, 148, 136, 0.10)"
-    C.fillRect c 0.0 top v.gutter staffH
+    D.setFill c "rgba(13, 148, 136, 0.10)"
+    D.fillRect c 0.0 top v.gutter staffH
   -- 五線 (左端)
-  C.setFill c colLine
-  forE 0 5 \i -> C.fillRect c 40.0 (sb - toN i * ls) (v.gutter - 40.0) 1.0
-  C.fillRect c 40.0 (sb - 4.0 * ls) 1.0 (4.0 * ls + 1.0)
-  C.setFill c colNote
+  D.setFill c colLine
+  forE 0 5 \i -> D.fillRect c 40.0 (sb - toN i * ls) (v.gutter - 40.0) 1.0
+  D.fillRect c 40.0 (sb - 4.0 * ls) 1.0 (4.0 * ls + 1.0)
+  D.setFill c colNote
   if clef == "perc" then do
-    C.fillRect c 52.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
-    C.fillRect c 58.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
+    D.fillRect c 52.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
+    D.fillRect c 58.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
   else do
-    C.setFont c (F.glyphFontSpec (ls * 1.3)) -- 音部記号は少し大きく
-    C.setTextBaseline c "alphabetic"
-    C.setTextAlign c "left"
+    D.setFont c (glyphFontSpec (ls * 1.3)) -- 音部記号は少し大きく
+    D.setTextBaseline c "alphabetic"
+    D.setTextAlign c "left"
     -- 音部記号 (SMuFL では原点が G 線 / F 線)
-    if clef == "treble" then C.fillText c F.gClef 44.0 (sb - ls)
-    else C.fillText c F.fClef 42.0 (sb - 3.0 * ls)
-    C.setFont c (F.glyphFontSpec ls)
+    if clef == "treble" then D.fillText c gClef 44.0 (sb - ls)
+    else D.fillText c fClef 42.0 (sb - 3.0 * ls)
+    D.setFont c (glyphFontSpec ls)
     -- 調号
     let shift = if clef == "bass" then -2 else 0
     forE 0 (if k < 0 then -k else k) \i -> do
       let pos = (if k > 0 then at 0 i sharpPos else at 0 i flatPos) + shift
-      C.fillText c (if k > 0 then F.sharpG else F.flatG) (80.5 + toN i * 7.0) (sb - toN pos * (ls / 2.0))
+      D.fillText c (if k > 0 then sharpG else flatG) (80.5 + toN i * 7.0) (sb - toN pos * (ls / 2.0))
   -- 拍子記号
   let
     ka = if clef == "perc" then 0 else if k < 0 then -k else k
     tx = 82.0 + toN ka * 7.0 + 19.0
-  C.setFont c (F.glyphFontSpec (ls * 0.95)) -- 調号との間をあけて、少し大きめ
-  C.setTextAlign c "center"
-  C.setTextBaseline c "alphabetic"
-  C.setFill c colNote
-  C.fillText c (F.digitsG st.score.meter.num) tx (sb - 3.0 * ls)
-  C.fillText c (F.digitsG st.score.meter.den) tx (sb - 1.0 * ls)
-  C.setTextAlign c "left"
+  D.setFont c (glyphFontSpec (ls * 0.95)) -- 調号との間をあけて、少し大きめ
+  D.setTextAlign c "center"
+  D.setTextBaseline c "alphabetic"
+  D.setFill c colNote
+  D.fillText c (digitsG st.score.meter.num) tx (sb - 3.0 * ls)
+  D.fillText c (digitsG st.score.meter.den) tx (sb - 1.0 * ls)
+  D.setTextAlign c "left"
 
 -- 横: 曲全体 (全パートの音の並び)。縦: パートの一覧。どちらも今見えている範囲を枠で示し、クリック・ドラッグでそこへ移動する。
 darker :: String -> Int -> String
@@ -250,9 +247,9 @@ darker col l = Re.replace (Re.unsafeRegex "\\d+%\\)$" Re.noFlags) (show l <> "%)
 setupMap :: Env -> String -> String -> Effect Unit
 setupMap env id kind = do
   cv <- D.qs id
-  ctx <- C.getContext cv
-  base <- C.newCanvas
-  baseCtx <- C.getContext base
+  ctx <- D.getContext cv
+  base <- D.newCanvas
+  baseCtx <- D.getContext base
   dims <- Ref.new { w: 0.0, h: 0.0, dpr: 1.0 }
   Ref.modify_ (_ `A.snoc` { kind, cv, ctx, base, baseCtx, dims }) env.maps
   let
@@ -303,8 +300,8 @@ fitMap m = do
     let
       cw = max 1 (truncI (N.round (w * d)))
       ch = max 1 (truncI (N.round (h * d)))
-    C.setCanvasSize m.cv cw ch
-    C.setCanvasSize m.base cw ch
+    D.setCanvasSize m.cv cw ch
+    D.setCanvasSize m.base cw ch
   pure { w, h, dpr: d }
 
 -- | 音の高さの範囲 (パートごと)
@@ -316,13 +313,13 @@ pitchRange p
       in Tuple (fromMaybe 0 (minimum ns) - 1) (fromMaybe 0 (maximum ns) + 1)
 
 -- | パートの音を (x0..x1, y0..y1) の帯に小さく描く
-drawMiniNotes :: C.Ctx -> Part -> Number -> Number -> Number -> Number -> (Number -> Number) -> String -> Effect Unit
+drawMiniNotes :: D.Ctx -> Part -> Number -> Number -> Number -> Number -> (Number -> Number) -> String -> Effect Unit
 drawMiniNotes c p x0 x1 y0 y1 xOfTick color = do
   let
     Tuple lo hi = pitchRange p
     span = toN (max 1 (hi - lo))
     nh = clampN 1.0 3.0 ((y1 - y0) / span)
-  C.setFill c color
+  D.setFill c color
   foreachE p.notes \n -> do
     let
       xa = xOfTick n.tick
@@ -332,7 +329,7 @@ drawMiniNotes c p x0 x1 y0 y1 xOfTick color = do
         y =
           if p.rhythm then y0 + (y1 - y0) * (1.0 - toN (drumPos n.drum + 3) / 17.0)
           else y0 + (y1 - y0) * (1.0 - toN (n.note - lo) / span)
-      C.fillRect c xa (y - nh / 2.0) (max 1.0 (xb - xa - 0.5)) nh
+      D.fillRect c xa (y - nh / 2.0) (max 1.0 (xb - xa - 0.5)) nh
 
 -- | パートに付けるアイコンの名前 (リズムはドラムセット、それ以外は音色の系統)
 partIconKey :: Part -> String
@@ -353,9 +350,9 @@ drawMapBases env mh mv = do
   -- 横
   dh <- fitMap mh
   let c = mh.baseCtx
-  C.setTransform c dh.dpr 0.0 0.0 dh.dpr 0.0 0.0
-  C.setFill c "#ffffff"
-  C.fillRect c 0.0 0.0 dh.w dh.h
+  D.setTransform c dh.dpr 0.0 0.0 dh.dpr 0.0 0.0
+  D.setFill c "#ffffff"
+  D.fillRect c 0.0 0.0 dh.w dh.h
   let
     hx tick = ((gutter + tick * ppt) / contentW) * dh.w
     barW = hx bar - hx 0.0
@@ -364,22 +361,22 @@ drawMapBases env mh mv = do
     nBars = Int.floor (lastTick / bar)
   forE 0 (nBars / step + 1) \k -> do
     let b = k * step
-    C.setFill c (if b `mod` (step * 4) == 0 then "#d5dae1" else "#edf0f3")
-    C.fillRect c (N.round (hx (toN b * bar))) 0.0 1.0 dh.h
+    D.setFill c (if b `mod` (step * 4) == 0 then "#d5dae1" else "#edf0f3")
+    D.fillRect c (N.round (hx (toN b * bar))) 0.0 1.0 dh.h
   let band = (dh.h - 4.0) / toN (max 1 (A.length parts))
   forWithIndex_ parts \r p -> do
     let y0 = 2.0 + toN r * band
     when (band >= 4.0 && r `mod` 2 == 1) do
-      C.setFill c "rgba(0, 0, 0, 0.025)"
-      C.fillRect c 0.0 y0 dh.w band
+      D.setFill c "rgba(0, 0, 0, 0.025)"
+      D.fillRect c 0.0 y0 dh.w band
     let m = min 1.5 (band * 0.15)
     drawMiniNotes c p 0.0 dh.w (y0 + m) (y0 + band - m) hx (darker (trackColor p.name) 42)
   -- 縦
   dv <- fitMap mv
   let cv = mv.baseCtx
-  C.setTransform cv dv.dpr 0.0 0.0 dv.dpr 0.0 0.0
-  C.setFill cv "#fafbfc"
-  C.fillRect cv 0.0 0.0 dv.w dv.h
+  D.setTransform cv dv.dpr 0.0 0.0 dv.dpr 0.0 0.0
+  D.setFill cv "#fafbfc"
+  D.fillRect cv 0.0 0.0 dv.w dv.h
   let
     vy py = (py / contentH) * dv.h
   sl <- D.scrollLeft env.scroller
@@ -393,12 +390,12 @@ drawMapBases env mh mv = do
       y1 = vy (header + toN (r + 1) * staffH)
       hgt = y1 - y0
       col = trackColor p.name
-    C.setFill cv "#ffffff"
-    C.fillRect cv 0.0 y0 dv.w hgt
-    C.setFill cv col
-    C.fillRect cv 0.0 y0 5.0 (max 1.0 (hgt - 1.0))
-    C.setFill cv "rgba(0, 0, 0, 0.08)"
-    C.fillRect cv 0.0 (y1 - 1.0) dv.w 1.0
+    D.setFill cv "#ffffff"
+    D.fillRect cv 0.0 y0 dv.w hgt
+    D.setFill cv col
+    D.fillRect cv 0.0 y0 5.0 (max 1.0 (hgt - 1.0))
+    D.setFill cv "rgba(0, 0, 0, 0.08)"
+    D.fillRect cv 0.0 (y1 - 1.0) dv.w 1.0
     -- 音の並び (横は今見えている範囲だけ)
     let top = if hgt >= 30.0 then y0 + 18.0 else y0 + 2.0
     when (y1 - 3.0 > top) $ drawMiniNotes cv p 8.0 (dv.w - 3.0) top (y1 - 3.0) (\t -> 8.0 + ((t - tA) / tSpan) * (dv.w - 11.0)) (darker col 50)
@@ -407,14 +404,14 @@ drawMapBases env mh mv = do
       let
         fs = clampN 9.0 12.0 (N.floor (hgt * 0.55))
         ty = if hgt >= 30.0 then y0 + 9.0 else y0 + hgt / 2.0
-      C.setFont cv ("bold " <> fmtNum fs <> "px system-ui, sans-serif")
-      C.setTextBaseline cv "middle"
-      C.setTextAlign cv "left"
-      tw <- C.measureText cv p.name
-      C.setFill cv "rgba(255, 255, 255, 0.85)"
-      C.fillRect cv 7.0 (ty - fs / 2.0 - 1.0) (min (dv.w - 8.0) (tw + (if dv.w >= 80.0 then 22.0 else 4.0))) (fs + 2.0)
-      C.setFill cv "#1f2933"
-      C.fillText cv p.name 8.0 (ty + 0.5)
+      D.setFont cv ("bold " <> fmtNum fs <> "px system-ui, sans-serif")
+      D.setTextBaseline cv "middle"
+      D.setTextAlign cv "left"
+      tw <- D.measureText cv p.name
+      D.setFill cv "rgba(255, 255, 255, 0.85)"
+      D.fillRect cv 7.0 (ty - fs / 2.0 - 1.0) (min (dv.w - 8.0) (tw + (if dv.w >= 80.0 then 22.0 else 4.0))) (fs + 2.0)
+      D.setFill cv "#1f2933"
+      D.fillText cv p.name 8.0 (ty + 0.5)
       when (dv.w >= 80.0) $ Icons.draw cv (partIconKey p) (10.0 + tw + 2.0) (ty - 7.0) 14.0
   Ref.write false env.mapDirty
 
@@ -446,50 +443,50 @@ drawMaps env = do
         np = A.length parts
       -- 横
       let c = mh.ctx
-      C.setTransform c 1.0 0.0 0.0 1.0 0.0 0.0
-      C.drawCanvas c mh.base 0.0 0.0
-      C.setTransform c dh.dpr 0.0 0.0 dh.dpr 0.0 0.0
+      D.setTransform c 1.0 0.0 0.0 1.0 0.0 0.0
+      D.drawCanvas c mh.base 0.0 0.0
+      D.setTransform c dh.dpr 0.0 0.0 dh.dpr 0.0 0.0
       let
         x0 = (v.sl / contentW) * dh.w
         w = max 6.0 ((cw / contentW) * dh.w)
         band = (dh.h - 4.0) / toN (max 1 np)
         firstRow = clampI 0 (max 0 (np - 1)) (Int.floor (v.sTop / staffH))
         lastRow = clampI firstRow (max 0 (np - 1)) (Int.floor ((v.sTop + ch - header) / staffH))
-      C.setFill c "rgba(31, 41, 51, 0.10)" -- 見えていない部分を少し暗く
-      C.fillRect c 0.0 0.0 x0 dh.h
-      C.fillRect c (x0 + w) 0.0 dh.w dh.h
-      C.setFill c "rgba(13, 148, 136, 0.10)"
-      C.fillRect c x0 (2.0 + toN firstRow * band) w (toN (lastRow - firstRow + 1) * band)
-      C.setStroke c colSel
-      C.setLineWidth c 2.0
-      C.strokeRect c (x0 + 1.0) 1.0 (w - 2.0) (dh.h - 2.0)
+      D.setFill c "rgba(31, 41, 51, 0.10)" -- 見えていない部分を少し暗く
+      D.fillRect c 0.0 0.0 x0 dh.h
+      D.fillRect c (x0 + w) 0.0 dh.w dh.h
+      D.setFill c "rgba(13, 148, 136, 0.10)"
+      D.fillRect c x0 (2.0 + toN firstRow * band) w (toN (lastRow - firstRow + 1) * band)
+      D.setStroke c colSel
+      D.setLineWidth c 2.0
+      D.strokeRect c (x0 + 1.0) 1.0 (w - 2.0) (dh.h - 2.0)
       for_ pt \t -> do
-        C.setFill c colPlay
-        C.fillRect c (((v.gutter + t * v.ppt) / contentW) * dh.w - 1.0) 0.0 2.0 dh.h
+        D.setFill c colPlay
+        D.fillRect c (((v.gutter + t * v.ppt) / contentW) * dh.w - 1.0) 0.0 2.0 dh.h
       -- 縦
       let c2 = mv.ctx
-      C.setTransform c2 1.0 0.0 0.0 1.0 0.0 0.0
-      C.drawCanvas c2 mv.base 0.0 0.0
-      C.setTransform c2 dv.dpr 0.0 0.0 dv.dpr 0.0 0.0
+      D.setTransform c2 1.0 0.0 0.0 1.0 0.0 0.0
+      D.drawCanvas c2 mv.base 0.0 0.0
+      D.setTransform c2 dv.dpr 0.0 0.0 dv.dpr 0.0 0.0
       when (st.cur < np) do
         let
           y0 = (header + toN st.cur * staffH) / contentH * dv.h
           hgt = staffH / contentH * dv.h
-        C.setFill c2 "rgba(13, 148, 136, 0.12)"
-        C.fillRect c2 5.0 y0 (dv.w - 5.0) (hgt - 1.0)
+        D.setFill c2 "rgba(13, 148, 136, 0.12)"
+        D.fillRect c2 5.0 y0 (dv.w - 5.0) (hgt - 1.0)
       let
         y0 = (v.sTop / contentH) * dv.h
         hh = max 6.0 ((ch / contentH) * dv.h)
-      C.setFill c2 "rgba(31, 41, 51, 0.10)"
-      C.fillRect c2 0.0 0.0 dv.w y0
-      C.fillRect c2 0.0 (y0 + hh) dv.w dv.h
-      C.setStroke c2 colSel
-      C.setLineWidth c2 2.0
-      C.strokeRect c2 1.0 (y0 + 1.0) (dv.w - 2.0) (hh - 2.0)
+      D.setFill c2 "rgba(31, 41, 51, 0.10)"
+      D.fillRect c2 0.0 0.0 dv.w y0
+      D.fillRect c2 0.0 (y0 + hh) dv.w dv.h
+      D.setStroke c2 colSel
+      D.setLineWidth c2 2.0
+      D.strokeRect c2 1.0 (y0 + 1.0) (dv.w - 2.0) (hh - 2.0)
     _ -> pure unit
 
 -- | パートの見出し: [トラック名] アイコン @番号 音色名
-drawPartLabel :: Env -> C.Ctx -> St -> View -> Int -> Effect Unit
+drawPartLabel :: Env -> D.Ctx -> St -> View -> Int -> Effect Unit
 drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
   pname <- env.api.patchName p.patch
   let
@@ -498,44 +495,44 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
     h = 29.0
     label = if p.rhythm then "ドラム" else "@" <> show p.patch <> "  " <> pname
     isCur = r == st.cur
-  C.setFont c "bold 15px system-ui, sans-serif"
-  nw <- C.measureText c p.name
+  D.setFont c "bold 15px system-ui, sans-serif"
+  nw <- D.measureText c p.name
   let chipW = max 28.0 (nw + 12.0)
-  C.setFont c "15px system-ui, sans-serif"
-  textW <- C.measureText c label
+  D.setFont c "15px system-ui, sans-serif"
+  textW <- D.measureText c label
   let w = chipW + 8.0 + (h - 4.0) + 7.0 + textW + 10.0
-  C.setFill c (if isCur then "rgba(227, 244, 242, 0.92)" else "rgba(255, 255, 255, 0.88)")
+  D.setFill c (if isCur then "rgba(227, 244, 242, 0.92)" else "rgba(255, 255, 255, 0.88)")
   roundRect c 4.0 y w h 6.0
-  C.fill c
-  C.setStroke c (if isCur then "rgba(13, 148, 136, 0.5)" else "rgba(0, 0, 0, 0.10)")
-  C.setLineWidth c 1.0
+  D.fill c
+  D.setStroke c (if isCur then "rgba(13, 148, 136, 0.5)" else "rgba(0, 0, 0, 0.10)")
+  D.setLineWidth c 1.0
   roundRect c 4.5 (y + 0.5) (w - 1.0) (h - 1.0) 6.0
-  C.stroke c
-  C.setFill c (trackColor p.name)
+  D.stroke c
+  D.setFill c (trackColor p.name)
   roundRect c 7.0 (y + 3.0) chipW (h - 6.0) 4.0
-  C.fill c
-  C.setFill c "#0e1117"
-  C.setFont c "bold 15px system-ui, sans-serif"
-  C.setTextAlign c "center"
-  C.setTextBaseline c "middle"
-  C.fillText c p.name (7.0 + chipW / 2.0) (y + h / 2.0 + 0.5)
+  D.fill c
+  D.setFill c "#0e1117"
+  D.setFont c "bold 15px system-ui, sans-serif"
+  D.setTextAlign c "center"
+  D.setTextBaseline c "middle"
+  D.fillText c p.name (7.0 + chipW / 2.0) (y + h / 2.0 + 0.5)
   let ix = 7.0 + chipW + 8.0
   Icons.draw c (partIconKey p) ix (y + 2.0) (h - 4.0)
-  C.setTextAlign c "left"
-  C.setFill c "#2d3748"
-  C.setFont c "15px system-ui, sans-serif"
-  C.fillText c label (ix + (h - 4.0) + 7.0) (y + h / 2.0 + 0.5)
+  D.setTextAlign c "left"
+  D.setFill c "#2d3748"
+  D.setFont c "15px system-ui, sans-serif"
+  D.fillText c label (ix + (h - 4.0) + 7.0) (y + h / 2.0 + 0.5)
 
 -- | 角丸の四角形の経路を作る (塗り・線は呼び出し側)
-roundRect :: C.Ctx -> Number -> Number -> Number -> Number -> Number -> Effect Unit
+roundRect :: D.Ctx -> Number -> Number -> Number -> Number -> Number -> Effect Unit
 roundRect c x y w h rad = do
-  C.beginPath c
-  C.moveTo c (x + rad) y
-  C.arcTo c (x + w) y (x + w) (y + h) rad
-  C.arcTo c (x + w) (y + h) x (y + h) rad
-  C.arcTo c x (y + h) x y rad
-  C.arcTo c x y (x + w) y rad
-  C.closePath c
+  D.beginPath c
+  D.moveTo c (x + rad) y
+  D.arcTo c (x + w) y (x + w) (y + h) rad
+  D.arcTo c (x + w) (y + h) x (y + h) rad
+  D.arcTo c x (y + h) x y rad
+  D.arcTo c x y (x + w) y rad
+  D.closePath c
 
 -- | 開始時刻順の音符の配列で、tick 以上になる最初の位置 (二分探索)。見えている範囲の音符だけを取り出すのに使う
 lowerBound :: Array SNote -> Number -> Int
@@ -564,17 +561,17 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
     notes = p.notes
     nn = A.length notes
   when isCur do
-    C.setFill c colCurRow
-    C.fillRect c v.gutter top v.w staffH
+    D.setFill c colCurRow
+    D.fillRect c v.gutter top v.w staffH
   -- 五線
   let xEnd = min v.w (xOf v (N.ceil (end / bar) * bar))
-  C.setFill c colLine
-  forE 0 5 \i -> C.fillRect c v.gutter (sb - toN i * ls) (max 0.0 (xEnd - v.gutter)) 1.0
-  C.setFill c "rgba(163, 171, 183, 0.35)"
-  forE 0 5 \i -> C.fillRect c (max v.gutter xEnd) (sb - toN i * ls) v.w 1.0
+  D.setFill c colLine
+  forE 0 5 \i -> D.fillRect c v.gutter (sb - toN i * ls) (max 0.0 (xEnd - v.gutter)) 1.0
+  D.setFill c "rgba(163, 171, 183, 0.35)"
+  forE 0 5 \i -> D.fillRect c (max v.gutter xEnd) (sb - toN i * ls) v.w 1.0
   -- 区切り線
-  C.setFill c "rgba(0, 0, 0, 0.07)"
-  C.fillRect c v.gutter (top + staffH - 1.0) v.w 1.0
+  D.setFill c "rgba(0, 0, 0, 0.07)"
+  D.fillRect c v.gutter (top + staffH - 1.0) v.w 1.0
   -- t0 より前から鳴っている音符も拾う
   let firstBar = Int.floor (t0 / bar)
   jRef <- Ref.new (lowerBound notes (toN firstBar * bar - whole * 4.0))
@@ -585,8 +582,8 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
       b1 = b0 + bar
     when (b0 < t1) do
       -- 小節線
-      C.setFill c colBar
-      when (b0 > 0.0) $ C.fillRect c (N.round (xOf v b0)) (sb - 4.0 * ls) 1.0 (4.0 * ls + 1.0)
+      D.setFill c colBar
+      when (b0 > 0.0) $ D.fillRect c (N.round (xOf v b0)) (sb - 4.0 * ls) 1.0 (4.0 * ls + 1.0)
       unless (b0 >= end && not (A.any (\n -> n.tick >= b0 && n.tick < b1) notes)) do
         j0 <- Ref.read jRef
         let
@@ -606,9 +603,9 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
   -- 曲の終わりの終止線
   when (end > 0.0) do
     let xe = N.round (xOf v (N.ceil (end / bar) * bar))
-    C.setFill c colNote
-    C.fillRect c (xe - 4.0) (sb - 4.0 * ls) 1.0 (4.0 * ls + 1.0)
-    C.fillRect c (xe - 1.0) (sb - 4.0 * ls) 3.0 (4.0 * ls + 1.0)
+    D.setFill c colNote
+    D.fillRect c (xe - 4.0) (sb - 4.0 * ls) 1.0 (4.0 * ls + 1.0)
+    D.fillRect c (xe - 1.0) (sb - 4.0 * ls) 3.0 (4.0 * ls + 1.0)
   -- 入力位置の予告 (半透明の符頭)
   case hv of
     Just h | h.row == r && st.mode == "input" && isNothing dr -> do
@@ -617,13 +614,13 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
         x = xOf v h.tick + headOff
         y = yOfPos v r pos
       ledger c v x r pos pos colGhost false false
-      C.setFill c colGhost
-      C.setStroke c colGhost
+      D.setFill c colGhost
+      D.setStroke c colGhost
       if p.rhythm then drumHead c x y (drumHeadOf (Mml.drumChar h.value)) colGhost false
       else noteHead c x y (if st.baseLen >= 96.0 then "hollow" else "filled")
-      C.setFont c "10px system-ui, sans-serif"
-      C.setTextBaseline c "middle"
-      C.fillText c (if p.rhythm then at "" h.value drumJa else noteLabel k h.value <> (if h.join then " (和音)" else "")) (x + 9.0) (y - 8.0)
+      D.setFont c "10px system-ui, sans-serif"
+      D.setTextBaseline c "middle"
+      D.fillText c (if p.rhythm then at "" h.value drumJa else noteLabel k h.value <> (if h.join then " (和音)" else "")) (x + 9.0) (y - 8.0)
     _ -> pure unit
 
 -- 1 小節分の描画要素 (休符、または和音・単音)
@@ -769,12 +766,12 @@ midOf :: Item -> Number
 midOf it = toN (fromMaybe 0 (minimum (map _.pos it.heads)) + fromMaybe 0 (maximum (map _.pos it.heads))) / 2.0
 
 -- | 描く要素を実際に描く。符頭・加線・臨時記号・符幹・旗・連桁 (drawBeam)・付点・タイ・休符・3 連符の記号
-drawItems :: C.Ctx -> St -> View -> Int -> Array Item -> Number -> Number -> Boolean -> Effect Unit
+drawItems :: D.Ctx -> St -> View -> Int -> Array Item -> Number -> Number -> Boolean -> Effect Unit
 drawItems c st v r items b0 b1 rhythm = case items of
   [ it ] | it.rest && it.s == b0 && it.e == b1 -> do
     -- 小節全体の休符
-    C.setFill c colRest
-    C.fillRect c ((xOf v b0 + xOf v b1) / 2.0 - 5.0) (yOfPos v r 6) 10.0 (ls / 2.0)
+    D.setFill c colRest
+    D.fillRect c ((xOf v b0 + xOf v b1) / 2.0 - 5.0) (yOfPos v r 6) 10.0 (ls / 2.0)
   _ -> do
     let
       unit = beamUnit st.score
@@ -812,7 +809,7 @@ drawItems c st v r items b0 b1 rhythm = case items of
       drawBeam c (A.mapMaybe (\i -> (\it geo -> { it, geo }) <$> itemAt i <*> Map.lookup i geos) g.idx) (groupUp g) g.tri
 
 -- | 和音 (または単音) の符頭・臨時記号・加線・付点・タイ・符尾 (連桁でなければ旗も)
-drawChord :: C.Ctx -> View -> Int -> Item -> Boolean -> Boolean -> Number -> Effect Geo
+drawChord :: D.Ctx -> View -> Int -> Item -> Boolean -> Boolean -> Number -> Effect Geo
 drawChord c v r it up beamed b1 = do
   let
     x = xOf v it.t + headOff
@@ -835,15 +832,15 @@ drawChord c v r it up beamed b1 = do
   ledger c v x r minPos maxPos colBar (A.any (_ > 0.0) dxs) (A.any (_ < 0.0) dxs)
   foreachE hs \{ h, dx } -> do
     let y = yOfPos v r h.pos
-    C.setFill c h.color
-    C.setStroke c h.color
+    D.setFill c h.color
+    D.setStroke c h.color
     if h.kind == "n" then noteHead c (x + dx) y (if sh.typ == 1 then "whole" else if hollow then "hollow" else "filled")
     else drumHead c (x + dx) y h.kind h.color hollow
     when (sh.dots > 0) $ dot c (x + 8.5 + maxDx) (y - (if modP h.pos 2 == 0 then ls / 2.0 else 0.0)) h.color
   -- 臨時記号 (近いものは列をずらす)
-  C.setFont c (F.glyphFontSpec ls)
-  C.setTextAlign c "right"
-  C.setTextBaseline c "alphabetic"
+  D.setFont c (glyphFontSpec ls)
+  D.setTextAlign c "right"
+  D.setTextBaseline c "alphabetic"
   colsRef <- Ref.new ([] :: Array (Array Int))
   foreachE (A.reverse (A.filter (\q -> q.h.acc /= "") hs)) \{ h } -> do
     cols <- Ref.read colsRef
@@ -853,10 +850,10 @@ drawChord c v r it up beamed b1 = do
         _ -> k
       ci = findCol 0
     Ref.write (if ci < A.length cols then fromMaybe cols (A.modifyAt ci (_ `A.snoc` h.pos) cols) else A.snoc cols [ h.pos ]) colsRef
-    C.setFill c h.color
+    D.setFill c h.color
     let ax = x - 5.5 + leftMost - toN ci * 8.0
-    C.fillText c (if h.acc == "♮" then F.naturalG else if h.acc == "♭" then F.flatG else F.sharpG) ax (yOfPos v r h.pos)
-  C.setTextAlign c "left"
+    D.fillText c (if h.acc == "♮" then naturalG else if h.acc == "♭" then flatG else sharpG) ax (yOfPos v r h.pos)
+  D.setTextAlign c "left"
   -- タイ
   when it.tieOut do
     let x2 = maybe (xOf v b1 + 4.0) (\t -> xOf v t + headOff) it.tieTo
@@ -868,16 +865,16 @@ drawChord c v r it up beamed b1 = do
     yFar = yOfPos v r (if up then minPos else maxPos) -- 符尾の根元 (連桁から遠い符頭)
     yNear = yOfPos v r (if up then maxPos else minPos) -- 連桁に近い符頭
   when (sh.typ >= 2 && not beamed) do
-    C.setFill c it.color
+    D.setFill c it.color
     let y2 = if up then yNear - 3.5 * ls else yNear + 3.5 * ls
-    C.fillRect c stemX (min yFar y2) 1.2 (N.abs (y2 - yFar))
+    D.fillRect c stemX (min yFar y2) 1.2 (N.abs (y2 - yFar))
     flags c (stemX + 0.6) y2 sh.typ (if up then 1.0 else -1.0) it.color
     when sh.tri $ tri c x (if up then y2 - 7.0 else y2 + 8.0) it.color
   pure { stemX, yFar, yNear }
 
 -- | 連桁 (符幹の先をつなぐ太い横線) を描く。最初と最後の音符の符幹の先を結び (傾きは最大でも線 1 本分)、
 -- | どの符幹も短くなりすぎないように全体をずらす。triG は 3 連符の記号を付けるか
-drawBeam :: C.Ctx -> Array { it :: Item, geo :: Geo } -> Boolean -> Boolean -> Effect Unit
+drawBeam :: D.Ctx -> Array { it :: Item, geo :: Geo } -> Boolean -> Boolean -> Effect Unit
 drawBeam c its up triG = case { first: A.head its, last: A.last its } of
   { first: Just first, last: Just last } -> do
     let
@@ -908,22 +905,22 @@ drawBeam c its up triG = case { first: A.head its, last: A.last its } of
           off = -dir * toN level * gap
           ya2 = yY xa + off
           yb2 = yY xb + off
-        C.beginPath c
-        C.moveTo c xa ya2
-        C.lineTo c (xb + 1.2) yb2
-        C.lineTo c (xb + 1.2) (yb2 - dir * th)
-        C.lineTo c xa (ya2 - dir * th)
-        C.closePath c
-        C.fill c
+        D.beginPath c
+        D.moveTo c xa ya2
+        D.lineTo c (xb + 1.2) yb2
+        D.lineTo c (xb + 1.2) (yb2 - dir * th)
+        D.lineTo c xa (ya2 - dir * th)
+        D.closePath c
+        D.fill c
       levels q = max 1 (log2i q.it.sh.typ - 2)
       lv = map levels its
       nIt = A.length its
       maxL = fromMaybe 1 (maximum lv)
       stemXAt i = maybe 0.0 (_.geo.stemX) (A.index its i)
-    C.setFill c first.it.color
+    D.setFill c first.it.color
     foreachE its \q -> do
       let y = yY q.geo.stemX
-      C.fillRect c q.geo.stemX (min q.geo.yFar y) 1.2 (N.abs (y - q.geo.yFar))
+      D.fillRect c q.geo.stemX (min q.geo.yFar y) 1.2 (N.abs (y - q.geo.yFar))
     bar x0 x1 0
     forE 2 (maxL + 1) \l -> forE 0 nIt \i -> when (at 0 i lv >= l) do
       if i + 1 < nIt && at 0 (i + 1) lv >= l then bar (stemXAt i) (stemXAt (i + 1)) (l - 1)
@@ -935,12 +932,12 @@ drawBeam c its up triG = case { first: A.head its, last: A.last its } of
   _ -> pure unit
 
 -- | 空いている区間 (s〜e) を、書ける休符に分けて順に描く
-drawRests :: C.Ctx -> View -> Int -> Number -> Number -> Effect Unit
+drawRests :: D.Ctx -> View -> Int -> Number -> Number -> Effect Unit
 drawRests c v r s e = void $ A.foldM (\t sh -> do
   restGlyph c v (xOf v t + headOff - 3.0) r sh
   pure (t + sh.ticks)) s (shapesOf (e - s))
 
-restGlyph :: C.Ctx -> View -> Number -> Int -> Shape -> Effect Unit
+restGlyph :: D.Ctx -> View -> Number -> Int -> Shape -> Effect Unit
 restGlyph c v x r sh = do
   let
     -- SMuFL の休符の原点: 全休符は第 4 線 (ぶら下がる)、2 分休符は第 3 線 (乗る)、他は中央の線
@@ -949,107 +946,107 @@ restGlyph c v x r sh = do
       2 -> yOfPos v r 4
       _ -> yOfPos v r 4
     ymid = yOfPos v r 4
-  C.setFill c colRest
-  C.setFont c (F.glyphFontSpec ls)
-  C.setTextAlign c "left"
-  C.setTextBaseline c "alphabetic"
-  C.fillText c (F.restG sh.typ) (x - 1.0) y
+  D.setFill c colRest
+  D.setFont c (glyphFontSpec ls)
+  D.setTextAlign c "left"
+  D.setTextBaseline c "alphabetic"
+  D.fillText c (restG sh.typ) (x - 1.0) y
   when (sh.dots > 0) $ dot c (x + 10.0) (ymid - ls / 2.0) colRest
   when sh.tri $ tri c x (yOfPos v r 10) colRest
 
 -- | 符頭 (SMuFL の符頭。原点は左端・音の高さ)
-noteHead :: C.Ctx -> Number -> Number -> String -> Effect Unit
+noteHead :: D.Ctx -> Number -> Number -> String -> Effect Unit
 noteHead c x y kind = do
-  C.setFont c (F.glyphFontSpec ls)
-  C.setTextAlign c "center"
-  C.setTextBaseline c "alphabetic"
-  C.fillText c (if kind == "whole" then F.headWhole else if kind == "filled" then F.headBlack else F.headHalf) x y
+  D.setFont c (glyphFontSpec ls)
+  D.setTextAlign c "center"
+  D.setTextBaseline c "alphabetic"
+  D.fillText c (if kind == "whole" then headWhole else if kind == "filled" then headBlack else headHalf) x y
 
 -- | ドラムの符頭を描く。kind は × 印・丸・三角などの種類、hollow は白抜きかどうか
-drumHead :: C.Ctx -> Number -> Number -> String -> String -> Boolean -> Effect Unit
+drumHead :: D.Ctx -> Number -> Number -> String -> String -> Boolean -> Effect Unit
 drumHead c x y kind color hollow = do
-  C.setFill c color
-  C.setStroke c color
-  C.setLineWidth c 1.5
+  D.setFill c color
+  D.setStroke c color
+  D.setLineWidth c 1.5
   case kind of
     "n" -> noteHead c x y (if hollow then "hollow" else "filled")
     "d" -> do
-      C.beginPath c
-      C.moveTo c x (y - 4.0)
-      C.lineTo c (x + 4.0) y
-      C.lineTo c x (y + 4.0)
-      C.lineTo c (x - 4.0) y
-      C.closePath c
-      if hollow then C.stroke c else C.fill c
+      D.beginPath c
+      D.moveTo c x (y - 4.0)
+      D.lineTo c (x + 4.0) y
+      D.lineTo c x (y + 4.0)
+      D.lineTo c (x - 4.0) y
+      D.closePath c
+      if hollow then D.stroke c else D.fill c
     "t" -> do
-      C.beginPath c
-      C.moveTo c x (y - 4.0)
-      C.lineTo c (x + 4.2) (y + 3.4)
-      C.lineTo c (x - 4.2) (y + 3.4)
-      C.closePath c
-      if hollow then C.stroke c else C.fill c
+      D.beginPath c
+      D.moveTo c x (y - 4.0)
+      D.lineTo c (x + 4.2) (y + 3.4)
+      D.lineTo c (x - 4.2) (y + 3.4)
+      D.closePath c
+      if hollow then D.stroke c else D.fill c
     _ -> do
-      C.beginPath c
-      C.moveTo c (x - 3.5) (y - 3.5)
-      C.lineTo c (x + 3.5) (y + 3.5)
-      C.moveTo c (x + 3.5) (y - 3.5)
-      C.lineTo c (x - 3.5) (y + 3.5)
-      C.stroke c
+      D.beginPath c
+      D.moveTo c (x - 3.5) (y - 3.5)
+      D.lineTo c (x + 3.5) (y + 3.5)
+      D.moveTo c (x + 3.5) (y - 3.5)
+      D.lineTo c (x - 3.5) (y + 3.5)
+      D.stroke c
       when (kind == "xo") do
-        C.beginPath c
-        C.arc c x (y - 9.0) 2.6 0.0 (N.pi * 2.0)
-        C.setLineWidth c 1.0
-        C.stroke c
-  C.setLineWidth c 1.0
+        D.beginPath c
+        D.arc c x (y - 9.0) 2.6 0.0 (N.pi * 2.0)
+        D.setLineWidth c 1.0
+        D.stroke c
+  D.setLineWidth c 1.0
 
 -- | 加線 (五線の外の音のための短い線)
-ledger :: C.Ctx -> View -> Number -> Int -> Int -> Int -> String -> Boolean -> Boolean -> Effect Unit
+ledger :: D.Ctx -> View -> Number -> Int -> Int -> Int -> String -> Boolean -> Boolean -> Effect Unit
 ledger c v x r minPos maxPos color right left = do
-  C.setFill c color
+  D.setFill c color
   let
     x0 = x - 7.0 - (if left then 8.6 else 0.0)
     w = 14.0 + (if left then 8.6 else 0.0) + (if right then 8.6 else 0.0)
-  when (minPos <= -2) $ forE 1 (divF (-minPos) 2 + 1) \i -> C.fillRect c x0 (yOfPos v r (-2 * i)) w 1.0
-  when (maxPos >= 10) $ forE 5 (divF maxPos 2 + 1) \i -> C.fillRect c x0 (yOfPos v r (2 * i)) w 1.0
+  when (minPos <= -2) $ forE 1 (divF (-minPos) 2 + 1) \i -> D.fillRect c x0 (yOfPos v r (-2 * i)) w 1.0
+  when (maxPos >= 10) $ forE 5 (divF maxPos 2 + 1) \i -> D.fillRect c x0 (yOfPos v r (2 * i)) w 1.0
 
 -- | 符尾 (x は符幹の右端 (下向きは左端)、y は符幹の先)
-flags :: C.Ctx -> Number -> Number -> Int -> Number -> String -> Effect Unit
+flags :: D.Ctx -> Number -> Number -> Int -> Number -> String -> Effect Unit
 flags c x y typ dir color = when (typ >= 8) do
-  C.setFill c color
-  C.setFont c (F.glyphFontSpec ls)
-  C.setTextAlign c "left"
-  C.setTextBaseline c "alphabetic"
-  C.fillText c (F.flagG typ (dir > 0.0)) (x - 0.6) y
+  D.setFill c color
+  D.setFont c (glyphFontSpec ls)
+  D.setTextAlign c "left"
+  D.setTextBaseline c "alphabetic"
+  D.fillText c (flagG typ (dir > 0.0)) (x - 0.6) y
 
 -- | 付点を描く
-dot :: C.Ctx -> Number -> Number -> String -> Effect Unit
+dot :: D.Ctx -> Number -> Number -> String -> Effect Unit
 dot c x y color = do
-  C.setFill c color
-  C.beginPath c
-  C.arc c x y 1.6 0.0 (N.pi * 2.0)
-  C.fill c
+  D.setFill c color
+  D.beginPath c
+  D.arc c x y 1.6 0.0 (N.pi * 2.0)
+  D.fill c
 
 -- | 3 連符の記号 "3" を描く
-tri :: C.Ctx -> Number -> Number -> String -> Effect Unit
+tri :: D.Ctx -> Number -> Number -> String -> Effect Unit
 tri c x y color = do
-  C.setFill c color
-  C.setFont c "italic 9px serif"
-  C.setTextAlign c "center"
-  C.setTextBaseline c "middle"
-  C.fillText c "3" x y
-  C.setTextAlign c "left"
+  D.setFill c color
+  D.setFont c "italic 9px serif"
+  D.setTextAlign c "center"
+  D.setTextBaseline c "middle"
+  D.fillText c "3" x y
+  D.setTextAlign c "left"
 
 -- | タイ (同じ高さの音をつなぐ弧線) を描く。符尾と反対側に出す。短すぎるときは描かない
-tie :: C.Ctx -> Number -> Number -> Number -> String -> Boolean -> Effect Unit
+tie :: D.Ctx -> Number -> Number -> Number -> String -> Boolean -> Effect Unit
 tie c x1 x2 y color stemUp = unless (x2 - x1 < 4.0) do
   let
     up = not stemUp -- 符尾と反対側
     yy = y + (if up then -5.0 else 5.0)
     h = min 7.0 ((x2 - x1) / 5.0 + 2.0)
-  C.setStroke c color
-  C.setLineWidth c 1.2
-  C.beginPath c
-  C.moveTo c (x1 + 3.0) yy
-  C.quadTo c ((x1 + x2) / 2.0) (yy + (if up then -h else h)) (x2 - 3.0) yy
-  C.stroke c
-  C.setLineWidth c 1.0
+  D.setStroke c color
+  D.setLineWidth c 1.2
+  D.beginPath c
+  D.moveTo c (x1 + 3.0) yy
+  D.quadTo c ((x1 + x2) / 2.0) (yy + (if up then -h else h)) (x2 - 3.0) yy
+  D.stroke c
+  D.setLineWidth c 1.0

@@ -5,8 +5,8 @@ import Prelude
 
 import App.Bank (isDrum, preset, seqVoices)
 import App.Env (Env, PolyNote, emptyTrackState, showErrors)
+import App.Visuals (drawRoll, setRollNotes)
 import Audio as Au
-import Common (noteName, trackColor)
 import Data.Array as A
 import Data.Foldable (for_)
 import Data.Int as Int
@@ -24,9 +24,8 @@ import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
 import Presets (Patch, bankSize, drumFirst)
-import Util (clampN, toFixed, truncI)
+import Util (clampN, kbdHigh, kbdLow, noteName, toFixed, trackColor, truncI)
 import Web.Dom as D
-import Web.Fall as Fall
 
 -- | マスター音量のスライダー (0〜100) → 音量。二乗にして耳の感覚に合わせ、最大 1.4 倍まで上げられる
 masterGain :: Effect Number
@@ -98,7 +97,7 @@ play env from0 = do
     let fromSec = if from1 >= song.duration then 0.0 else from1
     now <- Au.currentTime
     Ref.write (Just song) env.song
-    Fall.setNotes song.events trackColor
+    setRollNotes song.events trackColor
     Ref.write (now + 0.12 - fromSec) env.startTime
     let
       skip i = case A.index song.events i of
@@ -292,7 +291,7 @@ updatePlayerUI env now = do
         el = min e1 song.duration
       pos <- D.qs "#position"
       D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
-      Fall.draw 36 96 el 1.5 loop song.duration
+      drawRoll kbdLow kbdHigh el 1.5 loop song.duration
   where
   maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
   maybe' d f m = case m of

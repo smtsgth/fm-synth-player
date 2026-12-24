@@ -17,12 +17,12 @@ npm run build:wasm   # wasm/gen.mjs → wasm/assembly/engine.ts, engine-scalar.t
 ## 仕組み
 
 - 全ボイスの状態 (`Engine.purs` の「状態の配置」と同じ。ボイス 1 つ = 84 個の f64) は WebAssembly のメモリにあります。
-  JS 側の発音・消音・音色の反映は、そのメモリを `Float64Array` として直接読み書きします (`Synth.Wasm.stateOf`)。状態を写し合う必要はありません。
+  JS 側の発音・消音・音色の反映は、そのメモリを `Float64Array` として直接読み書きします (`Engine.purs` の `wasmState`)。状態を写し合う必要はありません。
 - 1 ブロックの流れ: `clearOut` (出力を 0 に戻す) → `renderSimd` / `renderScalar` を、発音・消音の予約の時刻で区切った区間ごとに呼ぶ → 出力をワークレットのバッファに足す。
 - SIMD 版は、鳴っているボイスを番号順に 2 つずつ組にして f64x2 の 2 レーンで同時に計算します (ノイズ波形のボイスは 1 つずつ)。
   足し込みの順序と丸めは変わらないので、結果は JS 版と同じです。
 - `Math.pow` / `Math.exp` は JS のものを取り込んで使います (`--use Math=JSMath`)。呼ぶのは区間ごとに 1 回なので、遅くなりません。結果が JS 版とビット単位で一致します。
-- 波形表・減衰の表・アルゴリズムの係数は `Engine.purs` が作ったものを、起動時にメモリへ写します (`Synth.Wasm.setup`)。表の定義は 1 か所のままです。
+- 波形表・減衰の表・アルゴリズムの係数は `Engine.purs` が作ったものを、起動時にメモリへ写します (`Engine.purs` の `wasmSetup`)。表の定義は 1 か所のままです。
 
 ## メモリの配置
 
@@ -68,7 +68,7 @@ WebAssembly のメモリは 16 ページ (1 MiB) で始め、増やしません 
 - 変調の大きさ 2.0 (`modIndex`)、ボイスの基準レベル 0.3 (`outScale`)、ノイズの更新頻度 4.0 (`noiseRate`)、フィードバックの係数 0.5
 - エンベロープの段階の番号 (0 止まっている / 1 アタック / 2 ディケイ / 3 サステイン / 4 リリース)
 - 状態の配列の項目の位置 (ボイス単位 0〜16、オペレータ単位 `opBase` = 20 と `opStride` = 16 ごとに 0〜14)、ボイス数 264、1 ボイスあたりの f64 の数 84
-- 波形表・減衰表・アルゴリズム表の中身は、`Engine.purs` が作ったものを `Synth.Wasm.setup` が写すので、定義は 1 か所です
+- 波形表・減衰表・アルゴリズム表の中身は、`Engine.purs` が作ったものを `wasmSetup` が写すので、定義は 1 か所です
 
 ## 関連するファイル
 
@@ -78,8 +78,8 @@ WebAssembly のメモリは 16 ページ (1 MiB) で始め、増やしません 
 | `wasm/assembly/engine.ts`, `engine-scalar.ts` | 生成物 (SIMD あり / なし)。確認しやすいように置いてある |
 | `wasm/assembly/tsconfig.json` | エディタが AssemblyScript の型 (`i32`・`f64x2` など) を理解するための設定 (ビルドの `asc` には関係しない) |
 | `src/Synth/Worklet.js` | ワークレットの中で、`.wasm` を読み込む (`loadWasm`。SIMD 版 → SIMD なし版 → なければ JS) |
-| `src/Synth/Wasm.purs` / `.js` | `Engine.purs` から WebAssembly を呼ぶ入口 (状態の共有・表の写し・区間の描画・出力の加算) |
-| `src/Web/Audio.js` | `.wasm` のバイト列をアプリに埋め込み、ワークレットへ渡す。`?wasm=0` で JS だけに切り替える |
+| `src/Synth/Engine.purs` / `.js` | 音源。WebAssembly を呼ぶ入口 (状態の共有・表の写し・区間の描画・出力の加算) もここにある |
+| `src/Audio.js` | `.wasm` のバイト列をアプリに埋め込み、ワークレットへ渡す。`?wasm=0` で JS だけに切り替える |
 | `tools/test_wasm.mjs` | JS・WASM・WASM+SIMD の出力の一致と、メモリ配置の確認 |
 | `bench/wasm/` | 速さの比較 |
 

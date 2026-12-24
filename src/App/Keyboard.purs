@@ -8,7 +8,6 @@ import App.Env (Env, HeldKey(..), getPatch)
 import App.PatchEditor (selectPatch)
 import App.Player (ensureAudio)
 import Audio as Au
-import Common (drumJa, kbdColor, noteName)
 import Data.Array as A
 import Data.Foldable (foldl, for_)
 import Data.Int as Int
@@ -23,16 +22,8 @@ import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Presets (drumFirst, drumKeys)
 import Synth.Types (numVoices)
-import Util (at, clampI, numStr, toN)
+import Util (at, clampI, drumJa, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
 import Web.Dom as D
-
--- | 画面の鍵盤の範囲 (MIDI ノート番号。36 = C2 から 96 = C7)。ピアノロール (Web.Fall) も同じ範囲を使う
-kbdLow :: Int
-kbdLow = 36
-
--- | 画面の鍵盤の最高音 (96 = C7)
-kbdHigh :: Int
-kbdHigh = 96
 
 -- | 鍵盤・パッド用のボイス (keyVoiceStart 以降) から、次に使うものを選ぶ。
 -- | 空いているボイスのうち一番長く使っていないものを選び、全部使用中なら一番古いものを奪う

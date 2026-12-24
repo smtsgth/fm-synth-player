@@ -15,13 +15,13 @@ import wasmScalar from '../engine.wasm';
 export const newAudioContext = () => new AudioContext({ latencyHint: 'interactive' });
 // オフライン (WAV 書き出し用) のコンテキスト。チャンネル数・長さ (サンプル)・サンプルレート。実時間ではなく、できるだけ速く計算する
 export const newOfflineContext = (channels) => (length) => (rate) => () => new OfflineAudioContext(channels, length, rate);
-export const state = (ctx) => () => ctx.state;
+export const ctxState = (ctx) => () => ctx.state;
 // 音声を始める (ブラウザはユーザー操作の後でないと音を出せないので、操作の中で呼ぶ)
 export const resume = (ctx) => () => { ctx.resume(); };
 // コンテキストの状態 (running / suspended など) が変わったときに呼ぶ関数を登録する
 export const onStateChange = (ctx) => (f) => () => { ctx.onstatechange = () => f(); };
-export const currentTime = (ctx) => () => ctx.currentTime;
-export const sampleRate = (ctx) => ctx.sampleRate;
+export const ctxTime = (ctx) => () => ctx.currentTime;
+export const ctxSampleRate = (ctx) => ctx.sampleRate;
 export const destination = (ctx) => ctx.destination;
 export const connect = (from) => (to) => () => { from.connect(to); };
 // 音源ワークレットのコードを読み込む。Aff (非同期処理) にするため、(失敗の関数, 成功の関数) を受け取る形で書く。

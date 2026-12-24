@@ -11,7 +11,7 @@
 // 【JS 版と WebAssembly 版を、どう同じ状態から始めるか】
 //   ① JS 版でエンジンを作り (create)、t=0 の発音の予約だけ処理して (runDue)、全ボイスの状態 (eng.st) を作る
 //   ② WebAssembly 版の状態は、①の eng.st の写しをメモリへ置いて作る (startWasm)。表も、Engine.purs が作ったものを写す
-//   アプリの本番では、WebAssembly 版は状態をメモリの上に直接持つ (Synth.Wasm)。ここは、比べるために別々に動かしたいので、写して始める。
+//   アプリの本番では、WebAssembly 版は状態をメモリの上に直接持つ (Engine.purs の wasmState)。ここは、比べるために別々に動かしたいので、写して始める。
 //   以降は、同じブロックを JS 版・WebAssembly スカラ版・WebAssembly SIMD 版のそれぞれで描く。
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

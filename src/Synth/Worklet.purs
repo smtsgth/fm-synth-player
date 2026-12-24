@@ -12,10 +12,9 @@ import Data.Nullable (Nullable, toMaybe)
 import Effect (Effect)
 import Effect.Uncurried (EffectFn3, mkEffectFn3)
 import Presets (Patch)
-import Synth.Buf (clearOut)
+import Synth.Engine (Wasm)
 import Synth.Engine as E
-import Synth.Types (EngineEvent, Msg)
-import Synth.Wasm (Wasm)
+import Synth.Types (EngineEvent, Msg, clearOut)
 
 -- | process は出力の左・右チャンネル (モノラルなら同じもの) とブロック先頭のサンプルフレームを受け取る
 type Handlers = { onMessage :: Msg -> Effect Unit, process :: EffectFn3 Float32Array Float32Array Number Unit }

@@ -5,7 +5,7 @@ let buckets = [];
 let dur = 0; // 曲の長さ (最後のイベントの時刻)
 
 // events: Mml.Event の配列 (時刻順)。colorOf: トラック名 → 色
-export const setNotes = (events) => (colorOf) => () => {
+export const setRollNotes = (events) => (colorOf) => () => {
   const open = new Map();
   const notes = [];
   const cache = new Map();
@@ -47,7 +47,7 @@ let xs = null, ws = null, blk = null;
 // ピアノロールを 1 回描く。low〜high は鍵盤の範囲 (ノート番号)。
 // el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
 // 毎フレーム呼ばれるが、停止中・画面外・非表示・間引き (約 15 コマ/秒) のときは何も描かない。
-export const draw = (low) => (high) => (el) => (win) => (loop) => (total) => () => {
+export const drawRoll = (low) => (high) => (el) => (win) => (loop) => (total) => () => {
   if (!cvEl) {
     cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn');
     // 大きさは変わったときだけ測る (毎フレーム測るとレイアウト計算が走る)

@@ -3,17 +3,14 @@ module App (init) where
 
 import Prelude
 
-import App.Bank (bankFrom, isDrum, jsBank, migrateOld, preset, readBank, songKey)
+import App.Bank (bankFrom, isDrum, jsBank, migrateOld, preset, readBank, songKey, stringifyBank)
 import App.Env (Env, HeldKey(..), curPatchOf, getPatch, modifyCur, newEnv, saveBank, showErrors)
 import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupKeyHintMode, setupPcKeys, updateKeyboardUI, voiceOff, voiceOn)
-import App.PatchEditor (buildEditor, drawPatchVisuals, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
+import App.PatchEditor (buildEditor, drawPatchVisuals, initPatchPicker, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
-import App.Scope (Scope, drawScope, newScope)
-import App.PatchPicker (initPartButtons, initPatchPicker)
+import App.Visuals (Scope, drawScope, newScope)
 import App.SongPicker as SP
 import Audio as Au
-import BankJson as BJ
-import Common (AppApi)
 import Data.Array as A
 import Data.Either (Either(..))
 import Data.Foldable (for_)
@@ -36,7 +33,7 @@ import Presets (Patch, drumFirst, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
 import Songs.Readings (composerOf, readingOf)
-import Util (fromCharCodes, jsonStringify, readSavedSong)
+import Util (AppApi, fromCharCodes, jsonStringify, readSavedSong)
 import Web.Dom as D
 
 -- | 画面の更新ループ (requestAnimationFrame で毎フレーム呼ばれる)。
@@ -82,7 +79,7 @@ setSongText env text = do
   foreachE ls identity
 
 -- | 曲を読み込む。sampleSongs の後ろの番号は songs/ のファイルの曲 (選んだときに取得する)
-loadSong :: Env -> Ref.Ref (Array BJ.LibSong) -> Int -> Effect Unit
+loadSong :: Env -> Ref.Ref (Array SP.LibSong) -> Int -> Effect Unit
 loadSong env lib i = do
   Ref.write false env.songDirty
   let n = A.length sampleSongs
@@ -121,7 +118,6 @@ init = do
   D.addOption songSel "編集中の曲 (自動保存)" "-1"
   initPatchPicker "#scPatch"
   initPatchPicker "#patchSelect"
-  initPartButtons
   pk <- SP.newPicker songSel
   groups <- Ref.new ([] :: Array (Tuple String D.Element))
   forWithIndex_ sampleSongs \i s -> do
@@ -135,10 +131,10 @@ init = do
     D.addOption g s.name (show i)
     SP.addEntry pk (composerOf s.name) s.group s.name (readingOf s.name) (show i)
   -- songs/index.json にある曲 (全曲版) を一覧に足す
-  lib <- Ref.new ([] :: Array BJ.LibSong)
+  lib <- Ref.new ([] :: Array SP.LibSong)
   D.fetchText "songs/index.json"
     (\text -> do
-      let songs = BJ.parseLibrary text
+      let songs = SP.parseLibrary text
       Ref.write songs lib
       forWithIndex_ songs \k s -> do
         gs <- Ref.read groups
@@ -306,7 +302,7 @@ init = do
       refreshEditor env
   D.on' "#btnExport" "click" do
     b <- Ref.read env.bank
-    D.downloadText "fm-bank.json" (BJ.stringifyBank true (jsBank b)) "application/json"
+    D.downloadText "fm-bank.json" (stringifyBank true (jsBank b)) "application/json"
   fileImport <- D.qs "#fileImport"
   D.on fileImport "change" \e -> do
     let files = D.evFiles e

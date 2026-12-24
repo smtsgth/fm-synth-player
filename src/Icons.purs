@@ -26,12 +26,12 @@ import Data.String as S
 import Data.Tuple (Tuple(..), fst, snd)
 import Effect (Effect)
 import Util (toFixed, toN, numStr)
-import Web.Canvas as C
+import Web.Dom as D
 
 type Layer = { d :: String, fill :: String, stroke :: String, w :: Number }
 
 foreign import pathBBox :: String -> { x :: Number, y :: Number, width :: Number, height :: Number }
-foreign import cachedPath :: String -> C.Path2D
+foreign import cachedPath :: String -> D.Path2D
 
 -- | 線の太さ (24 の枠で描いたとき)
 sw :: Number
@@ -514,33 +514,33 @@ svgFile k0 size pad =
       <> S.replaceAll (S.Pattern "/><") (S.Replacement "/>\n  <") (body k bx) <> "\n</svg>\n"
 
 -- | アイコンをキャンバスに描く (k0 は名前、x y は左上、size は一辺)
-draw :: C.Ctx -> String -> Number -> Number -> Number -> Effect Unit
+draw :: D.Ctx -> String -> Number -> Number -> Number -> Effect Unit
 draw c k0 x y size = do
   let
     k = keyOf k0
     bx = boxOf k
     s = size / bx.size
     u = (sw * bx.size) / 24.0
-  C.save c
-  C.translate c x y
-  C.scale c s s
-  C.translate c (-bx.x) (-bx.y)
-  C.setLineCap c "round"
-  C.setLineJoin c "round"
+  D.save c
+  D.translate c x y
+  D.scale c s s
+  D.translate c (-bx.x) (-bx.y)
+  D.setLineCap c "round"
+  D.setLineJoin c "round"
   for_ (layersOf k) \l -> do
       let p = cachedPath l.d
       when (l.fill /= "") do
-        C.setFill c l.fill
-        C.fillPath c p
+        D.setFill c l.fill
+        D.fillPath c p
       when (l.stroke /= "") do
-        C.setStroke c l.stroke
-        C.setLineWidth c (u * l.w)
-        C.strokePath c p
-  C.restore c
+        D.setStroke c l.stroke
+        D.setLineWidth c (u * l.w)
+        D.strokePath c p
+  D.restore c
 
 foreign import exposeIconsImpl
   :: Array String
-  -> (C.Ctx -> String -> Number -> Number -> Number -> Effect Unit)
+  -> (D.Ctx -> String -> Number -> Number -> Number -> Effect Unit)
   -> (String -> Int -> Int -> String)
   -> Effect Unit
 

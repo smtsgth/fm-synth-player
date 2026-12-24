@@ -1,10 +1,11 @@
--- | オシロスコープ (毎フレーム描く)
+-- | 画面の絵: オシロスコープと、鍵盤の上を落ちてくるピアノロール (どちらも毎フレーム呼ばれる)
 -- |
--- | 毎フレームの負荷を小さくするため、
+-- | ピアノロールは Canvas 2D を直接使うので Visuals.js にある (setRollNotes で曲の音符を渡し、drawRoll で描く)。
+-- | オシロスコープは毎フレームの負荷を小さくするため、
 -- | - canvas の大きさは ResizeObserver で変わったときだけ測る (毎フレーム測るとレイアウト計算が起きる)
 -- | - 波形は Float32Array のまま読み、描く x の数だけ取り出す
 -- | - 無音が続いている間は描き直さない
-module App.Scope (Scope, newScope, drawScope) where
+module App.Visuals (Scope, newScope, drawScope, setRollNotes, drawRoll) where
 
 import Prelude
 
@@ -18,16 +19,16 @@ import Effect (Effect)
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
 import Effect.Unsafe (unsafePerformEffect)
+import Mml as Mml
 import Partial.Unsafe (unsafePartial)
-import Synth.Buf (loop)
+import Synth.Types (loop)
 import Unsafe.Coerce (unsafeCoerce)
 import Util (toN, truncI)
-import Web.Canvas as C
 import Web.Dom as D
 
 type Scope =
   { cv :: D.Element
-  , g :: C.Ctx
+  , g :: D.Ctx
   -- canvas の CSS 上の大きさ (ResizeObserver で更新)
   , css :: Ref { w :: Number, h :: Number }
   -- 前に描いたときの画素の大きさ
@@ -44,7 +45,7 @@ silence = 1.0e-4
 newScope :: Effect Scope
 newScope = do
   cv <- D.qs "#scope"
-  g <- C.getContext cv
+  g <- D.getContext cv
   w <- D.clientWidth cv
   h <- D.clientHeight cv
   css <- Ref.new { w, h }
@@ -88,18 +89,18 @@ drawScope sc = do
   unless (isFlat && wasFlat && not resized) do
     Ref.write { w: wi, h: hi } sc.drawn
     Ref.write isFlat sc.flat
-    C.setCanvasSize sc.cv wi hi
+    D.setCanvasSize sc.cv wi hi
     let
       g = sc.g
       w = toN wi
       h = toN hi
-    C.clearRect g 0.0 0.0 w h
-    C.setStroke g "rgba(0,0,0,0.10)"
-    C.setLineWidth g 1.0
-    C.beginPath g
-    C.moveTo g 0.0 (h / 2.0)
-    C.lineTo g w (h / 2.0)
-    C.stroke g
+    D.clearRect g 0.0 0.0 w h
+    D.setStroke g "rgba(0,0,0,0.10)"
+    D.setLineWidth g 1.0
+    D.beginPath g
+    D.moveTo g 0.0 (h / 2.0)
+    D.lineTo g w (h / 2.0)
+    D.stroke g
     case mb of
       Nothing -> pure unit
       Just buf -> do
@@ -114,12 +115,18 @@ drawScope sc = do
             | otherwise = findStart (i + 1)
         -- Ref に入れて一度だけ計算させる (let のままだと x ごとに計算し直される)
         start <- Ref.read =<< Ref.new (findStart 1)
-        C.setStroke g "#0d9488"
-        C.setLineWidth g (1.5 * dpr)
-        C.beginPath g
+        D.setStroke g "#0d9488"
+        D.setLineWidth g (1.5 * dpr)
+        D.beginPath g
         loop 0 wi \x -> do
           let
             v = at (start + Int.floor ((toN x / w) * toN span))
             y = h / 2.0 - v * (h / 2.0) * 0.9
-          if x == 0 then C.moveTo g (toN x) y else C.lineTo g (toN x) y
-        C.stroke g
+          if x == 0 then D.moveTo g (toN x) y else D.lineTo g (toN x) y
+        D.stroke g
+
+-- | ピアノロールに描く曲の音符を渡す (イベントの列と、トラック名 → 色)
+foreign import setRollNotes :: Array Mml.Event -> (String -> String) -> Effect Unit
+
+-- | ピアノロールを描く。引数は鍵盤の範囲 (低い音・高い音)、再生位置 (秒)、表示する秒数、ループ再生か、曲の長さ (秒)
+foreign import drawRoll :: Int -> Int -> Number -> Number -> Boolean -> Number -> Effect Unit

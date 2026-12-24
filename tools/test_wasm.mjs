@@ -70,7 +70,7 @@ for (const file of ['engine-simd.wasm', 'engine.wasm']) {
 }
 console.log(layoutOk ? 'メモリ配置: 表の長さと領域がすべて一致' : 'メモリ配置: 不一致あり');
 
-// アプリがワークレットへ渡すのと同じ形 ({ simd, scalar } のバイト列。Web/Audio.js の newWorkletNode)
+// アプリがワークレットへ渡すのと同じ形 ({ simd, scalar } のバイト列。Audio.js の newWorkletNode)
 const wasmBytes = {
   simd: new Uint8Array(readFileSync(root + 'output-es/engine-simd.wasm')),
   scalar: new Uint8Array(readFileSync(root + 'output-es/engine.wasm')),

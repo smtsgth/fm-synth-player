@@ -1,4 +1,4 @@
--- | 音色エディタ: パラメータ欄、アルゴリズム図、エンベロープ図
+-- | 音色エディタ (パラメータ欄、アルゴリズム図、エンベロープ図) と、音色を選ぶダイアログ
 module App.PatchEditor where
 
 import Prelude
@@ -15,6 +15,7 @@ import Data.FoldableWithIndex (forWithIndex_)
 import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe, isNothing, maybe)
 import Data.Nullable (toMaybe)
+import Data.Traversable (traverse)
 import Data.Number as N
 import Data.String as S
 import Data.String.CodeUnits as SCU
@@ -24,7 +25,6 @@ import Effect.Ref as Ref
 import Icons as Icons
 import Presets (Op, Patch, bankSize, drumFirst, drumKeys, patchFamilies, waveNames)
 import Util (at, clampI, clampN, fmtNum, toN, truncI)
-import Web.Canvas as C
 import Web.Dom as D
 
 
@@ -355,7 +355,7 @@ envCurve o =
   infinity = 1.0e300
 
 -- | キャンバスの画素数を表示の大きさと画面の倍率に合わせ、大きさと描画コンテキストを返す
-fitCanvas :: D.Element -> Effect { w :: Number, h :: Number, g :: C.Ctx }
+fitCanvas :: D.Element -> Effect { w :: Number, h :: Number, g :: D.Ctx }
 fitCanvas cv = do
   dpr <- D.devicePixelRatio
   cw <- D.clientWidth cv
@@ -363,8 +363,8 @@ fitCanvas cv = do
   let
     w = max 1 (truncI (N.round (cw * dpr)))
     h = max 1 (truncI (N.round (ch * dpr)))
-  C.setCanvasSize cv w h
-  g <- C.getContext cv
+  D.setCanvasSize cv w h
+  g <- D.getContext cv
   pure { w: toN w, h: toN h, g }
 
 -- | オペレータのエンベロープ (音量の形) の図を描く。横軸は時間で、縦線が鍵を離した時刻、その右がリリース。
@@ -373,29 +373,114 @@ drawEnv :: D.Element -> Op -> Boolean -> Effect Unit
 drawEnv cv op isCar = do
   { w, h, g } <- fitCanvas cv
   dpr <- D.devicePixelRatio
-  C.clearRect g 0.0 0.0 w h
+  D.clearRect g 0.0 0.0 w h
   let
     { out, onN } = envCurve op
     len = toN (A.length out)
     kx = (toN onN / len) * w
-  C.setStroke g "rgba(0,0,0,0.12)"
-  C.setLineWidth g 1.0
-  C.beginPath g
-  C.moveTo g kx 0.0
-  C.lineTo g kx h
-  C.stroke g
-  C.beginPath g
+  D.setStroke g "rgba(0,0,0,0.12)"
+  D.setLineWidth g 1.0
+  D.beginPath g
+  D.moveTo g kx 0.0
+  D.lineTo g kx h
+  D.stroke g
+  D.beginPath g
   forE 0 (truncI w) \x -> do
     let
       v = at 96.0 (Int.floor ((toN x / w) * len)) out
       y = h - 2.0 - (1.0 - v / 96.0) * (h - 4.0)
-    if x == 0 then C.moveTo g (toN x) y else C.lineTo g (toN x) y
-  C.lineTo g w h
-  C.lineTo g 0.0 h
-  C.closePath g
+    if x == 0 then D.moveTo g (toN x) y else D.lineTo g (toN x) y
+  D.lineTo g w h
+  D.lineTo g 0.0 h
+  D.closePath g
   let col = if isCar then "13,148,136" else "217,119,6"
-  C.setFill g ("rgba(" <> col <> ",0.18)")
-  C.fill g
-  C.setStroke g ("rgb(" <> col <> ")")
-  C.setLineWidth g (1.5 * dpr)
-  C.stroke g
+  D.setFill g ("rgba(" <> col <> ",0.18)")
+  D.fill g
+  D.setStroke g ("rgb(" <> col <> ")")
+  D.setLineWidth g (1.5 * dpr)
+  D.stroke g
+
+-- ================================================================== 音色を選ぶダイアログ
+-- 値は呼び出し元の select に書き戻して input と change を送る (select をクリックしたときもこの画面を開く)
+
+-- | 音色を選ぶダイアログを用意する。selector の選択欄 (select) を押すと標準のメニューの代わりにこのダイアログが開き、
+-- | 系統のタブと音色の一覧から選べる。選ぶと選択欄の値を変えて change を起こす。Esc・外側のクリック・閉じるボタンで閉じる
+initPatchPicker :: String -> Effect Unit
+initPatchPicker selector = do
+  dlg <- D.qs "#patchDlg"
+  fams <- D.qs "#patchFams"
+  list <- D.qs "#patchList"
+  sel <- D.qs selector
+  active <- Ref.new 0
+  isOpen <- Ref.new false
+  let
+    close :: Effect Unit
+    close = do
+      Ref.write false isOpen
+      D.setHidden dlg true
+
+    render :: Effect Unit
+    render = do
+      af <- Ref.read active
+      cur <- (\v -> fromMaybe (-1) (Int.fromString v)) <$> D.getValue sel
+      D.setHTML fams ""
+      D.setHTML list ""
+      opts <- D.options sel
+      vals <- traverse D.getValue opts
+      let
+        groups = A.nub (map (groupOf <<< fromMaybe (-1) <<< Int.fromString) vals)
+      forWithIndex_ allFams \f fam -> when (A.elem f groups) do
+        b <- D.createElement "button"
+        D.setClassName b ("tab" <> (if f == af then " on" else ""))
+        D.setText b fam
+        D.on b "click" \_ -> Ref.write f active *> render
+        D.appendChild fams b
+      for_ opts \o -> do
+        v <- D.getValue o
+        let i = fromMaybe (-1) (Int.fromString v)
+        when (groupOf i == af && i >= 0) do
+          t <- D.textOf o
+          b <- D.createElement "button"
+          D.setClassName b ("song patchbtn" <> (if i == cur then " cur" else ""))
+          ic <- D.createElement "span"
+          D.setClassName ic "patch-icon"
+          D.setHTML ic (Icons.svg (Icons.keyOfPatch i) 26)
+          nm <- D.createElement "span"
+          D.setClassName nm "pname"
+          D.setText nm t
+          D.appendChild b ic
+          D.appendChild b nm
+          D.on b "click" \_ -> do
+            D.setValue sel v
+            D.dispatch sel "input"
+            D.dispatch sel "change"
+            close
+          D.appendChild list b
+
+    open :: Effect Unit
+    open = do
+      off <- D.isDisabled sel
+      unless off do
+        cur <- (\v -> fromMaybe 0 (Int.fromString v)) <$> D.getValue sel
+        Ref.write (groupOf cur) active
+        Ref.write true isOpen
+        render
+        D.setHidden dlg false
+  D.on sel "mousedown" \e -> do
+    off <- D.isDisabled sel
+    unless off do
+      D.preventDefault e
+      open
+  D.on' "#patchDlgClose" "click" close
+  D.on dlg "click" \e -> when (D.isSameEl (D.evTarget e) dlg) close
+  D.onWindow "keydown" \e -> do
+    o <- Ref.read isOpen
+    when (o && D.evKey e == "Escape") close
+
+-- | 系統の一覧 (GM の系統 + ドラム)
+allFams :: Array String
+allFams = patchFamilies <> [ "ドラム" ]
+
+-- | 音色番号 → 系統の番号 (160 以上はドラム)
+groupOf :: Int -> Int
+groupOf i = if i >= 160 then A.length patchFamilies else i / 8

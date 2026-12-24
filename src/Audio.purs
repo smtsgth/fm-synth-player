@@ -1,6 +1,7 @@
 -- | オーディオグラフと音源ワークレット (Synth.Worklet) への接続
--- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Web.Audio)、Blob URL から読み込む。
+-- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Audio.js)、Blob URL から読み込む。
 -- | こうすると index.html をファイルとして直接開いた (file://) 場合でも動く。
+-- | 前半は Web Audio API への薄い接続 (FFI。実体は Audio.js)、後半はそれを使うアプリ側の処理。
 module Audio
   ( EngineEvent
   , ensure
@@ -36,6 +37,7 @@ import Data.Traversable (for_, traverse)
 import Data.TraversableWithIndex (forWithIndex)
 import Effect (Effect)
 import Effect.Aff (Aff, runAff_)
+import Effect.Aff.Compat (EffectFnAff, fromEffectFnAff)
 import Effect.Class (liftEffect)
 import Effect.Exception (message)
 import Effect.Ref (Ref)
@@ -43,13 +45,62 @@ import Effect.Ref as Ref
 import Effect.Unsafe (unsafePerformEffect)
 import Partial.Unsafe (unsafePartial)
 import Presets (Patch)
-import Synth.Buf (loop, toIdx)
-import Synth.Types (Msg(..))
+import Synth.Types (Msg(..), loop, toIdx)
 import Synth.Types as T
 import Unsafe.Coerce (unsafeCoerce)
-import Web.Audio as W
 import Web.Dom (Blob)
 import Web.Dom as D
+
+-- ================================================================== Web Audio API の接続 (実体は Audio.js)
+
+-- | AudioContext か OfflineAudioContext
+foreign import data Context :: Type
+foreign import data Node :: Type
+foreign import data Param :: Type
+foreign import data AudioBuffer :: Type
+
+foreign import newAudioContext :: Effect Context
+-- | チャンネル数・長さ (サンプル)・サンプルレート
+foreign import newOfflineContext :: Int -> Int -> Number -> Effect Context
+foreign import ctxState :: Context -> Effect String
+foreign import resume :: Context -> Effect Unit
+foreign import onStateChange :: Context -> Effect Unit -> Effect Unit
+foreign import ctxTime :: Context -> Effect Number
+foreign import ctxSampleRate :: Context -> Number
+foreign import destination :: Context -> Node
+foreign import connect :: Node -> Node -> Effect Unit
+foreign import addModuleImpl :: Context -> String -> EffectFnAff Unit
+-- | 入力なし・出力 1 つ (チャンネル数を指定) の AudioWorkletNode
+foreign import newWorkletNode :: forall opts. Context -> String -> Int -> opts -> Effect Node
+foreign import postMessage :: forall msg. Node -> msg -> Effect Unit
+foreign import newGain :: Context -> Effect Node
+foreign import gainParam :: Node -> Param
+foreign import newCompressor :: Context -> Effect Node
+-- | DynamicsCompressorNode の threshold・knee・ratio・attack・release
+foreign import compressorParam :: Node -> String -> Param
+foreign import setValue :: Param -> Number -> Effect Unit
+-- | 値・開始時刻・時定数
+foreign import setTargetAtTime :: Param -> Number -> Number -> Number -> Effect Unit
+foreign import newAnalyser :: Context -> Int -> Effect Node
+foreign import getFloatTimeDomainData :: Node -> Float32Array -> Effect Unit
+foreign import startRenderingImpl :: Context -> EffectFnAff AudioBuffer
+foreign import numberOfChannels :: AudioBuffer -> Int
+foreign import bufferLength :: AudioBuffer -> Int
+foreign import bufferSampleRate :: AudioBuffer -> Number
+foreign import getChannelData :: AudioBuffer -> Int -> Effect Float32Array
+
+-- | AudioWorklet のモジュールを読み込む
+addModule :: Context -> String -> Aff Unit
+addModule ctx url = fromEffectFnAff (addModuleImpl ctx url)
+
+-- | OfflineAudioContext で描く
+startRendering :: Context -> Aff AudioBuffer
+startRendering = fromEffectFnAff <<< startRenderingImpl
+
+-- | 音源ワークレットのソース (Synth.Worklet を別に束ねた JS)。ビルド時に文字列として埋め込まれる
+foreign import workletSource :: String
+
+-- ================================================================== 音声グラフと音源の操作
 
 -- | ワークレットへ送るイベント。t はサンプルフレーム (0 は即時)。WAV 書き出しでは秒
 type EngineEvent = T.EngineEvent
@@ -58,7 +109,7 @@ type EngineEvent = T.EngineEvent
 data Status = Waiting (Array (Effect Unit)) | Ready | Failed
 
 type Live =
-  { ctx :: W.Context, status :: Status, node :: Maybe W.Node, master :: Maybe W.Node, analyser :: Maybe W.Node }
+  { ctx :: Context, status :: Status, node :: Maybe Node, master :: Maybe Node, analyser :: Maybe Node }
 
 -- | 始めた音声 (まだなら Nothing)
 live :: Ref (Maybe Live)
@@ -77,53 +128,53 @@ getWorkletUrl :: Effect String
 getWorkletUrl = Ref.read workletUrl >>= case _ of
   Just u -> pure u
   Nothing -> do
-    u <- D.textBlobUrl W.workletSource "text/javascript"
+    u <- D.textBlobUrl workletSource "text/javascript"
     Ref.write (Just u) workletUrl
     pure u
 
 -- | ワークレット → マスター音量 → コンプレッサー
-buildGraph :: forall opts. W.Context -> opts -> Number -> Aff { node :: W.Node, master :: W.Node, out :: W.Node }
+buildGraph :: forall opts. Context -> opts -> Number -> Aff { node :: Node, master :: Node, out :: Node }
 buildGraph ctx opts gain = do
   url <- liftEffect getWorkletUrl
-  W.addModule ctx url
+  addModule ctx url
   liftEffect do
-    node <- W.newWorkletNode ctx "fm-synth" 2 opts
-    master <- W.newGain ctx
-    W.setValue (W.gainParam master) gain
-    comp <- W.newCompressor ctx
-    let set name = W.setValue (W.compressorParam comp name)
+    node <- newWorkletNode ctx "fm-synth" 2 opts
+    master <- newGain ctx
+    setValue (gainParam master) gain
+    comp <- newCompressor ctx
+    let set name = setValue (compressorParam comp name)
     set "threshold" (-10.0)
     set "knee" 8.0
     set "ratio" 4.0
     set "attack" 0.003
     set "release" 0.15
-    W.connect node master
-    W.connect master comp
+    connect node master
+    connect master comp
     pure { node, master, out: comp }
 
 -- | 音声を始める (済んでいれば再開)。準備ができたら onReady
 ensure :: Effect (Array Patch) -> Effect Number -> Effect Unit -> (String -> Effect Unit) -> Effect Unit -> Effect Unit
 ensure getPatches getGain onState onError onReady = Ref.read live >>= case _ of
   Just l -> do
-    st <- W.state l.ctx
-    when (st == "suspended") $ W.resume l.ctx
+    st <- ctxState l.ctx
+    when (st == "suspended") $ resume l.ctx
     case l.status of
       Ready -> onReady
       Waiting ws -> Ref.write (Just l { status = Waiting (A.snoc ws onReady) }) live
       Failed -> pure unit
   Nothing -> do
-    ctx <- W.newAudioContext
+    ctx <- newAudioContext
     Ref.write (Just { ctx, status: Waiting [ onReady ], node: Nothing, master: Nothing, analyser: Nothing }) live
-    W.onStateChange ctx onState
+    onStateChange ctx onState
     patches <- getPatches
     gain <- getGain
     let
       start = do
         g <- buildGraph ctx { patches } gain
         liftEffect do
-          an <- W.newAnalyser ctx 2048
-          W.connect g.out an
-          W.connect an (W.destination ctx)
+          an <- newAnalyser ctx 2048
+          connect g.out an
+          connect an (destination ctx)
           pure { g, an }
       -- 状態を決め、待っていた処理を返す
       finish status f = do
@@ -143,19 +194,19 @@ ensure getPatches getGain onState onError onReady = Ref.read live >>= case _ of
 
 -- | 音源ワークレットへメッセージを送る (音声がまだ始まっていなければ何もしない)
 postMsg :: Msg -> Effect Unit
-postMsg msg = Ref.read live >>= \l -> for_ (l >>= _.node) \n -> W.postMessage n msg
+postMsg msg = Ref.read live >>= \l -> for_ (l >>= _.node) \n -> postMessage n msg
 
 -- | AudioContext の現在時刻 (秒)。始まっていなければ 0。曲の再生位置はこれを基準にする
 currentTime :: Effect Number
-currentTime = Ref.read live >>= maybe (pure 0.0) (W.currentTime <<< _.ctx)
+currentTime = Ref.read live >>= maybe (pure 0.0) (ctxTime <<< _.ctx)
 
 -- | AudioContext のサンプルレート (始まっていなければ 44100)
 sampleRate :: Effect Number
-sampleRate = Ref.read live <#> maybe 44100.0 (W.sampleRate <<< _.ctx)
+sampleRate = Ref.read live <#> maybe 44100.0 (ctxSampleRate <<< _.ctx)
 
 -- | AudioContext の状態 (まだ無ければ "none")
 audioState :: Effect String
-audioState = Ref.read live >>= maybe (pure "none") (W.state <<< _.ctx)
+audioState = Ref.read live >>= maybe (pure "none") (ctxState <<< _.ctx)
 
 -- | 音源ワークレットが使える状態か
 hasNode :: Effect Boolean
@@ -164,8 +215,8 @@ hasNode = Ref.read live <#> \l -> isJust (l >>= _.node)
 -- | マスター音量を変える。急に変えるとプチッと鳴るので、0.02 秒かけて滑らかに変える
 setMasterGain :: Number -> Effect Unit
 setMasterGain g = Ref.read live >>= \ml -> for_ ml \l -> for_ l.master \m -> do
-  t <- W.currentTime l.ctx
-  W.setTargetAtTime (W.gainParam m) g t 0.02
+  t <- ctxTime l.ctx
+  setTargetAtTime (gainParam m) g t 0.02
 
 -- | オシロスコープ用の波形 (音声がまだなければ Nothing)。
 -- | 返す配列は使い回すので、次に呼ぶまでに読むこと
@@ -173,7 +224,7 @@ scopeData :: Effect (Maybe Float32Array)
 scopeData = Ref.read live >>= \l -> case l >>= _.analyser of
   Nothing -> pure Nothing
   Just an -> do
-    W.getFloatTimeDomainData an scopeBuf
+    getFloatTimeDomainData an scopeBuf
     pure (Just scopeBuf)
 
 -- | 発音・消音の予約を送る (空なら送らない)
@@ -204,10 +255,10 @@ wavRate = 44100.0
 -- | events の t は秒、duration は曲の長さ (秒)、gain はマスター音量
 renderWav :: Array Patch -> Array EngineEvent -> Number -> Number -> (Blob -> Effect Unit) -> (String -> Effect Unit) -> Effect Unit
 renderWav patches events duration gain onDone onError = runAff_ done do
-  off <- liftEffect $ W.newOfflineContext 2 (toIdx (ceil ((duration + 2.0) * wavRate))) wavRate
+  off <- liftEffect $ newOfflineContext 2 (toIdx (ceil ((duration + 2.0) * wavRate))) wavRate
   g <- buildGraph off { patches, events: events <#> \e -> e { t = round (e.t * wavRate) } } gain
-  liftEffect $ W.connect g.out (W.destination off)
-  buf <- W.startRendering off
+  liftEffect $ connect g.out (destination off)
+  buf <- startRendering off
   liftEffect $ encodeWav buf
   where
   done = case _ of
@@ -215,12 +266,12 @@ renderWav patches events duration gain onDone onError = runAff_ done do
     Right b -> onDone b
 
 -- | 16bit PCM の WAV (リトルエンディアン、チャンネルを交互に並べる)
-encodeWav :: W.AudioBuffer -> Effect Blob
+encodeWav :: AudioBuffer -> Effect Blob
 encodeWav buf = do
   let
-    ch = W.numberOfChannels buf
-    n = W.bufferLength buf
-    sr = toIdx (W.bufferSampleRate buf)
+    ch = numberOfChannels buf
+    n = bufferLength buf
+    sr = toIdx (bufferSampleRate buf)
     size = n * ch * 2
   ab <- AB.empty (44 + size)
   header :: Int8Array <- TA.part ab 0 44
@@ -229,7 +280,7 @@ encodeWav buf = do
     , u32 sr, u32 (sr * ch * 2), u16 (ch * 2), u16 16, str "data", u32 size
     ]
   pcm :: Int16Array <- TA.part ab 22 (n * ch) -- 44 バイト目から
-  chans <- traverse (W.getChannelData buf) (A.range 0 (ch - 1))
+  chans <- traverse (getChannelData buf) (A.range 0 (ch - 1))
   _ <- forWithIndex chans \c xs ->
     loop 0 n \i -> do
       x <- unsafePartial (TA.unsafeAt xs i)

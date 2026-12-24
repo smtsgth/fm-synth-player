@@ -1,20 +1,24 @@
--- | 音色バンクの扱い: 定数、保存データの検証・移行、音色パラメータの定義
+-- | 音色バンク: 定数、音色パラメータの定義、保存データ (JSON) の読み書き・検証・移行
 module App.Bank where
 
 import Prelude
 
-import BankJson as BJ
-import Common (noteName)
 import Data.Argonaut.Core (Json)
+import Data.Argonaut.Core as J
+import Data.Argonaut.Parser (jsonParser)
 import Data.Array as A
+import Data.Either (hush)
 import Data.Foldable (foldl)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Nullable (toMaybe)
 import Data.Number as N
+import Data.String as S
 import Data.String.CodeUnits as SCU
+import Data.Tuple (Tuple(..))
 import Effect (Effect)
+import Foreign.Object as O
 import Presets (Op, Patch, bankSize, drumFirst, offOp, presetBank, waveNames)
-import Util (clampN, fmtNum, toN, truncI)
+import Util (clampN, fmtNum, noteName, numStr, toN, truncI)
 import Web.Dom as D
 
 -- | 音色バンクを localStorage に保存するときのキー (形式を変えたら版数を上げて、古い保存と混ざらないようにする)
@@ -138,7 +142,7 @@ preset id = fromMaybe (at' 0) (A.index presetBank id)
     Nothing -> preset 0
 
 -- | 外から来た音色データを範囲内に収める (id は既定値を取るプリセットの番号)
-sanitize :: Int -> BJ.LoosePatch -> Patch
+sanitize :: Int -> LoosePatch -> Patch
 sanitize id p =
   let
     base = preset id
@@ -171,7 +175,7 @@ sanitize id p =
     }
 
 -- | ゆるく読んだオペレータ (JSON 由来で型が不確か) から項目を数で取り出す。無い項目は NaN
-looseOpField :: String -> BJ.LooseOp -> Number
+looseOpField :: String -> LooseOp -> Number
 looseOpField k o = case k of
   "ar" -> o.ar
   "dr" -> o.dr
@@ -186,7 +190,7 @@ looseOpField k o = case k of
   _ -> N.nan
 
 -- | 配列 (旧形式・メロディのみでも可) をバンクに読み込む。足りない分はプリセットで埋める
-bankFrom :: Array (Maybe BJ.LoosePatch) -> Array Patch
+bankFrom :: Array (Maybe LoosePatch) -> Array Patch
 bankFrom arr = A.mapWithIndex (\i p -> case join (A.index arr i) of
   Just lp -> sanitize i lp
   Nothing -> p) presetBank
@@ -199,8 +203,8 @@ migrateOld arr = map (\i ->
   else Nothing) (A.range 0 (bankSize - 1))
 
 -- | 保存された文字列 → 音色の配列 (JSON として読めなかったり空なら Nothing)
-readBank :: String -> Maybe (Array (Maybe BJ.LoosePatch))
-readBank s = case BJ.parseBank s of
+readBank :: String -> Maybe (Array (Maybe LoosePatch))
+readBank s = case parseBank s of
   Just arr | not (A.null arr) -> Just arr
   _ -> Nothing
 
@@ -220,4 +224,115 @@ loadBank = do
 
 -- | 音色バンクを保存・書き出し用の JSON にする
 jsBank :: Array Patch -> Array Json
-jsBank = A.mapWithIndex (\i p -> BJ.encodePatch (isDrum i) p)
+jsBank = A.mapWithIndex (\i p -> encodePatch (isDrum i) p)
+
+-- | 保存データから読んだオペレータ (数でないもの・無いものは NaN、am は -1 / 0 / 1)
+type LooseOp =
+  { ar :: Number, dr :: Number, sr :: Number, rr :: Number, sl :: Number, tl :: Number, ks :: Number, mul :: Number, dt :: Number, am :: Int, wave :: Number }
+
+type LoosePatch =
+  { name :: String, alg :: Number, fb :: Number, freq :: Number, pmd :: Number, amd :: Number, start :: Number, time :: Number
+  , ops :: Array LooseOp, note :: Number, pan :: Number }
+
+-- ================================================================== 保存形式 (JSON) の書き出し
+-- | 書き出しは JSON.stringify と同じ形 (キーの並びも同じ) にする。
+
+jsonObj :: Array (Tuple String Json) -> Json
+jsonObj = J.fromObject <<< O.fromFoldable
+
+-- | 整数を JSON の数にする
+jsonInt :: Int -> Json
+jsonInt = J.fromNumber <<< toN
+
+-- | 音色を保存用の JSON にする (note・pan はドラムだけ、gm は拡張音色だけ)
+encodePatch :: Boolean -> Patch -> Json
+encodePatch drum p = jsonObj $
+  [ Tuple "name" (J.fromString p.name)
+  , Tuple "alg" (jsonInt p.alg)
+  , Tuple "fb" (jsonInt p.fb)
+  , Tuple "lfo" (jsonObj [ Tuple "freq" (J.fromNumber p.lfo.freq), Tuple "pmd" (J.fromNumber p.lfo.pmd), Tuple "amd" (J.fromNumber p.lfo.amd) ])
+  , Tuple "pitch" (jsonObj [ Tuple "start" (J.fromNumber p.pitch.start), Tuple "time" (J.fromNumber p.pitch.time) ])
+  , Tuple "ops" (J.fromArray (map op p.ops))
+  ]
+    <> (if drum then [ Tuple "note" (jsonInt p.note), Tuple "pan" (jsonInt p.pan) ] else [])
+    <> (if p.gm >= 0 then [ Tuple "gm" (jsonInt p.gm) ] else [])
+  where
+  op q = jsonObj
+    [ Tuple "ar" (jsonInt q.ar), Tuple "dr" (jsonInt q.dr), Tuple "sl" (jsonInt q.sl), Tuple "sr" (jsonInt q.sr), Tuple "rr" (jsonInt q.rr)
+    , Tuple "tl" (jsonInt q.tl), Tuple "ks" (jsonInt q.ks), Tuple "mul" (jsonInt q.mul), Tuple "dt" (jsonInt q.dt)
+    , Tuple "am" (J.fromBoolean q.am), Tuple "wave" (jsonInt q.wave)
+    ]
+
+-- | 音色の配列を JSON の文字列にする (pretty なら 1 字下げで改行)
+stringifyBank :: Boolean -> Array Json -> String
+stringifyBank pretty ps = (if pretty then J.stringifyWithIndent 1 else J.stringify) (J.fromArray ps)
+
+-- ================================================================== 保存形式 (JSON) の読み込み
+-- | 読み込みは寛容に: 数でないもの・無いものは NaN、am は -1 (無い) / 0 / 1 にして、範囲の検査は sanitize で行う。
+
+-- | 音色バンクの JSON を読む。null の要素は Nothing。各音色は型が不確かでも読めるようにゆるく読む
+parseBank :: String -> Maybe (Array (Maybe LoosePatch))
+parseBank s = do
+  json <- hush (jsonParser s)
+  arr <- J.toArray json
+  pure (map (\p -> if J.isNull p then Nothing else Just (loosePatch p)) arr)
+
+-- | 数として読める値 (JS の +v と同じく真偽値・数字の文字列も数とみなす)。読めなければ NaN
+jsonNum :: Maybe Json -> Number
+jsonNum = maybe N.nan \v ->
+  J.caseJson (const N.nan)
+    (\b -> if b then 1.0 else 0.0)
+    (\x -> x)
+    (\s -> if s == "" then N.nan else if S.trim s == "" then 0.0 else fromMaybe N.nan (N.fromString (S.trim s) >>= finiteOnly))
+    (const N.nan)
+    (const N.nan)
+    v
+  where
+  finiteOnly x = if N.isFinite x then Just x else Nothing
+
+-- | JS の真偽 (false・0・NaN・空文字・null は偽)
+truthy :: Json -> Boolean
+truthy = J.caseJson (const false) identity (\x -> x /= 0.0 && not (N.isNaN x)) (_ /= "") (const true) (const true)
+
+-- | オブジェクトの項目 (オブジェクトが無ければ Nothing)
+jsonField :: String -> Maybe (O.Object Json) -> Maybe Json
+jsonField k o = o >>= O.lookup k
+
+-- | JSON の音色を、欠けた項目・型の違う項目があっても読んで LoosePatch にする (後で sanitize が範囲内に直す)
+loosePatch :: Json -> LoosePatch
+loosePatch json =
+  let
+    p = J.toObject json
+    lfo = jsonField "lfo" p >>= J.toObject
+    pitch = jsonField "pitch" p >>= J.toObject
+    ops = fromMaybe [] (jsonField "ops" p >>= J.toArray)
+    opOf i =
+      let
+        s = A.index ops i >>= \o -> if truthy o then J.toObject o else Nothing
+        f k = jsonNum (jsonField k s)
+      in
+        { ar: f "ar", dr: f "dr", sr: f "sr", rr: f "rr", sl: f "sl", tl: f "tl", ks: f "ks", mul: f "mul", dt: f "dt"
+        , am: case jsonField "am" s of
+            Nothing -> -1
+            Just a | J.isNull a -> -1
+            Just a -> if truthy a then 1 else 0
+        , wave: f "wave"
+        }
+  in
+    { name: maybe "" nameOf (jsonField "name" p)
+    , alg: jsonNum (jsonField "alg" p)
+    , fb: jsonNum (jsonField "fb" p)
+    , freq: jsonNum (jsonField "freq" lfo)
+    , pmd: jsonNum (jsonField "pmd" lfo)
+    , amd: jsonNum (jsonField "amd" lfo)
+    , start: jsonNum (jsonField "start" pitch)
+    , time: jsonNum (jsonField "time" pitch)
+    , ops: map opOf (A.range 0 3)
+    , note: jsonNum (jsonField "note" p)
+    , pan: jsonNum (jsonField "pan" p)
+    }
+  where
+  -- JS の p.name ? String(p.name) : ''
+  nameOf v =
+    if not (truthy v) then ""
+    else J.caseJson (const "") (\b -> if b then "true" else "false") numStr identity (const "") (const "[object Object]") v

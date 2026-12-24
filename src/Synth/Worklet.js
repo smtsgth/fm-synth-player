@@ -5,7 +5,7 @@
 /* global AudioWorkletProcessor, registerProcessor, sampleRate, currentFrame */
 
 // 【WebAssembly の音源の読み込み】
-// bytes は { simd, scalar } (どちらも Uint8Array。メインスレッドが processorOptions で渡す。Web/Audio.js 参照)。
+// bytes は { simd, scalar } (どちらも Uint8Array。メインスレッドが processorOptions で渡す。Audio.js 参照)。
 // SIMD 版 → SIMD なし版の順に試し、最初に読み込めたものを返す。どちらも使えなければ null
 // (そのときは Engine が従来どおり JS で計算する)。
 //   ・SIMD 版は、SIMD に対応していないブラウザでは new WebAssembly.Module の時点で CompileError になる → 次の候補 (SIMD なし版) へ

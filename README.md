@@ -98,45 +98,38 @@ R l8 [BH H SH H BH BH SH H]2
 | `index.html` / `css/style.css` | 画面 |
 | `dist/app.js` | `src/` から作ったビルド済みの本体 (`npm run build`) |
 | `src/Main.purs` | 入口 (アプリ本体と楽譜エディタをつなぐ) |
-| `src/App.purs` | アプリ本体の初期化 (画面の組み立て、オシロスコープ、曲の読み込み・保存) |
-| `src/App/Bank.purs` | 音色バンク (保存データの検証・移行、音色パラメータの定義) |
+| `src/App.purs` | アプリ本体の初期化 (画面の組み立て、曲の読み込み・保存) |
+| `src/App/Bank.purs` | 音色バンク (定数、音色パラメータの定義、保存データの JSON の読み書き・検証・移行) |
 | `src/App/Env.purs` | アプリの状態 |
 | `src/App/Player.purs` | MML プレイヤー (先読みスケジューラ・トラックモニタ)、WAV 書き出し |
-| `src/App/PatchEditor.purs` | 音色エディタ (パラメータ、アルゴリズム図、エンベロープ図) |
-| `src/App/Scope.purs` | オシロスコープ (大きさが変わったときだけ測り、無音が続く間は描き直さない) |
+| `src/App/PatchEditor.purs` | 音色エディタ (パラメータ、アルゴリズム図、エンベロープ図) と、音色を選ぶダイアログ |
+| `src/App/Visuals.purs` / `.js` | オシロスコープ (大きさが変わったときだけ測り、無音が続く間は描き直さない) とピアノロール |
 | `src/App/SongPicker.purs` | タブ付きの曲選択画面 (「曲を選ぶ…」ボタン。上段は作曲者、下段はその作曲者のグループ。曲名・読み・作曲者で絞り込み。読みの表示は「読み」のチェックで切り替え) と曲リスト (プレイリスト。先頭の「★ 曲リスト」タブ。曲の ＋ または「このタブの曲を全て追加」で追加、行の ⠿ をドラッグまたは ▲▼ で並べ替え、🔀 でシャッフル、✕ で削除。ブラウザに保存。「名前を付けて保存」で複数の曲リストを名前付きで残せる。「JSON で書き出す」「JSON を読み込む」でファイルにも保存・復元できる。保存した曲リストや JSON は「追加で読み込む」でいまのリストの後ろに足せる。「リスト再生」で続けて再生) |
 | `src/Songs/Readings.purs`, `tools/make_readings.py` | 曲名の読み。`make_readings.py` が表から作り、`songs/index.json` の曲にも `reading` を書く |
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
-| `src/Audio.purs` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む) |
-| `src/BankJson.purs` | 音色バンクの JSON 読み書き (argonaut) |
-| `src/Synth/Engine.purs` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理)。ボイスの計算 (`render`) は、WebAssembly が使えるときはそちらに任せる |
-| `src/Synth/Wasm.purs` / `.js` | WebAssembly の音源との接続 (状態の配列を共有し、区間を描かせて、出力へ足す) |
+| `src/Audio.purs` / `.js` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む)。JS は Web Audio API の呼び出しと `.wasm` の埋め込み |
+| `src/Synth/Engine.purs` / `.js` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理)。ボイスの計算 (`render`) は、WebAssembly が使えるときはそちらに任せる (その接続もここにある) |
 | `wasm/` | WebAssembly の音源。`gen.mjs` が `Engine.purs` の `render` を写した AssemblyScript を生成する (詳しくは `wasm/README.md`) |
 | `bench/wasm/` | JS 版と WebAssembly 版の速度比べ (`npm run bench:wasm`) |
 | `tools/test_wasm.mjs` | 音源ワークレットのテスト (3 つの音源の出力の一致) |
 | `src/Synth/Worklet.purs` / `.js` | ワークレットの入口。JS は AudioWorkletProcessor を継承したクラスの登録と、WebAssembly の読み込み |
-| `src/Synth/Types.purs` | ワークレットとやりとりするメッセージ・イベントの型 |
-| `src/Synth/Buf.purs` | 型付き配列の操作 (`arraybuffer` パッケージ) |
+| `src/Synth/Types.purs` | ワークレットとやりとりするメッセージ・イベントの型と、型付き配列の操作 (`arraybuffer` パッケージ) |
 | `src/Synth/Source.purs` / `.js` | 束ねたワークレットの JS を文字列として取り込む |
 | `src/Mml.purs` | MML パーサ |
 | `src/Midi.purs` | MIDI ファイルの読み込み・書き出し |
 | `src/Score/Model.purs` | 楽譜モデル (MML ⇄ 楽譜の変換、重なりの解決、テンポ) |
-| `src/Score/Editor.purs` | 楽譜エディタの初期化と MML 欄との同期 |
-| `src/Score/Editor/Base.purs` | 楽譜エディタの状態・定数・座標の計算 |
+| `src/Score/Editor.purs` | 楽譜エディタのパネル (ツールバー・パート一覧・設定) の組み立て、初期化、MML 欄との同期 |
+| `src/Score/Editor/Base.purs` / `.js` / `glyphs.txt` | 楽譜エディタの状態・定数・座標の計算と、記号用フォント (Bravura の必要な記号だけを抜き出して埋め込み。ライセンスは `fonts/Bravura-OFL.txt`) |
 | `src/Score/Editor/Draw.purs` | 五線譜・音符・ミニマップの描画 |
-| `src/Score/Editor/Status.purs` | ステータス行・ツールバー・パート一覧・設定欄の表示 |
-| `src/Score/Editor/Edit.purs` | 編集操作・元に戻す・MML への書き出し |
+| `src/Score/Editor/Edit.purs` | 編集操作・元に戻す・MML への書き出し、ステータス行やパート一覧などの表示 |
 | `src/Score/Editor/Input.purs` | マウス・タッチ・キーボード操作、再生位置の追従 |
-| `src/Score/Editor/Panel.purs` | パネル (パート一覧・設定・ツールバー) の組み立て |
 | `src/Presets.purs` | プリセット音色 |
-| `src/Songs.purs` | サンプル曲 |
-| `src/Songs/Classic.purs` | クラシック名曲の組み込み編曲 (いまは空。名曲はすべて `songs/` の全曲版に置き換えた) |
+| `src/Songs.purs` | 内蔵のサンプル曲 |
 | `songs/` | 全曲版の MML 564 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
 | `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |
-| `src/Score/Editor/Font.purs` / `.js` / `glyphs.txt` | 楽譜の記号用フォント (Bravura の必要な記号だけを抜き出して埋め込み。ライセンスは `fonts/Bravura-OFL.txt`) |
 | `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
-| `src/Common.purs` / `src/Util.purs` | 共有の補助 (トラックの色・音名・数値の書式など) |
-| `src/Web/Dom.purs` / `src/Web/Canvas.purs` / `src/Web/Audio.purs` | DOM・Canvas 2D・Web Audio API への薄い接続 (FFI。1 つの API を呼ぶだけで、判断や計算は PureScript 側) |
+| `src/Util.purs` / `.js` | 共有の補助 (数値の書式・音名・トラックの色・楽譜エディタとアプリ本体の窓口など) |
+| `src/Web/Dom.purs` / `.js` | DOM と Canvas 2D への薄い接続 (FFI。1 つの API を呼ぶだけで、判断や計算は PureScript 側) |
 | `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |

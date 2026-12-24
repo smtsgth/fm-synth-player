@@ -2,7 +2,7 @@
 -- | 「曲を選ぶ…」ボタンから開く一覧画面で選ぶと select の値を変えて change を送る。
 -- | 上段のタブは作曲者、下段のタブはその作曲者のグループ (全曲版・名曲の主題など)。
 -- | 先頭の「曲リスト」タブはプレイリスト (曲を足す・並べ替える・順に連続再生する)。
-module App.SongPicker (Entry, Picker, newPicker, addEntry, advance, takePending) where
+module App.SongPicker (Entry, LibSong, Picker, parseLibrary, newPicker, addEntry, advance, takePending) where
 
 import Prelude
 
@@ -34,6 +34,21 @@ type Picker =
   , pending :: Ref.Ref Boolean -- 曲を読み込んだら再生する
   , sel :: D.Element
   }
+
+-- | songs/index.json: 外のファイルにある曲の一覧
+type LibSong = { group :: String, name :: String, file :: String, reading :: String, composer :: String }
+
+-- | songs/index.json (曲の一覧) を読む。形が違う要素は飛ばし、無い項目は既定値 (読み = 空、作曲者 = その他)
+parseLibrary :: String -> Array LibSong
+parseLibrary s = A.mapMaybe one (fromMaybe [] (hush (jsonParser s) >>= J.toArray))
+  where
+  one j = do
+    o <- J.toObject j
+    let str k = O.lookup k o >>= J.toString
+    group <- str "group"
+    name <- str "name"
+    file <- str "file"
+    pure { group, name, file, reading: fromMaybe "" (str "reading"), composer: fromMaybe "その他" (str "composer") }
 
 -- | 曲の選択ダイアログの、自分で作る曲リストのタブ名
 listTab :: String
