@@ -22,6 +22,8 @@ module Score.Model
   , naturalPC
   , keyName
   , detectKey
+  , meterOf
+  , keyOf
   , importMML
   , exportMML
   , sortNotes
