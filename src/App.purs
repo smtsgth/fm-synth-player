@@ -3,10 +3,10 @@ module App (init) where
 
 import Prelude
 
-import App.Bank (bankFrom, isDrum, jsBank, migrateOld, preset, readBank, songKey, stringifyBank)
-import App.Env (Env, HeldKey(..), curPatchOf, getPatch, modifyCur, newEnv, saveBank, showErrors)
-import App.Keyboard (buildDrumPads, buildKeyboard, setOctave, setupKeyHintMode, setupPcKeys, updateKeyboardUI, voiceOff, voiceOn)
-import App.PatchEditor (buildEditor, drawPatchVisuals, initPatchPicker, onPatchEdited, patchLabel, refreshEditor, refreshPatchSelect, selectPatch, syncAllPatches)
+import App.Bank (preset, songKey)
+import App.Env (Env, HeldKey(..), getPatch, newEnv, showErrors)
+import App.Keyboard (setupKeyboard, updateKeyboardUI, voiceOff, voiceOn)
+import App.PatchEditor (initPatchPicker, setupPatchEditor)
 import App.Player (ensureAudio, exportWav, fmodN, fmtTime, masterGain, play, safeName, stop, updateAudioBadge, updatePlayerUI)
 import App.Visuals (Scope, drawScope, newScope)
 import App.SongPicker as SP
@@ -20,11 +20,9 @@ import Data.Map as Map
 import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
 import Data.Nullable (toMaybe)
 import Data.String as S
-import Data.String.CodeUnits as SCU
 import Data.String.Regex (replace, test) as Re
 import Data.String.Regex.Flags (global, ignoreCase, noFlags) as Re
 import Data.String.Regex.Unsafe (unsafeRegex) as Re
-import Data.Tuple (Tuple(..))
 import Effect (Effect, foreachE)
 import Effect.Ref as Ref
 import Midi as Midi
@@ -108,8 +106,8 @@ gmOf bank patch
         _ -> 0
 
 -- | アプリを組み立てる入口。
--- | 状態を作り、各部品 (鍵盤・パッド・音色エディタ・曲選択・楽譜エディタ・再生ボタンなど) に操作を結び付け、
--- | 保存された曲・音色を復元して、画面の更新ループを始める。外から呼ぶ操作を AppApi として返す
+-- | 状態を作り、各部品 (曲の一覧・再生・音色エディタ・鍵盤・曲選択) に操作を結び付け、保存された曲を復元して、
+-- | 画面の更新ループを始める。楽譜エディタから呼ぶ操作を AppApi として返す
 init :: Effect AppApi
 init = do
   env <- newEnv
@@ -119,41 +117,57 @@ init = do
   initPatchPicker "#scPatch"
   initPatchPicker "#patchSelect"
   pk <- SP.newPicker songSel
-  groups <- Ref.new ([] :: Array (Tuple String D.Element))
-  forWithIndex_ sampleSongs \i s -> do
-    gs <- Ref.read groups
-    g <- case A.find (\(Tuple n _) -> n == s.group) gs of
-      Just (Tuple _ g) -> pure g
-      Nothing -> do
-        g <- D.addOptGroup songSel s.group
-        Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
-        pure g
-    D.addOption g s.name (show i)
-    SP.addEntry pk (composerOf s.name) s.group s.name (readingOf s.name) (show i)
-  -- songs/index.json にある曲 (全曲版) を一覧に足す
+  lib <- setupSongList songSel pk
+  setupPlaylist env pk
+  restoreSong env lib songSel
+  setupSongSelect env lib songSel mml
+  setupSongFiles env songSel mml
+  setupPlayback env mml
+  setupPatchEditor env
+  setupKeyboard env
+  updateAudioBadge
+  sc <- newScope
+  D.requestAnimationFrame \_ -> frame env sc
+  pure (appApi env mml)
+
+-- | 選択欄と曲選択画面に曲の一覧を入れる。内蔵の曲に続けて、songs/index.json の曲 (全曲版) を足す。
+-- | 返すのは全曲版の一覧 (読み込めるまで空)
+setupSongList :: D.Element -> SP.Picker -> Effect (Ref.Ref (Array SP.LibSong))
+setupSongList songSel pk = do
+  groups <- Ref.new (Map.empty :: Map.Map String D.Element) -- 選択欄のグループ名 → <optgroup>
+  let
+    add composer group name reading value = do
+      g <- Map.lookup group <$> Ref.read groups >>= case _ of
+        Just g -> pure g
+        Nothing -> do
+          g <- D.addOptGroup songSel group
+          Ref.modify_ (Map.insert group g) groups
+          pure g
+      D.addOption g name value
+      SP.addEntry pk composer group name reading value
+  forWithIndex_ sampleSongs \i s -> add (composerOf s.name) s.group s.name (readingOf s.name) (show i)
   lib <- Ref.new ([] :: Array SP.LibSong)
   D.fetchText "songs/index.json"
     (\text -> do
       let songs = SP.parseLibrary text
       Ref.write songs lib
-      forWithIndex_ songs \k s -> do
-        gs <- Ref.read groups
-        g <- case A.find (\(Tuple n _) -> n == s.group) gs of
-          Just (Tuple _ g) -> pure g
-          Nothing -> do
-            g <- D.addOptGroup songSel s.group
-            Ref.modify_ (_ `A.snoc` Tuple s.group g) groups
-            pure g
-        D.addOption g s.name (show (A.length sampleSongs + k))
-        SP.addEntry pk s.composer s.group s.name s.reading (show (A.length sampleSongs + k)))
+      forWithIndex_ songs \k s -> add s.composer s.group s.name s.reading (show (A.length sampleSongs + k)))
     (\_ -> pure unit)
-  -- 曲リスト: 読み込んだ曲を再生する予定なら再生し、曲が終わったら次へ進む
+  pure lib
+
+-- | 曲リスト: 読み込んだ曲を再生する予定なら再生し、曲が終わったら次へ進む。◀ ▶ で前後の曲
+setupPlaylist :: Env -> SP.Picker -> Effect Unit
+setupPlaylist env pk = do
   Ref.modify_ (_ `A.snoc` (do
     go <- SP.takePending pk
     when go (play env 0.0))) env.songLoaded
   Ref.write (SP.advance pk true true 1) env.onEnd
   D.on' "#btnPrev" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl (-1))
   D.on' "#btnNext" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl 1)
+
+-- | 自動保存した曲があれば戻し、なければ最初の内蔵曲を読み込む
+restoreSong :: Env -> Ref.Ref (Array SP.LibSong) -> D.Element -> Effect Unit
+restoreSong env lib songSel = do
   saved <- readSavedSong <<< fromMaybe "null" <<< toMaybe <$> D.lsGet songKey
   if saved.ok && S.trim saved.text /= "" then do
     Ref.write saved.dirty env.songDirty
@@ -168,6 +182,10 @@ init = do
   else do
     D.setValue songSel "0"
     loadSong env lib 0
+
+-- | 曲の選択 (編集中の曲を捨てるときは確認する) と、MML 欄の編集
+setupSongSelect :: Env -> Ref.Ref (Array SP.LibSong) -> D.Element -> D.Element -> Effect Unit
+setupSongSelect env lib songSel mml = do
   D.on songSel "change" \_ -> do
     v <- D.getValue songSel
     let i = fromMaybe (-1) (Int.fromString v)
@@ -183,6 +201,11 @@ init = do
   D.on mml "input" \_ -> do
     Ref.write "-1" env.lastSel
     markEdited env
+
+-- | MML / MIDI ファイルの保存と読み込み
+setupSongFiles :: Env -> D.Element -> D.Element -> Effect Unit
+setupSongFiles env songSel mml = do
+  -- 保存するファイルの名前 (曲を選んでいればその曲名、そうでなければ song)
   let
     baseName = do
       v <- D.getValue songSel
@@ -207,25 +230,31 @@ init = do
     for_ (A.head files) \f -> do
       dirty <- Ref.read env.songDirty
       ok <- if dirty then D.confirm "編集中の曲を破棄してファイルを読み込みます。よろしいですか?" else pure true
-      when ok $ D.readFileBytes f \bytes -> do
-        let
-          name = D.fileName f
-          sig = fromCharCodes (A.take 4 bytes)
-          isMidi = Re.test (Re.unsafeRegex "\\.(mid|midi|rmi|smf)$" Re.ignoreCase) name || sig == "MThd" || sig == "RIFF"
-          finish = do
-            Ref.write "-1" env.lastSel
-            markEdited env
-        if isMidi then case Midi.toScore bytes { maxParts: 32, keepLeadingRest: false } of
-          Left err -> showErrors [ "MIDI ファイルを読み込めませんでした: " <> err ]
-          Right { score, warnings } -> do
-            let title = Re.replace (Re.unsafeRegex "\\.[^.]+$" Re.noFlags) "" name
-            setSongText env (SM.exportMML score (title <> " (MIDI ファイルから変換)"))
-            unless (A.null warnings) $ showErrors (map ("MIDI 読み込み: " <> _) warnings)
-            finish
-        else do
-          setSongText env (D.decodeUtf8 bytes)
-          finish
+      when ok $ D.readFileBytes f (openFile env (D.fileName f))
 
+-- | 読み込んだファイルを MML 欄に入れる。MIDI は楽譜モデルを経て MML に変換する
+openFile :: Env -> String -> Array Int -> Effect Unit
+openFile env name bytes =
+  if isMidi then case Midi.toScore bytes { maxParts: 32, keepLeadingRest: false } of
+    Left err -> showErrors [ "MIDI ファイルを読み込めませんでした: " <> err ]
+    Right { score, warnings } -> do
+      let title = Re.replace (Re.unsafeRegex "\\.[^.]+$" Re.noFlags) "" name
+      setSongText env (SM.exportMML score (title <> " (MIDI ファイルから変換)"))
+      unless (A.null warnings) $ showErrors (map ("MIDI 読み込み: " <> _) warnings)
+      edited
+  else do
+    setSongText env (D.decodeUtf8 bytes)
+    edited
+  where
+  sig = fromCharCodes (A.take 4 bytes)
+  isMidi = Re.test (Re.unsafeRegex "\\.(mid|midi|rmi|smf)$" Re.ignoreCase) name || sig == "MThd" || sig == "RIFF"
+  edited = do
+    Ref.write "-1" env.lastSel
+    markEdited env
+
+-- | 再生・停止・WAV 書き出し・音量のボタン、MML 欄のキー操作、同時発音数の上限
+setupPlayback :: Env -> D.Element -> Effect Unit
+setupPlayback env mml = do
   D.on' "#btnPlay" "click" (play env 0.0)
   D.on' "#btnStop" "click" (stop env)
   D.on' "#btnWav" "click" (exportWav env)
@@ -248,130 +277,60 @@ init = do
     Ref.write Map.empty env.held
     Ref.write Map.empty env.pcHeld
     Au.postPanic
-
-  -- 音色エディタ
-  buildEditor env
-  refreshPatchSelect env
-  refreshEditor env
-  patchSel <- D.qs "#patchSelect"
-  D.on patchSel "change" \_ -> do
-    v <- D.getValue patchSel
-    selectPatch env (fromMaybe 0 (Int.fromString v))
-  D.on' "#patchPrev" "click" (selectPatch env <<< (_ - 1) =<< Ref.read env.curPatch)
-  D.on' "#patchNext" "click" (selectPatch env <<< (_ + 1) =<< Ref.read env.curPatch)
-  nameEl <- D.qs "#patchName"
-  D.on nameEl "input" \_ -> do
-    v <- D.getValue nameEl
-    let nm = SCU.take 24 v
-    modifyCur env (_ { name = if nm == "" then "Patch" else nm })
-    i <- Ref.read env.curPatch
-    bank <- Ref.read env.bank
-    D.setOptionText patchSel (show i) (patchLabel bank i)
-    saveBank env
-  D.on' "#btnCopy" "click" do
-    p <- curPatchOf env
-    Ref.write (Just p) env.clipboard
-    flip D.setDisabled false =<< D.qs "#btnPaste"
-  let
-    afterReplace = do
-      onPatchEdited env
-      refreshPatchSelect env
-      refreshEditor env
-  D.on' "#btnPaste" "click" do
-    clip <- Ref.read env.clipboard
-    for_ clip \c -> do
-      i <- Ref.read env.curPatch
-      p <- curPatchOf env
-      let base = preset i
-      modifyCur env \_ -> c
-        { gm = base.gm
-        , note = if isDrum i then p.note else base.note
-        , pan = if isDrum i then p.pan else base.pan
-        }
-      afterReplace
-  D.on' "#btnResetPatch" "click" do
-    i <- Ref.read env.curPatch
-    modifyCur env \_ -> preset i
-    afterReplace
-  D.on' "#btnResetAll" "click" do
-    ok <- D.confirm "すべての音色 (ドラムを含む) をプリセットに戻します。よろしいですか?"
-    when ok do
-      Ref.write presetBank env.bank
-      syncAllPatches env
-      refreshPatchSelect env
-      refreshEditor env
-  D.on' "#btnExport" "click" do
-    b <- Ref.read env.bank
-    D.downloadText "fm-bank.json" (stringifyBank true (jsBank b)) "application/json"
-  fileImport <- D.qs "#fileImport"
-  D.on fileImport "change" \e -> do
-    let files = D.evFiles e
-    D.setValue fileImport ""
-    for_ (A.head files) \f -> D.readFileBytes f \bytes ->
-      case readBank (D.decodeUtf8 bytes) of
-        Nothing -> D.alert "読み込めませんでした: 音色の配列ではありません"
-        Just arr -> do
-          Ref.write (bankFrom (if A.length arr == 140 then migrateOld arr else arr)) env.bank
-          syncAllPatches env
-          refreshPatchSelect env
-          refreshEditor env
-
-  -- 鍵盤
-  buildKeyboard env
-  buildDrumPads env
-  setupPcKeys env
-  setupKeyHintMode env
   -- 同時発音数の上限は localStorage に覚える
   polySel <- D.qs "#polyLimit"
   savedPoly <- D.lsGet "fmPolyLimit"
   for_ (toMaybe savedPoly) \v -> D.setValue polySel v
   D.on polySel "change" \_ -> void (D.lsSet "fmPolyLimit" =<< D.getValue polySel)
-  setOctave env =<< Ref.read env.kbdOctave
-  D.on' "#octDown" "click" (setOctave env <<< (_ - 1) =<< Ref.read env.kbdOctave)
-  D.on' "#octUp" "click" (setOctave env <<< (_ + 1) =<< Ref.read env.kbdOctave)
-  D.onWindow "resize" \_ -> drawPatchVisuals env
-  updateAudioBadge
-  sc <- newScope
-  D.requestAnimationFrame \_ -> frame env sc
 
-  -- 楽譜エディタ向けの窓口
-  pure
-    { getMML: D.getValue mml
-    , setMML: \text -> do
-        cur <- D.getValue mml
-        when (cur /= text) do
-          pl <- Ref.read env.playing
-          when pl $ stop env
-          D.setValue mml text
-          markEdited env
-    , play: play env
-    , stop: stop env
-    , isPlaying: Ref.read env.playing
-    , songTime: do
+-- ------------------------------------------------------------------ 楽譜エディタ向けの窓口
+
+-- | 楽譜エディタに渡す操作
+appApi :: Env -> D.Element -> AppApi
+appApi env mml =
+  { getMML: D.getValue mml
+  , setMML: \text -> do
+      cur <- D.getValue mml
+      when (cur /= text) do
         pl <- Ref.read env.playing
-        ms <- Ref.read env.song
-        hn <- Au.hasNode
-        case ms of
-          Just song | pl && hn -> do
-            now <- Au.currentTime
-            start <- Ref.read env.startTime
-            loop <- D.getChecked =<< D.qs "#chkLoop"
-            let t = now - start
-            pure
-              if t < 0.0 then Nothing
-              else Just (if loop && song.duration > 0.0 then fmodN t song.duration else t)
-          _ -> pure Nothing
-    , previewNote: \patch note ms pan -> when (note >= 0 && note <= 127) do
-        k <- Ref.modify (_ + 1) env.previewSeq
-        p <- getPatch env patch
-        voiceOn env (KPreview k) (if isJust p then patch else 0) note pan
-        void $ D.setTimeout ms (voiceOff env (KPreview k))
-    , previewDrum: \d ms -> do
-        k <- Ref.modify (_ + 1) env.previewSeq
-        let id = drumFirst + d
-        p <- fromMaybe (preset id) <$> getPatch env id
-        voiceOn env (KPreview k) id p.note p.pan
-        void $ D.setTimeout ms (voiceOff env (KPreview k))
-    , patchName: \i -> maybe "?" _.name <$> getPatch env i
-    , onSongLoaded: \f -> Ref.modify_ (_ `A.snoc` f) env.songLoaded
-    }
+        when pl $ stop env
+        D.setValue mml text
+        markEdited env
+  , play: play env
+  , stop: stop env
+  , isPlaying: Ref.read env.playing
+  , songTime: songTime env
+  , previewNote: \patch note ms pan -> when (note >= 0 && note <= 127) do
+      p <- getPatch env patch
+      preview env ms (if isJust p then patch else 0) note pan
+  , previewDrum: \d ms -> do
+      let id = drumFirst + d
+      p <- fromMaybe (preset id) <$> getPatch env id
+      preview env ms id p.note p.pan
+  , patchName: \i -> maybe "?" _.name <$> getPatch env i
+  , onSongLoaded: \f -> Ref.modify_ (_ `A.snoc` f) env.songLoaded
+  }
+
+-- | 再生中なら曲の中の位置 (秒、ループ分は折り返す)
+songTime :: Env -> Effect (Maybe Number)
+songTime env = do
+  pl <- Ref.read env.playing
+  ms <- Ref.read env.song
+  hn <- Au.hasNode
+  case ms of
+    Just song | pl && hn -> do
+      now <- Au.currentTime
+      start <- Ref.read env.startTime
+      loop <- D.getChecked =<< D.qs "#chkLoop"
+      let t = now - start
+      pure
+        if t < 0.0 then Nothing
+        else Just (if loop && song.duration > 0.0 then fmodN t song.duration else t)
+    _ -> pure Nothing
+
+-- | 試聴: ms ミリ秒だけ鳴らす
+preview :: Env -> Int -> Int -> Int -> Int -> Effect Unit
+preview env ms patch note pan = do
+  k <- Ref.modify (_ + 1) env.previewSeq
+  voiceOn env (KPreview k) patch note pan
+  void $ D.setTimeout ms (voiceOff env (KPreview k))

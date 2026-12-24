@@ -3,7 +3,7 @@ module App.PatchEditor where
 
 import Prelude
 
-import App.Bank (ParamDef, getGlobal, getOp, globalParams, isDrum, opParams, preset, setGlobal, setOp)
+import App.Bank (ParamDef, bankFrom, getGlobal, getOp, globalParams, isDrum, jsBank, migrateOld, opParams, preset, readBank, setGlobal, setOp, stringifyBank)
 import App.Env (Env, curPatchOf, modifyCur, saveBank)
 import Audio as Au
 import Control.Monad.ST (for) as ST
@@ -23,7 +23,7 @@ import Data.Tuple (Tuple(..))
 import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
-import Presets (Op, Patch, bankSize, drumFirst, drumKeys, patchFamilies, waveNames)
+import Presets (Op, Patch, bankSize, drumFirst, drumKeys, patchFamilies, presetBank, waveNames)
 import Util (at, clampI, clampN, fmtNum, toN, truncI)
 import Web.Dom as D
 
@@ -484,3 +484,77 @@ allFams = patchFamilies <> [ "ドラム" ]
 -- | 音色番号 → 系統の番号 (160 以上はドラム)
 groupOf :: Int -> Int
 groupOf i = if i >= 160 then A.length patchFamilies else i / 8
+
+-- ---------------------------------------------------------------- 音色エディタの操作
+
+-- | 音色エディタを組み立て、音色の選択・名前・コピー・貼り付け・リセット・書き出し・読み込みを結び付ける
+setupPatchEditor :: Env -> Effect Unit
+setupPatchEditor env = do
+  buildEditor env
+  refreshPatchSelect env
+  refreshEditor env
+  patchSel <- D.qs "#patchSelect"
+  D.on patchSel "change" \_ -> do
+    v <- D.getValue patchSel
+    selectPatch env (fromMaybe 0 (Int.fromString v))
+  D.on' "#patchPrev" "click" (selectPatch env <<< (_ - 1) =<< Ref.read env.curPatch)
+  D.on' "#patchNext" "click" (selectPatch env <<< (_ + 1) =<< Ref.read env.curPatch)
+  nameEl <- D.qs "#patchName"
+  D.on nameEl "input" \_ -> do
+    v <- D.getValue nameEl
+    let nm = SCU.take 24 v
+    modifyCur env (_ { name = if nm == "" then "Patch" else nm })
+    i <- Ref.read env.curPatch
+    bank <- Ref.read env.bank
+    D.setOptionText patchSel (show i) (patchLabel bank i)
+    saveBank env
+  D.on' "#btnCopy" "click" do
+    p <- curPatchOf env
+    Ref.write (Just p) env.clipboard
+    flip D.setDisabled false =<< D.qs "#btnPaste"
+  let
+    afterReplace = do
+      onPatchEdited env
+      refreshPatchSelect env
+      refreshEditor env
+  D.on' "#btnPaste" "click" do
+    clip <- Ref.read env.clipboard
+    for_ clip \c -> do
+      i <- Ref.read env.curPatch
+      p <- curPatchOf env
+      let base = preset i
+      modifyCur env \_ -> c
+        { gm = base.gm
+        , note = if isDrum i then p.note else base.note
+        , pan = if isDrum i then p.pan else base.pan
+        }
+      afterReplace
+  D.on' "#btnResetPatch" "click" do
+    i <- Ref.read env.curPatch
+    modifyCur env \_ -> preset i
+    afterReplace
+  D.on' "#btnResetAll" "click" do
+    ok <- D.confirm "すべての音色 (ドラムを含む) をプリセットに戻します。よろしいですか?"
+    when ok do
+      Ref.write presetBank env.bank
+      replaced
+  D.on' "#btnExport" "click" do
+    b <- Ref.read env.bank
+    D.downloadText "fm-bank.json" (stringifyBank true (jsBank b)) "application/json"
+  fileImport <- D.qs "#fileImport"
+  D.on fileImport "change" \e -> do
+    let files = D.evFiles e
+    D.setValue fileImport ""
+    for_ (A.head files) \f -> D.readFileBytes f \bytes ->
+      case readBank (D.decodeUtf8 bytes) of
+        Nothing -> D.alert "読み込めませんでした: 音色の配列ではありません"
+        Just arr -> do
+          Ref.write (bankFrom (if A.length arr == 140 then migrateOld arr else arr)) env.bank
+          replaced
+  D.onWindow "resize" \_ -> drawPatchVisuals env
+  where
+  -- バンク全体を入れ替えた後
+  replaced = do
+    syncAllPatches env
+    refreshPatchSelect env
+    refreshEditor env

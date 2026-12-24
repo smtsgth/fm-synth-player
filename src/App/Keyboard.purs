@@ -25,6 +25,17 @@ import Synth.Types (numVoices)
 import Util (at, clampI, drumJa, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
 import Web.Dom as D
 
+-- | 鍵盤・ドラムパッド・PC キーの演奏と、オクターブのボタンを用意する
+setupKeyboard :: Env -> Effect Unit
+setupKeyboard env = do
+  buildKeyboard env
+  buildDrumPads env
+  setupPcKeys env
+  setupKeyHintMode env
+  setOctave env =<< Ref.read env.kbdOctave
+  D.on' "#octDown" "click" (setOctave env <<< (_ - 1) =<< Ref.read env.kbdOctave)
+  D.on' "#octUp" "click" (setOctave env <<< (_ + 1) =<< Ref.read env.kbdOctave)
+
 -- | 鍵盤・パッド用のボイス (keyVoiceStart 以降) から、次に使うものを選ぶ。
 -- | 空いているボイスのうち一番長く使っていないものを選び、全部使用中なら一番古いものを奪う
 allocVoice :: Env -> Effect Int
