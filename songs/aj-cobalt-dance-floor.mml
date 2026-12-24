@@ -1,0 +1,117 @@
+; Cobalt Dance Floor — このアプリ用に作ったオリジナル曲 (acid jazz)
+; ♩=124 Em  A:Sync Lead B:Brass Section C:E.Piano 1 D:Finger Bass E:Muted Guitar F:Brass Section G:Synth Strings 1 H:Brass Lead I:E.Piano 1 R:ドラム
+#key 1
+A t124 @139 v12 p60 q8
+A [r1 r1 r1 r1]2 | o4e4g8b8r8b4a8 | o4g8a8g8e4.r4 | o4a4>c8e8r8e4d8 | o5c8d8c8<a4.r4 | o5e4.g4e4. | o5f+4e4c4<b4
+A o4b4>d4f+4g4 | o5f+4d+4d4<b4 | o5e2c4<b4 | o5f+2d4<a4 | o5g2e4<b4 | o5a4f+4e4r4 | o5e2g4e4 | o5f+2a4f+4
+A o5g4e4d4c4 | o4b4>d+4f+4d4 | [r1 r1 r1 r1]4 | o4e4g8b8r8b4a8 | o4g8a8g8e4.r4 | o4a4>c8e8r8e4d8 | o5c8d8c8<a4.r4
+A o5e4.g4e4. | o5f+4e4c4<b4 | o4b4>d4f+4g4 | o5f+4d+4d4<b4 | o4e4g8b8r8b4a8 | o4g8a8g8e4.r4 | o4e4g8b8r8b4a8 | o4b1
+B @61 v10 p80 q8
+B [r1 r1 r1 r1]10 | o3b4>e8g8r8g4f+8 | o4e8f+8e8<b4.r4 | o4e4a8>c8r8c4<b8 | o4a8b8a8e4.r4 | o4b4.>e4<b4.
+B o5d4c4<f+4f+4 | o4g4b4>d4e4 | o5d+4<b4b4f+4 | o3b4>e8g8r8g4f+8 | o4e8f+8e8<b4.r4 | o3b4>e8g8r8g4f+8 | o4g1
+C @4 v9 p42 q7
+C r1 | r1 | r1 | r1 | r8o3'b>deg'8r8'b>deg'8r8'b>deg'8r8'b>deg'8 | r8o4'cef+b'8r8'cef+b'8r8'cef+b'8r8'cef+b'8
+C r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8 | r8o3'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8
+C [r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8]2 | [r8o3'gb>ce'8r8'gb>ce'8r8'gb>ce'8r8'gb>ce'8]2
+C r8o3'gb>de'8r8'gb>de'8r8'gb>de'8r8'gb>de'8 | r8o3'f+b>ce'8r8'f+b>ce'8r8'f+b>ce'8r8'f+b>ce'8
+C r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8 | r8o3'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8
+C r8o4'cegb'8r8'cegb'8r8'cegb'8r8'cegb'8 | r8o3'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8
+C r8o3'b>deg'8r8'b>deg'8r8'b>deg'8r8'b>deg'8 | r8o4'cef+b'8r8'cef+b'8r8'cef+b'8r8'cef+b'8
+C r8o4'cegb'8r8'cegb'8r8'cegb'8r8'cegb'8 | r8o3'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8
+C r8o3'b>deg'8r8'b>deg'8r8'b>deg'8r8'b>deg'8 | r8o3'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8
+C [r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8]2 | [r8o3'gb>ce'8r8'gb>ce'8r8'gb>ce'8r8'gb>ce'8]2
+C r8o3'gb>de'8r8'gb>de'8r8'gb>de'8r8'gb>de'8 | r8o3'f+b>ce'8r8'f+b>ce'8r8'f+b>ce'8r8'f+b>ce'8
+C r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8 | r8o3'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8
+C r8o4'cegb'8r8'cegb'8r8'cegb'8r8'cegb'8 | r8o3'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8
+C r8o3'b>deg'8r8'b>deg'8r8'b>deg'8r8'b>deg'8 | r8o4'cef+b'8r8'cef+b'8r8'cef+b'8r8'cef+b'8
+C r8o4'cegb'8r8'cegb'8r8'cegb'8r8'cegb'8 | r8o3'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8r8'a>c+df+'8
+C r8o3'b>deg'8r8'b>deg'8r8'b>deg'8r8'b>deg'8 | r8o3'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8
+C [r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8]2 | [r8o3'gb>ce'8r8'gb>ce'8r8'gb>ce'8r8'gb>ce'8]2
+C r8o3'gb>de'8r8'gb>de'8r8'gb>de'8r8'gb>de'8 | r8o3'f+b>ce'8r8'f+b>ce'8r8'f+b>ce'8r8'f+b>ce'8
+C r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8 | r8o3'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8r8'a>dd+f+'8
+C [r8o3'gb>df+'8r8'gb>df+'8r8'gb>df+'8r8'gb>df+'8]3 | o3'gb>df+'1
+D @33 v12 p64 q7
+D o2e8>e8<e8>e8<e8>e8<b8d+8 | o2e8>e8<e8>e8<e8>e8<b8<a+8 | o1a8>a8<a8>a8<a8>a8e8<g+8 | o1a8>a8<a8>a8<a8>a8e8<b8
+D o2c8>c8<c8>c8<c8>c8<g8c+8 | o2d8>d8<d8>d8<d8>d8<a8d+8 | o2e8>e8<e8>e8<e8>e8<b8c8 | o1b8>b8<b8>b8<b8>b8f+8d+8
+D o2e8>e8<e8>e8<e8>e8<b8d+8 | o2e8>e8<e8>e8<e8>e8<b8<a+8 | o1a8>a8<a8>a8<a8>a8e8<g+8 | o1a8>a8<a8>a8<a8>a8e8<b8
+D o2c8>c8<c8>c8<c8>c8<g8c+8 | o2d8>d8<d8>d8<d8>d8<a8d+8 | o2e8>e8<e8>e8<e8>e8<b8c8 | o1b8>b8<b8>b8<b8>b8f+8<a+8
+D o1a8>a8<a8>a8<a8>a8e8<a+8 | o1b8>b8<b8>b8<b8>b8f+8<b8 | o2c8>c8<c8>c8<c8>c8<g8c+8 | o2d8>d8<d8>d8<d8>d8<a8<a+8
+D o1a8>a8<a8>a8<a8>a8e8<a+8 | o1b8>b8<b8>b8<b8>b8f+8<b8 | o2c8>c8<c8>c8<c8>c8<g8c8 | o1b8>b8<b8>b8<b8>b8f+8d+8
+D o2e8>e8<e8>e8<e8>e8<b8d+8 | o2e8>e8<e8>e8<e8>e8<b8<a+8 | o1a8>a8<a8>a8<a8>a8e8<g+8 | o1a8>a8<a8>a8<a8>a8e8<b8
+D o2c8>c8<c8>c8<c8>c8<g8c+8 | o2d8>d8<d8>d8<d8>d8<a8d+8 | o2e8>e8<e8>e8<e8>e8<b8c8 | o1b8>b8<b8>b8<b8>b8f+8<a+8
+D o1a8>a8<a8>a8<a8>a8e8<a+8 | o1b8>b8<b8>b8<b8>b8f+8<b8 | o2c8>c8<c8>c8<c8>c8<g8c+8 | o2d8>d8<d8>d8<d8>d8<a8<a+8
+D o1a8>a8<a8>a8<a8>a8e8<a+8 | o1b8>b8<b8>b8<b8>b8f+8<b8 | o2c8>c8<c8>c8<c8>c8<g8c8 | o1b8>b8<b8>b8<b8>b8f+8d+8
+D o2e8>e8<e8>e8<e8>e8<b8d+8 | o2e8>e8<e8>e8<e8>e8<b8<a+8 | o1a8>a8<a8>a8<a8>a8e8<g+8 | o1a8>a8<a8>a8<a8>a8e8<b8
+D o2c8>c8<c8>c8<c8>c8<g8c+8 | o2d8>d8<d8>d8<d8>d8<a8d+8 | o2e8>e8<e8>e8<e8>e8<b8c8 | o1b8>b8<b8>b8<b8>b8f+8d+8
+D [o2e8>e8<e8>e8<e8>e8<b8d+8]3 | o2e1
+E @28 v8 p94 q5
+E r1 | r1 | r1 | r1 | r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'ef+b'16r8'ef+b'16r16'ef+b'16r8'ef+b'16r8'ef+b'16r16'ef+b'16r16
+E r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16
+E r16o4'f+a>d'16r8'f+a>d'16r16'f+a>d'16r8'f+a>d'16r8'f+a>d'16r16'f+a>d'16r16
+E [r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16]2
+E [r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16]3
+E r16o4'ef+b'16r8'ef+b'16r16'ef+b'16r8'ef+b'16r8'ef+b'16r16'ef+b'16r16
+E r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16
+E r16o4'f+a>d'16r8'f+a>d'16r16'f+a>d'16r8'f+a>d'16r8'f+a>d'16r16'f+a>d'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r8'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'ef+b'16r8'ef+b'16r16'ef+b'16r8'ef+b'16r8'ef+b'16r16'ef+b'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r8'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'f+a>d'16r8'f+a>d'16r16'f+a>d'16r8'f+a>d'16r8'f+a>d'16r16'f+a>d'16r16
+E [r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16]2
+E [r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16]3
+E r16o4'ef+b'16r8'ef+b'16r16'ef+b'16r8'ef+b'16r8'ef+b'16r16'ef+b'16r16
+E r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16
+E r16o4'f+a>d'16r8'f+a>d'16r16'f+a>d'16r8'f+a>d'16r8'f+a>d'16r16'f+a>d'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r8'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'ef+b'16r8'ef+b'16r16'ef+b'16r8'ef+b'16r8'ef+b'16r16'ef+b'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r8'f+a>c+'16r8'f+a>c+'16r16'f+a>c+'16r16
+E r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16
+E r16o4'f+a>d'16r8'f+a>d'16r16'f+a>d'16r8'f+a>d'16r8'f+a>d'16r16'f+a>d'16r16
+E [r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16]2
+E [r16o4'egb'16r8'egb'16r16'egb'16r8'egb'16r8'egb'16r16'egb'16r16]3
+E r16o4'ef+b'16r8'ef+b'16r16'ef+b'16r8'ef+b'16r8'ef+b'16r16'ef+b'16r16
+E r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16
+E r16o4'f+a>d'16r8'f+a>d'16r16'f+a>d'16r8'f+a>d'16r8'f+a>d'16r16'f+a>d'16r16
+E [r16o4'f+gb'16r8'f+gb'16r16'f+gb'16r8'f+gb'16r8'f+gb'16r16'f+gb'16r16]3 | r1
+F @61 v9 p74 q7
+F [r1 r1 r1 r1]4 | r2.r8o4'gb>c'8 | r2.r8o4'f+a>c+'8 | r2.r8o4'gb>d'8 | r2.r8o4'f+b>c'8 | r2.r8o4'gb>c'8
+F r2.r8o4'f+a>c+'8 | r2.r8o4'gb>d'8 | r2.r8o4'f+a>d'8 | r1 | r1 | r1 | r1 | r2.r8o4'gb>d'8 | r2.r8o4'f+b>c'8
+F r2.r8o4'b>df+'8 | r2.r8o4'a>df+'8 | r1 | r1 | r1 | r1 | r2.r8o4'b>ce'8 | r2.r8o4'a>c+d'8 | r2.r8o4'gb>d'8
+F r2.r8o4'f+a>d'8 | [r2.r8o4'b>df+'8]2 | [r2.r8o4'b>ce'8]2 | r2.r8o4'b>de'8 | r2.r8o4'b>ce'8 | r2.r8o4'b>df+'8
+F r2.r8o4'a>df+'8 | r1 | r1 | r1 | o4'b>df+'1
+G @50 v6 p52 q8
+G [r1 r1 r1 r1]4 | o3'gb>ce'1 | o3'f+a>c+d'1 | o3'gb>de'1 | o3'f+b>ce'1 | o3'gb>ce'1 | o3'f+a>c+d'1 | o3'gb>de'1
+G o3'd+a>df+'1 | [r1 r1 r1 r1]2 | o3'gb>ce'1 | o3'f+a>c+d'1 | o3'gb>de'1 | o3'f+b>ce'1 | o3'gb>ce'1 | o3'f+a>c+d'1
+G o3'gb>de'1 | o3'd+a>df+'1 | [o3'gb>df+'1]2 | [o3'gb>ce'1]2 | o3'gb>de'1 | o3'f+b>ce'1 | o3'gb>df+'1
+G o3'd+a>df+'1 | r1 | r1 | r1 | o3'gb>df+'1
+H @141 v12 p58 q8
+H [r1 r1 r1 r1]6 | o4b8a+16b16>d8e4r4. | o5e8g8b8>d8<f+4r4 | o5e8d+16e16g8a4r4. | r8o5e8g8a8b2
+H o4b16>c16d16e16d8c8<b8g8r4 | r8o4a16>c16d8c8<a8f+8r4 | o4d16e16f+16g16f+8e8d8<b8r4 | r8o4f+8a8b8>d2
+H [r1 r1 r1 r1]5
+I @4 v12 p72 q8
+I [r1 r1 r1 r1]8 | o4a4g8e8r4c8d8 | o4b4a8f+8r4d8e8 | o4b4b8g8r4e8f+8 | o4f+8a8f+8d2&8 | o4b4a8e8r8g8e4
+I o4a16b16>c+16d16c+8<b8a8f+8r4 | o4d4c8g8r8<b8>g4 | o4b4a8f+8d+8<b4. | [r1 r1 r1 r1]3
+R [v13BH8v9O8v13BSH8v9O8v13BH8v9O8v13BSH8v9O8 v13BH8v9O8v13BSH8v9O8v13BH8v9O8v13BSH8v9O8]2
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]3
+R v13BH8v10OG8v13BSHP8v10OG8v13BH8v12OGT16T16v13BHPUM16v12M16OUF16F16
+R v13BHC8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8 v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]3
+R v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BHPUS16S16OUS16S16
+R v13BHC8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8 v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]3
+R v13BH8v10OG8v13BSHP8v10OG8v13BH8OGS8BHPUM8v12OUML8 | v13BHC8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8 v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]3
+R v13BH8v10OG8v13BSHP8v10OG8v13BHS8v10OG16v13S16BHPU8OUS8 | v13BHC8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8 v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]3
+R v13BH8v10OG8v13BSHP8v10OG8v13BHS8OGSB8BHPUS8OUS16S16 | v13BHC8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8 v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]3
+R v13BH8v10OG8v13BSHP8v10OG8v13BHS8v10OG16v13S16BHPU8OUS8 | v13BHC8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8
+R [v13BH8v10OG8v13BSHP8v10OG8v13BH8v10OG8v13BSHPU8v10OU8]2 | v13BC1

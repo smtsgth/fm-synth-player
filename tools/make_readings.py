@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """songs/index.json の曲に、曲名の読み (ひらがな。"reading") と作曲者 ("composer") を書き足す。
 内蔵曲の読みと作曲者は src/Songs/index.json に直接書く (このスクリプトでは扱わない)。
+このアプリ用のオリジナル曲 (作曲者が「オリジナル・テスト」。tools/compose_acid_jazz.mjs が書く) は書き換えない。
 使い方: python3 tools/make_readings.py   (リポジトリのルートで。曲を足したら実行し直す)"""
 import re, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,6 +15,7 @@ def hira(s):
 
 # 作曲者 (曲選択画面で作曲者ごとにまとめる)。songs/ の曲は group の先頭が作曲者名
 GROUP_COMPOSER_NAME = ['ドビュッシー','サティ','ムソルグスキー','J. シュトラウス II','メンデルスゾーン','バッハ','ヘンデル','ショパン','ブラームス','ベートーヴェン','モーツァルト','ハイドン','シューベルト','ヴェルディ','ジョプリン','ウェーバー','クララ・シューマン','シューマン','ボッケリーニ','オッフェンバック','J. シュトラウス I','ワーグナー','エルガー','プッチーニ','ロッシーニ','ラヴェル','ガストルディ','ヴィヴァルディ','サン=サーンス','ビゼー','グリーグ','ドヴォルザーク','チャイコフスキー','リスト','シベリウス','スメタナ','ボロディン','リムスキー=コルサコフ']
+ORIGINAL = 'オリジナル・テスト'
 def composer_of_lib(group):
     return next((k for k in GROUP_COMPOSER_NAME if group.startswith(k)), 'その他')
 
@@ -34,6 +36,8 @@ def lib_reading(group, name):
 if __name__ == '__main__':
     import json as J
     idx = J.load(open('songs/index.json'))
-    for e in idx: e['reading'] = lib_reading(e['group'], e['name']); e['composer'] = composer_of_lib(e['group'])
+    for e in idx:
+        if e.get('composer') == ORIGINAL: continue
+        e['reading'] = lib_reading(e['group'], e['name']); e['composer'] = composer_of_lib(e['group'])
     open('songs/index.json', 'w').write(J.dumps(idx, separators=(',', ':'), ensure_ascii=False))
     print(len(idx)); print(sorted(set(e['composer'] for e in idx))); print([e['reading'] for e in idx[::60]])

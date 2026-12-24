@@ -9,6 +9,9 @@ import collections, json, os, re, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 songs = os.path.join(root, 'songs')
 index = json.load(open(os.path.join(songs, 'index.json'), encoding='utf8'))
+# このアプリ用に作ったオリジナル曲 (tools/compose_acid_jazz.mjs が書く) は、外部の出典の集計に入れない
+originals = [e for e in index if e['composer'] == 'オリジナル・テスト']
+index = [e for e in index if e['composer'] != 'オリジナル・テスト']
 
 # 出典名 → (見出し, 説明, リンク, 権利)
 SOURCES = {
@@ -106,7 +109,7 @@ for e in index:
     group_comp[e['group']] = e['composer']
 
 o = ['# 外部から取り込んだ曲の出典\n',
-     f'`songs/` の曲 (全 {len(index)} 曲) の出典と権利についての一覧です。'
+     f'`songs/` の外部から取り込んだ曲 (全 {len(index)} 曲) の出典と権利についての一覧です。'
      'このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。\n',
      '## 出典\n', '| 出典 | 曲数 | 内容 | ライセンス・権利 |', '|---|---|---|---|']
 for k, (title, desc, url, rights) in SOURCES.items():
@@ -114,7 +117,8 @@ for k, (title, desc, url, rights) in SOURCES.items():
 for k in counts:
     if k not in SOURCES:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
-o += ['| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |\n',
+o += [f'| 本アプリのオリジナル曲 (songs/) | {len(originals)} | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |',
+      '| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |\n',
       '## 作曲者\n', '原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
 def by_year(c):
     return COMPOSERS.get(c, ('', '', '9999'))[2]
@@ -124,6 +128,12 @@ for c, n in sorted(comp_counts.items(), key=lambda kv: by_year(kv[0])):
 o += ['', '## 曲ごとの一覧\n']
 for (s, g), es in sorted(groups.items()):
     o.append(f'### {g} — {formal(group_comp[g])} / {s} ({len(es)} 曲)\n')
+    o.append('| 曲名 | ファイル |\n|---|---|')
+    o += [f"| {e['name']} | `songs/{e['file']}` |" for e in es]
+    o.append('')
+for g in dict.fromkeys(e['group'] for e in originals):
+    es = [e for e in originals if e['group'] == g]
+    o.append(f'### {g} — 本アプリのオリジナル曲 ({len(es)} 曲)\n')
     o.append('| 曲名 | ファイル |\n|---|---|')
     o += [f"| {e['name']} | `songs/{e['file']}` |" for e in es]
     o.append('')
@@ -140,10 +150,13 @@ for k in counts:
         h.append(f'        <h3>{k} ({counts[k]} 曲)</h3>\n        <p>出典の権利を要確認。</p>')
 names = '、'.join(COMPOSERS.get(c, (c,))[0] for c in sorted(comp_counts, key=by_year))
 h.append(f'        <h3>作曲者</h3>\n        <p>{names}。(正式名称・生没年は <a href="https://github.com/smtsgth/fm-synth-player/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>)</p>')
+if originals:
+    h.append(f'        <h3>本アプリのオリジナル曲 ({len(originals)} 曲)</h3>\n'
+             '        <p>曲の一覧の「Acid Jazz」の曲は、このアプリ用に作ったオリジナル曲です (外部の曲の取り込みではありません)。</p>')
 block = '<!--credits:start-->\n' + '\n'.join(h) + '\n        <!--credits:end-->'
 p = os.path.join(root, 'index.html')
 html = open(p, encoding='utf8').read()
 new = re.sub(r'<!--credits:start-->.*?<!--credits:end-->', lambda _: block, html, flags=re.S)
 if new != html:
     open(p, 'w', encoding='utf8').write(new)
-print('credits', dict(counts))
+print('credits', dict(counts), 'originals', len(originals))

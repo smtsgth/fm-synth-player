@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の曲 (全 564 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 564 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -19,6 +19,7 @@
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 9 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
+| 本アプリのオリジナル曲 (songs/) | 50 | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |
 
 ## 作曲者
@@ -1016,3 +1017,58 @@
 | 曲名 | ファイル |
 |---|---|
 | 春の歌 Op. 62-6 | `songs/mendelssohn-spring-song.mml` |
+
+### Acid Jazz — 本アプリのオリジナル曲 (50 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| Copper Avenue | `songs/aj-copper-avenue.mml` |
+| Midnight Espresso | `songs/aj-midnight-espresso.mml` |
+| Velvet Stairway | `songs/aj-velvet-stairway.mml` |
+| Harbor Groove | `songs/aj-harbor-groove.mml` |
+| Neon Rooftop | `songs/aj-neon-rooftop.mml` |
+| Paper Lantern Funk | `songs/aj-paper-lantern-funk.mml` |
+| Blue Hour Walk | `songs/aj-blue-hour-walk.mml` |
+| Saltwater Soul | `songs/aj-saltwater-soul.mml` |
+| Backstreet Parade | `songs/aj-backstreet-parade.mml` |
+| Amber Session | `songs/aj-amber-session.mml` |
+| Low Tide Strut | `songs/aj-low-tide-strut.mml` |
+| Satellite Café | `songs/aj-satellite-cafe.mml` |
+| Monday Swagger | `songs/aj-monday-swagger.mml` |
+| Boulevard Rain | `songs/aj-boulevard-rain.mml` |
+| Cinnamon Smoke | `songs/aj-cinnamon-smoke.mml` |
+| Glass Elevator | `songs/aj-glass-elevator.mml` |
+| Turnstile Boogie | `songs/aj-turnstile-boogie.mml` |
+| Indigo Arcade | `songs/aj-indigo-arcade.mml` |
+| Second Floor Lounge | `songs/aj-second-floor-lounge.mml` |
+| Downtown Cassette | `songs/aj-downtown-cassette.mml` |
+| Marble Kitchen | `songs/aj-marble-kitchen.mml` |
+| Sunlit Overpass | `songs/aj-sunlit-overpass.mml` |
+| Quiet Static | `songs/aj-quiet-static.mml` |
+| Lemon Tram | `songs/aj-lemon-tram.mml` |
+| Night Bus Home | `songs/aj-night-bus-home.mml` |
+| Vinyl Garden | `songs/aj-vinyl-garden.mml` |
+| Tangerine Dial | `songs/aj-tangerine-dial.mml` |
+| Slow Burn Bakery | `songs/aj-slow-burn-bakery.mml` |
+| Seventh Street Ritual | `songs/aj-seventh-street-ritual.mml` |
+| Wharfside Jam | `songs/aj-wharfside-jam.mml` |
+| Pocket Compass | `songs/aj-pocket-compass.mml` |
+| Afterglow Transit | `songs/aj-afterglow-transit.mml` |
+| Cobalt Dance Floor | `songs/aj-cobalt-dance-floor.mml` |
+| Fog Line | `songs/aj-fog-line.mml` |
+| Hummingbird Alley | `songs/aj-hummingbird-alley.mml` |
+| Island Ferry | `songs/aj-island-ferry.mml` |
+| Chrome Orchard | `songs/aj-chrome-orchard.mml` |
+| Sidewalk Symposium | `songs/aj-sidewalk-symposium.mml` |
+| Mango Monsoon | `songs/aj-mango-monsoon.mml` |
+| Platform Six | `songs/aj-platform-six.mml` |
+| Corner Booth | `songs/aj-corner-booth.mml` |
+| Driftwood Radio | `songs/aj-driftwood-radio.mml` |
+| Sapphire Skylight | `songs/aj-sapphire-skylight.mml` |
+| Honey Circuit | `songs/aj-honey-circuit.mml` |
+| Overtime Groove | `songs/aj-overtime-groove.mml` |
+| Gold Leaf Swing | `songs/aj-gold-leaf-swing.mml` |
+| Cactus Nightclub | `songs/aj-cactus-nightclub.mml` |
+| Kites over the River | `songs/aj-kites-over-the-river.mml` |
+| Soda Fountain Theory | `songs/aj-soda-fountain-theory.mml` |
+| Last Train Groove | `songs/aj-last-train-groove.mml` |
