@@ -17,29 +17,37 @@ import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Effect (Effect)
 import Foreign.Object as O
-import Presets (Op, Patch, bankSize, drumFirst, offOp, presetBank, waveNames)
+import Presets (Op, Patch, algCount, bankSize, centerPan, defLfo, defPitch, drumFirst, extFirst, maxNote, maxPan, offOp, opCount, presetBank, waveNames)
+import Synth.Types (dtCents, maxRate, sustainMax, sustainStepDb, totalLevelStepDb, zeroMulRatio)
 import Util (clampN, fmtNum, noteName, numStr, toN, truncI)
 import Web.Dom as D
+
+-- | 音色の名前の最大の文字数 (音色エディタの入力と、読み込みの両方)
+maxNameLen :: Int
+maxNameLen = 24
+
+-- | 名前の無い音色の名前
+defaultName :: String
+defaultName = "Patch"
+
+-- | 拡張音色を入れる前の形式 (メロディ 128 + ドラム 12) のドラムの数と、全体の数
+oldDrumCount :: Int
+oldDrumCount = 12
+
+oldBankSize :: Int
+oldBankSize = extFirst + oldDrumCount
 
 -- | 音色バンクを localStorage に保存するときのキー (形式を変えたら版数を上げて、古い保存と混ざらないようにする)
 storageKey :: String
 storageKey = "fme.bank.v3"
 
--- | 拡張音色を入れる前の形式 (メロディ 128 + ドラム 12)
+-- | 拡張音色を入れる前の形式の保存のキー
 oldStorageKey :: String
 oldStorageKey = "fme.bank.v2"
 
 -- | 編集中の曲 (MML) を localStorage に保存するときのキー
 songKey :: String
 songKey = "fme.song.v1"
-
--- | ボイス 0〜223 はメロディのトラック (和音を含む)、224〜247 はリズムトラック R
-seqVoices :: Int
-seqVoices = 248
-
--- | ボイス 248〜263 は鍵盤・ドラムパッド演奏用
-keyVoiceStart :: Int
-keyVoiceStart = 248
 
 -- | 音色番号がドラム (160 以降) か
 isDrum :: Int -> Boolean
@@ -52,32 +60,49 @@ type ParamDef =
 pdef :: String -> String -> Number -> Number -> Number -> Maybe String -> String -> ParamDef
 pdef key label min max step unit tip = { key, label, min, max, step, unit, tip, drum: false, fmt: fmtNum }
 
--- | オペレータごとのパラメータの一覧 (音色エディタの行になる)。AR/DR/SR/RR/SL/TL/KS/MUL/DT/波形/AM
+-- | オペレータごとのパラメータの一覧 (音色エディタの行になる)。AR/DR/SR/RR/SL/TL/KS/MUL/DT/波形/AM。
+-- | ここの範囲は、読み込んだ値を収めるときにも使う (sanitize)
 opParams :: Array ParamDef
 opParams =
-  [ pdef "ar" "AR" 0.0 31.0 1.0 Nothing "アタックレート (大きいほど速い。0 で発音しない)"
-  , pdef "dr" "DR" 0.0 31.0 1.0 Nothing "ディケイレート (SL まで減衰する速さ)"
-  , pdef "sl" "SL" 0.0 15.0 1.0 Nothing "サスティンレベル (1 段 3 dB の減衰)"
-  , pdef "sr" "SR" 0.0 31.0 1.0 Nothing "サスティンレート (SL 到達後の減衰。0 で保持)"
+  [ pdef "ar" "AR" 0.0 maxRate 1.0 Nothing "アタックレート (大きいほど速い。0 で発音しない)"
+  , pdef "dr" "DR" 0.0 maxRate 1.0 Nothing "ディケイレート (SL まで減衰する速さ)"
+  , pdef "sl" "SL" 0.0 (toN sustainMax) 1.0 Nothing ("サスティンレベル (1 段 " <> fmtNum sustainStepDb <> " dB の減衰)")
+  , pdef "sr" "SR" 0.0 maxRate 1.0 Nothing "サスティンレート (SL 到達後の減衰。0 で保持)"
   , pdef "rr" "RR" 0.0 15.0 1.0 Nothing "リリースレート (キーオフ後の減衰)"
-  , pdef "tl" "TL" 0.0 127.0 1.0 Nothing "トータルレベル (出力の減衰、1 段 0.75 dB)"
+  , pdef "tl" "TL" 0.0 127.0 1.0 Nothing ("トータルレベル (出力の減衰、1 段 " <> fmtNum totalLevelStepDb <> " dB)")
   , pdef "ks" "KS" 0.0 3.0 1.0 Nothing "キースケール (高音ほどエンベロープを速く)"
-  , pdef "mul" "MUL" 0.0 15.0 1.0 Nothing "周波数倍率 (0 = 0.5 倍)。ノイズ波形では明るさ"
-  , pdef "dt" "DT" (-7.0) 7.0 1.0 Nothing "デチューン (1 段 2.5 セント)"
+  , pdef "mul" "MUL" 0.0 15.0 1.0 Nothing ("周波数倍率 (0 = " <> fmtNum zeroMulRatio <> " 倍)。ノイズ波形では明るさ")
+  , pdef "dt" "DT" (-7.0) 7.0 1.0 Nothing ("デチューン (1 段 " <> fmtNum dtCents <> " セント)")
   ]
 
--- | 音色全体のパラメータ (ALG・FB・LFO・ピッチエンベロープ・ドラムの音程と定位)
+-- | 音色全体のパラメータ (FB・LFO・ピッチエンベロープ・ドラムの音程と定位。ALG は別の選択欄)。
+-- | 範囲は、読み込んだ値を収めるときにも使う (sanitize) ので、1 つずつ名前を付けてある
+fbDef :: ParamDef
+fbDef = pdef "fb" "FB" 0.0 7.0 1.0 Nothing "OP1 のセルフフィードバック量"
+
+lfoFreqDef :: ParamDef
+lfoFreqDef = pdef "lfo.freq" "LFO 速度" 0.0 20.0 0.1 (Just "Hz") "LFO の周波数"
+
+lfoPmdDef :: ParamDef
+lfoPmdDef = pdef "lfo.pmd" "ビブラート" 0.0 100.0 1.0 (Just "cent") "LFO による音程の揺れ幅"
+
+lfoAmdDef :: ParamDef
+lfoAmdDef = pdef "lfo.amd" "トレモロ" 0.0 24.0 0.5 (Just "dB") "LFO による音量の揺れ幅 (AM をオンにした OP に掛かる)"
+
+pitchStartDef :: ParamDef
+pitchStartDef = pdef "pitch.start" "ピッチEG" (-48.0) 48.0 1.0 (Just "半音") "発音直後の音程のずれ (ドラムのピッチ下降など)"
+
+pitchTimeDef :: ParamDef
+pitchTimeDef = pdef "pitch.time" "EG 時間" 0.005 1.0 0.005 (Just "秒") "ピッチのずれが約 1/3 に戻るまでの時間"
+
+noteDef :: ParamDef
+noteDef = (pdef "note" "発音ノート" 0.0 (toN maxNote) 1.0 (Just "") "リズムトラックで鳴らすときの音程") { drum = true, fmt = \v -> fmtNum v <> " " <> noteName (truncI v) }
+
+panDef :: ParamDef
+panDef = (pdef "pan" "パン" 0.0 (toN maxPan) 1.0 (Just "") ("リズムトラックで鳴らすときの定位 (" <> show centerPan <> " が中央)")) { drum = true }
+
 globalParams :: Array ParamDef
-globalParams =
-  [ pdef "fb" "FB" 0.0 7.0 1.0 Nothing "OP1 のセルフフィードバック量"
-  , pdef "lfo.freq" "LFO 速度" 0.0 20.0 0.1 (Just "Hz") "LFO の周波数"
-  , pdef "lfo.pmd" "ビブラート" 0.0 100.0 1.0 (Just "cent") "LFO による音程の揺れ幅"
-  , pdef "lfo.amd" "トレモロ" 0.0 24.0 0.5 (Just "dB") "LFO による音量の揺れ幅 (AM をオンにした OP に掛かる)"
-  , pdef "pitch.start" "ピッチEG" (-48.0) 48.0 1.0 (Just "半音") "発音直後の音程のずれ (ドラムのピッチ下降など)"
-  , pdef "pitch.time" "EG 時間" 0.005 1.0 0.005 (Just "秒") "ピッチのずれが約 1/3 に戻るまでの時間"
-  , (pdef "note" "発音ノート" 0.0 127.0 1.0 (Just "") "リズムトラックで鳴らすときの音程") { drum = true, fmt = \v -> fmtNum v <> " " <> noteName (truncI v) }
-  , (pdef "pan" "パン" 0.0 127.0 1.0 (Just "") "リズムトラックで鳴らすときの定位 (64 が中央)") { drum = true }
-  ]
+globalParams = [ fbDef, lfoFreqDef, lfoPmdDef, lfoAmdDef, pitchStartDef, pitchTimeDef, noteDef, panDef ]
 
 -- | オペレータの項目 (キーで指定) を数として読む
 getOp :: String -> Op -> Number
@@ -147,7 +172,9 @@ sanitize id p =
   let
     base = preset id
     num v lo hi def = if N.isNaN v then def else clampN lo hi v
-    nameS = if p.name /= "" then p.name else if base.name /= "" then base.name else "Patch"
+    -- 全体の項目は、スライダーと同じ範囲に収める
+    inDef d v def = num v d.min d.max def
+    nameS = if p.name /= "" then p.name else if base.name /= "" then base.name else defaultName
     opOf i =
       let
         b = fromMaybe offOp (A.index base.ops i)
@@ -163,15 +190,15 @@ sanitize id p =
       in
         o1 { am = am, wave = wave }
   in
-    { name: SCU.take 24 nameS
-    , alg: truncI (num p.alg 0.0 7.0 (toN base.alg))
-    , fb: truncI (num p.fb 0.0 7.0 (toN base.fb))
-    , lfo: { freq: num p.freq 0.0 20.0 5.0, pmd: num p.pmd 0.0 100.0 0.0, amd: num p.amd 0.0 24.0 0.0 }
-    , pitch: { start: toN (truncI (num p.start (-48.0) 48.0 0.0)), time: num p.time 0.005 1.0 0.05 }
-    , ops: map opOf (A.range 0 3)
+    { name: SCU.take maxNameLen nameS
+    , alg: truncI (num p.alg 0.0 (toN (algCount - 1)) (toN base.alg))
+    , fb: truncI (inDef fbDef p.fb (toN base.fb))
+    , lfo: { freq: inDef lfoFreqDef p.freq defLfo.freq, pmd: inDef lfoPmdDef p.pmd defLfo.pmd, amd: inDef lfoAmdDef p.amd defLfo.amd }
+    , pitch: { start: toN (truncI (inDef pitchStartDef p.start defPitch.start)), time: inDef pitchTimeDef p.time defPitch.time }
+    , ops: map opOf (A.range 0 (opCount - 1))
     , gm: base.gm
-    , note: if isDrum id then truncI (N.round (num p.note 0.0 127.0 (toN base.note))) else base.note
-    , pan: if isDrum id then truncI (N.round (num p.pan 0.0 127.0 (toN base.pan))) else base.pan
+    , note: if isDrum id then truncI (N.round (inDef noteDef p.note (toN base.note))) else base.note
+    , pan: if isDrum id then truncI (N.round (inDef panDef p.pan (toN base.pan))) else base.pan
     }
 
 -- | ゆるく読んだオペレータ (JSON 由来で型が不確か) から項目を数で取り出す。無い項目は NaN
@@ -198,8 +225,8 @@ bankFrom arr = A.mapWithIndex (\i p -> case join (A.index arr i) of
 -- | 旧形式 (0〜127 メロディ、128〜139 ドラム) を今の並びに直す
 migrateOld :: forall a. Array (Maybe a) -> Array (Maybe a)
 migrateOld arr = map (\i ->
-  if i < 128 then join (A.index arr i)
-  else if i >= drumFirst && i < drumFirst + 12 then join (A.index arr (128 + i - drumFirst))
+  if i < extFirst then join (A.index arr i)
+  else if i >= drumFirst && i < drumFirst + oldDrumCount then join (A.index arr (extFirst + i - drumFirst))
   else Nothing) (A.range 0 (bankSize - 1))
 
 -- | 保存された文字列 → 音色の配列 (JSON として読めなかったり空なら Nothing)
@@ -328,7 +355,7 @@ loosePatch json =
     , amd: jsonNum (jsonField "amd" lfo)
     , start: jsonNum (jsonField "start" pitch)
     , time: jsonNum (jsonField "time" pitch)
-    , ops: map opOf (A.range 0 3)
+    , ops: map opOf (A.range 0 (opCount - 1))
     , note: jsonNum (jsonField "note" p)
     , pan: jsonNum (jsonField "pan" p)
     }

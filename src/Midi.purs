@@ -30,6 +30,7 @@ import Control.Monad.ST.Ref (STRef)
 import Control.Monad.ST.Ref as Ref
 import Data.Array as A
 import Data.Array.ST as STA
+import Data.Char (toCharCode)
 import Data.Either (Either(..))
 import Data.Foldable (foldl, minimum)
 import Data.Int.Bits ((.&.), (.|.), shl, shr, zshr)
@@ -39,13 +40,143 @@ import Data.Number as N
 import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Mml as Mml
+import Presets (centerPan, maxNote)
 import Score.Model as SM
-import Util (clampI, clampN, fromCharCodes, sortWithImpl, toN, truncI, utf8Bytes)
+import Util (clampI, fromCharCodes, sortWithImpl, toN, truncI, utf8Bytes)
 
 
 -- | MML と同じ 1 四分音符あたりのティック数 (Number 版)
 tpq :: Number
 tpq = toN Mml.tpq
+
+-- ------------------------------------------------------------------ SMF の形式の値
+-- | ステータスバイト (上位 4 ビットが種類、下位 4 ビットがチャンネル)
+statusNoteOff :: Int
+statusNoteOff = 0x80
+
+statusNoteOn :: Int
+statusNoteOn = 0x90
+
+statusControl :: Int
+statusControl = 0xb0
+
+statusProgram :: Int
+statusProgram = 0xc0
+
+statusChannelPressure :: Int
+statusChannelPressure = 0xd0
+
+statusSysex :: Int
+statusSysex = 0xf0
+
+statusSysexContinue :: Int
+statusSysexContinue = 0xf7
+
+statusMeta :: Int
+statusMeta = 0xff
+
+-- | 使うメタイベントの種類
+metaTrackName :: Int
+metaTrackName = 0x03
+
+metaEndOfTrack :: Int
+metaEndOfTrack = 0x2f
+
+metaTempo :: Int
+metaTempo = 0x51
+
+metaTimeSig :: Int
+metaTimeSig = 0x58
+
+metaKeySig :: Int
+metaKeySig = 0x59
+
+-- | 使うコントロール番号
+ccVolume :: Int
+ccVolume = 7
+
+ccPan :: Int
+ccPan = 10
+
+ccExpression :: Int
+ccExpression = 11
+
+-- | チャンネル数と、ドラムのチャンネル (10。番号は 0 始まり)
+midiChannels :: Int
+midiChannels = 16
+
+drumChannel :: Int
+drumChannel = 9
+
+-- | 指定がないときのチャンネル音量 (CC7)・エクスプレッション (CC11)。書き出すときも、この音量を入れる
+defaultChannelVolume :: Int
+defaultChannelVolume = 100
+
+defaultExpression :: Int
+defaultExpression = 127
+
+-- | ヘッダの分解能が 0 のときに使う、4 分音符あたりのティック数
+defaultDivision :: Int
+defaultDivision = 480
+
+-- | テンポは 4 分音符のマイクロ秒で表すので、BPM との変換に使う
+usPerMinute :: Number
+usPerMinute = 60.0e6
+
+-- | 拍子のメタイベントの残りの値: メトロノーム 1 打の MIDI クロック数と、4 分音符に入る 32 分音符の数
+clocksPerClick :: Int
+clocksPerClick = 24
+
+thirtySecondsPerQuarter :: Int
+thirtySecondsPerQuarter = 8
+
+-- ------------------------------------------------------------------ 読み込み時の調整値
+-- | 時刻を寄せる格子: 32 分音符と 16 分 3 連符
+gridStraight :: Number
+gridStraight = tpq / 8.0
+
+gridTriplet :: Number
+gridTriplet = tpq / 6.0
+
+-- | 3 連符の格子に寄せるのは、こちらの方がこれより大きく近いとき (ティック)
+gridPreference :: Number
+gridPreference = 0.01
+
+-- | 次の音の始まりまでの隙間が、この長さ (16 分音符) か間隔のこの割合以下なら、そこまで伸ばす
+legatoGap :: Number
+legatoGap = tpq / 4.0
+
+legatoGapRatio :: Number
+legatoGapRatio = 0.25
+
+-- | 音価に寄せるのは、実際の長さがその音価のこの割合の範囲にあるとき
+minLenRatio :: Number
+minLenRatio = 0.6
+
+maxLenRatio :: Number
+maxLenRatio = 1.05
+
+-- | 1 つの和音にまとめる音の数の上限
+maxMidiChord :: Int
+maxMidiChord = 8
+
+-- | 音量がパートの音量と 1 段 (volumeJitter) 以内の音がこの割合以上あれば、強弱をなくしてそろえる
+volumeJitter :: Int
+volumeJitter = 1
+
+uniformVolumeRatio :: Number
+uniformVolumeRatio = 0.9
+
+-- | 音量の変換: MIDI の値は音の大きさに 2 乗で効くとみなす (dB = 40 log10(値 / 127))。0 はこの dB にする
+velocityDbPerDecade :: Number
+velocityDbPerDecade = 40.0
+
+-- | 書き出すドラムのノートオフは、遅くともこの長さ (16 分音符) の後にする
+maxDrumTicks :: Int
+maxDrumTicks = Mml.tpq / 4
+
+silentDb :: Number
+silentDb = -96.0
 
 -- | ドラム (MML のリズムトラックの文字) → GM のドラム番号
 drumToGM :: Char -> Int
@@ -118,6 +249,7 @@ parse d = run do
     division <- u16 bs
     -- ヘッダが 6 バイトより長いときは、残りを飛ばす
     _ <- Ref.write (chunkEnd (A.length d) hstart hlen) pos
+    -- 分解能の最上位ビットが 1 なら SMPTE 形式
     if division .&. 0x8000 /= 0 then pure (Left "SMPTE 形式の時間単位には対応していません")
     else do
       tracks <- readTracks bs ntrks
@@ -244,18 +376,18 @@ readTrack bs end = do
     st <-
       if st0 .&. 0x80 /= 0 then do
         _ <- Ref.write (p + 1) bs.pos
-        when (st0 < 0xf0) $ void $ Ref.write st0 runningR
+        when (st0 < statusSysex) $ void $ Ref.write st0 runningR
         pure st0
       else Ref.read runningR
-    if st == 0xff then do -- メタイベント
+    if st == statusMeta then do
       typ <- u8 bs
       l2 <- vlq bs
       need bs l2
       q <- Ref.read bs.pos
       _ <- Ref.write (q + l2) bs.pos
       _ <- STA.push { tick, kind: "meta", ch: 0, a: 0, b: 0, meta: typ, dat: A.slice q (q + l2) bs.d } evs
-      when (typ == 0x2f) $ void $ Ref.write true stopR
-    else if st == 0xf0 || st == 0xf7 then do -- システムエクスクルーシブは読み飛ばす
+      when (typ == metaEndOfTrack) $ void $ Ref.write true stopR
+    else if st == statusSysex || st == statusSysexContinue then do -- システムエクスクルーシブは読み飛ばす
       l2 <- vlq bs
       void $ Ref.modify (_ + l2) bs.pos
     else do
@@ -265,44 +397,44 @@ readTrack bs end = do
       if hi == 0 then failWith bs "MIDI データが壊れています"
       else do
         a <- u8 bs
-        b <- if hi == 0xc0 || hi == 0xd0 then pure 0 else u8 bs
+        b <- if hi == statusProgram || hi == statusChannelPressure then pure 0 else u8 bs
         let ev kind = { tick, kind, ch, a, b, meta: 0, dat: [] }
-        if hi == 0x90 && b > 0 then void $ STA.push (ev "on") evs
-        else if hi == 0x80 || hi == 0x90 then void $ STA.push (ev "off") evs
-        else if hi == 0xb0 then void $ STA.push (ev "cc") evs
-        else if hi == 0xc0 then void $ STA.push (ev "program") evs
+        if hi == statusNoteOn && b > 0 then void $ STA.push (ev "on") evs
+        else if hi == statusNoteOff || hi == statusNoteOn then void $ STA.push (ev "off") evs
+        else if hi == statusControl then void $ STA.push (ev "cc") evs
+        else if hi == statusProgram then void $ STA.push (ev "program") evs
         else pure unit
   _ <- Ref.write end bs.pos
   STA.freeze evs
 
--- | 時刻を 4 分音符 = 48 に直して、6 (32 分) か 8 (16 分 3 連) の格子の近い方に寄せる
+-- | 時刻を 4 分音符 = 48 に直して、32 分 (gridStraight) か 16 分 3 連 (gridTriplet) の格子の近い方に寄せる
 snap :: Number -> Number
 snap t =
   let
-    a = N.round (t / 6.0) * 6.0
-    b = N.round (t / 8.0) * 8.0
+    a = N.round (t / gridStraight) * gridStraight
+    b = N.round (t / gridTriplet) * gridTriplet
   in
-    if N.abs (b - t) < N.abs (a - t) - 0.01 then b else a
+    if N.abs (b - t) < N.abs (a - t) - gridPreference then b else a
 
 -- | 音の長さをきれいな音価に丸めるときの候補 (ティック。全音符 192〜64 分音符、付点、3 連符など)
 niceLens :: Array Number
 niceLens = [ 192.0, 96.0, 48.0, 24.0, 12.0, 6.0, 144.0, 72.0, 36.0, 18.0, 9.0, 64.0, 32.0, 16.0, 8.0, 288.0, 384.0 ]
 
--- | MIDI の値 (ベロシティ・CC7・CC11, 0〜127) → dB。127 を 0 dB とし、40 log10 の二乗則に近い曲線で、0 は -96 dB
+-- | MIDI の値 (ベロシティ・CC7・CC11, 0〜127) → dB。127 を 0 dB とする二乗則に近い曲線で、0 は silentDb
 dbOf :: Number -> Number
-dbOf x = if x <= 0.0 then -96.0 else 40.0 * (N.log (x / 127.0) / N.ln10)
+dbOf x = if x <= 0.0 then silentDb else velocityDbPerDecade * (N.log (x / toN maxNote) / N.ln10)
 
--- | ベロシティ・チャンネル音量 (CC7)・エクスプレッション (CC11) を足し合わせて MML の音量 (1〜15) にする。
--- | MML の音量は 1 段が約 2 dB なので、dB の和を 2 で割る
+-- | ベロシティ・チャンネル音量 (CC7)・エクスプレッション (CC11) を足し合わせて MML の音量 (1〜maxVol) にする。
+-- | MML の音量は 1 段が volStepDb なので、dB の和をそれで割る
 volOf :: Int -> Int -> Int -> Int
-volOf vel cc7 cc11 = clampI 1 15 (truncI (N.round (15.0 + (dbOf (toN vel) + dbOf (toN cc7) + dbOf (toN cc11)) / 2.0)))
+volOf vel cc7 cc11 = clampI 1 Mml.maxVol (truncI (N.round (toN Mml.maxVol + (dbOf (toN vel) + dbOf (toN cc7) + dbOf (toN cc11)) / Mml.volStepDb)))
 
 -- | パート名を n 個作る (A, B, … Z, 続いて A1 …)
 partNames :: Int -> Array String
 partNames n = A.take n do
-  k <- A.range 0 9
-  c <- A.range 0 25
-  let l = fromCharCodes [ 65 + c ]
+  k <- A.range 0 9 -- 2 周目からは番号を付ける (A2 …)
+  c <- A.range (toCharCode 'A') (toCharCode 'Z')
+  let l = fromCharCodes [ c ]
   if l == "R" then [] else [ if k > 0 then l <> show (k + 1) else l ]
 
 -- | 配列の最頻値 (空なら def)。曲全体の拍子・テンポなどの代表値を選ぶのに使う
@@ -352,33 +484,33 @@ readEvents :: MidiFile -> Events
 readEvents mf =
   let
     -- ファイルの 1 ティックが、MML の何ティックか (分解能が 0 なら 480 とみなす)
-    scale = tpq / toN (if mf.division == 0 then 480 else mf.division)
+    scale = tpq / toN (if mf.division == 0 then defaultDivision else mf.division)
     all = sortWithImpl (\x y -> if x.e.tick /= y.e.tick then toN (x.e.tick - y.e.tick) else if x.track /= y.track then toN (x.track - y.track) else toN (x.k - y.k))
       (A.concat (A.mapWithIndex (\ti evs -> A.mapWithIndex (\k e -> { e, track: ti, k }) evs) mf.tracks))
-    initCh = { program: 0, cc7: 100, cc11: 127, pan: 64 }
+    initCh = { program: 0, cc7: defaultChannelVolume, cc11: defaultExpression, pan: centerPan }
     -- notes は音の番号 (鳴り始めの順) → 音。open はチャンネルと高さ → 鳴っている音の番号 (古い順)
-    init = { tempos: [], meters: [], keys: [], notes: Map.empty, count: 0, open: Map.empty, chs: A.replicate 16 initCh }
+    init = { tempos: [], meters: [], keys: [], notes: Map.empty, count: 0, open: Map.empty, chs: A.replicate midiChannels initCh }
     step acc { e, track } =
       let
         t = toN e.tick * scale
         cs = fromMaybe initCh (A.index acc.chs e.ch)
         setCs c = acc { chs = fromMaybe acc.chs (A.updateAt e.ch c acc.chs) }
-        nkey = e.ch * 128 + e.a
+        nkey = e.ch * (maxNote + 1) + e.a -- チャンネルと高さの組
       in
         case e.kind of
-          -- 0x51 テンポ (4 分音符のマイクロ秒)、0x58 拍子 (分母は 2 の何乗か)、0x59 調 (♯ の数、符号つき 1 バイト)
+          -- テンポ (4 分音符のマイクロ秒)、拍子 (分母は 2 の何乗か)、調 (♯ の数、符号つき 1 バイト)
           "meta"
-            | e.meta == 0x51 && A.length e.dat >= 3 ->
+            | e.meta == metaTempo && A.length e.dat >= 3 ->
                 let us = shl (byteAt e.dat 0) 16 .|. shl (byteAt e.dat 1) 8 .|. byteAt e.dat 2
-                in if us > 0 then acc { tempos = A.snoc acc.tempos { tick: snap t, bpm: clampN 20.0 400.0 (N.round ((60.0e6 / toN us) * 100.0) / 100.0) } } else acc
-            | e.meta == 0x58 && A.length e.dat >= 2 -> acc { meters = A.snoc acc.meters { tick: t, n: byteAt e.dat 0, d: truncI (N.pow 2.0 (toN (byteAt e.dat 1))) } }
-            | e.meta == 0x59 && A.length e.dat >= 1 -> acc { keys = A.snoc acc.keys { tick: t, sf: shr (shl (byteAt e.dat 0) 24) 24 } }
+                in if us > 0 then acc { tempos = A.snoc acc.tempos { tick: snap t, bpm: Mml.clampBpm (N.round ((usPerMinute / toN us) * 100.0) / 100.0) } } else acc
+            | e.meta == metaTimeSig && A.length e.dat >= 2 -> acc { meters = A.snoc acc.meters { tick: t, n: byteAt e.dat 0, d: truncI (N.pow 2.0 (toN (byteAt e.dat 1))) } }
+            | e.meta == metaKeySig && A.length e.dat >= 1 -> acc { keys = A.snoc acc.keys { tick: t, sf: shr (shl (byteAt e.dat 0) 24) 24 } }
             | otherwise -> acc
           "program" -> setCs cs { program = e.a }
           "cc"
-            | e.a == 7 -> setCs cs { cc7 = e.b }
-            | e.a == 11 -> setCs cs { cc11 = e.b }
-            | e.a == 10 -> setCs cs { pan = e.b }
+            | e.a == ccVolume -> setCs cs { cc7 = e.b }
+            | e.a == ccExpression -> setCs cs { cc11 = e.b }
+            | e.a == ccPan -> setCs cs { pan = e.b }
             | otherwise -> acc
           "on" ->
             let
@@ -409,10 +541,10 @@ buildScore opts ev =
   let
     -- 拍子・調は、曲の先頭 (最初の 4 分音符の間) の指定を使う
     meter = case A.find (\m -> m.tick < tpq) ev.meters of
-      Just m | A.elem m.d [ 1, 2, 4, 8, 16 ] && m.n >= 1 && m.n <= 32 -> { num: m.n, den: m.d }
-      _ -> { num: 4, den: 4 }
+      Just m | A.elem m.d SM.meterDens && m.n >= 1 && m.n <= SM.maxMeterNum -> { num: m.n, den: m.d }
+      _ -> SM.defaultMeter
     w1 = if A.any (\m -> m.tick >= tpq && (m.n /= meter.num || m.d /= meter.den)) ev.meters then [ "途中の拍子の変更は無視しました" ] else []
-    key = (\k -> clampI (-7) 7 k.sf) <$> A.find (\k -> k.tick < tpq) ev.keys
+    key = (\k -> clampI (-SM.maxKeyAccs) SM.maxKeyAccs k.sf) <$> A.find (\k -> k.tick < tpq) ev.keys
     voices = splitVoices ev.notes
     kept = limitLanes opts.maxParts voices.lanes
     names = partNames (A.length kept.lanes)
@@ -453,14 +585,14 @@ splitVoices notes = foldl add { rhythm: Nothing, droppedDrums: 0, lanes: [] } or
       list = sortWithImpl (\x y -> if x.start /= y.start then x.start - y.start else toN (x.note - y.note)) list0
       ch = fromMaybe 0 (_.ch <$> A.head list)
     in
-      if ch == 9 then
+      if ch == drumChannel then
         let hits = A.mapMaybe drumHit list
         in acc { rhythm = Just (fromMaybe [] acc.rhythm <> hits), droppedDrums = acc.droppedDrums + A.length list - A.length hits }
       else acc { lanes = acc.lanes <> melodicLanes list }
   drumHit n = gmToDrum n.note <#> \k ->
     let
       s = snap n.start
-      e = max (s + 6.0) (snap n.end)
+      e = max (s + gridStraight) (snap n.end)
     in
       { tick: s, len: min (e - s) tpq, drum: Mml.drumIndex k, vol: n.vol }
 
@@ -481,7 +613,7 @@ shiftTempos :: Number -> Number -> Array Mml.Tempo -> Array Mml.Tempo
 shiftTempos shift endTick tempos =
   let
     tp = sortWithImpl (\x y -> x.tick - y.tick) tempos
-    startBpm = foldl (\b t -> if t.tick <= shift then t.bpm else b) 120.0 tp
+    startBpm = foldl (\b t -> if t.tick <= shift then t.bpm else b) Mml.defaultBpm tp
     tmap = foldl (\m t -> if t.tick > shift && t.tick - shift < endTick then Map.insert (t.tick - shift) t.bpm m else m) (Map.singleton 0.0 startBpm) tp
   in
     map (\(Tuple tick bpm) -> { tick, bpm }) (Map.toUnfoldable tmap)
@@ -494,19 +626,19 @@ absI x = if x < 0 then -x else x
 mkPart :: String -> Array QNote -> SM.Part
 mkPart name ns =
   let
-    vol = mostCommon (map _.vol ns) 12
+    vol = mostCommon (map _.vol ns) Mml.defaultVol
     patch = mostCommon (map _.patch ns) 0
-    pan = mostCommon (map _.pan ns) 64
-    -- 強弱の細かい揺れは消す (ほとんどの音が既定値の ±1 なら全部そろえる)
-    near = toN (A.length (A.filter (\n -> absI (n.vol - vol) <= 1) ns)) / toN (A.length ns)
+    pan = mostCommon (map _.pan ns) centerPan
+    -- 強弱の細かい揺れは消す (ほとんどの音がパートの音量の ±volumeJitter なら全部そろえる)
+    near = toN (A.length (A.filter (\n -> absI (n.vol - vol) <= volumeJitter) ns)) / toN (A.length ns)
     p0 = SM.newPart name false patch
   in
     p0
       { vol = vol
       , pan = pan
       , notes = ns <#> \n ->
-          (SM.mkNote n.tick n.len (clampI 12 119 n.note) (-1))
-            { vol = if near < 0.9 && n.vol /= vol then n.vol else -1
+          (SM.mkNote n.tick n.len (clampI SM.noteMin SM.noteMax n.note) (-1))
+            { vol = if near < uniformVolumeRatio && n.vol /= vol then n.vol else -1
             , patch = if n.patch /= patch then n.patch else -1
             , pan = if n.pan /= pan then n.pan else -1
             }
@@ -516,18 +648,18 @@ mkPart name ns =
 mkRhythmPart :: Array Hit -> SM.Part
 mkRhythmPart hits =
   let
-    vol = mostCommon (map _.vol hits) 12
-    near = toN (A.length (A.filter (\n -> absI (n.vol - vol) <= 1) hits)) / toN (max 1 (A.length hits))
+    vol = mostCommon (map _.vol hits) Mml.defaultVol
+    near = toN (A.length (A.filter (\n -> absI (n.vol - vol) <= volumeJitter) hits)) / toN (max 1 (A.length hits))
     p0 = SM.newPart "R" true 0
   in
-    p0 { vol = vol, notes = map (\h -> (SM.mkNote h.tick h.len (-1) h.drum) { vol = if near >= 0.9 || h.vol == vol then -1 else h.vol }) hits }
+    p0 { vol = vol, notes = map (\h -> (SM.mkNote h.tick h.len (-1) h.drum) { vol = if near >= uniformVolumeRatio || h.vol == vol then -1 else h.vol }) hits }
 
 -- | チャンネル 1 つ分の音を、和音 (同時に始まり同じ長さ) ごとにまとめ、重なる音は別のレーンへ。
 -- |   1. 開始と長さを、格子と音価にそろえる (下の q)
 -- |        次の音の始まりまでの隙間が小さい (16 分音符以下か、間隔の 4 分の 1 以下) なら、そこまで伸ばす。
 -- |        そうでなければ、実際の長さに近い単純な音価にする
 -- |   2. 1 音ずつレーンに置く (下の place)
--- |        同じ時刻に始まり同じ長さのレーンがあれば和音にする (8 音まで)。
+-- |        同じ時刻に始まり同じ長さのレーンがあれば和音にする (maxMidiChord 音まで)。
 -- |        無ければ、空いているレーンのうち直前の音の高さが一番近いところへ置く。
 -- |        空きも無ければ、レーンを増やす
 melodicLanes :: Array RawNote -> Array (Array QNote)
@@ -539,14 +671,14 @@ melodicLanes list =
       let
         s = snap n.start
         raw = max 1.0 (n.end - n.start)
-        e0 = max (s + 6.0) (snap n.end)
+        e0 = max (s + gridStraight) (snap n.end)
         nx = A.find (_ > s) starts
         e = case nx of
-          Just x | e0 < x && x - e0 <= max 12.0 ((x - s) * 0.25) -> x
+          Just x | e0 < x && x - e0 <= max legatoGap ((x - s) * legatoGapRatio) -> x
           _ ->
             -- 演奏データは楽譜の音価より短いことが多いので、単純な音価 (付点なし → 付点 → 3 連) のうち
-            -- 実際の長さの 6 割〜1 倍に収まり、次の音にかからない最初のものに寄せる
-            case A.find (\l -> raw / l >= 0.6 && raw / l <= 1.05 && (case nx of
+            -- 実際の長さが minLenRatio〜maxLenRatio 倍に収まり、次の音にかからない最初のものに寄せる
+            case A.find (\l -> raw / l >= minLenRatio && raw / l <= maxLenRatio && (case nx of
                 Nothing -> true
                 Just x -> s + l <= x)) niceLens of
               Just c -> s + c
@@ -556,7 +688,7 @@ melodicLanes list =
     -- レーンは、置いた音 (notes) と、直前に置いた音の開始・長さ・高さ、その和音の音数、鳴り終わる時刻を持つ
     place lanes n =
       let
-        sameChord = A.findIndex (\l -> l.lastTick == n.tick && l.lastLen == n.len && l.chordSize < 8) lanes
+        sameChord = A.findIndex (\l -> l.lastTick == n.tick && l.lastLen == n.len && l.chordSize < maxMidiChord) lanes
         idx = case sameChord of
           Just i -> Just i
           Nothing ->
@@ -604,11 +736,11 @@ trackBytes events =
     -- 直前のイベントとの時間差を付ける (1 つずつ後ろへ足すと長い曲で遅いので、まとめて連結する)
     chunks = A.zipWith (\e prev -> vlqBytes (e.tick - prev) <> e.bytes) sorted (A.cons 0.0 (map _.tick sorted))
   in
-    A.concat chunks <> vlqBytes 0.0 <> [ 0xff, 0x2f, 0x00 ]
+    A.concat chunks <> vlqBytes 0.0 <> [ statusMeta, metaEndOfTrack, 0x00 ]
 
 -- | メタイベント (FF タイプ 長さ データ) のバイト列
 metaBytes :: Int -> Array Int -> Array Int
-metaBytes typ dat = [ 0xff, typ ] <> vlqBytes (toN (A.length dat)) <> dat
+metaBytes typ dat = [ statusMeta, typ ] <> vlqBytes (toN (A.length dat)) <> dat
 
 -- | MML のテキストから SMF (MIDI ファイル) のバイト列を作る (MIDI の書き出し)。
 -- | gmOf は音色番号 → GM のプログラム番号。コンパイルしたイベントを MIDI のノートオン・オフにする。
@@ -619,16 +751,16 @@ fromMML :: String -> (Int -> Int) -> { bytes :: Array Int, errors :: Array Strin
 fromMML text gmOf =
   let
     res = Mml.compile text
-    meter = fromMaybe { num: 4, den: 4 } (SM.meterOf text)
+    meter = fromMaybe SM.defaultMeter (SM.meterOf text)
     key = fromMaybe 0 (SM.keyOf text)
     -- 0 番トラック: テンポ・拍子・調
-    -- 0x58 拍子 (分母は 2 の何乗か。24・8 は決まった値)、0x59 調 (♯ の数と長調)、0x51 テンポ (4 分音符のマイクロ秒)
+    -- 拍子 (分母は 2 の何乗か)、調 (♯ の数と長調)、テンポ (4 分音符のマイクロ秒)
     cond =
-      [ { tick: 0.0, order: 0.0, bytes: metaBytes 0x58 [ meter.num, truncI (N.round (N.log (toN meter.den) / N.ln2)), 24, 8 ] }
-      , { tick: 0.0, order: 0.0, bytes: metaBytes 0x59 [ key .&. 0xff, 0 ] }
-      ] <> map (\t -> let us = truncI (N.round (60.0e6 / t.bpm)) in { tick: N.round t.tick, order: 0.0, bytes: metaBytes 0x51 [ shr us 16 .&. 0xff, shr us 8 .&. 0xff, us .&. 0xff ] }) res.tempos
+      [ { tick: 0.0, order: 0.0, bytes: metaBytes metaTimeSig [ meter.num, truncI (N.round (N.log (toN meter.den) / N.ln2)), clocksPerClick, thirtySecondsPerQuarter ] }
+      , { tick: 0.0, order: 0.0, bytes: metaBytes metaKeySig [ key .&. 0xff, 0 ] }
+      ] <> map (\t -> let us = truncI (N.round (usPerMinute / t.bpm)) in { tick: N.round t.tick, order: 0.0, bytes: metaBytes metaTempo [ shr us 16 .&. 0xff, shr us 8 .&. 0xff, us .&. 0xff ] }) res.tempos
     chOfName = channelsFor (A.filter (not <<< _.rhythm) res.tracks)
-    trackEvs t = A.cons { tick: 0.0, order: 0.0, bytes: metaBytes 0x03 (utf8Bytes (if t.rhythm then "R (Drums)" else t.name)) }
+    trackEvs t = A.cons { tick: 0.0, order: 0.0, bytes: metaBytes metaTrackName (utf8Bytes (if t.rhythm then "R (Drums)" else t.name)) }
       (if t.rhythm then drumEvents t else melodyEvents gmOf (fromMaybe 0 (Map.lookup t.name chOfName)) t)
     chunks = A.cons (trackBytes cond) (map (trackBytes <<< trackEvs) res.tracks)
     u32be v = [ zshr v 24 .&. 0xff, zshr v 16 .&. 0xff, zshr v 8 .&. 0xff, v .&. 0xff ]
@@ -638,14 +770,14 @@ fromMML text gmOf =
   in
     { bytes: header <> body, errors: res.errors }
 
--- | メロディのトラックの MIDI チャンネル (10 は使わない)。15 トラック以下ならトラックごと、それ以上は同じ音色をまとめる
--- | (音色は各トラックの最初の音のもの。それでも 15 を超えたら、チャンネルを順に使い回す)。返り値はトラック名 → チャンネル
+-- | メロディのトラックの MIDI チャンネル (ドラムのチャンネルは使わない)。チャンネルの数以下ならトラックごと、
+-- | それ以上は同じ音色をまとめる (音色は各トラックの最初の音のもの。それでも超えたら、順に使い回す)。返り値はトラック名 → チャンネル
 channelsFor :: Array Mml.Track -> Map.Map String Int
 channelsFor melodic =
   if A.length melodic <= A.length chans then Map.fromFoldable (A.mapWithIndex (\i t -> Tuple t.name (fromMaybe 0 (A.index chans i))) melodic)
   else (foldl step { byPatch: Map.empty, m: Map.empty } melodic).m
   where
-  chans = [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15 ]
+  chans = A.filter (_ /= drumChannel) (A.range 0 (midiChannels - 1))
   step acc t =
     let p = fromMaybe 0 (_.patch <$> A.head t.notes)
     in case Map.lookup p acc.byPatch of
@@ -654,12 +786,11 @@ channelsFor melodic =
         let c = fromMaybe 0 (A.index chans (Map.size acc.byPatch `mod` A.length chans))
         in { byPatch: Map.insert p c acc.byPatch, m: Map.insert t.name c acc.m }
 
--- | 音量 (1〜15) → ベロシティ。15 が 127。
--- | ベロシティは音の大きさに 2 乗で効くとみなす (読み込みの dbOf と同じ) ので、音量 1 段が 2 dB になる
+-- | 音量 (1〜maxVol) → ベロシティ。maxVol が 127。読み込みの dbOf の逆で、音量 1 段が volStepDb になる
 velOf :: Int -> Int
-velOf vol = clampI 1 127 (truncI (N.round (127.0 * N.pow 10.0 (toN (vol - 15) / 20.0))))
+velOf vol = clampI 1 maxNote (truncI (N.round (toN maxNote * N.pow 10.0 (toN (vol - Mml.maxVol) * Mml.volStepDb / velocityDbPerDecade))))
 
--- | リズムトラックのイベント (チャンネル 10。0x99 がノートオン、0x89 がオフ)。
+-- | リズムトラックのイベント (ドラムのチャンネル)。
 -- | ドラムは長さに意味がないので、ノートオフは遅くとも 16 分音符の後に送る
 drumEvents :: Mml.Track -> Array TEv
 drumEvents t = A.concatMap (\n ->
@@ -667,26 +798,26 @@ drumEvents t = A.concatMap (\n ->
     note = drumToGM (fromMaybe 'S' (SCU.charAt n.drum Mml.drums))
     on = N.round n.tick
   in
-    [ { tick: on, order: 2.0, bytes: [ 0x99, note, velOf n.vol ] }
-    , { tick: on + toN (max 1 (min (truncI (N.round n.gate)) 12)), order: 1.0, bytes: [ 0x89, note, 0 ] }
+    [ { tick: on, order: 2.0, bytes: [ statusNoteOn .|. drumChannel, note, velOf n.vol ] }
+    , { tick: on + toN (max 1 (min (truncI (N.round n.gate)) maxDrumTicks)), order: 1.0, bytes: [ statusNoteOff .|. drumChannel, note, 0 ] }
     ]) t.notes
 
 -- | メロディのトラックのイベント。音色と定位は、直前の音から変わったときだけ送る。
--- | 先頭でチャンネル音量 (CC7) を 100 にする。音符のないトラックには、音色 0 を入れておく
+-- | 先頭でチャンネル音量 (CC7) を defaultChannelVolume にする。音符のないトラックには、音色 0 を入れておく
 melodyEvents :: (Int -> Int) -> Int -> Mml.Track -> Array TEv
 melodyEvents gmOf ch t =
   A.concat (A.zipWith events t.notes (A.cons Nothing (map Just t.notes)))
-    <> (if maybe (-1) (gmOf <<< _.patch) (A.last t.notes) < 0 then [ { tick: 0.0, order: 1.5, bytes: [ 0xc0 .|. ch, 0 ] } ] else [])
-    <> [ { tick: 0.0, order: 1.4, bytes: [ 0xb0 .|. ch, 7, 100 ] } ]
+    <> (if maybe (-1) (gmOf <<< _.patch) (A.last t.notes) < 0 then [ { tick: 0.0, order: 1.5, bytes: [ statusProgram .|. ch, 0 ] } ] else [])
+    <> [ { tick: 0.0, order: 1.4, bytes: [ statusControl .|. ch, ccVolume, defaultChannelVolume ] } ]
   where
   events n prev =
     let
       on = N.round n.tick
       g = gmOf n.patch
-      program = if g /= maybe (-1) (gmOf <<< _.patch) prev then [ { tick: on, order: 1.5, bytes: [ 0xc0 .|. ch, g .&. 0x7f ] } ] else []
-      pan = if n.pan /= maybe (-1) _.pan prev then [ { tick: on, order: 1.5, bytes: [ 0xb0 .|. ch, 10, n.pan .&. 0x7f ] } ] else []
+      program = if g /= maybe (-1) (gmOf <<< _.patch) prev then [ { tick: on, order: 1.5, bytes: [ statusProgram .|. ch, g .&. 0x7f ] } ] else []
+      pan = if n.pan /= maybe (-1) _.pan prev then [ { tick: on, order: 1.5, bytes: [ statusControl .|. ch, ccPan, n.pan .&. 0x7f ] } ] else []
     in
       program <> pan <>
-        [ { tick: on, order: 2.0, bytes: [ 0x90 .|. ch, n.note, velOf n.vol ] }
-        , { tick: max (on + 1.0) (N.round (n.tick + n.gate)), order: 1.0, bytes: [ 0x80 .|. ch, n.note, 0 ] }
+        [ { tick: on, order: 2.0, bytes: [ statusNoteOn .|. ch, n.note, velOf n.vol ] }
+        , { tick: max (on + 1.0) (N.round (n.tick + n.gate)), order: 1.0, bytes: [ statusNoteOff .|. ch, n.note, 0 ] }
         ]

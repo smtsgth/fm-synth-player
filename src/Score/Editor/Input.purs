@@ -16,7 +16,7 @@ import Data.Tuple (Tuple(..))
 import Effect (Effect)
 import Effect.Ref as Ref
 import Mml as Mml
-import Score.Editor.Base (Env, Loc, St, View, clefOf, clefRef, curKeyOf, curLen, curPart, drumPos, extendEnd, findLast, getView, headOff, header, keyedOf, ls, modifyPart, posAt, posOfNote, selected, songEnd, staffH, tpq, xOf, yOfPos)
+import Score.Editor.Base (Env, Loc, St, View, clefOf, clefRef, curKeyOf, curLen, curPart, drumPos, eighth, extendEnd, findLast, getView, headOff, header, keyedOf, ls, modifyPart, posAt, posOfNote, selected, songEnd, staffH, tpq, whole, xOf, yOfPos)
 import Score.Editor.Draw (render, renderCursor)
 import Score.Editor.Edit (afterLenChange, changed, copySel, deleteSelection, flushExport, insertNote, paste, preview, pushUndo, redo, selectPart, setBaseLen, setCursorStyle, setMode, shiftSel, toggleChord, transposeSel, undo, updateStatus)
 import Score.Model as SM
@@ -37,21 +37,26 @@ locate env ev = do
     rawTick = (x - v.gutter + v.sl - headOff) / v.ppt
   pure { x, y, row: if row >= 0 && row < A.length st.score.parts then row else -1, rawTick }
 
--- | 時刻を、置ける位置 (いまの音長、またはその 1/4 拍の細かい方の単位) に丸める。3 連符のときは音長の単位
+-- | 置ける位置の間隔: いまの音長と 1/4 拍 (16 分音符) の細かい方。3 連符のときは音長の単位
+gridTicks :: St -> Number
+gridTicks st = if st.triplet then curLen st else min (curLen st) (tpq / 4.0)
+
+-- | 時刻を、置ける位置 (gridTicks の倍数) に丸める
 snapTick :: St -> Number -> Number
 snapTick st raw =
-  let
-    len = curLen st
-    g = if st.triplet then len else min len (tpq / 4.0)
-  in
-    max 0.0 (N.round (raw / g) * g)
+  let g = gridTicks st
+  in max 0.0 (N.round (raw / g) * g)
+
+-- | どのドラムの位置からもこれ以上離れていたら、番号 0 のドラムにする
+drumReach :: Int
+drumReach = 99
 
 -- | 五線上の位置に一番近いドラムの番号。同じ距離のものが複数あるときは、alt なら後の方を選ぶ
 nearestDrum :: Int -> Boolean -> Int
 nearestDrum pos alt =
   (foldl (\acc i ->
     let d = let q = drumPos i - pos in if q < 0 then -q else q
-    in if d < acc.bd || (d == acc.bd && alt) then { best: i, bd: d } else acc) { best: 0, bd: 99 } (A.range 0 (SCU.length Mml.drums - 1))).best
+    in if d < acc.bd || (d == acc.bd && alt) then { best: i, bd: d } else acc) { best: 0, bd: drumReach } (A.range 0 (SCU.length Mml.drums - 1))).best
 
 -- | クリックした y 座標が表す値。リズムはドラム番号、メロディは調号どおりの音のノート番号 (範囲内に収める)
 valueAt :: View -> Int -> Part -> Int -> Number -> Boolean -> Int
@@ -59,7 +64,24 @@ valueAt v k p row y alt =
   let pos = posAt v row y
   in if p.rhythm then nearestDrum pos alt else clampI SM.noteMin SM.noteMax (keyedOf k (pos + clefRef (clefOf p)))
 
--- | 座標のすぐ近くにある音符を探す。横 9px・縦 5px 以内で、一番近いものを返す (縦のずれを 2 倍に重く見る)
+-- | 音符をつかめる範囲 (px): 符頭の中心から右の幅、左右のずれ、縦のずれ。音の長さの帯は少し手前から当たる
+headWidth :: Number
+headWidth = 6.0
+
+hitSlopX :: Number
+hitSlopX = 9.0
+
+hitSlopY :: Number
+hitSlopY = 5.0
+
+hitBefore :: Number
+hitBefore = 10.0
+
+-- | 近さを比べるとき、縦のずれを重く見る倍率
+hitWeightY :: Number
+hitWeightY = 2.0
+
+-- | 座標のすぐ近くにある音符を探す。横 hitSlopX・縦 hitSlopY 以内で、一番近いものを返す
 noteAt :: View -> St -> Int -> Number -> Number -> Maybe SNote
 noteAt v st row x y = case A.index st.score.parts row of
   Nothing -> Nothing
@@ -73,13 +95,13 @@ noteAt v st row x y = case A.index st.score.parts row of
           xe = xOf v (n.tick + n.len)
           hy = yOfPos v row (posOfNote k p n)
           dy = N.abs (y - hy)
-          dx = if x < hx then hx - x else if x <= max (hx + 6.0) xe then 0.0 else x - xe
-          d = dx + dy * 2.0
+          dx = if x < hx then hx - x else if x <= max (hx + headWidth) xe then 0.0 else x - xe
+          d = dx + dy * hitWeightY
         in
-          if xe < x - 10.0 || dy > 5.0 || dx > 9.0 then acc
+          if xe < x - hitBefore || dy > hitSlopY || dx > hitSlopX then acc
           else if d < acc.bd then { bd: d, best: Just n } else acc
     in
-      (foldl step { bd: 1.0e9, best: Nothing } cand).best
+      (foldl step { bd: N.infinity, best: Nothing } cand).best
 
 -- | 和音にするか (和音モード、または Alt を押しながら)
 joinWanted :: St -> Part -> Boolean -> Boolean
@@ -157,8 +179,26 @@ startDrag env l fresh lastPreview = do
     )
     env.drag
 
+-- | クリックと区別するため無視する動きの大きさ (px)。横と縦
+dragThresholdX :: Number
+dragThresholdX = 4.0
+
+dragThresholdY :: Number
+dragThresholdY = 3.0
+
+-- | 範囲選択で、枠の少し外の音符も拾う余白と、枠とみなす最小の大きさ (px)
+rubberPad :: Number
+rubberPad = 4.0
+
+rubberMinSize :: Number
+rubberMinSize = 3.0
+
+-- | 指がこれ以上動いたら、タップではなくスクロールとみなす (px)
+panThreshold :: Number
+panThreshold = 8.0
+
 -- | ドラッグ中の移動。横は時刻、縦は音高を動かし (置ける位置に丸める)、音高が変わったら試聴する。
--- | 置いた直後のドラッグ (fresh) は時刻を動かさず、音高だけ変える。4px / 3px 以内の動きは、クリックと区別するため無視する。
+-- | 置いた直後のドラッグ (fresh) は時刻を動かさず、音高だけ変える。dragThreshold 以内の動きは無視する。
 -- | 離したときに finishDrag で確定する
 dragMove :: Env -> Loc -> Effect Unit
 dragMove env l = do
@@ -167,13 +207,13 @@ dragMove env l = do
     let
       dxPix = l.x - d0.x0
       dyPix = l.y - d0.y0
-    unless (not d0.moved && N.abs dxPix < 4.0 && N.abs dyPix < 3.0) do
+    unless (not d0.moved && N.abs dxPix < dragThresholdX && N.abs dyPix < dragThresholdY) do
       unless d0.undoPushed $ pushUndo env
       st <- Ref.read env.st
       let
         p = curPart st
         k = curKeyOf st.score
-        g = if st.triplet then curLen st else min (curLen st) (tpq / 4.0)
+        g = gridTicks st
         dt = if d0.fresh then 0.0 else N.round ((l.rawTick - d0.raw0) / g) * g
         dpos = truncI (N.round (-dyPix / (ls / 2.0)))
         minTick = fromMaybe 0.0 (minimum (map _.tick d0.orig))
@@ -272,8 +312,8 @@ onPointerUp env ev
                 x = xOf v n.tick + headOff
                 y = yOfPos v st.cur (posOfNote k p n)
               in
-                x >= x0 - 4.0 && x <= x1 + 4.0 && y >= y0 - 4.0 && y <= y1 + 4.0
-          when (x1 - x0 > 3.0 || y1 - y0 > 3.0) $
+                x >= x0 - rubberPad && x <= x1 + rubberPad && y >= y0 - rubberPad && y <= y1 + rubberPad
+          when (x1 - x0 > rubberMinSize || y1 - y0 > rubberMinSize) $
             Ref.write st { sel = Set.union st.sel (Set.fromFoldable (map _.id (A.filter inside p.notes))) } env.st
           Ref.write Nothing env.rubber
           render env
@@ -347,7 +387,7 @@ onTouchMove env ev = do
           dy = D.evY ev - t.y0
         if t.mode == "drag" then dragMove env =<< locate env ev
         else do
-          let mode = if t.mode == "pending" && hypot dx dy > 8.0 then "pan" else t.mode
+          let mode = if t.mode == "pending" && hypot dx dy > panThreshold then "pan" else t.mode
           when (mode /= t.mode) $ Ref.write (Just t { mode = mode }) env.touch
           when (mode == "pan") do
             D.setScrollLeft env.scroller (t.sl - dx)
@@ -401,14 +441,17 @@ tapAt env l = do
 letterKeys :: Map.Map String Int
 letterKeys = Map.fromFoldable [ Tuple "KeyC" 0, Tuple "KeyD" 1, Tuple "KeyE" 2, Tuple "KeyF" 3, Tuple "KeyG" 4, Tuple "KeyA" 5, Tuple "KeyB" 6 ]
 
--- | 数字キー → 音長 (1 全音符 〜 6 32 分音符)
+-- | 数字キー 1〜6 の音長 (全音符〜32 分音符)
+keyLengths :: Array Number
+keyLengths = [ whole, whole / 2.0, whole / 4.0, eighth, whole / 16.0, whole / 32.0 ]
+
+-- | 数字キー (テンキーも) → 音長
 lenKeys :: Map.Map String Number
 lenKeys = Map.fromFoldable
-  [ Tuple "Digit1" 192.0, Tuple "Digit2" 96.0, Tuple "Digit3" 48.0, Tuple "Digit4" 24.0, Tuple "Digit5" 12.0, Tuple "Digit6" 6.0
-  , Tuple "Numpad1" 192.0, Tuple "Numpad2" 96.0, Tuple "Numpad3" 48.0, Tuple "Numpad4" 24.0, Tuple "Numpad5" 12.0, Tuple "Numpad6" 6.0
-  ]
+  (A.concatMap (\pre -> A.mapWithIndex (\i len -> Tuple (pre <> show (i + 1)) len) keyLengths) [ "Digit", "Numpad" ])
 
--- | tick より前で一番近い音の高さ (和音は一番下の音)。無ければ、ヘ音記号なら 48、それ以外は 60。キー入力で音名を押したとき、近いオクターブを選ぶ基準
+-- | tick より前で一番近い音の高さ (和音は一番下の音)。無ければ、ヘ音記号なら C3、それ以外は中央のド (C4)。
+-- | キー入力で音名を押したとき、近いオクターブを選ぶ基準
 lastPitchBefore :: Part -> Number -> Int
 lastPitchBefore p tick =
   let
@@ -417,7 +460,7 @@ lastPitchBefore p tick =
       { last: Nothing, lastTick: -1.0, stop: false }
       p.notes
   in
-    fromMaybe (if clefOf p == "bass" then 48 else 60) r.last
+    fromMaybe (Mml.noteOfC (if clefOf p == "bass" then 3 else 4)) r.last
 
 -- | 楽譜エディタのキー操作。楽譜がフォーカスされているときだけ反応し、鍵盤の PC キー演奏には渡さない。
 -- |   音名 C D E F G A B : その音を入力 (調号どおり。Shift で半音上。直前の音に一番近いオクターブを選ぶ)
@@ -459,7 +502,7 @@ onKeyDown env e = when (D.isSameEl (D.evTarget e) env.scroller) do
       render env
       updateStatus env
     else if code == "KeyN" && not p.rhythm then simple (setMode env (if st.mode == "input" then "select" else "input")) -- リズムパートの N はタンバリン
-    else if Map.member code lenKeys then simple (setBaseLen env (fromMaybe 24.0 (Map.lookup code lenKeys)))
+    else if Map.member code lenKeys then simple (for_ (Map.lookup code lenKeys) (setBaseLen env))
     else if code == "Period" || code == "NumpadDecimal" then simple do
       Ref.write st { dotted = not st.dotted } env.st
       afterLenChange env
@@ -507,14 +550,14 @@ onKeyDown env e = when (D.isSameEl (D.evTarget e) env.scroller) do
       if (st.chordMode || D.evAlt e) && prevTick >= 0.0 then do
         let
           top = fromMaybe 0 (maximum (map _.note (A.filter (\n -> n.tick == prevTick) p.notes)))
-          m = A.find (_ > top) (map (\o -> (o + 1) * 12 + semi) (A.range 0 9))
+          m = A.find (_ > top) (map (\o -> Mml.noteOfC o + semi) (A.range 0 (Mml.maxOctave + 1)))
         for_ m \mm -> when (mm <= SM.noteMax) do
           insertNote env prevTick mm { join: true, noUndo: false, keepCursor: true }
           changed env false
       else do
         let
           ref = lastPitchBefore p st.cursor
-          cands = A.filter (\m -> m >= SM.noteMin && m <= SM.noteMax) (map (\o -> (o + 1) * 12 + semi) (A.range (-1) 9))
+          cands = A.filter (\m -> m >= SM.noteMin && m <= SM.noteMax) (map (\o -> Mml.noteOfC o + semi) (A.range (-1) (Mml.maxOctave + 1)))
           dist m = let d = m - ref in if d < 0 then -d else d
           best = foldl (\b m -> case b of
             Nothing -> Just m
@@ -557,13 +600,30 @@ restInput env = do
   changed env false
   scrollToTick env (st.cursor + len)
 
+-- | 位置がこれより端に近づいたらスクロールする余白と、スクロールした後の左の余白 (px)
+scrollMarginLeft :: Number
+scrollMarginLeft = 20.0
+
+scrollMarginRight :: Number
+scrollMarginRight = 60.0
+
+scrollLead :: Number
+scrollLead = 60.0
+
+-- | 再生位置を追うときの、右端の余白と、スクロールした後の左の余白 (px)
+followMargin :: Number
+followMargin = 40.0
+
+followLead :: Number
+followLead = 30.0
+
 -- | 時刻が見える位置になるよう、横にスクロールする (見えているときは動かさない)
 scrollToTick :: Env -> Number -> Effect Unit
 scrollToTick env tick = do
   v <- getView env
   let x = v.gutter + tick * v.ppt
-  if x < v.sl + v.gutter + 20.0 then D.setScrollLeft env.scroller (max 0.0 (x - v.gutter - 60.0))
-  else when (x > v.sl + v.w - 60.0) $ D.setScrollLeft env.scroller (x - v.gutter - 60.0)
+  if x < v.sl + v.gutter + scrollMarginLeft then D.setScrollLeft env.scroller (max 0.0 (x - v.gutter - scrollLead))
+  else when (x > v.sl + v.w - scrollMarginRight) $ D.setScrollLeft env.scroller (x - v.gutter - scrollLead)
 
 -- | 再生中なら止め、止まっていればカーソル位置から再生する
 togglePlay :: Env -> Effect Unit
@@ -595,6 +655,6 @@ tickLoop env = do
     for_ nt \n -> when (follow && isNothing dr && isNothing rub) do
       v <- getView env
       let x = v.gutter + n * v.ppt
-      when (x < v.sl + v.gutter || x > v.sl + v.w - 40.0) $ D.setScrollLeft env.scroller (x - v.gutter - 30.0)
+      when (x < v.sl + v.gutter || x > v.sl + v.w - followMargin) $ D.setScrollLeft env.scroller (x - v.gutter - followLead)
     renderCursor env
   D.requestAnimationFrame \_ -> tickLoop env

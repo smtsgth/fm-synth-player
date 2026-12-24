@@ -468,9 +468,9 @@ export function processBlock(n: i32): void {
 const ZERO: v128 = f64x2.splat(0.0);
 const ONE: v128 = f64x2.splat(1.0);
 const HALF: v128 = f64x2.splat(0.5);
-const K64: v128 = f64x2.splat(64.0);
-const K96: v128 = f64x2.splat(96.0);
-const K4096: v128 = f64x2.splat(4096.0);
+const K_EXP: v128 = f64x2.splat(64.0);
+const K_MAX: v128 = f64x2.splat(96.0);
+const K_TAB: v128 = f64x2.splat(4096.0);
 
 // 2 ボイス (va, vb) のサンプル s〜e-1 を出力に足す。ノイズ波形のオペレータは無い前提 (呼ぶ側が確認する)。
 // 演算は render と同じ順序・同じ精度 (f64) なので、結果も一致する。出力への足し込みも va → vb の順に 1 つずつ丸める。
@@ -637,7 +637,7 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       // ② 波形表の線形補間。tx は 2 レーンぶんの表の中の位置、ti はその整数部 (i32x4 の下位 2 レーン)
       const p = ph1;
       const pm = f64x2.add(p, f64x2.mul(f64x2.add(fb1, fb2), fbs));
-      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K4096);
+      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K_TAB);
       const ti = i32x4.trunc_sat_f64x2_s_zero(tx);
       // 波形表の読み出し (gather の代わり): レーンごとに、隣り合う 2 つの f32 (a = 表の ti 番目、b = その次) を 8 バイトで読み、
       // [a0 b0 a1 b1] を [a0 a1 b0 b1] に並べ替えて、a と b をそれぞれ倍精度の 2 レーンにする
@@ -649,9 +649,9 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       const wv = f64x2.add(ta, f64x2.mul(f64x2.sub(tb, ta), f64x2.sub(tx, f64x2.convert_low_i32x4_s(ti))));
       // ③ 減衰 → 振幅の表引き (96 dB 以上は無音にするので、番号は 96 dB で頭打ちにして、表の外を読まないようにする)。
       //    止まっている (段階 0) か 96 dB 以上のレーンの出力は 0 (andnot は a & ~b)
-      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K96), K64), HALF));
+      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K_MAX), K_EXP), HALF));
       const lin = f64x2(load<f64>(EXP + (i32x4.extract_lane(ix, 0) << 3)), load<f64>(EXP + (i32x4.extract_lane(ix, 1) << 3)));
-      const off = v128.or(f64x2.eq(g01, ZERO), f64x2.ge(att, K96));
+      const off = v128.or(f64x2.eq(g01, ZERO), f64x2.ge(att, K_MAX));
       y1 = v128.andnot(f64x2.mul(wv, lin), off);
       // ④ 位相を進める (1 周期を超えたレーンだけ 1 を引く)
       const pn = f64x2.add(p, inc1);
@@ -690,7 +690,7 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       // ② 波形表の線形補間。tx は 2 レーンぶんの表の中の位置、ti はその整数部 (i32x4 の下位 2 レーン)
       const p = ph2;
       const pm = f64x2.add(p, f64x2.mul(m21, c1));
-      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K4096);
+      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K_TAB);
       const ti = i32x4.trunc_sat_f64x2_s_zero(tx);
       // 波形表の読み出し (gather の代わり): レーンごとに、隣り合う 2 つの f32 (a = 表の ti 番目、b = その次) を 8 バイトで読み、
       // [a0 b0 a1 b1] を [a0 a1 b0 b1] に並べ替えて、a と b をそれぞれ倍精度の 2 レーンにする
@@ -702,9 +702,9 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       const wv = f64x2.add(ta, f64x2.mul(f64x2.sub(tb, ta), f64x2.sub(tx, f64x2.convert_low_i32x4_s(ti))));
       // ③ 減衰 → 振幅の表引き (96 dB 以上は無音にするので、番号は 96 dB で頭打ちにして、表の外を読まないようにする)。
       //    止まっている (段階 0) か 96 dB 以上のレーンの出力は 0 (andnot は a & ~b)
-      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K96), K64), HALF));
+      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K_MAX), K_EXP), HALF));
       const lin = f64x2(load<f64>(EXP + (i32x4.extract_lane(ix, 0) << 3)), load<f64>(EXP + (i32x4.extract_lane(ix, 1) << 3)));
-      const off = v128.or(f64x2.eq(g02, ZERO), f64x2.ge(att, K96));
+      const off = v128.or(f64x2.eq(g02, ZERO), f64x2.ge(att, K_MAX));
       y2 = v128.andnot(f64x2.mul(wv, lin), off);
       // ④ 位相を進める (1 周期を超えたレーンだけ 1 を引く)
       const pn = f64x2.add(p, inc2);
@@ -741,7 +741,7 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       // ② 波形表の線形補間。tx は 2 レーンぶんの表の中の位置、ti はその整数部 (i32x4 の下位 2 レーン)
       const p = ph3;
       const pm = f64x2.add(p, f64x2.add(f64x2.mul(m31, c1), f64x2.mul(m32, c2)));
-      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K4096);
+      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K_TAB);
       const ti = i32x4.trunc_sat_f64x2_s_zero(tx);
       // 波形表の読み出し (gather の代わり): レーンごとに、隣り合う 2 つの f32 (a = 表の ti 番目、b = その次) を 8 バイトで読み、
       // [a0 b0 a1 b1] を [a0 a1 b0 b1] に並べ替えて、a と b をそれぞれ倍精度の 2 レーンにする
@@ -753,9 +753,9 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       const wv = f64x2.add(ta, f64x2.mul(f64x2.sub(tb, ta), f64x2.sub(tx, f64x2.convert_low_i32x4_s(ti))));
       // ③ 減衰 → 振幅の表引き (96 dB 以上は無音にするので、番号は 96 dB で頭打ちにして、表の外を読まないようにする)。
       //    止まっている (段階 0) か 96 dB 以上のレーンの出力は 0 (andnot は a & ~b)
-      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K96), K64), HALF));
+      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K_MAX), K_EXP), HALF));
       const lin = f64x2(load<f64>(EXP + (i32x4.extract_lane(ix, 0) << 3)), load<f64>(EXP + (i32x4.extract_lane(ix, 1) << 3)));
-      const off = v128.or(f64x2.eq(g03, ZERO), f64x2.ge(att, K96));
+      const off = v128.or(f64x2.eq(g03, ZERO), f64x2.ge(att, K_MAX));
       y3 = v128.andnot(f64x2.mul(wv, lin), off);
       // ④ 位相を進める (1 周期を超えたレーンだけ 1 を引く)
       const pn = f64x2.add(p, inc3);
@@ -792,7 +792,7 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       // ② 波形表の線形補間。tx は 2 レーンぶんの表の中の位置、ti はその整数部 (i32x4 の下位 2 レーン)
       const p = ph4;
       const pm = f64x2.add(p, f64x2.add(f64x2.add(f64x2.mul(m41, c1), f64x2.mul(m42, c2)), f64x2.mul(m43, c3)));
-      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K4096);
+      const tx = f64x2.mul(f64x2.sub(pm, f64x2.floor(pm)), K_TAB);
       const ti = i32x4.trunc_sat_f64x2_s_zero(tx);
       // 波形表の読み出し (gather の代わり): レーンごとに、隣り合う 2 つの f32 (a = 表の ti 番目、b = その次) を 8 バイトで読み、
       // [a0 b0 a1 b1] を [a0 a1 b0 b1] に並べ替えて、a と b をそれぞれ倍精度の 2 レーンにする
@@ -804,9 +804,9 @@ function render2(va: i32, vb: i32, s: i32, e: i32): void {
       const wv = f64x2.add(ta, f64x2.mul(f64x2.sub(tb, ta), f64x2.sub(tx, f64x2.convert_low_i32x4_s(ti))));
       // ③ 減衰 → 振幅の表引き (96 dB 以上は無音にするので、番号は 96 dB で頭打ちにして、表の外を読まないようにする)。
       //    止まっている (段階 0) か 96 dB 以上のレーンの出力は 0 (andnot は a & ~b)
-      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K96), K64), HALF));
+      const ix = i32x4.trunc_sat_f64x2_s_zero(f64x2.add(f64x2.mul(f64x2.min(att, K_MAX), K_EXP), HALF));
       const lin = f64x2(load<f64>(EXP + (i32x4.extract_lane(ix, 0) << 3)), load<f64>(EXP + (i32x4.extract_lane(ix, 1) << 3)));
-      const off = v128.or(f64x2.eq(g04, ZERO), f64x2.ge(att, K96));
+      const off = v128.or(f64x2.eq(g04, ZERO), f64x2.ge(att, K_MAX));
       y4 = v128.andnot(f64x2.mul(wv, lin), off);
       // ④ 位相を進める (1 周期を超えたレーンだけ 1 を引く)
       const pn = f64x2.add(p, inc4);

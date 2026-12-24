@@ -25,6 +25,7 @@ import Data.Number as N
 import Data.String as S
 import Data.Tuple (Tuple(..), fst, snd)
 import Effect (Effect)
+import Presets (drumFirst, extFirst, familySize)
 import Util (toFixed, toN, numStr)
 import Web.Dom as D
 
@@ -449,13 +450,24 @@ drumKeys =
   [ "d_bd", "d_sn", "d_chh", "d_ohh", "d_crash", "d_ride", "d_ht", "d_mt", "d_lt", "d_clap"
   , "d_rim", "d_cow", "d_ft", "d_hc", "d_lc", "d_tamb", "d_shaker", "d_claves" ]
 
--- | 音色番号から (160 以上はドラム。48〜51 の Strings 系は弦楽器の絵にする)
+-- | gmKeys の先頭の音色番号 (GM の民族楽器から)
+gmKeysFirst :: Int
+gmKeysFirst = 104
+
+-- | GM のストリングス系 (48〜51) は、弦楽器の絵にする
+stringsFirst :: Int
+stringsFirst = 48
+
+stringsLast :: Int
+stringsLast = 51
+
+-- | 音色番号から (ドラムは drumKeys、民族楽器から後の GM は 1 音色ごと、ほかは系統ごとの絵)
 keyOfPatch :: Int -> String
 keyOfPatch p
-  | p >= 160 = fromMaybe "kit" (A.index drumKeys (p - 160))
-  | p >= 104 && p <= 127 = fromMaybe "ethnic" (A.index gmKeys (p - 104))
-  | p >= 48 && p <= 51 = "violin"
-  | otherwise = fromMaybe "piano" (A.index family (p / 8))
+  | p >= drumFirst = fromMaybe "kit" (A.index drumKeys (p - drumFirst))
+  | p >= gmKeysFirst && p < extFirst = fromMaybe "ethnic" (A.index gmKeys (p - gmKeysFirst))
+  | p >= stringsFirst && p <= stringsLast = "violin"
+  | otherwise = fromMaybe "piano" (A.index family (p / familySize))
 
 -- | アイコン名の層 (無ければ空)
 layersOf :: String -> Array Layer

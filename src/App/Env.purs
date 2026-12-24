@@ -80,6 +80,14 @@ type Env =
   , onEnd :: Ref.Ref (Effect Unit)
   }
 
+-- | PC キー下段の最初のオクターブ (最低音は C3)
+defaultKbdOctave :: Int
+defaultKbdOctave = 3
+
+-- | 音色バンクの保存を、最後の編集から待つ時間 (ミリ秒)
+saveDelayMs :: Int
+saveDelayMs = 300
+
 -- | アプリの状態をすべて作る (音色バンクを読み込み、Ref を初期化する)
 newEnv :: Effect Env
 newEnv = do
@@ -101,7 +109,7 @@ newEnv = do
   held <- Ref.new Map.empty
   voiceLastUse <- Ref.new Map.empty
   useCounter <- Ref.new 0
-  kbdOctave <- Ref.new 3
+  kbdOctave <- Ref.new defaultKbdOctave
   keyEls <- Ref.new []
   pcHeld <- Ref.new Map.empty
   lastKeyState <- Ref.new Map.empty
@@ -132,11 +140,11 @@ modifyCur env f = do
   i <- Ref.read env.curPatch
   Ref.modify_ (\b -> fromMaybe b (A.modifyAt i f b)) env.bank
 
--- | 音色バンクを localStorage に保存する。編集のたびに書くと重いので、最後の編集から 0.3 秒後にまとめて書く
+-- | 音色バンクを localStorage に保存する。編集のたびに書くと重いので、最後の編集から saveDelayMs 後にまとめて書く
 saveBank :: Env -> Effect Unit
 saveBank env = do
   D.clearTimeout =<< Ref.read env.saveTimer
-  t <- D.setTimeout 300 do
+  t <- D.setTimeout saveDelayMs do
     b <- Ref.read env.bank
     void $ D.lsSet storageKey (stringifyBank false (jsBank b))
   Ref.write t env.saveTimer

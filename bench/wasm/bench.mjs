@@ -99,12 +99,12 @@ function startWasm(eng) {
 }
 
 // 全ノートオフ。JS 版は予約したイベントで切り、WebAssembly 版は状態を直接書き換える。
-// やることは Engine.purs の noteOff と同じ: 止まっていない (段階が 0 でない) オペレータを、リリース (段階 4) へ移す。
-// 状態の位置: ボイス v のオペレータ k の段階 = v * 84 + 20 + k * 16 + 3 (wasm/gen.mjs の先頭の表を参照)
+// やることは Engine.purs の noteOff と同じ: 止まっていない (段階が stOff でない) オペレータを、リリース (stRelease) へ移す。
+// 状態の位置: ボイス v のオペレータ k の段階 = v * voiceStride + opBase + k * opStride + oStage (Engine.purs の opAt と oStage)
 function noteOffAll(w) {
-  for (let v = 0; v < 264; v++) for (let k = 0; k < 4; k++) {
-    const o = v * 84 + 20 + k * 16 + 3;
-    if (w.st[o] !== 0) w.st[o] = 4;
+  for (let v = 0; v < J.numVoices; v++) for (let k = 0; k < J.opCount; k++) {
+    const o = v * J.voiceStride + J.opBase + k * J.opStride + J.oStage;
+    if (w.st[o] !== J.stOff) w.st[o] = J.stRelease;
   }
 }
 

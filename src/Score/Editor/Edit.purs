@@ -17,12 +17,28 @@ import Effect (Effect)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
+import Presets (drumFirst)
 import Score.Editor.Base (Env, Snap, barTicks, curKeyOf, curLen, curPart, extendEnd, getView, header, modifyPart, noteLabel, selected, songEnd, staffH, whole)
 import Score.Editor.Draw (partIconKey, render, updateSize)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (at, clampI, drumJa, fmtNum, toN, trackColor, truncI)
+import Util (at, clampI, drumJa, fmtNum, noteName, toN, trackColor, truncI)
 import Web.Dom as D
+
+-- | 「元に戻す」の履歴の最大の件数
+maxUndo :: Int
+maxUndo = 200
+
+-- | 編集してから MML に書き戻すまで待つ時間 (ミリ秒)
+exportDelayMs :: Int
+exportDelayMs = 250
+
+-- | 試聴で鳴らす長さ (ミリ秒)。ドラムと、それ以外
+drumPreviewMs :: Int
+drumPreviewMs = 200
+
+notePreviewMs :: Int
+notePreviewMs = 280
 
 -- | 元に戻す・やり直し用に、いまの楽譜・選択パート・カーソルを記録する
 snapshot :: Env -> Effect Snap
@@ -30,11 +46,11 @@ snapshot env = do
   st <- Ref.read env.st
   pure { score: st.score, cur: st.cur, cursor: st.cursor }
 
--- | 編集の前に呼ぶ。いまの状態を「元に戻す」の履歴 (最大 200 件) に積み、「やり直し」の履歴を空にする
+-- | 編集の前に呼ぶ。いまの状態を「元に戻す」の履歴 (最大 maxUndo 件) に積み、「やり直し」の履歴を空にする
 pushUndo :: Env -> Effect Unit
 pushUndo env = do
   s <- snapshot env
-  Ref.modify_ (\u -> let u2 = A.snoc u s in if A.length u2 > 200 then A.drop 1 u2 else u2) env.undoStack
+  Ref.modify_ (\u -> let u2 = A.snoc u s in if A.length u2 > maxUndo then A.drop 1 u2 else u2) env.undoStack
   Ref.write [] env.redoStack
 
 -- | 記録した状態に戻す (選択は解除し、音符の id の連番も合わせる)
@@ -77,7 +93,7 @@ changed env noExport = do
   D.clearTimeout =<< Ref.read env.exportTimer
   Ref.write 0 env.exportTimer
   unless noExport do
-    t <- D.setTimeout 250 (flushExport env)
+    t <- D.setTimeout exportDelayMs (flushExport env)
     Ref.write t env.exportTimer
 
 -- | 楽譜を MML に書き出して、MML の入力欄に反映する (待っている書き出しがあれば取り消してすぐ行う)
@@ -120,11 +136,11 @@ insertNote env tick value opts = do
   Ref.write (extendEnd st2) env.st
   preview env p2 (fromMaybe n placed)
 
--- | 音符を置いた・選んだときの試聴。ドラムは 0.2 秒、それ以外は 0.28 秒鳴らす (音符の音色・定位があればそれ、なければパートの設定)
+-- | 音符を置いた・選んだときの試聴 (音符の音色・定位があればそれ、なければパートの設定)
 preview :: Env -> Part -> SNote -> Effect Unit
 preview env p n =
-  if p.rhythm then env.api.previewDrum n.drum 200
-  else env.api.previewNote (if n.patch >= 0 then n.patch else p.patch) n.note 280 (if n.pan >= 0 then n.pan else p.pan)
+  if p.rhythm then env.api.previewDrum n.drum drumPreviewMs
+  else env.api.previewNote (if n.patch >= 0 then n.patch else p.patch) n.note notePreviewMs (if n.pan >= 0 then n.pan else p.pan)
 
 -- | 選択中の音符を消す。消したら true (元に戻せる)、選択がなければ何もせず false
 deleteSelection :: Env -> Effect Boolean
@@ -151,7 +167,7 @@ transposeSel env semi = do
     changed env false
 
 -- | 移調。scope: "sel" 選択した音 / "part" 現在のパート / "all" 曲全体 (調号も移す)。
--- | 音域 (C0〜B8) を超える音があるときは何も変えず、その旨のメッセージを返す。成功したら ""。
+-- | 音域 (SM.noteMin〜SM.noteMax) を超える音があるときは何も変えず、その旨のメッセージを返す。成功したら ""。
 transposeScope :: Env -> String -> Int -> Effect String
 transposeScope env scope semi = do
   st <- Ref.read env.st
@@ -170,7 +186,7 @@ transposeScope env scope semi = do
   else if scope == "sel" && Set.isEmpty st.sel then pure "移調する音を選択してください"
   else if scope /= "all" && rhythmCur then pure "ドラムのパートは移調できません"
   else if not anyNote then pure "移調する音がありません"
-  else if hit > 0 then pure ("音域 (C0〜B8) を超える音が " <> show hit <> " 個あるため、移調しませんでした")
+  else if hit > 0 then pure ("音域 (" <> noteName SM.noteMin <> "〜" <> noteName SM.noteMax <> ") を超える音が " <> show hit <> " 個あるため、移調しませんでした")
   else do
     pushUndo env
     let
@@ -258,7 +274,7 @@ setBaseLen env l = do
 -- | 音長を変えたあとの処理。全音符に付点は付けられないので外す。ツールバーを更新し、選択中の音符があればその長さも変える
 afterLenChange :: Env -> Effect Unit
 afterLenChange env = do
-  Ref.modify_ (\st -> if st.baseLen == 192.0 && st.dotted then st { dotted = false } else st) env.st
+  Ref.modify_ (\st -> if st.baseLen == whole && st.dotted then st { dotted = false } else st) env.st
   refreshToolbar env
   st <- Ref.read env.st
   if not (Set.isEmpty st.sel) then setLenOfSel env else render env
@@ -344,7 +360,7 @@ refreshInspector env = do
     s <- D.qs "#scPatch"
     D.setDisabled s p.rhythm
     icon <- D.qs "#scPatchIcon"
-    D.setHTML icon (Icons.svg (Icons.keyOfPatch (if p.rhythm then 160 else p.patch)) 24)
+    D.setHTML icon (Icons.svg (Icons.keyOfPatch (if p.rhythm then drumFirst else p.patch)) 24)
     if not p.rhythm then do
       opts <- D.options s
       for_ opts \o -> do
@@ -417,7 +433,7 @@ refreshToolbar env = do
   D.setValue ms m
   active <- D.activeElement
   tempo <- D.qs "#scTempo"
-  unless (D.isSameEl active tempo) $ D.setValue tempo (fmtNum (maybe 120.0 _.bpm (A.head s.tempos)))
+  unless (D.isSameEl active tempo) $ D.setValue tempo (fmtNum (maybe Mml.defaultBpm _.bpm (A.head s.tempos)))
   bars <- D.qs "#scBars"
   unless (D.isSameEl active bars) $ D.setValue bars (show (Int.ceil (songEnd s / barTicks s)))
   setCursorStyle env (if st.mode == "input" then "crosshair" else "default")
@@ -447,10 +463,14 @@ lenJa t = case A.find (\(Tuple k _) -> k == t) table of
   Nothing -> fmtNum t <> "tick"
   where
   table =
-    [ Tuple 192.0 "全", Tuple 144.0 "付点2分", Tuple 96.0 "2分", Tuple 72.0 "付点4分", Tuple 64.0 "2分3連", Tuple 48.0 "4分", Tuple 36.0 "付点8分"
-    , Tuple 32.0 "4分3連", Tuple 24.0 "8分", Tuple 18.0 "付点16分", Tuple 16.0 "8分3連", Tuple 12.0 "16分", Tuple 9.0 "付点32分", Tuple 8.0 "16分3連"
-    , Tuple 6.0 "32分", Tuple 4.0 "32分3連", Tuple 3.0 "64分"
+    [ note 1.0 "全", dotted 2.0 "付点2分", note 2.0 "2分", dotted 4.0 "付点4分", triplet 2.0 "2分3連", note 4.0 "4分", dotted 8.0 "付点8分"
+    , triplet 4.0 "4分3連", note 8.0 "8分", dotted 16.0 "付点16分", triplet 8.0 "8分3連", note 16.0 "16分", dotted 32.0 "付点32分", triplet 16.0 "16分3連"
+    , note 32.0 "32分", triplet 32.0 "32分3連", note 64.0 "64分"
     ]
+  -- n 分音符 (note)、その付点 (dotted)、3 連符 (triplet) の長さと名前
+  note n s = Tuple (whole / n) s
+  dotted n s = Tuple (whole / n * 1.5) s
+  triplet n s = Tuple (whole / n * 2.0 / 3.0) s
 
 -- | ティック → "N小節 M拍" (拍に収まらない端数は + ティック数)
 posText :: Score -> Number -> String

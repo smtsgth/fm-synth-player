@@ -216,8 +216,8 @@ orderComposers cs =
 -- | 下段のタブに出すグループ名 (作曲者名と重なる部分は省く)
 subLabel :: String -> String -> String
 subLabel composer g
-  | S.take 7 g == "クラシック名曲" = "名曲の主題 (抜粋)"
-  | S.take 6 g == "クラシック・" = "名曲・民謡"
+  | Just _ <- S.stripPrefix (Pattern "クラシック名曲") g = "名曲の主題 (抜粋)"
+  | Just _ <- S.stripPrefix (Pattern "クラシック・") g = "名曲・民謡"
   | g == composer = "全曲版"
   | otherwise = case S.stripPrefix (Pattern (composer <> " ")) g of
       Just r -> r
@@ -227,9 +227,36 @@ subLabel composer g
 addEntry :: Picker -> String -> String -> String -> String -> String -> Effect Unit
 addEntry pk composer group name reading value = Ref.modify_ (_ `A.snoc` { composer, group, name, value, reading }) pk.entries
 
--- | 文字列のおおよその幅 (em)。全角は 1、半角の英数字・記号は 0.58
+-- | 半角の英数字・記号 (文字コードが halfWidthEnd より前) の幅 (em)。それ以外 (全角) は 1
+halfWidthEm :: Number
+halfWidthEm = 0.58
+
+halfWidthEnd :: Int
+halfWidthEnd = 0x250
+
+-- | 文字列のおおよその幅 (em)
 emWidth :: String -> Number
-emWidth s = A.foldl (\w c -> w + (if fromEnum c < 0x250 then 0.58 else 1.0)) 0.0 (SCU.toCharArray s)
+emWidth s = A.foldl (\w c -> w + (if fromEnum c < halfWidthEnd then halfWidthEm else 1.0)) 0.0 (SCU.toCharArray s)
+
+-- | 曲の一覧の列の幅 (em): 最小・最大と、曲名のほかに要る ＋ ボタンと余白
+minColEm :: Number
+minColEm = 11.0
+
+maxColEm :: Number
+maxColEm = 38.0
+
+colPadEm :: Number
+colPadEm = 4.4
+
+-- | カタカナ (ァ〜ヶ) の文字コードの範囲と、対応するひらがなとの差
+kataFirst :: Int
+kataFirst = 0x30A1
+
+kataLast :: Int
+kataLast = 0x30F6
+
+kanaOffset :: Int
+kanaOffset = 0x60
 
 -- | カタカナをひらがなにして小文字にそろえる (読みでの絞り込み用)
 normalize :: String -> String
@@ -237,7 +264,7 @@ normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
   where
   kana c =
     let n = fromEnum c
-    in if n >= 0x30A1 && n <= 0x30F6 then fromMaybe c (toEnum (n - 0x60)) else c
+    in if n >= kataFirst && n <= kataLast then fromMaybe c (toEnum (n - kanaOffset)) else c
 
 -- | 曲の選択ダイアログの状態と要素。描画やボタンの関数はこれを受け取る (newPicker で 1 度だけ作る)
 type Dialog =
@@ -293,18 +320,22 @@ newPicker sel = do
     when (o && D.evKey e == "Escape") (close ui)
   pure picker
 
+-- | 読みの表示の入切を保存する localStorage のキー
+yomiKey :: String
+yomiKey = "fmShowYomi"
+
 -- | 読み (ひらがな) の表示の切り替え (ブラウザに保存。最初は表示)。隠すときはクラス noyomi を付ける (CSS)
 setupReadingToggle :: D.Element -> Effect Unit
 setupReadingToggle dlg = do
   yomi <- D.qs "#songYomi"
-  saved <- D.lsGet "fmShowYomi"
+  saved <- D.lsGet yomiKey
   let showYomi = toMaybe saved /= Just "0"
   D.setChecked yomi showYomi
   D.setClass dlg "noyomi" (not showYomi)
   D.on yomi "change" \_ -> do
     on <- D.getChecked yomi
     D.setClass dlg "noyomi" (not on)
-    void (D.lsSet "fmShowYomi" (if on then "1" else "0"))
+    void (D.lsSet yomiKey (if on then "1" else "0"))
 
 -- | 開く: 絞り込みを空にして、選んでいる曲のタブを出す。選んでいる曲が一覧に無ければ (編集中の曲など)、
 -- | 前に見ていたタブ (初めてなら先頭の作曲者)
@@ -433,8 +464,8 @@ renderSongs ui { ks, cur, q } shown = do
     D.appendChild ui.list tools
   let
     labelOf e = if q == "" then e.name else e.composer <> " / " <> e.name
-    -- 曲名の一番長いものが折り返さない幅にそろえる (＋ ボタンと余白で 4.4em)
-    colEm = min 38.0 (max 11.0 (A.foldl (\m e -> max m (emWidth (labelOf e))) 0.0 shown + 4.4))
+    -- 曲名の一番長いものが折り返さない幅にそろえる
+    colEm = min maxColEm (max minColEm (A.foldl (\m e -> max m (emWidth (labelOf e))) 0.0 shown + colPadEm))
   D.setStyle ui.list "grid-template-columns" ("repeat(auto-fill, minmax(min(100%, " <> show colEm <> "em), 1fr))")
   for_ shown \e -> songRow ui ks cur e (labelOf e)
   when (A.null shown) $ emptyNote ui.list "該当する曲がありません"

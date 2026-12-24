@@ -19,14 +19,13 @@
 //   kind   音源の種類 ('wasm-simd' か 'wasm')。画面に出す名前
 //   x      WebAssembly の exports (ST・EXP・ROUT・TAB・SEED などのメモリの位置、clearOut・renderSimd などの関数、memory)
 //   st     全ボイスの状態の配列 (WebAssembly のメモリの上の Float64Array。Engine の st になる)
-//   L, R   出力の左・右 (WebAssembly のメモリの上の Float32Array。長さは OUT_CAP)
-//   cap    1 ブロックに描ける最大サンプル数 (= OUT_CAP)
+//   L, R   出力の左・右 (WebAssembly のメモリの上の Float32Array。長さは sizes.blockSize)
+//   cap    1 ブロックに描ける最大サンプル数 (= sizes.blockSize)
 //   render 区間 [s, e) を描く関数 (SIMD 版なら renderSimd、SIMD なし版なら renderScalar)
 // 配列は、メモリの上に 1 度だけ作る (メモリは増えないので、ずっと有効)。
-// NUM_VOICES・VOICE_STRIDE・OUT_CAP は wasm/gen.mjs の定数と同じ値 (Synth.Types の numVoices と Engine.purs の voiceStride も同じ)。
-// 食い違うと音がおかしくなるので、tools/test_wasm.mjs が出力の一致で確かめる
-const NUM_VOICES = 264, VOICE_STRIDE = 84, OUT_CAP = 4096;
-const loadWasm = (bytes) => {
+// sizes は Synth.Worklet が渡す { stateLength 状態の配列の長さ, blockSize 出力の上限 }。wasm/gen.mjs も同じ定数
+// (コンパイルした Synth.Types・Synth.Engine) からメモリを配置するので、大きさは食い違わない
+const loadWasm = (bytes, sizes) => {
   if (!bytes || typeof WebAssembly === 'undefined') return null;
   const imports = { env: { 'Math.pow': Math.pow, 'Math.exp': Math.exp, abort() { throw new Error('wasm abort'); } } };
   for (const [kind, b] of [['wasm-simd', bytes.simd], ['wasm', bytes.scalar]]) {
@@ -36,10 +35,10 @@ const loadWasm = (bytes) => {
       const mem = x.memory.buffer;
       return {
         kind, x,
-        st: new Float64Array(mem, x.ST.value, NUM_VOICES * VOICE_STRIDE),
-        L: new Float32Array(mem, x.OUTL.value, OUT_CAP),
-        R: new Float32Array(mem, x.OUTR.value, OUT_CAP),
-        cap: OUT_CAP,
+        st: new Float64Array(mem, x.ST.value, sizes.stateLength),
+        L: new Float32Array(mem, x.OUTL.value, sizes.blockSize),
+        R: new Float32Array(mem, x.OUTR.value, sizes.blockSize),
+        cap: sizes.blockSize,
         render: x.renderSimd || x.renderScalar,
       };
     } catch (e) { /* 次の候補へ */ }
@@ -48,7 +47,7 @@ const loadWasm = (bytes) => {
 };
 
 // 【クラスの登録】
-// AudioWorkletProcessor を継承したクラスを登録する。name はプロセッサ名 ("fm-synth")、make は PureScript の Synth.Worklet.main が渡す、
+// AudioWorkletProcessor を継承したクラスを登録する。name はプロセッサ名 (processorName)、sizes は WebAssembly の配列の大きさ、make は PureScript の Synth.Worklet.main が渡す、
 // サンプルレートと初期値から処理 (Handlers: onMessage と process) を作る関数。
 // コンストラクタは、AudioWorkletNode をメインスレッドで作ったときに、ワークレットのスレッドで呼ばれる。
 //   processorOptions … メインスレッドが渡した初期値 { patches 音色, events 発音の予約, wasm 音源のバイト列 (無いこともある) }
@@ -61,12 +60,12 @@ const loadWasm = (bytes) => {
 // 出力が 1 チャンネルしかないとき (out[1] が無いとき) は、左のバッファを右にも渡す。
 // 【注意】 ステレオの出力 (左右が別のバッファ) のとき、WebAssembly 版と JS 版の出力は一致する。
 // 左右が同じバッファの場合は、足す順序が違うので、丸めの分だけずれることがある (実際には、出力は常にステレオ 2 チャンネルで作っている)。
-export const defineProcessor = (name) => (make) => () => {
+export const defineProcessor = (name) => (sizes) => (make) => () => {
   registerProcessor(name, class extends AudioWorkletProcessor {
     constructor(options) {
       super();
       const po = (options && options.processorOptions) || {};
-      const wasm = loadWasm(po.wasm);
+      const wasm = loadWasm(po.wasm, sizes);
       this.h = make(sampleRate)({ patches: po.patches || [], events: po.events || [], wasm })();
       this.port.onmessage = (e) => { if (e.data) this.h.onMessage(e.data)(); };
       this.port.postMessage({ engine: wasm ? wasm.kind : 'js' });

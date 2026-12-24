@@ -4,6 +4,7 @@ module Util where
 import Prelude
 
 import Data.Array as A
+import Data.Char (toCharCode)
 import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Number as N
@@ -86,13 +87,28 @@ noteNames = [ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" ]
 noteName :: Int -> String
 noteName n = at "" (n `mod` 12) noteNames <> show (Int.floor (Int.toNumber n / 12.0) - 1)
 
--- | トラック名ごとの色 (R はピンク)
+-- | 画面の基調色 (css/style.css の --accent と --accent2 と同じ色) の RGB。rgb / rgba の色を作るのに使う
+accentRgb :: String
+accentRgb = "13, 148, 136"
+
+accent2Rgb :: String
+accent2Rgb = "217, 119, 6"
+
+-- | RGB (例: accentRgb) から "rgb(r, g, b)" の形の色を作る
+rgb :: String -> String
+rgb c = "rgb(" <> c <> ")"
+
+-- | RGB と不透明度から "rgba(r, g, b, a)" の形の色を作る
+rgba :: String -> Number -> String
+rgba c a = "rgba(" <> c <> ", " <> numStr a <> ")"
+
+-- | トラック名ごとの色 (R はピンク)。A, B, … Z, A2, … の順の番号から色相をずらして決める
 trackColor :: String -> String
 trackColor name
   | name == "R" = "#f687b3"
   | otherwise =
       let
-        n = (codeAt 0 name - 65) + 26 * fromMaybe 0 (Int.fromString (S.drop 1 name))
+        n = (codeAt 0 name - toCharCode 'A') + 26 * fromMaybe 0 (Int.fromString (S.drop 1 name))
       in
         "hsl(" <> show ((n * 47 + 175) `mod` 360) <> " 70% " <> (if n `mod` 16 < 8 then "62" else "52") <> "%)"
 
@@ -134,3 +150,14 @@ kbdLow = 36
 -- | 画面の鍵盤の最高音 (96 = C7)
 kbdHigh :: Int
 kbdHigh = 96
+
+-- | ノート番号が黒鍵か (C から数えて 1, 3, 6, 8, 10 番目)
+isBlack :: Int -> Boolean
+isBlack n = A.elem (n `mod` 12) [ 1, 3, 6, 8, 10 ]
+
+-- | 黒鍵の形: 左端を白鍵の境目から左へずらす量と、幅 (どちらも白鍵の幅に対する比)。画面の鍵盤とピアノロールで共通
+blackKeyShift :: Number
+blackKeyShift = 0.32
+
+blackKeyWidth :: Number
+blackKeyWidth = 0.64

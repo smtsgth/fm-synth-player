@@ -18,9 +18,22 @@ module Presets
   , drumKeys
   , extFirst
   , drumFirst
+  , drumCount
   , bankSize
   , patchFamilies
+  , familySize
   , offOp
+  , opCount
+  , algCount
+  , Algorithm
+  , algorithms
+  , waveNoise
+  , maxNote
+  , maxPan
+  , middleC
+  , centerPan
+  , defLfo
+  , defPitch
   ) where
 
 import Prelude
@@ -66,9 +79,64 @@ extFirst = 128
 drumFirst :: Int
 drumFirst = 160
 
--- | 音色バンクの大きさ (メロディ + 拡張 + ドラム 18)
+-- | ドラム音色の数
+drumCount :: Int
+drumCount = 18
+
+-- | 音色バンクの大きさ (メロディ + 拡張 + ドラム)
 bankSize :: Int
-bankSize = drumFirst + 18
+bankSize = drumFirst + drumCount
+
+-- | 1 つの系統の音色の数 (音色番号 / familySize が系統の番号)
+familySize :: Int
+familySize = 8
+
+-- | 1 音色のオペレータの数
+opCount :: Int
+opCount = 4
+
+-- | アルゴリズム (オペレータのつなぎ方)。OP1〜OP4 は 0〜3 の番号。
+-- | edges は (変調する側, 変調される側) で、音源は番号の順に計算するので、変調する側のほうが小さい番号になる。
+-- | carriers は音を出力するオペレータ (キャリア)
+type Algorithm = { edges :: Array (Tuple Int Int), carriers :: Array Int }
+
+-- | アルゴリズムの一覧 (音色の alg の番号の順)。
+-- | 音源の係数表 (Synth.Engine の routing) と、音色エディタの図 (App.PatchEditor) はここから作る
+algorithms :: Array Algorithm
+algorithms =
+  [ { edges: [ 0 /\ 1, 1 /\ 2, 2 /\ 3 ], carriers: [ 3 ] } -- 0: 1→2→3→4
+  , { edges: [ 0 /\ 2, 1 /\ 2, 2 /\ 3 ], carriers: [ 3 ] } -- 1: (1+2)→3→4
+  , { edges: [ 1 /\ 2, 0 /\ 3, 2 /\ 3 ], carriers: [ 3 ] } -- 2: (1 + (2→3))→4
+  , { edges: [ 0 /\ 1, 1 /\ 3, 2 /\ 3 ], carriers: [ 3 ] } -- 3: ((1→2) + 3)→4
+  , { edges: [ 0 /\ 1, 2 /\ 3 ], carriers: [ 1, 3 ] } -- 4: (1→2) + (3→4)
+  , { edges: [ 0 /\ 1, 0 /\ 2, 0 /\ 3 ], carriers: [ 1, 2, 3 ] } -- 5: 1→(2, 3, 4)
+  , { edges: [ 0 /\ 1 ], carriers: [ 1, 2, 3 ] } -- 6: (1→2) + 3 + 4
+  , { edges: [], carriers: [ 0, 1, 2, 3 ] } -- 7: 1 + 2 + 3 + 4
+  ]
+
+-- | アルゴリズムの数 (音源は番号を algCount - 1 でマスクするので、2 の累乗にする)
+algCount :: Int
+algCount = A.length algorithms
+
+-- | ノイズ波形の番号 (waveNames の最後)
+waveNoise :: Int
+waveNoise = 5
+
+-- | MIDI のノート番号の最大 (0〜127)
+maxNote :: Int
+maxNote = 127
+
+-- | 定位の最大 (0 左端 〜 127 右端)
+maxPan :: Int
+maxPan = 127
+
+-- | 中央の定位
+centerPan :: Int
+centerPan = 64
+
+-- | 中央のド (o4 の c) のノート番号。ドラム以外の音色の note にも入れる
+middleC :: Int
+middleC = 60
 
 -- | 音色の系統 (8 音ごとの GM の分類名。拡張の系統を含む)
 patchFamilies :: Array String
@@ -78,9 +146,9 @@ patchFamilies =
   , "拡張: FM キー・ベル", "拡張: FM ベース・リード", "拡張: チップチューン", "拡張: パッド・効果"
   ]
 
--- | 波形番号: ノイズ
+-- | 波形番号: ノイズ (下の音色の表で使う短い名前)
 noise :: Int
-noise = 5
+noise = waveNoise
 
 -- | 波形番号: 矩形
 square :: Int
@@ -100,7 +168,7 @@ offOp = o8 31 0 0 15 0 127 0 1
 
 -- | 音色を作る (名前・アルゴリズム・フィードバック・オペレータ 4 つ・LFO・ピッチ)。GM 番号は -1、音程 60、定位中央
 mk :: String -> Int -> Int -> Array Op -> Lfo -> Pitch -> Patch
-mk name alg fb ops lfo pitch = { name, alg, fb, lfo, pitch, ops, gm: -1, note: 60, pan: 64 }
+mk name alg fb ops lfo pitch = { name, alg, fb, lfo, pitch, ops, gm: -1, note: middleC, pan: centerPan }
 
 -- | LFO を作る (周波数 Hz・ビブラートの深さ cent・トレモロの深さ dB)
 lfoOf :: Number -> Number -> Number -> Lfo

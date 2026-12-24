@@ -3,7 +3,7 @@ module App.Player where
 
 import Prelude
 
-import App.Bank (isDrum, preset, seqVoices)
+import App.Bank (isDrum, preset)
 import App.Env (Env, PolyNote, emptyTrackState, showErrors)
 import App.Visuals (drawRoll, setRollNotes)
 import Audio as Au
@@ -23,16 +23,58 @@ import Effect (Effect, foreachE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Presets (Patch, bankSize, drumFirst)
+import Presets (Patch, bankSize, centerPan, drumFirst)
+import Synth.Types (melodicVoices, seqVoices)
 import Util (clampN, kbdHigh, kbdLow, noteName, toFixed, trackColor, truncI)
 import Web.Dom as D
 
--- | マスター音量のスライダー (0〜100) → 音量。二乗にして耳の感覚に合わせ、最大 1.4 倍まで上げられる
+-- | マスター音量の欄が読めないときの値 (index.html の初期値と同じ) と、最大の音量 (倍)
+defaultMasterVol :: Number
+defaultMasterVol = 70.0
+
+maxMasterGain :: Number
+maxMasterGain = 1.4
+
+-- | 先読みの設定: 再生を始めるまでの余裕 (秒)、先読みする間隔 (ミリ秒)、どこまで先を送るか (秒。
+-- | 背景タブはタイマーが間引かれるので長め)、曲が終わってから次へ進むまでの余韻 (秒)
+startDelay :: Number
+startDelay = 0.12
+
+scheduleIntervalMs :: Int
+scheduleIntervalMs = 25
+
+lookAhead :: Number
+lookAhead = 0.3
+
+hiddenLookAhead :: Number
+hiddenLookAhead = 1.5
+
+endTailSeconds :: Number
+endTailSeconds = 0.3
+
+-- | パートのメーターの下がり方 (1 フレームごとの比) と、ドラムの名前を消す大きさ
+drumMeterDecay :: Number
+drumMeterDecay = 0.85
+
+meterDecay :: Number
+meterDecay = 0.9
+
+meterSilence :: Number
+meterSilence = 0.05
+
+-- | ピアノロールに表示する秒数
+rollSeconds :: Number
+rollSeconds = 1.5
+
+noNotesMessage :: String
+noNotesMessage = "演奏する音符がありません"
+
+-- | マスター音量のスライダー (0〜100) → 音量。二乗にして耳の感覚に合わせ、最大 maxMasterGain 倍まで上げられる
 masterGain :: Effect Number
 masterGain = do
   v <- D.getValue =<< D.qs "#masterVol"
-  let x = fromMaybe 70.0 (N.fromString v) / 100.0
-  pure (x * x * 1.4)
+  let x = fromMaybe defaultMasterVol (N.fromString v) / 100.0
+  pure (x * x * maxMasterGain)
 
 -- | 画面の「音声」の表示を更新する (AudioContext の状態とサンプルレート)
 updateAudioBadge :: Effect Unit
@@ -56,7 +98,7 @@ ensureAudio env k =
 -- | MML のイベントをワークレットへ送る形にする (ドラムは音色・音程・定位をドラム音色から取る)
 toEngineEvent :: Array Patch -> Mml.Event -> Number -> Au.EngineEvent
 toEngineEvent bank ev t
-  | not ev.on = { t, on: false, v: ev.v, note: 0, gain: 0.0, pan: 64, patch: 0 }
+  | not ev.on = { t, on: false, v: ev.v, note: 0, gain: 0.0, pan: centerPan, patch: 0 }
   | ev.drum >= 0 =
       let
         id = drumFirst + ev.drum
@@ -84,21 +126,21 @@ compileSong env = do
   pure song { errors = song.errors <> errs }
 
 -- | from0 秒から再生を始める。
--- | MML を読み直し、音声を準備し、再生を一度止めてから、先読みのタイマー (25ms ごとの schedule) を動かす。
+-- | MML を読み直し、音声を準備し、再生を一度止めてから、先読みのタイマー (scheduleIntervalMs ごとの schedule) を動かす。
 -- | 曲の後ろへ飛んだときは先頭から。ピアノロール用に音符の一覧も作る
 play :: Env -> Number -> Effect Unit
 play env from0 = do
   let from1 = if from0 > 0.0 then from0 else 0.0
   song <- compileSong env
   showErrors song.errors
-  if A.null song.events then showErrors (song.errors <> [ "演奏する音符がありません" ])
+  if A.null song.events then showErrors (song.errors <> [ noNotesMessage ])
   else ensureAudio env do
     stop env
     let fromSec = if from1 >= song.duration then 0.0 else from1
     now <- Au.currentTime
     Ref.write (Just song) env.song
     setRollNotes song.events trackColor
-    Ref.write (now + 0.12 - fromSec) env.startTime
+    Ref.write (now + startDelay - fromSec) env.startTime
     let
       skip i = case A.index song.events i of
         Just e | e.time < fromSec - 1.0e-9 -> skip (i + 1)
@@ -108,7 +150,7 @@ play env from0 = do
     Ref.write true env.playing
     buildTrackMonitor env song
     schedule env
-    t <- D.setInterval 25 (schedule env)
+    t <- D.setInterval scheduleIntervalMs (schedule env)
     Ref.write t env.timer
     btn <- D.qs "#btnPlay"
     D.setClass btn "active" true
@@ -204,17 +246,17 @@ schedule env = do
       lo0 <- Ref.read env.loopOffset
       bank <- Ref.read env.bank
       -- 背景タブではタイマーが間引かれるので多めに
-      let out = collect song start (now + (if hidden then 1.5 else 0.3)) loop c0 lo0
+      let out = collect song start (now + (if hidden then hiddenLookAhead else lookAhead)) loop c0 lo0
       Ref.write out.cursor env.cursor
       Ref.write out.loopOffset env.loopOffset
       -- 同時発音数の上限: 上限を超えるボイスの発音だけを送らない (止める命令は常に送る)
-      lim <- fromMaybe 224 <<< Int.fromString <$> (D.getValue =<< D.qs "#polyLimit")
+      lim <- fromMaybe melodicVoices <<< Int.fromString <$> (D.getValue =<< D.qs "#polyLimit")
       ps <- Ref.read env.polyState
       let limited = limitVoices lim ps out.batch
       Ref.write limited.state env.polyState
       Au.postEvents (limited.out <#> \b -> toEngineEvent bank b.ev (N.round (b.t * sr)))
       unless (A.null out.batch) $ Ref.modify_ (_ <> map (\b -> { time: b.t, ev: b.ev }) out.batch) env.uiQueue
-      when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + 0.3) do
+      when (not loop && out.cursor >= A.length song.events && now > start + out.loopOffset + song.duration + endTailSeconds) do
         stop env
         join (Ref.read env.onEnd)
     _ -> pure unit
@@ -261,7 +303,7 @@ updatePlayerUI env now = do
   foreachE tv \t -> do
     st0 <- Ref.read t.st
     let
-      st1 = if t.rhythm || isNothing st0.midi then st0 { level = st0.level * (if t.rhythm then 0.85 else 0.9) } else st0
+      st1 = if t.rhythm || isNothing st0.midi then st0 { level = st0.level * (if t.rhythm then drumMeterDecay else meterDecay) } else st0
       ptext = case st1.patch of
         Nothing -> ""
         Just pid ->
@@ -269,7 +311,7 @@ updatePlayerUI env now = do
           in if isDrum pid then "ドラム " <> nm else "@" <> show pid <> " " <> maybe' "?" _.name (A.index bank pid)
       ikey = maybe' "" Icons.keyOfPatch st1.patch
       ntext = case st1.label of
-        Just l | not (t.rhythm && st1.level < 0.05) -> l
+        Just l | not (t.rhythm && st1.level < meterSilence) -> l
         _ -> "-"
       meter = truncI (N.round (clampN 0.0 1.0 st1.level * 100.0))
     -- 表示は変わったときだけ書き換える (毎フレーム書くとスタイルとレイアウトの計算が起きる)
@@ -291,7 +333,7 @@ updatePlayerUI env now = do
         el = min e1 song.duration
       pos <- D.qs "#position"
       D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
-      drawRoll kbdLow kbdHigh el 1.5 loop song.duration
+      drawRoll kbdLow kbdHigh el rollSeconds loop song.duration
   where
   maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
   maybe' d f m = case m of
@@ -338,7 +380,7 @@ exportWav :: Env -> Effect Unit
 exportWav env = do
   song <- compileSong env
   showErrors song.errors
-  if A.null song.events then showErrors (song.errors <> [ "演奏する音符がありません" ])
+  if A.null song.events then showErrors (song.errors <> [ noNotesMessage ])
   else do
     btn <- D.qs "#btnWav"
     D.setDisabled btn true

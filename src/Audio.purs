@@ -35,6 +35,7 @@ import Data.Number (ceil, round)
 import Data.String.CodeUnits (toCharArray)
 import Data.Traversable (for_, traverse)
 import Data.TraversableWithIndex (forWithIndex)
+import Data.Tuple.Nested (type (/\), (/\))
 import Effect (Effect)
 import Effect.Aff (Aff, runAff_)
 import Effect.Aff.Compat (EffectFnAff, fromEffectFnAff)
@@ -45,7 +46,7 @@ import Effect.Ref as Ref
 import Effect.Unsafe (unsafePerformEffect)
 import Partial.Unsafe (unsafePartial)
 import Presets (Patch)
-import Synth.Types (Msg(..), loop, toIdx)
+import Synth.Types (Msg(..), loop, processorName, toIdx)
 import Synth.Types as T
 import Unsafe.Coerce (unsafeCoerce)
 import Web.Dom (Blob)
@@ -100,6 +101,55 @@ startRendering = fromEffectFnAff <<< startRenderingImpl
 -- | 音源ワークレットのソース (Synth.Worklet を別に束ねた JS)。ビルド時に文字列として埋め込まれる
 foreign import workletSource :: String
 
+-- ================================================================== 設定値
+
+-- | 出力のチャンネル数 (ステレオ)。画面の再生と WAV 書き出しの両方で使う
+outputChannels :: Int
+outputChannels = 2
+
+-- | 音声がまだ始まっていないときに返すサンプルレート
+defaultSampleRate :: Number
+defaultSampleRate = 44100.0
+
+-- | オシロスコープ用に波形を読み出すサンプル数
+scopeSize :: Int
+scopeSize = 2048
+
+-- | 出力にかけるコンプレッサー (DynamicsCompressorNode) の設定。重ねて鳴らしても音が割れないようにする
+compressorSettings :: Array (String /\ Number)
+compressorSettings =
+  [ "threshold" /\ (-10.0) -- これより大きい音を抑える (dB)
+  , "knee" /\ 8.0 -- 効き始めをなだらかにする幅 (dB)
+  , "ratio" /\ 4.0 -- 抑える割合
+  , "attack" /\ 0.003 -- 効き始めるまで (秒)
+  , "release" /\ 0.15 -- 戻るまで (秒)
+  ]
+
+-- | マスター音量を変えるときの時定数 (秒)。急に変えるとプチッと鳴るので、少しかけて滑らかに変える
+volumeSmoothing :: Number
+volumeSmoothing = 0.02
+
+-- | WAV の末尾に足す、余韻を入れるための時間 (秒)
+wavTailSeconds :: Number
+wavTailSeconds = 2.0
+
+-- | WAV (PCM) の形式。ヘッダーの大きさと、1 サンプルのビット数
+wavHeaderBytes :: Int
+wavHeaderBytes = 44
+
+bitsPerSample :: Int
+bitsPerSample = 16
+
+bytesPerSample :: Int
+bytesPerSample = bitsPerSample / 8
+
+-- | -1〜1 のサンプルを 16bit の整数にするときの倍率 (負の側は 1 大きい)
+pcmPositiveScale :: Number
+pcmPositiveScale = 32767.0
+
+pcmNegativeScale :: Number
+pcmNegativeScale = 32768.0
+
 -- ================================================================== 音声グラフと音源の操作
 
 -- | ワークレットへ送るイベント。t はサンプルフレーム (0 は即時)。WAV 書き出しでは秒
@@ -119,9 +169,9 @@ live = unsafePerformEffect (Ref.new Nothing)
 workletUrl :: Ref (Maybe String)
 workletUrl = unsafePerformEffect (Ref.new Nothing)
 
--- | オシロスコープ用に波形を読み出すバッファ (2048 サンプル。毎フレーム使い回して割り当てを避ける)
+-- | オシロスコープ用に波形を読み出すバッファ (毎フレーム使い回して割り当てを避ける)
 scopeBuf :: Float32Array
-scopeBuf = unsafePerformEffect (TA.empty 2048)
+scopeBuf = unsafePerformEffect (TA.empty scopeSize)
 
 -- | ワークレットの Blob URL を返す (無ければ作る)
 getWorkletUrl :: Effect String
@@ -138,16 +188,11 @@ buildGraph ctx opts gain = do
   url <- liftEffect getWorkletUrl
   addModule ctx url
   liftEffect do
-    node <- newWorkletNode ctx "fm-synth" 2 opts
+    node <- newWorkletNode ctx processorName outputChannels opts
     master <- newGain ctx
     setValue (gainParam master) gain
     comp <- newCompressor ctx
-    let set name = setValue (compressorParam comp name)
-    set "threshold" (-10.0)
-    set "knee" 8.0
-    set "ratio" 4.0
-    set "attack" 0.003
-    set "release" 0.15
+    for_ compressorSettings \(name /\ value) -> setValue (compressorParam comp name) value
     connect node master
     connect master comp
     pure { node, master, out: comp }
@@ -172,7 +217,7 @@ ensure getPatches getGain onState onError onReady = Ref.read live >>= case _ of
       start = do
         g <- buildGraph ctx { patches } gain
         liftEffect do
-          an <- newAnalyser ctx 2048
+          an <- newAnalyser ctx scopeSize
           connect g.out an
           connect an (destination ctx)
           pure { g, an }
@@ -200,9 +245,9 @@ postMsg msg = Ref.read live >>= \l -> for_ (l >>= _.node) \n -> postMessage n ms
 currentTime :: Effect Number
 currentTime = Ref.read live >>= maybe (pure 0.0) (ctxTime <<< _.ctx)
 
--- | AudioContext のサンプルレート (始まっていなければ 44100)
+-- | AudioContext のサンプルレート (始まっていなければ defaultSampleRate)
 sampleRate :: Effect Number
-sampleRate = Ref.read live <#> maybe 44100.0 (ctxSampleRate <<< _.ctx)
+sampleRate = Ref.read live <#> maybe defaultSampleRate (ctxSampleRate <<< _.ctx)
 
 -- | AudioContext の状態 (まだ無ければ "none")
 audioState :: Effect String
@@ -212,11 +257,11 @@ audioState = Ref.read live >>= maybe (pure "none") (ctxState <<< _.ctx)
 hasNode :: Effect Boolean
 hasNode = Ref.read live <#> \l -> isJust (l >>= _.node)
 
--- | マスター音量を変える。急に変えるとプチッと鳴るので、0.02 秒かけて滑らかに変える
+-- | マスター音量を変える (volumeSmoothing 秒の時定数で滑らかに)
 setMasterGain :: Number -> Effect Unit
 setMasterGain g = Ref.read live >>= \ml -> for_ ml \l -> for_ l.master \m -> do
   t <- ctxTime l.ctx
-  setTargetAtTime (gainParam m) g t 0.02
+  setTargetAtTime (gainParam m) g t volumeSmoothing
 
 -- | オシロスコープ用の波形 (音声がまだなければ Nothing)。
 -- | 返す配列は使い回すので、次に呼ぶまでに読むこと
@@ -249,13 +294,13 @@ postPanic = postMsg Panic
 
 -- | WAV 書き出しのサンプルレート
 wavRate :: Number
-wavRate = 44100.0
+wavRate = defaultSampleRate
 
 -- | 曲全体を WAV にする (OfflineAudioContext で描いて 16bit PCM の Blob に)。
 -- | events の t は秒、duration は曲の長さ (秒)、gain はマスター音量
 renderWav :: Array Patch -> Array EngineEvent -> Number -> Number -> (Blob -> Effect Unit) -> (String -> Effect Unit) -> Effect Unit
 renderWav patches events duration gain onDone onError = runAff_ done do
-  off <- liftEffect $ newOfflineContext 2 (toIdx (ceil ((duration + 2.0) * wavRate))) wavRate
+  off <- liftEffect $ newOfflineContext outputChannels (toIdx (ceil ((duration + wavTailSeconds) * wavRate))) wavRate
   g <- buildGraph off { patches, events: events <#> \e -> e { t = round (e.t * wavRate) } } gain
   liftEffect $ connect g.out (destination off)
   buf <- startRendering off
@@ -272,14 +317,16 @@ encodeWav buf = do
     ch = numberOfChannels buf
     n = bufferLength buf
     sr = toIdx (bufferSampleRate buf)
-    size = n * ch * 2
-  ab <- AB.empty (44 + size)
-  header :: Int8Array <- TA.part ab 0 44
+    frameBytes = ch * bytesPerSample -- 1 サンプル時刻ぶん (全チャンネル) のバイト数
+    size = n * frameBytes
+  ab <- AB.empty (wavHeaderBytes + size)
+  header :: Int8Array <- TA.part ab 0 wavHeaderBytes
+  -- RIFF の大きさは、先頭の 8 バイト ("RIFF" とこの値) を除いた残り。fmt チャンクは 16 バイト、形式 1 は PCM
   _ <- TA.set header Nothing $ A.concat
-    [ str "RIFF", u32 (36 + size), str "WAVE", str "fmt ", u32 16, u16 1, u16 ch
-    , u32 sr, u32 (sr * ch * 2), u16 (ch * 2), u16 16, str "data", u32 size
+    [ str "RIFF", u32 (wavHeaderBytes - 8 + size), str "WAVE", str "fmt ", u32 16, u16 1, u16 ch
+    , u32 sr, u32 (sr * frameBytes), u16 frameBytes, u16 bitsPerSample, str "data", u32 size
     ]
-  pcm :: Int16Array <- TA.part ab 22 (n * ch) -- 44 バイト目から
+  pcm :: Int16Array <- TA.part ab (wavHeaderBytes / bytesPerSample) (n * ch) -- ヘッダーの次から (位置は 2 バイト単位)
   chans <- traverse (getChannelData buf) (A.range 0 (ch - 1))
   _ <- forWithIndex chans \c xs ->
     loop 0 n \i -> do
@@ -287,7 +334,7 @@ encodeWav buf = do
       let
         v = max (-1.0) (min 1.0 (unsafeCoerce x))
         o = i * ch + c
-      TA.fill (toIdx (if v < 0.0 then v * 32768.0 else v * 32767.0)) o (o + 1) pcm
+      TA.fill (toIdx (if v < 0.0 then v * pcmNegativeScale else v * pcmPositiveScale)) o (o + 1) pcm
   pure (D.bufferBlob ab "audio/wav")
   where
   -- Int8Array に入れるので 128 以上の値は同じビット列の負数になる

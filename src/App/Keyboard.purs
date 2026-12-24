@@ -3,7 +3,7 @@ module App.Keyboard where
 
 import Prelude
 
-import App.Bank (keyVoiceStart, preset)
+import App.Bank (preset)
 import App.Env (Env, HeldKey(..), getPatch)
 import App.PatchEditor (selectPatch)
 import App.Player (ensureAudio)
@@ -20,10 +20,25 @@ import Data.Tuple (Tuple(..))
 import Icons as Icons
 import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
-import Presets (drumFirst, drumKeys)
-import Synth.Types (numVoices)
-import Util (at, clampI, drumJa, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
+import Mml as Mml
+import Presets (centerPan, drumFirst, drumKeys, maxNote)
+import Synth.Types (keyVoiceStart, numVoices)
+import Util (at, blackKeyShift, blackKeyWidth, clampI, drumJa, isBlack, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
 import Web.Dom as D
+
+-- | ベロシティの欄が読めないときの値 (index.html の初期値と同じ) と最大。音量はベロシティの比を velocityCurve 乗する
+defaultVelocity :: Number
+defaultVelocity = 100.0
+
+maxVelocity :: Number
+maxVelocity = 127.0
+
+velocityCurve :: Number
+velocityCurve = 1.5
+
+-- | PC キー下段のオクターブの上限
+maxKbdOctave :: Int
+maxKbdOctave = 7
 
 -- | 鍵盤・ドラムパッド・PC キーの演奏と、オクターブのボタンを用意する。
 -- | 画面の鍵盤とパッド (マウス・タッチ)、PC キー (下段と上段の 2 列)、鍵に出すキー名の切り替えを結び付け、
@@ -70,8 +85,8 @@ voiceOn env key patch note pan = do
       h2 <- Ref.read env.held
       -- 初期化を待つ間に離されていなければ鳴らす
       when (Map.lookup key h2 == Just v) do
-        vel <- fromMaybe 100.0 <<< N.fromString <$> (D.getValue =<< D.qs "#velocity")
-        Au.postEvents [ { t: 0.0, on: true, v, note, gain: N.pow (vel / 127.0) 1.5, pan, patch } ]
+        vel <- fromMaybe defaultVelocity <<< N.fromString <$> (D.getValue =<< D.qs "#velocity")
+        Au.postEvents [ { t: 0.0, on: true, v, note, gain: N.pow (vel / maxVelocity) velocityCurve, pan, patch } ]
 
 -- | 押さえているキーを離して、そのボイスを消音する
 voiceOff :: Env -> HeldKey -> Effect Unit
@@ -79,21 +94,17 @@ voiceOff env key = do
   h <- Ref.read env.held
   for_ (Map.lookup key h) \v -> do
     Ref.modify_ (Map.delete key) env.held
-    Au.postEvents [ { t: 0.0, on: false, v, note: 0, gain: 0.0, pan: 64, patch: 0 } ]
+    Au.postEvents [ { t: 0.0, on: false, v, note: 0, gain: 0.0, pan: centerPan, patch: 0 } ]
 
 -- | 鍵盤の音を鳴らす (現在選んでいる音色で、定位は中央)
 kbdNoteOn :: Env -> Int -> Effect Unit
-kbdNoteOn env note = when (note >= 0 && note <= 127) do
+kbdNoteOn env note = when (note >= 0 && note <= maxNote) do
   p <- Ref.read env.curPatch
-  voiceOn env (KNote note) p note 64
+  voiceOn env (KNote note) p note centerPan
 
 -- | 鍵盤の音を止める
 kbdNoteOff :: Env -> Int -> Effect Unit
 kbdNoteOff env note = voiceOff env (KNote note)
-
--- | ノート番号が黒鍵か (C から数えて 1, 3, 6, 8, 10 番目)
-isBlack :: Int -> Boolean
-isBlack n = A.elem (n `mod` 12) [ 1, 3, 6, 8, 10 ]
 
 -- | 鍵盤の要素を作る。
 -- | 位置と幅は % で指定し (白鍵の数で等分、黒鍵は白鍵の境目に重ねる)、画面の幅が変わっても崩れないようにする。
@@ -101,25 +112,15 @@ isBlack n = A.elem (n `mod` 12) [ 1, 3, 6, 8, 10 ]
 buildKeyboard :: Env -> Effect Unit
 buildKeyboard env = do
   kb <- D.qs "#keyboard"
-  let
-    whites = A.filter (not <<< isBlack) (A.range kbdLow kbdHigh)
-    ww = 100.0 / toN (A.length whites)
-    pct x = numStr x <> "%"
-  wiRef <- Ref.new 0
+  let pct x = numStr x <> "%"
   forE kbdLow (kbdHigh + 1) \n -> do
     k <- D.createElement "div"
     D.setData k "note" (show n)
-    wi <- toN <$> Ref.read wiRef
-    if isBlack n then do
-      D.setClassName k "key black"
-      D.setStyle k "left" (pct (wi * ww - ww * 0.32))
-      D.setStyle k "width" (pct (ww * 0.64))
-    else do
-      D.setClassName k "key white"
-      D.setStyle k "left" (pct (wi * ww))
-      D.setStyle k "width" (pct ww)
-      when (n `mod` 12 == 0) $ D.setHTML k ("<span>" <> noteName n <> "</span>")
-      Ref.modify_ (_ + 1) wiRef
+    let g = keyGeom n
+    D.setClassName k (if isBlack n then "key black" else "key white")
+    D.setStyle k "left" (pct g.left)
+    D.setStyle k "width" (pct g.width)
+    when (not (isBlack n) && n `mod` 12 == 0) $ D.setHTML k ("<span>" <> noteName n <> "</span>")
     D.appendChild kb k
     Ref.modify_ (_ `A.snoc` Tuple n k) env.keyEls
   -- マウス・タッチ: ドラッグでグリッサンド
@@ -185,16 +186,23 @@ buildDrumPads env = do
       D.scrollIntoView =<< D.qs ".editor"
     D.appendChild box b
 
--- | PC キーボード (物理キー位置で判定するので配列に依存しない)
-keymap :: Map.Map String Int
-keymap = Map.fromFoldable
+-- | PC キーの下段 (Z〜/) → 最低音 (オクターブの C) からの半音数
+lowerRow :: Array (Tuple String Int)
+lowerRow =
   [ Tuple "KeyZ" 0, Tuple "KeyS" 1, Tuple "KeyX" 2, Tuple "KeyD" 3, Tuple "KeyC" 4, Tuple "KeyV" 5, Tuple "KeyG" 6, Tuple "KeyB" 7
   , Tuple "KeyH" 8, Tuple "KeyN" 9, Tuple "KeyJ" 10, Tuple "KeyM" 11
-  , Tuple "Comma" 12, Tuple "KeyL" 13, Tuple "Period" 14, Tuple "Semicolon" 15, Tuple "Slash" 16
-  , Tuple "KeyQ" 12, Tuple "Digit2" 13, Tuple "KeyW" 14, Tuple "Digit3" 15, Tuple "KeyE" 16, Tuple "KeyR" 17, Tuple "Digit5" 18
+  , Tuple "Comma" 12, Tuple "KeyL" 13, Tuple "Period" 14, Tuple "Semicolon" 15, Tuple "Slash" 16 ]
+
+-- | 上段のキー (Q〜P と数字キー) → 下段の最低音からの半音数 (12 から。1 オクターブ上の鍵盤)
+upperRow :: Array (Tuple String Int)
+upperRow =
+  [ Tuple "KeyQ" 12, Tuple "Digit2" 13, Tuple "KeyW" 14, Tuple "Digit3" 15, Tuple "KeyE" 16, Tuple "KeyR" 17, Tuple "Digit5" 18
   , Tuple "KeyT" 19, Tuple "Digit6" 20, Tuple "KeyY" 21, Tuple "Digit7" 22, Tuple "KeyU" 23, Tuple "KeyI" 24, Tuple "Digit9" 25
-  , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28
-  ]
+  , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28 ]
+
+-- | PC キーボードの割り当て (物理キー位置で判定するので配列に依存しない)
+keymap :: Map.Map String Int
+keymap = Map.fromFoldable (lowerRow <> upperRow)
 
 -- | PC キーボードで演奏できるようにする。下段 (Z〜/) と上段 (Q〜P、1 オクターブ上) が鍵盤、← → でオクターブ移動、ドラムは英字キー。
 -- | 文字入力中や Ctrl / Alt を押しているときは反応しない
@@ -212,7 +220,7 @@ setupPcKeys env = do
       ph <- Ref.read env.pcHeld
       unless (D.evRepeat e || Map.member code ph) do
         o <- Ref.read env.kbdOctave
-        let note = (o + 1) * 12 + semi
+        let note = Mml.noteOfC o + semi
         Ref.modify_ (Map.insert code note) env.pcHeld
         kbdNoteOn env note
   D.onWindow "keyup" \e -> do
@@ -226,10 +234,10 @@ setupPcKeys env = do
     for_ (Map.values ph) (kbdNoteOff env)
     Ref.write Map.empty env.pcHeld
 
--- | PC キー下段のオクターブを変える (0〜7)。表示と、鍵盤上のキー表示も更新する
+-- | PC キー下段のオクターブを変える (0〜maxKbdOctave)。表示と、鍵盤上のキー表示も更新する
 setOctave :: Env -> Int -> Effect Unit
 setOctave env o = do
-  let c = clampI 0 7 o
+  let c = clampI 0 maxKbdOctave o
   Ref.write c env.kbdOctave
   el <- D.qs "#octave"
   D.setText el ("C" <> show c)
@@ -261,20 +269,6 @@ updateKeyboardUI env = do
       Nothing -> D.setClass el "lit" false
   Ref.write now env.lastKeyState
 
--- | 鍵盤に重ねて、割り当てキー (PC キーボード) をキーの絵で示す。上段の列は鍵盤の上、下段の列は鍵盤の下
-lowerRow :: Array (Tuple String Int)
-lowerRow =
-  [ Tuple "KeyZ" 0, Tuple "KeyS" 1, Tuple "KeyX" 2, Tuple "KeyD" 3, Tuple "KeyC" 4, Tuple "KeyV" 5, Tuple "KeyG" 6, Tuple "KeyB" 7
-  , Tuple "KeyH" 8, Tuple "KeyN" 9, Tuple "KeyJ" 10, Tuple "KeyM" 11
-  , Tuple "Comma" 12, Tuple "KeyL" 13, Tuple "Period" 14, Tuple "Semicolon" 15, Tuple "Slash" 16 ]
-
--- | 上段のキー (Q〜P と数字キー) → 下段の最低音からの半音数 (12 から。1 オクターブ上の鍵盤)
-upperRow :: Array (Tuple String Int)
-upperRow =
-  [ Tuple "KeyQ" 12, Tuple "Digit2" 13, Tuple "KeyW" 14, Tuple "Digit3" 15, Tuple "KeyE" 16, Tuple "KeyR" 17, Tuple "Digit5" 18
-  , Tuple "KeyT" 19, Tuple "Digit6" 20, Tuple "KeyY" 21, Tuple "Digit7" 22, Tuple "KeyU" 23, Tuple "KeyI" 24, Tuple "Digit9" 25
-  , Tuple "KeyO" 26, Tuple "Digit0" 27, Tuple "KeyP" 28 ]
-
 -- | キーのコード ("Comma" など) → 鍵盤に表示する短い文字
 codeLabel :: String -> String
 codeLabel c = case c of
@@ -292,15 +286,15 @@ keyGeom n =
     ww = 100.0 / toN (A.length whites)
     wi = toN (A.length (A.filter (\w -> w < n) whites))
   in
-    if isBlack n then { left: wi * ww - ww * 0.32, width: ww * 0.64 } else { left: wi * ww, width: ww }
+    if isBlack n then { left: wi * ww - ww * blackKeyShift, width: ww * blackKeyWidth } else { left: wi * ww, width: ww }
 
 -- | 鍵盤の上に、割り当てキーの絵 (上段・下段) を重ねて表示する。
 -- | oct は下段のオクターブ。表示の入切は hintOn が localStorage から読む
 updateKeyHints :: Int -> Effect Unit
 updateKeyHints oct = do
   box <- D.qs "#kbdHintsTop"
-  upOn <- hintOn "upper" false
-  loOn <- hintOn "lower" true
+  upOn <- hintOn "upper"
+  loOn <- hintOn "lower"
   btns <- D.qsa "#kbdHintBtns button"
   for_ btns \b -> do
     m <- D.getData b "row"
@@ -308,7 +302,7 @@ updateKeyHints oct = do
   D.setHTML box ""
   let
     put raised row = for_ row \(Tuple code semi) -> do
-      let n = (oct + 1) * 12 + semi
+      let n = Mml.noteOfC oct + semi
       when (n >= kbdLow && n <= kbdHigh) do
         let
           g = keyGeom n
@@ -324,14 +318,18 @@ updateKeyHints oct = do
   when loOn $ put false lowerRow
   when upOn $ put true upperRow
 
--- | キー表示の入切の設定を読む (row は "upper" か "lower"、保存されていなければ dflt)
-hintOn :: String -> Boolean -> Effect Boolean
-hintOn row dflt = do
-  v <- toMaybe <$> D.lsGet ("fmKbdHint_" <> row)
+-- | キー表示の入切を保存する localStorage のキー (row は "upper" か "lower")
+hintKey :: String -> String
+hintKey row = "fmKbdHint_" <> row
+
+-- | キー表示の入切の設定を読む。保存されていなければ下段だけ表示する
+hintOn :: String -> Effect Boolean
+hintOn row = do
+  v <- toMaybe <$> D.lsGet (hintKey row)
   pure case v of
     Just "1" -> true
     Just "0" -> false
-    _ -> dflt
+    _ -> row == "lower"
 
 -- | キー表示の入切 (上段 Q〜P と下段 Z〜/ を別々に)。選択は localStorage に覚える
 setupKeyHintMode :: Env -> Effect Unit
@@ -339,7 +337,7 @@ setupKeyHintMode env = do
   btns <- D.qsa "#kbdHintBtns button"
   for_ btns \b -> D.on b "click" \_ -> do
     row <- D.getData b "row"
-    cur <- hintOn row (row == "lower")
-    void (D.lsSet ("fmKbdHint_" <> row) (if cur then "0" else "1"))
+    cur <- hintOn row
+    void (D.lsSet (hintKey row) (if cur then "0" else "1"))
     updateKeyHints =<< Ref.read env.kbdOctave
   updateKeyHints =<< Ref.read env.kbdOctave

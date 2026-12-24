@@ -1,6 +1,13 @@
 // 鍵盤の上を落ちてくるピアノロール (Canvas 2D)
 // 音符を「1 秒ごとの箱」に分けて持つ。buckets[i] は、i 秒〜i+1 秒のあいだに鳴っている音符の一覧。
 // 描くときは見えている範囲の箱だけを見ればよく、曲が長くても重くならない。
+const UNKNOWN_LEN = 0.1; // 消音がまだ分からない音の長さ (秒)
+const MIN_FRAME_MS = 62; // 描き直す最短の間隔 (約 15 コマ/秒)
+const JUMP_SEC = 0.2; // これ以上進んでいたら、間引かずにすぐ描く
+const MIDI_NOTES = 128; // ノート番号の数
+const BG_COLOR = '#151a22';
+const OCTAVE_LINE_COLOR = '#232a35';
+
 let buckets = [];
 let dur = 0; // 曲の長さ (最後のイベントの時刻)
 
@@ -16,7 +23,7 @@ export const setRollNotes = (events) => (colorOf) => () => {
       if (old) { old.t1 = e.time; }
       let c = cache.get(e.track);
       if (c === undefined) { c = colorOf(e.track); cache.set(e.track, c); }
-      const n = { t0: e.time, t1: e.time + 0.1, note: e.note, color: c, vel: e.gain };
+      const n = { t0: e.time, t1: e.time + UNKNOWN_LEN, note: e.note, color: c, vel: e.gain };
       open.set(e.v, n);
       notes.push(n);
     } else {
@@ -32,9 +39,6 @@ export const setRollNotes = (events) => (colorOf) => () => {
   }
 };
 
-// 黒鍵か (C から数えて 1, 3, 6, 8, 10 番目)
-const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
-
 // 描画の状態。キャンバスと設定欄の要素は最初に 1 回だけ探す。
 // lastEl 前回描いた再生位置、lastT 前回描いた時刻 (間引き用)、visible 画面に見えているか、
 // frameId 重複描画を避ける番号、xs/ws/blk 音ごとの x 位置・幅・黒鍵 (幅が変わったときだけ作り直す)
@@ -44,10 +48,10 @@ let sizeW = 0, sizeH = 0, ro = null, lastT = 0;
 let lastEl = -1, lastW = 0, lastH = 0, lastKey = '', frameId = 0, skip = 0;
 let xs = null, ws = null, blk = null;
 
-// ピアノロールを 1 回描く。low〜high は鍵盤の範囲 (ノート番号)。
+// ピアノロールを 1 回描く。keys は鍵の形 (黒鍵かの判定と、黒鍵の位置・幅の比)、low〜high は鍵盤の範囲 (ノート番号)。
 // el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
 // 毎フレーム呼ばれるが、停止中・画面外・非表示・間引き (約 15 コマ/秒) のときは何も描かない。
-export const drawRoll = (low) => (high) => (el) => (win) => (loop) => (total) => () => {
+export const drawRollImpl = (keys) => (low) => (high) => (el) => (win) => (loop) => (total) => () => {
   if (!cvEl) {
     cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn');
     // 大きさは変わったときだけ測る (毎フレーム測るとレイアウト計算が走る)
@@ -66,10 +70,10 @@ export const drawRoll = (low) => (high) => (el) => (win) => (loop) => (total) =>
   const show = !onEl || onEl.checked;
   if (cv.hidden === show) cv.hidden = !show;
   if (!show || !visible || document.hidden) return;
-  // 位置が変わっていなければ描き直さない (停止中)。演奏中は 30fps に間引く
+  // 位置が変わっていなければ描き直さない (停止中)。演奏中は約 15 コマ/秒に間引く
   if (el === lastEl && cv.width === lastW && cv.height === lastH) return;
   const nowT = performance.now();
-  if (el > lastEl && el - lastEl < 0.2 && nowT - lastT < 62) return; // 約 15fps
+  if (el > lastEl && el - lastEl < JUMP_SEC && nowT - lastT < MIN_FRAME_MS) return;
   lastT = nowT;
   lastEl = el;
   const cw = sizeW || cv.clientWidth, ch = sizeH || cv.clientHeight;
@@ -84,19 +88,19 @@ export const drawRoll = (low) => (high) => (el) => (win) => (loop) => (total) =>
   const key = low + ',' + high + ',' + cw;
   if (key !== lastKey) {
     lastKey = key;
-    xs = new Float32Array(128); ws = new Float32Array(128); blk = new Uint8Array(128);
+    xs = new Float32Array(MIDI_NOTES); ws = new Float32Array(MIDI_NOTES); blk = new Uint8Array(MIDI_NOTES);
     let whites = 0;
-    for (let n = low; n <= high; n++) if (!isBlack(n)) whites++;
+    for (let n = low; n <= high; n++) if (!keys.isBlack(n)) whites++;
     const ww = cw / whites;
     let wi = 0;
     for (let n = low; n <= high; n++) {
-      if (isBlack(n)) { blk[n] = 1; xs[n] = wi * ww - ww * 0.32 + 0.5; ws[n] = Math.max(1, ww * 0.64 - 1); }
+      if (keys.isBlack(n)) { blk[n] = 1; xs[n] = wi * ww - ww * keys.blackShift + 0.5; ws[n] = Math.max(1, ww * keys.blackWidth - 1); }
       else { xs[n] = wi * ww + 1; ws[n] = Math.max(1, ww - 2); wi++; }
     }
   }
-  g.fillStyle = '#151a22';
+  g.fillStyle = BG_COLOR;
   g.fillRect(0, 0, cw, ch);
-  g.fillStyle = '#232a35';
+  g.fillStyle = OCTAVE_LINE_COLOR;
   for (let n = low; n <= high; n++) if (n % 12 === 0) g.fillRect(xs[n] - 1, 0, 1, ch);
   const pass = (t) => {
     frameId++;

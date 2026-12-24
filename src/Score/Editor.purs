@@ -28,8 +28,8 @@ import Effect (Effect, forE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Presets (patchFamilies)
-import Score.Editor.Base (Env, barTicks, curPart, findLast, getView, loadGlyphFont, melodicCount, modifyPart)
+import Presets (extFirst, familySize, patchFamilies)
+import Score.Editor.Base (Env, barTicks, curPart, eighth, findLast, getView, loadGlyphFont, melodicCount, modifyPart)
 import Score.Editor.Draw (fitCanvas, render, setupMap, updateSize)
 import Score.Editor.Edit (afterLenChange, changed, deleteSelection, posText, pushUndo, redo, selectPart, setBaseLen, setMode, toggleChord, transposeScope, transposeSel, undo, updateStatus)
 import Score.Editor.Input (lastPitchBefore, onKeyDown, onPointerDown, onPointerMove, onPointerUp, playFrom, restInput, tickLoop)
@@ -37,6 +37,37 @@ import Score.Model as SM
 import Score.Model (Score)
 import Util (AppApi, clampI, clampN, fmtNum, parseNum, toN, truncI)
 import Web.Dom as D
+
+-- | MML 欄を手で書き換えてから、楽譜に反映するまで待つ時間 (ミリ秒)
+mmlSyncDelayMs :: Int
+mmlSyncDelayMs = 700
+
+-- | Ctrl + ホイール 1 回で変える拡大率
+wheelZoomStep :: Number
+wheelZoomStep = 1.1
+
+-- | パートの名前に使う文字 (R はリズム用なので使わない) と、足りないときに付ける番号の上限
+partLetters :: String
+partLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+maxNameRounds :: Int
+maxNameRounds = 10
+
+-- | 調の名前の言語を保存する localStorage のキー
+keyLangKey :: String
+keyLangKey = "fmKeyLang"
+
+-- | 小節数の上限
+maxBars :: Int
+maxBars = 999
+
+-- | 移調できる半音数の上限 (上下)
+maxTranspose :: Int
+maxTranspose = 48
+
+-- | 音色を変えたときの試聴の長さ (ミリ秒)
+patchPreviewMs :: Int
+patchPreviewMs = 400
 
 -- ================================================================== MML 欄との同期
 loadFromMML :: Env -> String -> Boolean -> Effect Unit
@@ -66,7 +97,7 @@ init api = do
   scroller <- D.qs "#scScroll"
   inner <- D.qs "#scInner"
   st <- Ref.new
-    { score: SM.emptyScore, cur: 0, cursor: 0.0, sel: Set.empty, mode: "input", baseLen: 24.0, dotted: false, triplet: false, chordMode: false }
+    { score: SM.emptyScore, cur: 0, cursor: 0.0, sel: Set.empty, mode: "input", baseLen: eighth, dotted: false, triplet: false, chordMode: false }
   undoStack <- Ref.new []
   redoStack <- Ref.new []
   clip <- Ref.new Nothing
@@ -114,7 +145,7 @@ init api = do
     lo <- D.getMin z
     hi <- D.getMax z
     v <- fromMaybe 1.0 <<< N.fromString <$> D.getValue z
-    D.setValue z (fmtNum (clampN lo hi (v * (if D.evDeltaY e < 0.0 then 1.1 else 1.0 / 1.1))))
+    D.setValue z (fmtNum (clampN lo hi (v * (if D.evDeltaY e < 0.0 then wheelZoomStep else 1.0 / wheelZoomStep))))
     D.dispatch z "input"
   D.observeResize scroller (fitCanvas env)
 
@@ -128,7 +159,7 @@ init api = do
   timer <- Ref.new 0
   D.on mml "input" \_ -> do
     D.clearTimeout =<< Ref.read timer
-    t <- D.setTimeout 700 do
+    t <- D.setTimeout mmlSyncDelayMs do
       text <- api.getMML
       last <- Ref.read lastExported
       unless (text == last) do
@@ -148,9 +179,10 @@ buildPatchSelect :: Env -> Effect Unit
 buildPatchSelect env = do
   s <- D.qs "#scPatch"
   D.setHTML s ""
-  forWithIndex_ (A.take 16 patchFamilies) \f fam -> do
+  -- GM の 128 音色ぶんの系統 (拡張音色とドラムは出さない)
+  forWithIndex_ (A.take (extFirst / familySize) patchFamilies) \f fam -> do
     g <- D.addOptGroup s fam
-    forE (f * 8) (f * 8 + 8) \i -> do
+    forE (f * familySize) ((f + 1) * familySize) \i -> do
       n <- env.api.patchName i
       D.addOption g ("@" <> show i <> " " <> n) (show i)
 
@@ -162,13 +194,13 @@ setPartButtonIcons = do
   addD <- D.qs "#scAddDrum"
   D.setHTML addD ("＋ <span class=\"patch-icon\">" <> Icons.svg "kit" 18 <> "</span> ドラム")
 
--- | まだ使われていない次のパート名 (A〜Z。足りなければ A2〜Z2、…。R はリズム用なので使わない)
+-- | まだ使われていない次のパート名 (A〜Z。足りなければ A2〜Z2、…)
 nextPartName :: Score -> Maybe String
 nextPartName s =
   let
     used = Set.fromFoldable (map _.name s.parts)
-    letters = A.filter (_ /= "R") (map (\c -> SCU.slice c (c + 1) "ABCDEFGHIJKLMNOPQRSTUVWXYZ") (A.range 0 25))
-    names = A.concatMap (\k -> map (\l -> if k == 0 then l else l <> show (k + 1)) letters) (A.range 0 9)
+    letters = A.filter (_ /= "R") (map (\c -> SCU.slice c (c + 1) partLetters) (A.range 0 (SCU.length partLetters - 1)))
+    names = A.concatMap (\k -> map (\l -> if k == 0 then l else l <> show (k + 1)) letters) (A.range 0 (maxNameRounds - 1))
   in
     A.find (\n -> not (Set.member n used)) names
 
@@ -181,7 +213,7 @@ keyNameIn lang k = case lang of
     <> pick [ "as", "es", "b", "f", "c", "g", "d", "a", "e", "h", "fis", "cis", "gis", "dis", "ais" ] <> "-Moll"
   _ -> SM.keyName k
   where
-  pick xs = fromMaybe "" (A.index xs (k + 7))
+  pick xs = fromMaybe "" (A.index xs (k + SM.maxKeyAccs))
 
 -- | 調号の表示名 (♯/♭ の数と、lang の言語での調の名前)
 keyLabel :: String -> Int -> String
@@ -211,7 +243,7 @@ setupEditButtons env = do
   lens <- D.qsa "#scLens button"
   for_ lens \b -> D.on b "click" \_ -> do
     l <- D.getData b "len"
-    setBaseLen env (fromMaybe 24.0 (N.fromString l))
+    setBaseLen env (fromMaybe eighth (N.fromString l))
     refocus
   modes <- D.qsa "#scMode button"
   for_ modes \b -> D.on b "click" \_ -> do
@@ -232,24 +264,24 @@ setupEditButtons env = do
   D.on' "#scSemiUp" "click" (transposeSel env 1 *> refocus)
   D.on' "#scSemiDown" "click" (transposeSel env (-1) *> refocus)
 
--- | 調号の選択欄 (♯7〜♭7。調の名前の言語は localStorage に覚える)。調号は MML の #key に書かれる
+-- | 調号の選択欄 (♯ と ♭ はそれぞれ SM.maxKeyAccs 個まで。調の名前の言語は localStorage に覚える)。調号は MML の #key に書かれる
 setupKeySelect :: Env -> Effect Unit
 setupKeySelect env = do
   ks <- D.qs "#scKey"
   langSel <- D.qs "#scKeyLang"
-  saved <- toMaybe <$> D.lsGet "fmKeyLang"
+  saved <- toMaybe <$> D.lsGet keyLangKey
   D.setValue langSel (fromMaybe "ja" saved)
   let
     fillKeys = do
       lang <- D.getValue langSel
       cur <- D.getValue ks
       D.setHTML ks ""
-      for_ (A.reverse (A.range (-7) 7)) \k -> D.addOption ks (keyLabel lang k) (show k)
+      for_ (A.reverse (A.range (-SM.maxKeyAccs) SM.maxKeyAccs)) \k -> D.addOption ks (keyLabel lang k) (show k)
       D.setValue ks (if cur == "" then "0" else cur)
   fillKeys
   D.on langSel "change" \_ -> do
     lang <- D.getValue langSel
-    void (D.lsSet "fmKeyLang" lang)
+    void (D.lsSet keyLangKey lang)
     fillKeys
   D.on ks "change" \_ -> do
     v <- D.getValue ks
@@ -284,13 +316,13 @@ setupSongSettings env = do
             st { score = s1 { endTick = max (barTicks s1 * bars) 1.0 } }) env.st
         changed env false
       _ -> pure unit
-  -- 曲頭のテンポ: 時刻 0 の指定があれば書き換え、なければ足す (空欄などは 120、範囲は 20〜400)
+  -- 曲頭のテンポ: 時刻 0 の指定があれば書き換え、なければ足す (空欄などは既定の速さ。範囲は Mml.clampBpm)
   tempoEl <- D.qs "#scTempo"
   D.on tempoEl "change" \_ -> do
     s <- D.getValue tempoEl
     let
       v0 = fromMaybe 0.0 (N.fromString (S.trim s))
-      v = clampN 20.0 400.0 (if v0 == 0.0 || N.isNaN v0 then 120.0 else v0)
+      v = Mml.clampBpm (if v0 == 0.0 || N.isNaN v0 then Mml.defaultBpm else v0)
     pushUndo env
     Ref.modify_ (\st ->
       let
@@ -302,13 +334,13 @@ setupSongSettings env = do
         st { score = st.score { tempos = ts2 } }) env.st
     changed env false
   D.on' "#scTempoAt" "click" (tempoAtCursor env)
-  -- 小節数 (1〜999) を変える = 楽譜の終わりの位置を変える
+  -- 小節数 (1〜maxBars) を変える = 楽譜の終わりの位置を変える
   barsEl <- D.qs "#scBars"
   D.on barsEl "change" \_ -> do
     s <- D.getValue barsEl
     let
       n0 = maybe 0 (truncI <<< N.round) (N.fromString (S.trim s))
-      n = clampI 1 999 (if n0 == 0 then 1 else n0)
+      n = clampI 1 maxBars (if n0 == 0 then 1 else n0)
     pushUndo env
     Ref.modify_ (\st -> st { score = st.score { endTick = toN n * barTicks st.score } }) env.st
     changed env false
@@ -323,7 +355,7 @@ tempoAtCursor env = do
     ex = A.find (\t -> t.tick == cursor) st.score.tempos
     cur0 = case ex of
       Just t -> t.bpm
-      Nothing -> maybe 120.0 _.bpm (findLast (\g -> g.tick <= cursor) (SM.tempoSegs st.score.tempos))
+      Nothing -> maybe Mml.defaultBpm _.bpm (findLast (\g -> g.tick <= cursor) (SM.tempoSegs st.score.tempos))
   ans <- D.prompt (posText st.score cursor <> " からのテンポ (BPM)。空欄でこの位置のテンポ変更を削除します。") (fmtNum cur0)
   for_ (toMaybe ans) \a -> do
     pushUndo env
@@ -331,7 +363,7 @@ tempoAtCursor env = do
       ts1 = A.filter (\t -> t.tick /= cursor || cursor == 0.0) st.score.tempos
       ts2 = case parseNum a of
         Just v | S.trim a /= "" && v > 0.0 ->
-          let bpm = clampN 20.0 400.0 v
+          let bpm = Mml.clampBpm v
           in case A.findIndex (\t -> t.tick == cursor) ts1 of
             Just i -> fromMaybe ts1 (A.modifyAt i (_ { bpm = bpm }) ts1)
             Nothing -> A.snoc ts1 { tick: cursor, bpm }
@@ -355,7 +387,7 @@ setupZoom env = do
 -- | パートの追加・削除・並べ替え
 setupPartButtons :: Env -> Effect Unit
 setupPartButtons env = do
-  -- メロディのパートは、リズムパートの前に入れる (32 個まで)。名前は使っていない次の文字
+  -- メロディのパートは、リズムパートの前に入れる (Mml.maxTracks 個まで)。名前は使っていない次の文字
   D.on' "#scAddPart" "click" do
     st <- Ref.read env.st
     when (melodicCount st.score < Mml.maxTracks) $ for_ (nextPartName st.score) \name -> do
@@ -447,7 +479,7 @@ partField env id key fmtId = do
         _ -> p { clef = sv }
     Ref.write (modifyPart (const p2) st) env.st
     -- 音色を変えたら、試しに 1 音鳴らす
-    when (key == "patch" && not p.rhythm && p.patch /= vi) $ env.api.previewNote vi (lastPitchBefore p st.cursor) 400 p.pan
+    when (key == "patch" && not p.rhythm && p.patch /= vi) $ env.api.previewNote vi (lastPitchBefore p st.cursor) patchPreviewMs p.pan
     when (fmtId /= "") $ flip D.setText (if key == "q" then fmtNum vn else show vi) =<< D.qs fmtId
     changed env false
   D.on el "change" \_ -> Ref.write false pushed
@@ -468,10 +500,10 @@ setupTranspose env refocus = do
         D.setClass b "on" (v == sc)
     semiNow = do
       v <- D.getValue semiEl
-      pure (clampI (-48) 48 (fromMaybe 0 (Int.fromString (S.trim v))))
+      pure (clampI (-maxTranspose) maxTranspose (fromMaybe 0 (Int.fromString (S.trim v))))
     bump d = do
       n <- semiNow
-      D.setValue semiEl (show (clampI (-48) 48 (n + d)))
+      D.setValue semiEl (show (clampI (-maxTranspose) maxTranspose (n + d)))
       D.setText msg ""
     close = D.setHidden dlg true *> refocus
   D.on' "#scTranspose" "click" do

@@ -28,12 +28,24 @@ import Effect (Effect, foreachE)
 import Effect.Ref as Ref
 import Midi as Midi
 import Mml as Mml
-import Presets (Patch, drumFirst, presetBank)
+import Presets (Patch, drumFirst, extFirst, maxNote, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
 import Songs.Readings (composerOf, readingOf)
 import Util (AppApi, fromCharCodes, jsonStringify, readSavedSong)
 import Web.Dom as D
+
+-- | 曲の選択欄で「編集中の曲」を表す値 (曲の番号は 0 から)
+editingValue :: String
+editingValue = "-1"
+
+-- | 編集中の曲を自動保存するまでの、入力が止まってからの時間 (ミリ秒)
+autoSaveDelayMs :: Int
+autoSaveDelayMs = 400
+
+-- | 同時発音数の上限を保存する localStorage のキー
+polyLimitKey :: String
+polyLimitKey = "fmPolyLimit"
 
 -- | 画面の更新ループ (requestAnimationFrame で毎フレーム呼ばれる)。
 -- | 再生状態・鍵盤・オシロスコープを更新して、次のフレームを予約する
@@ -46,11 +58,11 @@ frame env sc = do
   D.requestAnimationFrame \_ -> frame env sc
 
 -- | 編集中の曲 (MML テキスト) は localStorage に自動保存する。
--- | 入力中に何度も書かないように、400 ミリ秒のあいだ次の呼び出しがなければ書く
+-- | 入力中に何度も書かないように、autoSaveDelayMs のあいだ次の呼び出しがなければ書く
 saveSongSoon :: Env -> Effect Unit
 saveSongSoon env = do
   D.clearTimeout =<< Ref.read env.saveSongTimer
-  t <- D.setTimeout 400 do
+  t <- D.setTimeout autoSaveDelayMs do
     text <- D.getValue =<< D.qs "#mml"
     dirty <- Ref.read env.songDirty
     void $ D.lsSet songKey (jsonStringify { text, dirty })
@@ -61,7 +73,7 @@ markEdited :: Env -> Effect Unit
 markEdited env = do
   Ref.write true env.songDirty
   sel <- D.qs "#songSelect"
-  D.setValue sel "-1"
+  D.setValue sel editingValue
   saveSongSoon env
 
 -- | MML を差し替えて楽譜エディタなどへ知らせる。
@@ -103,7 +115,7 @@ loadSong env lib i = do
 -- | MIDI に書き出すときの GM の楽器番号 (拡張音色は近い GM 楽器、ドラム音色は 0)
 gmOf :: Array Patch -> Int -> Int
 gmOf bank patch
-  | patch < 128 = patch
+  | patch < extFirst = patch
   | otherwise = case A.index bank patch of
       Just p | p.gm >= 0 -> p.gm
       _ -> case A.index presetBank patch of
@@ -118,7 +130,7 @@ init = do
   env <- newEnv -- 状態 (保存した音色バンクもここで読み込む)
   songSel <- D.qs "#songSelect"
   mml <- D.qs "#mml"
-  D.addOption songSel "編集中の曲 (自動保存)" "-1"
+  D.addOption songSel "編集中の曲 (自動保存)" editingValue
   -- 音色の選択欄 (楽譜エディタと音色エディタ) を、押すとダイアログが開くようにする
   initPatchPicker "#scPatch"
   initPatchPicker "#patchSelect"
@@ -188,7 +200,7 @@ restoreSong env lib songSel = do
       idx = A.findIndex (\s -> s.mml == saved.text) sampleSongs
       ls = case idx of
         Just i | not saved.dirty -> show i
-        _ -> "-1"
+        _ -> editingValue
     Ref.write ls env.lastSel
     D.setValue songSel ls
     setSongText env saved.text
@@ -213,7 +225,7 @@ setupSongSelect env lib songSel mml = do
         Ref.write v env.lastSel
         loadSong env lib i
   D.on mml "input" \_ -> do
-    Ref.write "-1" env.lastSel
+    Ref.write editingValue env.lastSel
     markEdited env
 
 -- | MML / MIDI ファイルの保存と読み込み。MML は改行を CRLF にそろえて保存し、
@@ -252,7 +264,7 @@ setupSongFiles env songSel mml = do
 -- | 読み込んだ曲は「編集中の曲」の扱いにする
 openFile :: Env -> String -> Array Int -> Effect Unit
 openFile env name bytes =
-  if isMidi then case Midi.toScore bytes { maxParts: 32, keepLeadingRest: false } of
+  if isMidi then case Midi.toScore bytes { maxParts: Mml.maxTracks, keepLeadingRest: false } of
     Left err -> showErrors [ "MIDI ファイルを読み込めませんでした: " <> err ]
     Right { score, warnings } -> do
       let title = Re.replace (Re.unsafeRegex "\\.[^.]+$" Re.noFlags) "" name
@@ -266,7 +278,7 @@ openFile env name bytes =
   sig = fromCharCodes (A.take 4 bytes)
   isMidi = Re.test (Re.unsafeRegex "\\.(mid|midi|rmi|smf)$" Re.ignoreCase) name || sig == "MThd" || sig == "RIFF"
   edited = do
-    Ref.write "-1" env.lastSel
+    Ref.write editingValue env.lastSel
     markEdited env
 
 -- | 再生・停止・WAV 書き出し・音量のボタン、MML 欄のキー操作 (Ctrl+Enter 再生、Esc 停止、Tab 入力)、
@@ -297,9 +309,9 @@ setupPlayback env mml = do
     Au.postPanic
   -- 同時発音数の上限は localStorage に覚える
   polySel <- D.qs "#polyLimit"
-  savedPoly <- D.lsGet "fmPolyLimit"
+  savedPoly <- D.lsGet polyLimitKey
   for_ (toMaybe savedPoly) \v -> D.setValue polySel v
-  D.on polySel "change" \_ -> void (D.lsSet "fmPolyLimit" =<< D.getValue polySel)
+  D.on polySel "change" \_ -> void (D.lsSet polyLimitKey =<< D.getValue polySel)
 
 -- ------------------------------------------------------------------ 楽譜エディタ向けの窓口
 
@@ -321,7 +333,7 @@ appApi env mml =
   , isPlaying: Ref.read env.playing
   , songTime: songTime env
   -- 音色が無ければ @0 で鳴らす
-  , previewNote: \patch note ms pan -> when (note >= 0 && note <= 127) do
+  , previewNote: \patch note ms pan -> when (note >= 0 && note <= maxNote) do
       p <- getPatch env patch
       preview env ms (if isJust p then patch else 0) note pan
   -- ドラム d は、そのドラム音色の音程と定位で鳴らす

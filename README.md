@@ -22,7 +22,7 @@ npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あ�
 | コマンド | 内容 |
 |---|---|
 | `npm run build` | 次の 5 つを順に実行する (これだけでよい): `spago build` で PureScript をコンパイル → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
-| `npm run build:wasm` | WebAssembly の音源だけ作り直す。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
+| `npm run build:wasm` | WebAssembly の音源だけ作り直す (定数を `spago build` の結果から読むので、その後に実行する)。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
 | `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、Blob URL から読み込む |
 | `npm run bundle:app` | アプリ本体を `dist/app.js` にまとめる。`.txt` (ワークレットの JS・字形データ) は文字列として、`.wasm` はバイト列として埋め込む (`--loader:.txt=text --loader:.wasm=binary`) |
 | `npm run test:wasm` | `tools/test_wasm.mjs`。JS・WebAssembly (SIMD なし)・WebAssembly (SIMD) の出力が一致するか確かめる (`build` のあとに実行する) |
@@ -122,7 +122,7 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Score/Editor/Draw.purs` | 五線譜・音符・ミニマップの描画 |
 | `src/Score/Editor/Edit.purs` | 編集操作・元に戻す・MML への書き出し、ステータス行やパート一覧などの表示 |
 | `src/Score/Editor/Input.purs` | マウス・タッチ・キーボード操作、再生位置の追従 |
-| `src/Presets.purs` | プリセット音色 |
+| `src/Presets.purs` | プリセット音色と、アルゴリズム (つなぎ方) の定義 |
 | `src/Songs.purs` | 内蔵のサンプル曲 |
 | `songs/` | 全曲版の MML 564 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
 | `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |

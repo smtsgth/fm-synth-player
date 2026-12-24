@@ -10,14 +10,14 @@ export const wasmCapacity = (w) => w.cap;
 // 表をメモリへ写す。x.EXP / x.ROUT / x.TAB は WebAssembly のメモリの中の、それぞれの表を置く場所 (バイト位置。wasm/gen.mjs の配置)。
 // 窓 (Float64Array / Float32Array) を作って set で一括コピーする。長さは、それぞれの領域にぴったり収まる
 // (収まっているかは tools/test_wasm.mjs が確かめる)。
-// ノイズの乱数の種は JS 版 (Engine.purs の seed) と同じ値にする (WAV の結果が JS 版と一致するように)。
+// ノイズの乱数の種 seed は JS 版 (Engine.purs の noiseSeed) をそのまま受け取る (WAV の結果が JS 版と一致するように)。
 // x.init(sr) はサンプルレートを渡す (区間の長さを秒にするためだけに使う)
-export const wasmSetup = (w, expTab, routing, tables, sr) => {
+export const wasmSetup = (w, expTab, routing, tables, sr, seed) => {
   const x = w.x, buf = x.memory.buffer;
   new Float64Array(buf, x.EXP.value, expTab.length).set(expTab);
   new Float64Array(buf, x.ROUT.value, routing.length).set(routing);
   new Float32Array(buf, x.TAB.value, tables.length).set(tables);
-  new Int32Array(buf, x.SEED.value, 1)[0] = 0x2545f491;
+  new Int32Array(buf, x.SEED.value, 1)[0] = seed;
   x.init(sr);
 };
 

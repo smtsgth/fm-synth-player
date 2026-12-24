@@ -3,7 +3,7 @@ module App.PatchEditor where
 
 import Prelude
 
-import App.Bank (ParamDef, bankFrom, getGlobal, getOp, globalParams, isDrum, jsBank, migrateOld, opParams, preset, readBank, setGlobal, setOp, stringifyBank)
+import App.Bank (ParamDef, bankFrom, defaultName, getGlobal, getOp, globalParams, isDrum, jsBank, maxNameLen, migrateOld, oldBankSize, opParams, preset, readBank, setGlobal, setOp, stringifyBank)
 import App.Env (Env, curPatchOf, modifyCur, saveBank)
 import Audio as Au
 import Control.Monad.ST (for) as ST
@@ -23,8 +23,9 @@ import Data.Tuple (Tuple(..))
 import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
-import Presets (Op, Patch, bankSize, drumFirst, drumKeys, patchFamilies, presetBank, waveNames)
-import Util (at, clampI, clampN, fmtNum, toN, truncI)
+import Presets (Op, Patch, algCount, algorithms, bankSize, drumFirst, drumKeys, familySize, middleC, offOp, opCount, patchFamilies, presetBank, waveNames, waveNoise)
+import Synth.Types (attackCoef, dbPerSample, envMax, keyScaleBoost, releaseRate, stAttack, stDecay, stOff, stRelease, stSustain, sustainDb, totalLevelDb)
+import Util (accent2Rgb, accentRgb, at, clampI, clampN, fmtNum, rgb, rgba, toN, truncI)
 import Web.Dom as D
 
 
@@ -86,7 +87,7 @@ addUpdater env u = Ref.modify_ (_ `A.snoc` u) env.updaters
 buildEditor :: Env -> Effect Unit
 buildEditor env = do
   algSel <- D.qs "#alg"
-  forE 0 8 \a -> D.addOption algSel (show a) (show a)
+  forE 0 algCount \a -> D.addOption algSel (show a) (show a)
   D.on algSel "change" \_ -> do
     v <- D.getValue algSel
     modifyCur env (_ { alg = fromMaybe 0 (Int.fromString v) })
@@ -97,7 +98,7 @@ buildEditor env = do
   gp <- D.qs "#gparams"
   for_ globalParams \def -> D.appendChild gp =<< paramRow env def (getGlobal def.key) (setGlobal def.key)
   ops <- D.qs "#ops"
-  forE 0 4 \i -> do
+  forE 0 opCount \i -> do
     col <- D.createElement "div"
     D.setClassName col "op"
     D.setHTML col ("<div class=\"ophead\"><span class=\"opname\">OP" <> show (i + 1) <> "</span><span class=\"oprole\"></span>"
@@ -107,7 +108,7 @@ buildEditor env = do
     waveSel <- fromMaybe col <<< toMaybe <$> D.qsIn col ".wave select"
     forWithIndex_ waveNames \k w -> D.addOption waveSel w (show k)
     let modOp f = modifyCur env \p -> p { ops = fromMaybe p.ops (A.modifyAt i f p.ops) }
-    let opOf p = fromMaybe (at' p.ops) (A.index p.ops i)
+    let opOf p = fromMaybe offOp (A.index p.ops i)
     D.on waveSel "change" \_ -> do
       v <- D.getValue waveSel
       modOp (_ { wave = fromMaybe 0 (Int.fromString v) })
@@ -127,13 +128,6 @@ buildEditor env = do
       p <- curPatchOf env
       D.setChecked am (opOf p).am
     D.appendChild ops col
-  where
-  at' xs = case A.head xs of
-    Just o -> o
-    Nothing -> (preset 0).ops `unsafeHead` unit
-  unsafeHead xs _ = case A.head xs of
-    Just o -> o
-    Nothing -> { ar: 0, dr: 0, sr: 0, rr: 0, sl: 0, tl: 127, ks: 0, mul: 1, dt: 0, am: false, wave: 0 }
 
 -- | 音色の選択欄に出す名前 (メロディは "@番号 名前"、ドラムは "R:文字 名前")
 patchLabel :: Array Patch -> Int -> String
@@ -148,8 +142,9 @@ refreshPatchSelect env = do
   D.setHTML sel ""
   bank <- Ref.read env.bank
   forWithIndex_ patchFamilies \f fam -> do
-    g <- D.addOptGroup sel (fam <> " (@" <> show (f * 8) <> "〜@" <> show (f * 8 + 7) <> ")")
-    forE (f * 8) (f * 8 + 8) \i -> D.addOption g (patchLabel bank i) (show i)
+    let first = f * familySize
+    g <- D.addOptGroup sel (fam <> " (@" <> show first <> "〜@" <> show (first + familySize - 1) <> ")")
+    forE first (first + familySize) \i -> D.addOption g (patchLabel bank i) (show i)
   g <- D.addOptGroup sel ("ドラム (リズムトラック R、@" <> show drumFirst <> "〜@" <> show (bankSize - 1) <> ")")
   forE drumFirst bankSize \i -> D.addOption g (patchLabel bank i) (show i)
   D.setValue sel <<< show =<< Ref.read env.curPatch
@@ -195,28 +190,25 @@ selectPatch env i = do
   D.setValue sel (show c)
   refreshEditor env
 
--- | アルゴリズムごとの「キャリア」(出力に直接つながるオペレータ) の番号。図でキャリアを区別して描くのに使う
-carriers :: Array (Array Int)
-carriers = [ [ 3 ], [ 3 ], [ 3 ], [ 3 ], [ 1, 3 ], [ 1, 2, 3 ], [ 1, 2, 3 ], [ 0, 1, 2, 3 ] ]
-
-type AlgLayout = { pos :: Array (Tuple Number Number), edges :: Array (Tuple Int Int) }
-
--- | アルゴリズムの図の配置。オペレータ 4 つの位置と、変調の矢印 (どのオペレータがどれを変調するか)
-algLayout :: Array AlgLayout
-algLayout =
-  [ { pos: [ p 0 0, p 1 0, p 2 0, p 3 0 ], edges: [ e 0 1, e 1 2, e 2 3 ] }
-  , { pos: [ p 0 0, p 0 1, p 1 0.5, p 2 0.5 ], edges: [ e 0 2, e 1 2, e 2 3 ] }
-  , { pos: [ p 1 0, p 0 1, p 1 1, p 2 0.5 ], edges: [ e 1 2, e 0 3, e 2 3 ] }
-  , { pos: [ p 0 0, p 1 0, p 1 1, p 2 0.5 ], edges: [ e 0 1, e 1 3, e 2 3 ] }
-  , { pos: [ p 0 0, p 1 0, p 0 1, p 1 1 ], edges: [ e 0 1, e 2 3 ] }
-  , { pos: [ p 0 1, p 1 0, p 1 1, p 1 2 ], edges: [ e 0 1, e 0 2, e 0 3 ] }
-  , { pos: [ p 0 0, p 1 0, p 1 1, p 1 2 ], edges: [ e 0 1 ] }
-  , { pos: [ p 0 0, p 0 1, p 0 2, p 0 3 ], edges: [] }
+-- | アルゴリズム図でのオペレータ 4 つの位置 (列, 行)。順番は Presets.algorithms と同じ (つなぎ方はそちらで決まる)
+algPositions :: Array (Array (Tuple Number Number))
+algPositions =
+  [ [ p 0 0, p 1 0, p 2 0, p 3 0 ]
+  , [ p 0 0, p 0 1, p 1 0.5, p 2 0.5 ]
+  , [ p 1 0, p 0 1, p 1 1, p 2 0.5 ]
+  , [ p 0 0, p 1 0, p 1 1, p 2 0.5 ]
+  , [ p 0 0, p 1 0, p 0 1, p 1 1 ]
+  , [ p 0 1, p 1 0, p 1 1, p 1 2 ]
+  , [ p 0 0, p 1 0, p 1 1, p 1 2 ]
+  , [ p 0 0, p 0 1, p 0 2, p 0 3 ]
   ]
   where
   p :: forall a. ToNum a => Int -> a -> Tuple Number Number
   p x y = Tuple (toN x) (toNum y)
-  e = Tuple
+
+-- | アルゴリズム番号のキャリア (出力に直接つながるオペレータ)。図でキャリアを区別して描くのに使う
+carriersOf :: Int -> Array Int
+carriersOf alg = maybe [] _.carriers (A.index algorithms alg)
 
 class ToNum a where
   toNum :: a -> Number
@@ -233,7 +225,7 @@ drawPatchVisuals env = do
   p <- curPatchOf env
   svg <- D.qs "#algSvg"
   drawAlg svg p
-  let car = at [] p.alg carriers
+  let car = carriersOf p.alg
   cols <- D.qsa "#ops .op"
   forWithIndex_ cols \i col -> do
     let isCar = A.elem i car
@@ -253,23 +245,23 @@ drawAlg svg patch = do
   let
     alg = patch.alg
     fb = patch.fb
-    lay = fromMaybe { pos: [], edges: [] } (A.index algLayout alg)
-    car = at [] alg carriers
+    pos = fromMaybe [] (A.index algPositions alg)
+    car = carriersOf alg
     bw = 34.0
     bh = 22.0
     cx = 58.0
     cy = 30.0
     pad = 12.0
     top = 20.0
-    maxCol = fromMaybe 0.0 (maximum (map (\(Tuple x _) -> x) lay.pos))
-    maxRow = fromMaybe 0.0 (maximum (map (\(Tuple _ y) -> y) lay.pos))
+    maxCol = fromMaybe 0.0 (maximum (map (\(Tuple x _) -> x) pos))
+    maxRow = fromMaybe 0.0 (maximum (map (\(Tuple _ y) -> y) pos))
     busX = pad + maxCol * cx + bw + 18.0
     w = busX + 46.0
     h = top + maxRow * cy + bh + 10.0
-    box i = case A.index lay.pos i of
+    box i = case A.index pos i of
       Just (Tuple x y) -> { x: pad + x * cx, y: top + y * cy }
       Nothing -> { x: 0.0, y: 0.0 }
-    edges = lay.edges <#> \(Tuple a b) ->
+    edges = maybe [] _.edges (A.index algorithms alg) <#> \(Tuple a b) ->
       let
         aa = box a
         bb = box b
@@ -292,10 +284,10 @@ drawAlg svg patch = do
         "<path d=\"M" <> n2 (f.x + bw - 6.0) <> "," <> n2 f.y <> " V" <> n2 (f.y - 9.0) <> " H" <> n2 (f.x + 6.0) <> " V" <> n2 (f.y - 1.0) <> "\" class=\"wire fb\" marker-end=\"url(#arr)\"/>"
           <> "<text x=\"" <> n2 (f.x + bw + 2.0) <> "\" y=\"" <> n2 (f.y - 6.0) <> "\" class=\"fblabel\">FB" <> show fb <> "</text>"
       else ""
-    boxes = A.range 0 3 <#> \i ->
+    boxes = A.range 0 (opCount - 1) <#> \i ->
       let
         bb = box i
-        noise = maybe false (\o -> o.wave == 5) (A.index patch.ops i)
+        noise = maybe false (\o -> o.wave == waveNoise) (A.index patch.ops i)
       in
         "<rect x=\"" <> n2 bb.x <> "\" y=\"" <> n2 bb.y <> "\" width=\"" <> n2 bw <> "\" height=\"" <> n2 bh <> "\" rx=\"4\" class=\""
           <> (if A.elem i car then "obox car" else "obox") <> (if noise then " noise" else "") <> "\"/>"
@@ -312,47 +304,51 @@ drawAlg svg patch = do
   D.setAttr svg "viewBox" ("0 0 " <> n2 w <> " " <> n2 h)
   D.setHTML svg s
 
--- | ワークレットと同じ計算でエンベロープの形をプレビューする (横軸 2 秒、1.2 秒でキーオフ)
+-- | エンベロープの図の計算: 1 秒を envRate サンプルとして envSamples サンプル (2 秒) ぶん。envKeyOff (1.2 秒) で鍵を離す
+envRate :: Number
+envRate = 2000.0
+
+envSamples :: Int
+envSamples = 4000
+
+envKeyOff :: Int
+envKeyOff = 2400
+
+-- | 音源と同じ式 (Synth.Types) で、中央のドを鳴らしたときの減衰量 (dB) の変化を計算する
 envCurve :: Op -> { out :: Array Number, onN :: Int }
 envCurve o =
   let
-    note = 60.0
-    sr = 2000.0
-    onN = 2400
-    total = 4000
-    ksb = max 0.0 ((note - 36.0) / 12.0) * toN o.ks * 0.5
-    atk r = if r <= 0.0 then infinity else if r >= 31.0 then 0.0 else 8.0 * N.pow 2.0 (-(r - 1.0) / 2.0)
-    dec r = if r <= 0.0 then 0.0 else 96.0 / (16.0 * N.pow 2.0 (-(min r 31.0 - 1.0) / 2.0) * sr)
-    ta = atk (if o.ar > 0 then toN o.ar + ksb else 0.0)
-    arK = if ta == 0.0 then 1.0 else if ta == infinity then 0.0 else min 1.0 (4.6 / (ta * sr))
-    drD = dec (if o.dr > 0 then toN o.dr + ksb else 0.0)
-    srD = dec (if o.sr > 0 then toN o.sr + ksb else 0.0)
-    rrD = dec (toN o.rr * 2.0 + 1.0 + ksb)
-    slDb = if o.sl >= 15 then 93.0 else toN o.sl * 3.0
-    tlA = toN o.tl * 0.75
+    ksb = keyScaleBoost (toN middleC) o.ks
+    rate x = if x > 0 then toN x + ksb else 0.0
+    arK = attackCoef envRate (rate o.ar)
+    drD = dbPerSample envRate (rate o.dr)
+    srD = dbPerSample envRate (rate o.sr)
+    rrD = dbPerSample envRate (releaseRate o.rr + ksb)
+    slDb = sustainDb o.sl
+    tlA = totalLevelDb o.tl
     step { env, stage } i =
       let
-        stage1 = if i == onN && stage /= 0 then 4 else stage
+        now = if i == envKeyOff && stage /= stOff then stRelease else stage
+        -- 減衰量を d ずつ増やし、lim に届いたら次の段階へ
+        fall d lim next = let e = env + d in if e >= lim then { env: lim, stage: next } else { env: e, stage: now }
       in
-        case stage1 of
-          1 -> let e = env - (env + 1.0) * arK in if e <= 0.0 then { env: 0.0, stage: 2 } else { env: e, stage: 1 }
-          2 -> let e = env + drD in if e >= slDb then { env: slDb, stage: 3 } else { env: e, stage: 2 }
-          3 -> let e = env + srD in if e >= 96.0 then { env: 96.0, stage: 0 } else { env: e, stage: 3 }
-          4 -> let e = env + rrD in if e >= 96.0 then { env: 96.0, stage: 0 } else { env: e, stage: 4 }
-          _ -> { env, stage: stage1 }
+        if now == stAttack then
+          let e = env - (env + 1.0) * arK in if e <= 0.0 then { env: 0.0, stage: stDecay } else { env: e, stage: now }
+        else if now == stDecay then fall drD slDb stSustain
+        else if now == stSustain then fall srD envMax stOff
+        else if now == stRelease then fall rrD envMax stOff
+        else { env, stage: now }
     out = STA.run do
       arr <- STA.new
-      st <- STRef.new { env: 96.0, stage: 1 }
-      ST.for 0 total \i -> do
+      st <- STRef.new { env: envMax, stage: stAttack }
+      ST.for 0 envSamples \i -> do
         s <- STRef.read st
         let s1 = step s i
         void $ STRef.write s1 st
-        void $ STA.push (min 96.0 (s1.env + tlA)) arr
+        void $ STA.push (min envMax (s1.env + tlA)) arr
       pure arr
   in
-    { out, onN }
-  where
-  infinity = 1.0e300
+    { out, onN: envKeyOff }
 
 -- | キャンバスの画素数を表示の大きさと画面の倍率に合わせ、大きさと描画コンテキストを返す
 fitCanvas :: D.Element -> Effect { w :: Number, h :: Number, g :: D.Ctx }
@@ -368,7 +364,7 @@ fitCanvas cv = do
   pure { w: toN w, h: toN h, g }
 
 -- | オペレータのエンベロープ (音量の形) の図を描く。横軸は時間で、縦線が鍵を離した時刻、その右がリリース。
--- | 縦軸は減衰量 (96 dB で無音)。isCar がキャリアなら緑、モジュレータならオレンジ
+-- | 縦軸は減衰量 (envMax = 96 dB で無音)。isCar がキャリアなら緑、モジュレータならオレンジ
 drawEnv :: D.Element -> Op -> Boolean -> Effect Unit
 drawEnv cv op isCar = do
   { w, h, g } <- fitCanvas cv
@@ -387,16 +383,16 @@ drawEnv cv op isCar = do
   D.beginPath g
   forE 0 (truncI w) \x -> do
     let
-      v = at 96.0 (Int.floor ((toN x / w) * len)) out
-      y = h - 2.0 - (1.0 - v / 96.0) * (h - 4.0)
+      v = at envMax (Int.floor ((toN x / w) * len)) out
+      y = h - 2.0 - (1.0 - v / envMax) * (h - 4.0)
     if x == 0 then D.moveTo g (toN x) y else D.lineTo g (toN x) y
   D.lineTo g w h
   D.lineTo g 0.0 h
   D.closePath g
-  let col = if isCar then "13,148,136" else "217,119,6"
-  D.setFill g ("rgba(" <> col <> ",0.18)")
+  let col = if isCar then accentRgb else accent2Rgb
+  D.setFill g (rgba col 0.18)
   D.fill g
-  D.setStroke g ("rgb(" <> col <> ")")
+  D.setStroke g (rgb col)
   D.setLineWidth g (1.5 * dpr)
   D.stroke g
 
@@ -484,9 +480,9 @@ initPatchPicker selector = do
 allFams :: Array String
 allFams = patchFamilies <> [ "ドラム" ]
 
--- | 音色番号 → 系統の番号 (160 以上はドラム)
+-- | 音色番号 → 系統の番号 (ドラムは系統の後ろ)
 groupOf :: Int -> Int
-groupOf i = if i >= 160 then A.length patchFamilies else i / 8
+groupOf i = if i >= drumFirst then A.length patchFamilies else i / familySize
 
 -- ---------------------------------------------------------------- 音色エディタの操作
 
@@ -505,11 +501,11 @@ setupPatchEditor env = do
   D.on' "#patchPrev" "click" (selectPatch env <<< (_ - 1) =<< Ref.read env.curPatch)
   D.on' "#patchNext" "click" (selectPatch env <<< (_ + 1) =<< Ref.read env.curPatch)
   nameEl <- D.qs "#patchName"
-  -- 名前は 24 文字まで (空なら Patch)。選択欄の表示もすぐ直す
+  -- 名前は maxNameLen 文字まで (空なら defaultName)。選択欄の表示もすぐ直す
   D.on nameEl "input" \_ -> do
     v <- D.getValue nameEl
-    let nm = SCU.take 24 v
-    modifyCur env (_ { name = if nm == "" then "Patch" else nm })
+    let nm = SCU.take maxNameLen v
+    modifyCur env (_ { name = if nm == "" then defaultName else nm })
     i <- Ref.read env.curPatch
     bank <- Ref.read env.bank
     D.setOptionText patchSel (show i) (patchLabel bank i)
@@ -547,7 +543,7 @@ setupPatchEditor env = do
     when ok do
       Ref.write presetBank env.bank
       replaced
-  -- バンク全体 (全音色) を JSON で書き出す・読み込む。読み込みは、140 個だった古い形式も移し替える
+  -- バンク全体 (全音色) を JSON で書き出す・読み込む。読み込みは、拡張音色の無い古い形式 (oldBankSize 個) も移し替える
   D.on' "#btnExport" "click" do
     b <- Ref.read env.bank
     D.downloadText "fm-bank.json" (stringifyBank true (jsBank b)) "application/json"
@@ -559,7 +555,7 @@ setupPatchEditor env = do
       case readBank (D.decodeUtf8 bytes) of
         Nothing -> D.alert "読み込めませんでした: 音色の配列ではありません"
         Just arr -> do
-          Ref.write (bankFrom (if A.length arr == 140 then migrateOld arr else arr)) env.bank
+          Ref.write (bankFrom (if A.length arr == oldBankSize then migrateOld arr else arr)) env.bank
           replaced
   D.onWindow "resize" \_ -> drawPatchVisuals env
   where

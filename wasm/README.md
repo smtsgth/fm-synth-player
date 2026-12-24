@@ -9,7 +9,7 @@
 `npm run build` の中で自動的に作られます。単独では:
 
 ```sh
-npm run build:wasm   # wasm/gen.mjs → wasm/assembly/engine.ts, engine-scalar.ts → asc → output-es/*.wasm
+npm run build:wasm   # wasm/gen.mjs → wasm/assembly/engine.ts, engine-scalar.ts → asc → output-es/*.wasm (定数を読むので spago build の後に)
 ```
 
 `wasm/assembly/` の `.ts` は生成物です (確認しやすいように置いてあります)。直接は編集せず、`gen.mjs` を直してください。
@@ -62,13 +62,10 @@ WebAssembly のメモリは 16 ページ (1 MiB) で始め、増やしません 
 | `readTab` / `lfoSine` | `lfoSine` と、`op` の中の表の読み出し |
 | `process` の、鳴っているボイスを描くループ | `renderScalar` / `renderSimd` |
 
-`Engine.purs` と `gen.mjs` で共通の数値 (どちらかを変えたら両方を直します。`gen.mjs` の先頭にも一覧があります):
+数値の定義は PureScript の側だけにあります。`gen.mjs` は、定数 (`envMax`・`expSteps`・`tabSize`・`modIndex`・`outScale`・`noiseRate`・フィードバックの係数・エンベロープの段階の番号・状態の配列の項目の位置・アルゴリズムの係数の位置・ボイス数・出力の上限など) を、`spago build` がコンパイルした `Synth.Engine` / `Synth.Types` から読み込んで、生成するソースに書き込みます (`tools/test_wasm.mjs` と `bench/wasm/` も同じ定数を読みます)。
 
-- 減衰の上限 96 dB (`envMax`)、減衰の表の刻み 1/64 dB (`expSteps`)、波形表の分割数 4096 (`tabSize`)
-- 変調の大きさ 2.0 (`modIndex`)、ボイスの基準レベル 0.3 (`outScale`)、ノイズの更新頻度 4.0 (`noiseRate`)、フィードバックの係数 0.5
-- エンベロープの段階の番号 (0 止まっている / 1 アタック / 2 ディケイ / 3 サステイン / 4 リリース)
-- 状態の配列の項目の位置 (ボイス単位 0〜16、オペレータ単位 `opBase` = 20 と `opStride` = 16 ごとに 0〜14)、ボイス数 264、1 ボイスあたりの f64 の数 84
-- 波形表・減衰表・アルゴリズム表の中身は、`Engine.purs` が作ったものを `wasmSetup` が写すので、定義は 1 か所です
+- 波形表・減衰表・アルゴリズム表の中身は、`Engine.purs` が作ったものを `wasmSetup` が写すので、定義は 1 か所です (アルゴリズムのつなぎ方は `src/Presets.purs` の `algorithms`)
+- 計算そのもの (式) は `gen.mjs` に写してあるので、`Engine.purs` の式を変えたら `gen.mjs` も直します
 
 ## 関連するファイル
 
@@ -92,4 +89,4 @@ npm run build && npm run test:wasm   # 3 つの音源 (JS・WASM・WASM+SIMD) �
 npm run bench:wasm                   # 速さの比較
 ```
 
-メモリの配置 (`ST` `EXP` `ROUT` `TAB` `OUTL` `OUTR` `SEED`) は `gen.mjs` の定数で決まり、JS からは exports の値で読みます。1 ブロックに描ける最大は 4096 サンプルです (それより大きければ JS で計算します)。
+メモリの配置 (`ST` `EXP` `ROUT` `TAB` `OUTL` `OUTR` `SEED`) は `gen.mjs` がボイス数と表の長さから決め、JS からは exports の値で読みます。1 ブロックに描ける最大は `Synth.Types` の `wasmBlockSize` (4096 サンプル) です (それより大きければ JS で計算します)。

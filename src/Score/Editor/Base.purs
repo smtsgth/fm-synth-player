@@ -14,7 +14,7 @@ import Effect.Ref as Ref
 import Mml as Mml
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (AppApi, at, divF, modP, toN, truncI)
+import Util (AppApi, accentRgb, at, divF, modP, rgb, rgba, toN, truncI)
 import Web.Dom as D
 
 -- | 1 四分音符のティック数 (Number 版)
@@ -25,9 +25,31 @@ tpq = toN Mml.tpq
 whole :: Number
 whole = Mml.whole
 
+-- | 入力の最初の音長 (8 分音符)
+eighth :: Number
+eighth = whole / 8.0
+
 -- | 五線の間隔
 ls :: Number
 ls = 7.0
+
+-- | 五線の本数と、第 1 線から第 5 線までの高さ
+staffLines :: Int
+staffLines = 5
+
+staffSpan :: Number
+staffSpan = toN (staffLines - 1) * ls
+
+-- | 第 n 線の五線上の位置 (第 1 線 = 0、線と間で 1 ずつ)
+linePos :: Int -> Int
+linePos n = (n - 1) * 2
+
+-- | 中央の線 (第 3 線) と一番上の線の位置
+midLine :: Int
+midLine = linePos 3
+
+topLine :: Int
+topLine = linePos staffLines
 
 -- | 1 パートの高さ
 staffH :: Number
@@ -45,18 +67,75 @@ header = 36.0
 headOff :: Number
 headOff = 11.0
 
+-- | 2 度でぶつかる符頭を符尾の反対側へずらす幅 (符頭の幅)
+headShift :: Number
+headShift = 8.6
+
+-- | 左の帯の配置 (px): 五線の左端、調号の書き始め、調号 1 つ分の幅
+staffLeft :: Number
+staffLeft = 40.0
+
+keySigX :: Number
+keySigX = 80.5
+
+keySigStep :: Number
+keySigStep = 7.0
+
+-- | 拍子記号の中心の x。調号が多いほど右へずれる
+meterX :: Int -> Number
+meterX accs = 101.0 + toN accs * keySigStep
+
+-- 色 (楽譜・帯)
 colLine = "#a3abb7" :: String
+colLinePast = "rgba(163, 171, 183, 0.35)" :: String -- 曲の終わりより後の五線
 colBar = "#7c8694" :: String
 colNote = "#1a202c" :: String
 colOther = "#4a5568" :: String
-colSel = "#0d9488" :: String
+colSel = rgb accentRgb :: String
+colSelBg = rgba accentRgb 0.1 :: String -- 選んでいる範囲・行の薄い地色
 colCursor = "#dd6b20" :: String
+colCursorBg = "rgba(221, 107, 32, 0.10)" :: String
 colPlay = "#e53e3e" :: String
-colCurRow = "rgba(13, 148, 136, 0.05)" :: String
-colGhost = "rgba(13, 148, 136, 0.55)" :: String
+colCurRow = rgba accentRgb 0.05 :: String
+colGhost = rgba accentRgb 0.55 :: String
 colRest = "#4a5568" :: String
+colBg = "#ffffff" :: String
+colRowSep = "rgba(0, 0, 0, 0.07)" :: String
 colBand = "#f3f5f8" :: String
 colBandLine = "#d5dae1" :: String
+colBarNum = "#3c4552" :: String
+colBarNumPast = "#b8bfca" :: String -- 曲の終わりより後の小節番号
+colGutter = "#fafbfc" :: String
+-- パートの見出し
+colLabelBg = "rgba(255, 255, 255, 0.88)" :: String
+colLabelBgCur = "rgba(227, 244, 242, 0.92)" :: String
+colLabelEdge = "rgba(0, 0, 0, 0.10)" :: String
+colLabelEdgeCur = rgba accentRgb 0.5 :: String
+colChipText = "#0e1117" :: String
+colLabelText = "#2d3748" :: String
+-- ミニマップ
+colMapBar = "#edf0f3" :: String
+colMapBarMajor = "#d5dae1" :: String
+colMapStripe = "rgba(0, 0, 0, 0.025)" :: String
+colMapSep = "rgba(0, 0, 0, 0.08)" :: String
+colMapNameBg = "rgba(255, 255, 255, 0.85)" :: String
+colMapName = "#1f2933" :: String
+colMapShade = "rgba(31, 41, 51, 0.10)" :: String -- 見えていない部分を少し暗く
+colMapCur = rgba accentRgb 0.12 :: String -- 編集中のパートの行
+
+-- フォントの指定 (canvas の font)。引数は太さや大きさ ("bold 15px" など)
+monoFont :: String -> String
+monoFont size = size <> " ui-monospace, Consolas, monospace"
+
+uiFont :: String -> String
+uiFont size = size <> " system-ui, sans-serif"
+
+-- | 打楽器の五線上の位置の下端と上端 (下の drumPosOf の最小と最大)
+drumPosMin :: Int
+drumPosMin = -2
+
+drumPosMax :: Int
+drumPosMax = 13
 
 -- | 打楽器の五線上の位置 (ト音記号の第 1 線 = 0、1 つ上の間 = 1 …)
 drumPosOf :: String -> Int
@@ -230,16 +309,27 @@ extendEnd st =
   in
     if st.cursor > st.score.endTick then st { score = st.score { endTick = N.ceil (st.cursor / bar) * bar } } else st
 
+-- | ベースの音色の系統 (GM の 32〜39)
+bassFirst :: Int
+bassFirst = 32
+
+bassEnd :: Int
+bassEnd = 40
+
+-- | 自動の音部記号: 音の高さの中央値がこれ (A3) より低ければヘ音記号
+clefSplit :: Int
+clefSplit = 57
+
 -- | パートの音部記号を決める。リズムは打楽器記号、指定があればそれ。
--- | 自動のときは、音がなければ音色 (32〜39 はベース) で、あれば音高の中央値が A3 (57) 未満ならヘ音記号、それ以上ならト音記号
+-- | 自動のときは、音がなければ音色 (ベースの系統ならヘ音記号) で、あれば音高の中央値 (clefSplit) で決める
 clefOf :: Part -> String
 clefOf p
   | p.rhythm = "perc"
   | p.clef == "treble" || p.clef == "bass" = p.clef
-  | A.null p.notes = if p.patch >= 32 && p.patch < 40 then "bass" else "treble"
+  | A.null p.notes = if p.patch >= bassFirst && p.patch < bassEnd then "bass" else "treble"
   | otherwise =
       let arr = A.sort (map _.note p.notes)
-      in if at 0 (A.length arr / 2) arr < 57 then "bass" else "treble"
+      in if at 0 (A.length arr / 2) arr < clefSplit then "bass" else "treble"
 
 -- | 第 1 線の音 (全音階番号): G2 / E4
 clefRef :: String -> Int
@@ -247,7 +337,7 @@ clefRef c = if c == "bass" then 18 else 30
 
 -- | 全音階番号 → 変化記号の付かない音 (白鍵) のノート番号
 naturalOf :: Int -> Int
-naturalOf d = (divF d 7 + 1) * 12 + at 0 (modP d 7) SM.naturalPC
+naturalOf d = Mml.noteOfC (divF d 7) + at 0 (modP d 7) SM.naturalPC
 
 -- | 全音階番号 d の音を、調号どおりの高さにする
 keyedOf :: Int -> Int -> Int
@@ -259,9 +349,7 @@ posOfNote k p n = if p.rhythm then drumPos n.drum else (SM.spell n.note k).d - c
 
 -- | 五線の左端から最初の音符までの余白 (px)。音部記号と調号 (数が多いほど広い) の分
 gutterOf :: Int -> Number
-gutterOf k = 86.0 + toN (abs k) * 7.0 + 30.0
-  where
-  abs x = if x < 0 then -x else x
+gutterOf k = meterX (if k < 0 then -k else k) + 15.0
 
 -- | 描画・位置計算に使う今の見え方
 type View = { sl :: Number, sTop :: Number, gutter :: Number, ppt :: Number, w :: Number, h :: Number, dpr :: Number }
@@ -288,7 +376,7 @@ rowTop v row = header + toN row * staffH - v.sTop
 
 -- | 行の五線の一番下の線の y 座標
 staffBottom :: View -> Int -> Number
-staffBottom v row = rowTop v row + staffTop + 4.0 * ls
+staffBottom v row = rowTop v row + staffTop + staffSpan
 
 -- | 行の五線上の位置 → 画面の y 座標 (位置 1 つで線間の半分だけ動く)
 yOfPos :: View -> Int -> Int -> Number
@@ -311,7 +399,7 @@ shapes = A.concatMap
         <> (if typ <= 32 then [ { ticks: t * 1.5, typ, dots: 1, tri: false } ] else [])
         <> (if typ >= 2 && typ <= 32 then [ { ticks: (t * 2.0) / 3.0, typ, dots: 0, tri: true } ] else [])
   )
-  [ 1, 2, 4, 8, 16, 32, 64 ]
+  Mml.noteValues
 
 -- | 3 連符を除いた形を長い順に並べたもの (長さを分割するとき、長い方から切り出す)
 shapeGreedy :: Array Shape
@@ -323,7 +411,11 @@ shapeExact t = A.find (\s -> s.ticks == t) shapes
 
 -- | 一番短い形 (64 分音符、3 ティック)。分割した端数がこれより短いときの代わり
 shape3 :: Shape
-shape3 = { ticks: 3.0, typ: 64, dots: 0, tri: false }
+shape3 = { ticks: whole / 64.0, typ: 64, dots: 0, tri: false }
+
+-- | 1 つの長さを分けて書くときの、形の数の上限
+maxPieces :: Int
+maxPieces = 6
 
 -- | 音長 (tick) を音符の形に分解
 shapesOf :: Number -> Array Shape
@@ -332,7 +424,7 @@ shapesOf ticks = case shapeExact ticks of
   Nothing ->
     let
       go rem out
-        | rem >= 3.0 && A.length out < 6 = case A.find (\g -> g.ticks <= rem) shapeGreedy of
+        | rem >= shape3.ticks && A.length out < maxPieces = case A.find (\g -> g.ticks <= rem) shapeGreedy of
             Just s -> go (rem - s.ticks) (A.snoc out s)
             Nothing -> out
         | otherwise = out

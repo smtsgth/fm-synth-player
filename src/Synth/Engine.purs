@@ -29,6 +29,55 @@ module Synth.Engine
   , create
   , handleMsg
   , process
+  -- 以下は WebAssembly 版のソースを作る wasm/gen.mjs とテスト (tools/・bench/) も使う
+  , voiceStride
+  , opBase
+  , opStride
+  , vActive
+  , vNote
+  , vGain
+  , vPanL
+  , vPanR
+  , vPatch
+  , vAlg
+  , vFbs
+  , vFb1
+  , vFb2
+  , vLfoPh
+  , vLfoFreq
+  , vPmd
+  , vAmd
+  , vPegStart
+  , vPegTime
+  , vPegT
+  , oPhase
+  , oInc
+  , oEnv
+  , oStage
+  , oArK
+  , oDrD
+  , oSrD
+  , oRrD
+  , oSlDb
+  , oTlDb
+  , oAm
+  , oTab
+  , oNoise
+  , oNph
+  , oNv
+  , modIndex
+  , expSteps
+  , outScale
+  , noiseRate
+  , noiseScale
+  , feedbackScale
+  , tabSize
+  , routingStride
+  , modAt
+  , outAt
+  , expTab
+  , routing
+  , tables
   ) where
 
 import Prelude
@@ -45,12 +94,12 @@ import Data.Set as S
 import Data.Tuple (Tuple(..))
 import Effect (Effect, whileE)
 import Effect.Ref (Ref)
-import Effect.Uncurried (EffectFn2, EffectFn3, EffectFn4, EffectFn5, runEffectFn2, runEffectFn3, runEffectFn4, runEffectFn5)
+import Effect.Uncurried (EffectFn2, EffectFn3, EffectFn4, EffectFn6, runEffectFn2, runEffectFn3, runEffectFn4, runEffectFn6)
 import Data.Function.Uncurried (Fn2, mkFn2, runFn2)
 import Effect.Ref as Ref
 import Partial.Unsafe (unsafePartial)
-import Presets (Op, Patch)
-import Synth.Types (EngineEvent, F64, Msg(..), Options, Out, Table, Wave, addTo, at, loop, newF64, numVoices, outLen, rd, table, toIdx, wave, waveAt, wr)
+import Presets (Op, Patch, algCount, algorithms, centerPan, defPitch, maxPan, middleC, opCount, waveNoise)
+import Synth.Types (EngineEvent, F64, Msg(..), Options, Out, Table, Wave, addTo, at, attackCoef, dbPerSample, dtCents, envMax, keyScaleBoost, loop, newF64, numVoices, outLen, rd, releaseRate, stAttack, stDecay, stOff, stRelease, stSustain, sustainDb, table, toIdx, totalLevelDb, wave, waveAt, wr, zeroMulRatio)
 
 -- ------------------------------------------------------------------ WebAssembly との接続
 -- | WebAssembly との接続: 音源の計算 (下の render) を WebAssembly に任せるための入口 (実体は Engine.js)
@@ -88,11 +137,11 @@ foreign import wasmState :: Wasm -> F64
 foreign import wasmCapacity :: Wasm -> Int
 
 -- | 表とサンプルレートを WebAssembly のメモリへ写す。create が、状態の初期化の前に 1 回だけ呼ぶ。
--- | 引数は 減衰 (dB) → 振幅の表・アルゴリズムの係数の表・波形表・サンプルレート。
+-- | 引数は 減衰 (dB) → 振幅の表・アルゴリズムの係数の表・波形表・サンプルレート・ノイズの乱数の種。
 -- | 表の定義は このファイルの 1 か所だけにして、WebAssembly 側はこれを写して使う
 -- | (表の長さが WebAssembly 側の領域と合っているかは、tools/test_wasm.mjs が確かめる)。
--- | ノイズの乱数の種も、JS 版の初期値 (0x2545f491) に設定する (WAV の結果が JS だけで計算したときと一致するように)
-foreign import wasmSetup :: EffectFn5 Wasm Table Table Wave Number Unit
+-- | ノイズの乱数の種も、JS 版の初期値 (noiseSeed) に設定する (WAV の結果が JS だけで計算したときと一致するように)
+foreign import wasmSetup :: EffectFn6 Wasm Table Table Wave Number Int Unit
 
 -- | ブロックの始め: WebAssembly 側の出力 (先頭 n サンプル) を 0 に戻す
 foreign import wasmBegin :: EffectFn2 Wasm Int Unit
@@ -106,15 +155,12 @@ foreign import wasmRender :: EffectFn3 Wasm Int Int Unit
 foreign import wasmFinish :: EffectFn4 Wasm Out Out Int Unit
 
 -- ------------------------------------------------------------------ 定数
--- WebAssembly 版 (wasm/gen.mjs) にも、数字のまま書いてある値:
---   envMax (96) / expSteps (64) / modIndex (2) / outScale (0.3) / noiseRate (4) / エンベロープの段階の番号 /
---   次の「状態の配置」の番号 / 波形表の大きさ tabSize (4096) / フィードバックの係数 (render の * 0.5) / numVoices
--- 変えるときは両方を直す (npm run test:wasm が、出力の一致で変え忘れを見つける)。
+-- エンベロープの段階・envMax など、音色エディタの図と共通の定数は Synth.Types にある。
+-- WebAssembly 版 (wasm/gen.mjs) は、ここと Synth.Types の定数を、コンパイルした JS から読み込んで使う
+-- (同じ値を 2 か所に書かない)。
 -- 表そのもの (expTab・tables・routing) は、WebAssembly 版へ起動時に写すので、定義はここ 1 か所のまま (wasmSetup)。
 -- 音色から各ボイスのパラメータ (位相の増分・レート・TL など) を計算する applyPatch は JS だけにある。WebAssembly 版は、
 -- その結果が入った st を読んで、サンプルごとの計算だけを行う
-envMax :: Number
-envMax = 96.0 -- これ以上の減衰 (dB) は無音として扱う
 
 modIndex :: Number
 modIndex = 2.0 -- フルスケールのモジュレータ出力 = ±2 周期 (4π rad) の位相変調
@@ -138,23 +184,38 @@ attToLin att = at expTab (toIdx (att * expSteps + 0.5))
 outScale :: Number
 outScale = 0.3
 
-dtCents :: Number
-dtCents = 2.5 -- DT 1 段あたりのデチューン量
-
 noiseRate :: Number
 noiseRate = 4.0 -- ノイズの更新頻度 = オペレータ周波数 × この値
 
--- エンベロープの段階 (状態の配列には Number として置くので、段階も Number で表す)
---   stOff     : 止まっている (無音。出力は 0 で、計算も省く)
---   stAttack  : 発音直後。減衰量が 0 dB に向かって下がる (音が立ち上がる)
---   stDecay   : 最大音量から SL (サステインレベル) まで DR の速さで減衰する
---   stSustain : SL 以降。SR の速さでゆっくり減衰する (SR=0 なら保つ)
---   stRelease : 消音 (ノートオフ) 後。RR の速さで無音まで減衰する
-stOff = 0.0 :: Number
-stAttack = 1.0 :: Number
-stDecay = 2.0 :: Number
-stSustain = 3.0 :: Number
-stRelease = 4.0 :: Number
+-- | ノイズの乱数 (xorshift32) の初期値と、[-1, 1) にするための割る数 (2^31)
+noiseSeed :: Int
+noiseSeed = 0x2545f491
+
+noiseScale :: Number
+noiseScale = 2147483648.0
+
+-- | OP1 のフィードバック: 直前 2 サンプルの出力の和に、この値を掛けて平均にする
+feedbackScale :: Number
+feedbackScale = 0.5
+
+-- | FB の値 → 位相変調の強さ: 2^(FB - この値) 周期 (FB7 = 2 周期、FB1 = 1/32 周期)
+feedbackExponentBias :: Number
+feedbackExponentBias = 6.0
+
+-- | 音程の基準: A4 (ノート番号 69) = 440 Hz
+a4Hz :: Number
+a4Hz = 440.0
+
+a4Note :: Number
+a4Note = 69.0
+
+-- | ピッチエンベロープの時定数の下限 (秒)。0 で割らないようにする
+minPitchTime :: Number
+minPitchTime = 0.001
+
+-- | 全部のオペレータを並列に足すアルゴリズム (ボイスの初期値と、代わりの音色に使う)
+parallelAlg :: Int
+parallelAlg = 7
 
 -- ------------------------------------------------------------------ 状態の配置
 -- 全ボイスの状態は 1 本の Float64Array (st) に詰めてあり、番号で引く:
@@ -214,8 +275,22 @@ tabSize = 4096
 tabLen :: Int
 tabLen = tabSize + 1 -- 補間用に先頭の値を末尾にも置く
 
-waveNoise :: Int
-waveNoise = 5
+-- | 波形ごとの、直流成分を除いた後の大きさの調整。ハーフサイン / 絶対値サイン / 倍音を足して作る矩形・ノコギリ
+halfSineLevel :: Number
+halfSineLevel = 1.6
+
+absSineLevel :: Number
+absSineLevel = 2.2
+
+additiveLevel :: Number
+additiveLevel = 0.85
+
+-- | 矩形とノコギリを作るときに足す倍音 (高い倍音を切って、折り返しを抑える)
+squareHarmonics :: Array Int
+squareHarmonics = [ 1, 3, 5, 7, 9, 11, 13, 15 ]
+
+sawHarmonics :: Int
+sawHarmonics = 16
 
 tables :: Wave
 tables = wave (A.concatMap mk waves)
@@ -225,10 +300,10 @@ tables = wave (A.concatMap mk waves)
   partials ks w x = A.foldl (\s k -> s + w k * sin (tau * toNumber k * x) / toNumber k) 0.0 ks
   waves =
     [ \x -> sin (tau * x)
-    , \x -> max 0.0 (sin (tau * x)) * 1.6 - 1.0 / pi * 1.6
-    , \x -> (abs (sin (tau * x)) - 2.0 / pi) * 2.2
-    , \x -> partials [ 1, 3, 5, 7, 9, 11, 13, 15 ] (const 1.0) x * (4.0 / pi) * 0.85
-    , \x -> partials (A.range 1 16) (\k -> if k .&. 1 == 1 then 1.0 else -1.0) x * (2.0 / pi) * 0.85
+    , \x -> max 0.0 (sin (tau * x)) * halfSineLevel - 1.0 / pi * halfSineLevel
+    , \x -> (abs (sin (tau * x)) - 2.0 / pi) * absSineLevel
+    , \x -> partials squareHarmonics (const 1.0) x * (4.0 / pi) * additiveLevel
+    , \x -> partials (A.range 1 sawHarmonics) (\k -> if k .&. 1 == 1 then 1.0 else -1.0) x * (2.0 / pi) * additiveLevel
     ]
 
 -- | 位相 p (単位: 周期) で表の start から始まる波形を線形補間して読む
@@ -249,41 +324,26 @@ readTabFn = mkFn2 \start p ->
 -- ------------------------------------------------------------------ アルゴリズム
 -- 1 アルゴリズムにつき 16 個の係数: OP1〜OP4 がそれぞれ OP1・OP2・OP3 から受ける変調の有無 (4 × 3) と、
 -- OP1〜OP4 を出力に足すか (4)
+routingStride :: Int
+routingStride = opCount * (opCount - 1) + opCount
+
+-- | 係数 1 組の中の位置: オペレータ to (0〜3) が、オペレータ from (0〜2) から受ける変調の有無
+modAt :: Int -> Int -> Int
+modAt to from = to * (opCount - 1) + from
+
+-- | 係数 1 組の中の位置: オペレータ k (0〜3) を出力に足すか
+outAt :: Int -> Int
+outAt k = opCount * (opCount - 1) + k
+
+-- | アルゴリズムの係数の表。Presets.algorithms の順に routingStride 個ずつ
 routing :: Table
-routing = table $ A.concat
-  --  OP1 ←       OP2 ←       OP3 ←       OP4 ← 1 2 3   出力 1 2 3 4
-  [ [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 0: 1→2→3→4
-  , [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 1: (1+2)→3→4
-  , [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 2: (1 + (2→3))→4
-  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0 ] -- 3: ((1→2) + 3)→4
-  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0 ] -- 4: (1→2) + (3→4)
-  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0 ] -- 5: 1→(2, 3, 4)
-  , [ 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0 ] -- 6: (1→2) + 3 + 4
-  , [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0 ] -- 7: 1 + 2 + 3 + 4
-  ]
-
--- ------------------------------------------------------------------ レート
--- レート値 (0〜31、+2 で速度 2 倍) → 時間
-attackSeconds :: Number -> Number
-attackSeconds r
-  | r <= 0.0 = infinity
-  | r >= 31.0 = 0.0
-  | otherwise = 8.0 * pow 2.0 (-(r - 1.0) / 2.0)
-
--- | 96 dB 落ちるまでの時間
-decaySeconds :: Number -> Number
-decaySeconds r
-  | r <= 0.0 = infinity
-  | otherwise = 16.0 * pow 2.0 (-(min r 31.0 - 1.0) / 2.0)
-
--- | レート r のとき 1 サンプルで減らす量 (dB)。r が 0 なら減衰しない (0 を返す)。
--- | decaySeconds 秒で envMax (96 dB) 落ちるように決める
-dbPerSample :: Number -> Number -> Number
-dbPerSample sr r =
-  let
-    t = decaySeconds r
-  in
-    if t == infinity then 0.0 else envMax / (t * sr)
+routing = table $ A.concatMap coeffs algorithms
+  where
+  -- 並びは modAt (受ける側ごとに、変調する側の順) のあとに outAt (出力)
+  coeffs a =
+    (A.range 0 (opCount - 1) >>= \to -> A.range 0 (opCount - 2) <#> \from -> flag (A.elem (Tuple from to) a.edges))
+      <> (A.range 0 (opCount - 1) <#> \k -> flag (A.elem k a.carriers))
+  flag on = if on then 1.0 else 0.0
 
 -- 音色にオペレータが足りないときの代わり (OP1 だけが鳴る)
 fallbackOp :: Int -> Op
@@ -292,8 +352,8 @@ fallbackOp k = { ar: 31, dr: 0, sr: 0, rr: 8, sl: 0, tl: if k == 0 then 0 else 1
 -- | 音色の番号が見つからないときの代わりの音色 (サイン波 1 つだけ。ALG7 は 4 つを並列に足す)
 fallbackPatch :: Patch
 fallbackPatch =
-  { name: "", alg: 7, fb: 0, lfo: { freq: 0.0, pmd: 0.0, amd: 0.0 }, pitch: { start: 0.0, time: 0.05 }
-  , ops: A.range 0 3 <#> fallbackOp, gm: -1, note: 60, pan: 64
+  { name: "", alg: parallelAlg, fb: 0, lfo: { freq: 0.0, pmd: 0.0, amd: 0.0 }, pitch: defPitch
+  , ops: A.range 0 (opCount - 1) <#> fallbackOp, gm: -1, note: middleC, pan: centerPan
   }
 
 -- ------------------------------------------------------------------ エンジン
@@ -330,16 +390,16 @@ create sr wasm opts = do
   patches <- Ref.new (bankMap opts.patches)
   queue <- Ref.new []
   qpos <- Ref.new 0
-  seed <- Ref.new 0x2545f491
+  seed <- Ref.new noiseSeed
   let eng = { sr, st, patches, queue, qpos, seed, wasm }
-  for_ wasm \w -> runEffectFn5 wasmSetup w expTab routing tables sr
+  for_ wasm \w -> runEffectFn6 wasmSetup w expTab routing tables sr noiseSeed
   loop 0 numVoices \v -> do
-    wr st (v * voiceStride + vNote) 60.0
+    wr st (v * voiceStride + vNote) (toNumber middleC)
     wr st (v * voiceStride + vPanL) (sqrt05)
     wr st (v * voiceStride + vPanR) (sqrt05)
-    wr st (v * voiceStride + vAlg) 7.0
-    wr st (v * voiceStride + vPegTime) 0.05
-    loop 0 4 \k -> wr st (opAt v k + oEnv) envMax
+    wr st (v * voiceStride + vAlg) (toNumber parallelAlg)
+    wr st (v * voiceStride + vPegTime) defPitch.time
+    loop 0 opCount \k -> wr st (opAt v k + oEnv) envMax
   enqueue eng opts.events
   pure eng
   where
@@ -361,34 +421,32 @@ applyPatch eng v p = do
   let
     st = eng.st
     b = v * voiceStride
-  wr st (b + vAlg) (toNumber (p.alg .&. 7))
+  wr st (b + vAlg) (toNumber (p.alg .&. (algCount - 1)))
   -- FB7 = 2 周期 (4π)、FB1 = 1/32 周期 (π/16)
-  wr st (b + vFbs) (if p.fb > 0 then pow 2.0 (toNumber p.fb - 6.0) else 0.0)
+  wr st (b + vFbs) (if p.fb > 0 then pow 2.0 (toNumber p.fb - feedbackExponentBias) else 0.0)
   wr st (b + vLfoFreq) p.lfo.freq
   wr st (b + vPmd) p.lfo.pmd
   wr st (b + vAmd) p.lfo.amd
   wr st (b + vPegStart) p.pitch.start
-  wr st (b + vPegTime) (max 0.001 (if p.pitch.time > 0.0 then p.pitch.time else 0.05))
+  wr st (b + vPegTime) (max minPitchTime (if p.pitch.time > 0.0 then p.pitch.time else defPitch.time))
   note <- rd st (b + vNote)
   let
-    freq = 440.0 * pow 2.0 ((note - 69.0) / 12.0)
-    ksOct = max 0.0 ((note - 36.0) / 12.0)
-  loop 0 4 \k -> do
+    freq = a4Hz * pow 2.0 ((note - a4Note) / 12.0)
+  loop 0 opCount \k -> do
     let
       q = fromMaybe (fallbackOp k) (A.index p.ops k)
       o = opAt v k
-      ratio = if q.mul > 0 then toNumber q.mul else 0.5
-      boost = ksOct * toNumber q.ks * 0.5 -- キースケール: 高音ほどエンベロープが速い
+      ratio = if q.mul > 0 then toNumber q.mul else zeroMulRatio
+      boost = keyScaleBoost note q.ks -- キースケール: 高音ほどエンベロープが速い
       rate r = if r > 0 then toNumber r + boost else 0.0
-      ta = attackSeconds (rate q.ar)
       w = if q.wave >= 0 && q.wave < waveNoise then q.wave else 0
     wr st (o + oInc) (freq * ratio * pow 2.0 (toNumber q.dt * dtCents / 1200.0) / eng.sr)
-    wr st (o + oArK) (if ta == 0.0 then 1.0 else if ta == infinity then 0.0 else min 1.0 (4.6 / (ta * eng.sr)))
+    wr st (o + oArK) (attackCoef eng.sr (rate q.ar))
     wr st (o + oDrD) (dbPerSample eng.sr (rate q.dr))
     wr st (o + oSrD) (dbPerSample eng.sr (rate q.sr))
-    wr st (o + oRrD) (dbPerSample eng.sr (toNumber (q.rr * 2 + 1) + boost))
-    wr st (o + oSlDb) (if q.sl >= 15 then 93.0 else toNumber q.sl * 3.0)
-    wr st (o + oTlDb) (toNumber q.tl * 0.75)
+    wr st (o + oRrD) (dbPerSample eng.sr (releaseRate q.rr + boost))
+    wr st (o + oSlDb) (sustainDb q.sl)
+    wr st (o + oTlDb) (totalLevelDb q.tl)
     wr st (o + oAm) (if q.am then 1.0 else 0.0)
     wr st (o + oTab) (toNumber (w * tabLen))
     wr st (o + oNoise) (if q.wave == waveNoise then 1.0 else 0.0)
@@ -406,7 +464,7 @@ noteOn eng e = do
     st = eng.st
     v = e.v
     b = v * voiceStride
-    th = toNumber (max 0 (min 127 e.pan)) / 127.0 * (pi / 2.0)
+    th = toNumber (max 0 (min maxPan e.pan)) / toNumber maxPan * (pi / 2.0)
   silent <- not <$> isActive eng v
   wr st (b + vPatch) (toNumber e.patch)
   wr st (b + vNote) (toNumber e.note)
@@ -414,7 +472,7 @@ noteOn eng e = do
   wr st (b + vPanL) (cos th)
   wr st (b + vPanR) (sin th)
   applyPatch eng v =<< patchOf eng e.patch
-  loop 0 4 \k -> do
+  loop 0 opCount \k -> do
     let o = opAt v k
     -- 鳴っている途中の再発音では位相を保ってクリックを避ける
     when silent do
@@ -430,7 +488,7 @@ noteOn eng e = do
 
 -- | 消音。止まっていないオペレータをリリースに入れる (すぐには切らず、RR の速さで余韻を残して消える)
 noteOff :: Engine -> Int -> Effect Unit
-noteOff eng v = loop 0 4 \k -> do
+noteOff eng v = loop 0 opCount \k -> do
   let o = opAt v k
   s <- rd eng.st (o + oStage)
   when (s /= stOff) $ wr eng.st (o + oStage) stRelease
@@ -470,7 +528,7 @@ handleMsg eng = case _ of
     setQueue eng []
     loop 0 numVoices \v -> do
       wr eng.st (v * voiceStride + vActive) 0.0
-      loop 0 4 \k -> do
+      loop 0 opCount \k -> do
         wr eng.st (opAt v k + oStage) stOff
         wr eng.st (opAt v k + oEnv) envMax
 
@@ -527,7 +585,7 @@ rnd eng = do
     s2 = s1 `xor` (s1 `zshr` 17)
     s3 = s2 `xor` (s2 `shl` 5)
   Ref.write s3 eng.seed
-  pure (toNumber s3 / 2147483648.0)
+  pure (toNumber s3 / noiseScale)
 
 -- | ボイス v のサンプル s〜e-1 を出力に足す。
 -- | 4 つのオペレータを 1 つのループで OP1→OP4 の順に計算する。
@@ -557,22 +615,22 @@ render eng v outL outR s e = do
   k3 <- opConsts st v 2 pm amAtt
   k4 <- opConsts st v 3 pm amAtt
   alg <- rd st (b + vAlg)
-  fbs <- (_ * 0.5) <$> rd st (b + vFbs)
+  fbs <- (_ * feedbackScale) <$> rd st (b + vFbs)
   gain <- (_ * outScale) <$> rd st (b + vGain)
   gL <- (_ * gain) <$> rd st (b + vPanL)
   gR <- (_ * gain) <$> rd st (b + vPanR)
-  let r = toIdx alg * 16
-  -- 係数はループの前に読んでおく
-  m21 <- (_ * modIndex) <$> rd routing (r + 3)
-  m31 <- (_ * modIndex) <$> rd routing (r + 6)
-  m32 <- (_ * modIndex) <$> rd routing (r + 7)
-  m41 <- (_ * modIndex) <$> rd routing (r + 9)
-  m42 <- (_ * modIndex) <$> rd routing (r + 10)
-  m43 <- (_ * modIndex) <$> rd routing (r + 11)
-  w1 <- rd routing (r + 12)
-  w2 <- rd routing (r + 13)
-  w3 <- rd routing (r + 14)
-  w4 <- rd routing (r + 15)
+  let r = toIdx alg * routingStride
+  -- 係数はループの前に読んでおく (m21 = OP2 が OP1 から受ける変調)
+  m21 <- (_ * modIndex) <$> rd routing (r + modAt 1 0)
+  m31 <- (_ * modIndex) <$> rd routing (r + modAt 2 0)
+  m32 <- (_ * modIndex) <$> rd routing (r + modAt 2 1)
+  m41 <- (_ * modIndex) <$> rd routing (r + modAt 3 0)
+  m42 <- (_ * modIndex) <$> rd routing (r + modAt 3 1)
+  m43 <- (_ * modIndex) <$> rd routing (r + modAt 3 2)
+  w1 <- rd routing (r + outAt 0)
+  w2 <- rd routing (r + outAt 1)
+  w3 <- rd routing (r + outAt 2)
+  w4 <- rd routing (r + outAt 3)
   let
     o1 = opAt v 0
     o2 = opAt v 1

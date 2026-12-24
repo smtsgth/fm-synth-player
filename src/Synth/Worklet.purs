@@ -14,7 +14,7 @@ import Effect.Uncurried (EffectFn3, mkEffectFn3)
 import Presets (Patch)
 import Synth.Engine (Wasm)
 import Synth.Engine as E
-import Synth.Types (EngineEvent, Msg, clearOut)
+import Synth.Types (EngineEvent, Msg, clearOut, numVoices, processorName, wasmBlockSize)
 
 -- | process は出力の左・右チャンネル (モノラルなら同じもの) とブロック先頭のサンプルフレームを受け取る
 type Handlers = { onMessage :: Msg -> Effect Unit, process :: EffectFn3 Float32Array Float32Array Number Unit }
@@ -24,16 +24,19 @@ type Handlers = { onMessage :: Msg -> Effect Unit, process :: EffectFn3 Float32A
 -- | JS が作るオブジェクトなので、wasm は JS 側で「無ければ null」にそろえてある (Nullable で受ける)
 type WorkletOptions = { patches :: Array Patch, events :: Array EngineEvent, wasm :: Nullable Wasm }
 
--- | AudioWorkletProcessor を継承したクラスを登録する (JS の class 構文が要るので FFI)。
--- | 引数はプロセッサ名と、サンプルレート・初期値から処理を作る関数
-foreign import defineProcessor :: String -> (Number -> WorkletOptions -> Effect Handlers) -> Effect Unit
+-- | WebAssembly のメモリの上に配列を作るときの大きさ (状態の配列の長さと、出力の 1 ブロックの上限)
+type Sizes = { stateLength :: Int, blockSize :: Int }
 
--- | ワークレットの登録。プロセッサ名 "fm-synth" は、メインスレッド (Audio.purs の buildGraph) がノードを作るときの名前と同じ。
+-- | AudioWorkletProcessor を継承したクラスを登録する (JS の class 構文が要るので FFI)。
+-- | 引数はプロセッサ名、WebAssembly の配列の大きさ、サンプルレート・初期値から処理を作る関数
+foreign import defineProcessor :: String -> Sizes -> (Number -> WorkletOptions -> Effect Handlers) -> Effect Unit
+
+-- | ワークレットの登録。プロセッサ名 (processorName) は、メインスレッド (Audio.purs の buildGraph) がノードを作るときにも使う。
 -- | ノードが作られるたびに、ここの関数が呼ばれて音源が 1 つ作られる
 -- | (画面の再生用の AudioContext と、WAV 書き出し用の OfflineAudioContext は、それぞれ別の音源を持つ)。
 -- | process は、出力を 0 に戻してから Engine.process に渡す (Engine.process は「足す」約束のため)
 main :: Effect Unit
-main = defineProcessor "fm-synth" \sr opts -> do
+main = defineProcessor processorName { stateLength: numVoices * E.voiceStride, blockSize: wasmBlockSize } \sr opts -> do
   eng <- E.create sr (toMaybe opts.wasm) { patches: opts.patches, events: opts.events }
   pure
     { onMessage: E.handleMsg eng

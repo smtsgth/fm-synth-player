@@ -8,7 +8,7 @@ import Prelude
 import Data.Array as A
 import Data.Foldable (foldMap)
 import Data.Maybe (fromMaybe)
-import Presets (drumFirst, extFirst, patchFamilies, presetBank)
+import Presets (drumFirst, extFirst, familySize, patchFamilies, presetBank)
 
 type SongEntry = { group :: String, name :: String, mml :: String }
 
@@ -32,9 +32,9 @@ song group name mml = { group, name, mml }
 patchName :: Int -> String
 patchName i = fromMaybe "" ((_.name) <$> A.index presetBank i)
 
--- | 8 音ごとの先頭で、系統名のコメント行を返す (それ以外は空)
+-- | 系統 (familySize 音ごと) の先頭で、系統名のコメント行を返す (それ以外は空)
 family :: Int -> String
-family i = if i `mod` 8 == 0 then "; --- " <> fromMaybe "" (A.index patchFamilies (i / 8)) <> "\n" else ""
+family i = if i `mod` familySize == 0 then "; --- " <> fromMaybe "" (A.index patchFamilies (i / familySize)) <> "\n" else ""
 
 -- | 全 128 音色を @0 から順番に鳴らす
 allPatchesTour :: SongEntry

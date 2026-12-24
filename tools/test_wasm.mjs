@@ -21,16 +21,18 @@
 // 【確かめる内容】
 //   1. メモリ配置: Engine.purs が作る表 (expTab・routing・tables) の長さが、WebAssembly 側の領域とぴったり合っているか
 //   2. 音源の種類: それぞれの設定で、期待した音源 (js / wasm / wasm-simd) が使われているか (ワークレットが port で知らせる値)
-//   3. 大きなブロック: 上限 (4096 サンプル) ちょうど (WebAssembly で計算) と、超えるとき (5000 サンプル。JS で計算) の出力
+//   3. 大きなブロック: 上限 (wasmBlockSize サンプル) ちょうど (WebAssembly で計算) と、超えるとき (JS で計算) の出力
 //   4. 3000 ブロックの連続した出力。発音・消音を、ブロックの途中 (サンプル単位) にも置き、ノイズ波形のドラム音色を含め、
 //      途中で届くメッセージ (Events / SetPatch / Stop / Panic) も与える
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url).pathname;
-// output-es/ は npm run build が作る PureScript のコンパイル結果 (JS)。音色のバンクと、メッセージの型 (データ構成子) を借りる
+// output-es/ は npm run build が作る PureScript のコンパイル結果 (JS)。音色のバンク、メッセージの型 (データ構成子)、
+// 大きさの定数 (ボイス数・1 ボイスの状態の数・出力の上限) を借りる
 const { presetBank } = await import(root + 'output-es/Presets/index.js');
 const T = await import(root + 'output-es/Synth.Types/index.js');
+const E = await import(root + 'output-es/Synth.Engine/index.js');
 
 // ---- 偽の AudioWorkletGlobalScope
 // AudioWorkletProcessor は port (メインスレッドとのやりとり) だけ持てばよい。port.posted に、ワークレットが送ったメッセージを溜める。
@@ -42,14 +44,13 @@ globalThis.registerProcessor = (name, cls) => { classes[name] = cls; };
 globalThis.sampleRate = 44100;
 globalThis.currentFrame = 0;
 vm.runInThisContext(readFileSync(root + 'output-es/fm-worklet.txt', 'utf8'));
-const Processor = classes['fm-synth'];
+const Processor = classes[T.processorName];
 
 // ---- 1. メモリ配置の確認: Engine.purs が作る表の長さが、WebAssembly 側に取ってある領域とぴったり合っているか。
 // 領域が足りないと、表の最後が次の領域に重なる。重なった部分が使われない限り音には出ないので、出力の一致だけでは見つからない。ここで確かめる。
 // WebAssembly の exports の ST・EXP・ROUT・TAB・OUTL・OUTR・SEED は、メモリの中の位置 (バイト)。隣り合う位置の差が、その領域の大きさになる
 // (wasm/gen.mjs のメモリ配置を参照)。波形表のあとの OUTL は 16 バイト境界に切り上げてあるので、そのぶんを見込む。
 // 各表の長さは JS 側で数える。WebAssembly のモジュールを、ここでも (ワークレットとは別に) 1 つ作って exports を読む
-const E = await import(root + 'output-es/Synth.Engine/index.js');
 let layoutOk = true;
 for (const file of ['engine-simd.wasm', 'engine.wasm']) {
   const x = new WebAssembly.Instance(new WebAssembly.Module(readFileSync(root + 'output-es/' + file)),
@@ -60,12 +61,12 @@ for (const file of ['engine-simd.wasm', 'engine.wasm']) {
     ['減衰の表 (expTab)', g('ROUT') - g('EXP'), E.expTab.length * 8],
     ['アルゴリズムの表 (routing)', g('TAB') - g('ROUT'), E.routing.length * 8],
     ['波形表 (tables)', g('OUTL') - g('TAB'), (E.tables.length * 4 + 15) & ~15], // OUTL は 16 バイト境界に切り上げてある
-    ['全ボイスの状態 (st)', g('EXP') - g('ST'), 264 * 84 * 8],
+    ['全ボイスの状態 (st)', g('EXP') - g('ST'), T.numVoices * E.voiceStride * 8],
   ];
   for (const [name, got, want] of checks) {
     if (got !== want) { layoutOk = false; console.log(`✗ ${file}: ${name} の領域が ${got} バイト (必要 ${want} バイト)`); }
   }
-  if (g('OUTR') - g('OUTL') !== 4096 * 4) { layoutOk = false; console.log(`✗ ${file}: 出力バッファが 4096 サンプルではない`); }
+  if (g('OUTR') - g('OUTL') !== T.wasmBlockSize * 4) { layoutOk = false; console.log(`✗ ${file}: 出力バッファが ${T.wasmBlockSize} サンプルではない`); }
   if (g('SEED') + 4 > x.memory.buffer.byteLength) { layoutOk = false; console.log(`✗ ${file}: メモリが足りない`); }
 }
 console.log(layoutOk ? 'メモリ配置: 表の長さと領域がすべて一致' : 'メモリ配置: 不一致あり');
@@ -90,7 +91,7 @@ const N = 128, BLOCKS = 3000;
 const mkNotes = (fromFrame, toFrame, count) => {
   const ev = [];
   for (let k = 0; k < count; k++) {
-    const v = ri(264), t = fromFrame + ri(toFrame - fromFrame), len = 2000 + ri(60000);
+    const v = ri(T.numVoices), t = fromFrame + ri(toFrame - fromFrame), len = 2000 + ri(60000);
     ev.push({ t, on: true, v, note: 36 + ri(60), gain: 0.2 + rand() * 0.6, pan: ri(128), patch: ri(presetBank.length) });
     ev.push({ t: t + len, on: false, v, note: 0, gain: 0, pan: 64, patch: 0 });
   }
@@ -164,11 +165,11 @@ for (let b = 0; b < BLOCKS; b++) {
   if (nz) nonSilent++;
 }
 
-// ---- 3. 大きなブロック: 1 ブロックに描ける上限 (4096 サンプル) ちょうどは WebAssembly で、超えると (5000 サンプル) JS で計算する
+// ---- 3. 大きなブロック: 1 ブロックに描ける上限 (wasmBlockSize) ちょうどは WebAssembly で、超えると JS で計算する
 // (Synth.Engine.process が、ブロックの長さで切り替える)。
 // どちらも作りたてのプロセッサで、予約を持たせて 1 ブロックだけ描き、JS の音源と比べる。
 // 作りたてなので、WebAssembly の乱数の種と JS の種は同じ初期値で、ノイズ波形も一致する
-for (const size of [4096, 5000]) {
+for (const size of [T.wasmBlockSize, T.wasmBlockSize + 904]) {
   const outs = {};
   for (const [k, wasm] of [['js', undefined], ['scalar', { scalar: wasmBytes.scalar }], ['simd', wasmBytes]]) {
     const p = new Processor({ processorOptions: { patches: presetBank, events: initialEvents, wasm } });

@@ -24,6 +24,20 @@ module Mml
   , compile
   , tpq
   , whole
+  , defaultBpm
+  , clampBpm
+  , defaultVol
+  , maxVol
+  , volStepDb
+  , defaultQ
+  , minQ
+  , qDivisions
+  , defaultOctave
+  , maxOctave
+  , noteOfC
+  , noteValues
+  , makeTempoMap
+  , secPerTick
   , drums
   , drumChar
   , drumVoice
@@ -40,6 +54,7 @@ import Prelude
 import Control.Monad.ST (ST, run, while)
 import Data.Array as A
 import Data.Array.ST as STA
+import Data.Char (toCharCode)
 import Data.Either (Either(..))
 import Data.Foldable (foldl, for_)
 import Data.Int as Int
@@ -54,6 +69,8 @@ import Control.Monad.ST.Ref (STRef)
 import Control.Monad.ST.Ref as Ref
 import Data.Array.NonEmpty as NEA
 import Data.Tuple.Nested ((/\))
+import Presets (centerPan, maxNote, maxPan)
+import Synth.Types as Types
 import Util (clampI, clampN, codeAt, fromCharCodes, parseNum, sortWithImpl, truncI, toN)
 
 -- | 1 四分音符あたりのティック数 (時間の最小単位)。48 なら 32 分音符 = 6 ティック、3 連符も割り切れる
@@ -68,9 +85,68 @@ whole = toN (tpq * 4)
 maxTracks :: Int
 maxTracks = 32
 
--- | メロディ用のボイス 0〜223 (和音の分も含む)
+-- | メロディ用のボイス 0〜223 (和音の分も含む)。ボイス全体の割り当ては Synth.Types
 melodicVoices :: Int
-melodicVoices = 224
+melodicVoices = Types.melodicVoices
+
+-- ------------------------------------------------------------------ 指定の既定値と範囲
+-- 楽譜モデル・楽譜エディタ・MIDI の読み書きも、同じ値を使う
+
+-- | テンポ t の指定がないときの BPM と、指定できる範囲
+defaultBpm :: Number
+defaultBpm = 120.0
+
+minBpm :: Number
+minBpm = 20.0
+
+maxBpm :: Number
+maxBpm = 400.0
+
+clampBpm :: Number -> Number
+clampBpm = clampN minBpm maxBpm
+
+-- | 音量 v は 0〜maxVol。1 段は volStepDb (dB)
+defaultVol :: Int
+defaultVol = 12
+
+maxVol :: Int
+maxVol = 15
+
+volStepDb :: Number
+volStepDb = 2.0
+
+-- | ゲート q は minQ〜qDivisions。音長の q / qDivisions だけ鳴らす
+defaultQ :: Number
+defaultQ = 7.0
+
+minQ :: Number
+minQ = 1.0
+
+qDivisions :: Number
+qDivisions = 8.0
+
+-- | オクターブ o は 0〜maxOctave
+defaultOctave :: Int
+defaultOctave = 4
+
+maxOctave :: Int
+maxOctave = 8
+
+-- | オクターブ o の c の MIDI ノート番号 (o4 の c が中央のド 60)
+noteOfC :: Int -> Int
+noteOfC o = (o + 1) * 12
+
+-- | 長さを省いたとき (l の指定がないとき) の音長。4 分音符
+defaultLen :: Number
+defaultLen = whole / 4.0
+
+-- | 音符の種類 (全音符〜64 分音符)
+noteValues :: Array Int
+noteValues = [ 1, 2, 4, 8, 16, 32, 64 ]
+
+-- | 1 トラックで記録するエラーの数の上限
+maxErrorsPerTrack :: Int
+maxErrorsPerTrack = 5
 
 -- | リズムトラックの文字の並び。文字の位置がドラム番号 (0〜17) になる
 -- | B バスドラム S スネア H クローズHH O オープンHH C クラッシュ Y ライド T ハイタム M ミッドタム L ロータム
@@ -82,13 +158,17 @@ drums = "BSHOCYTMLPWKFGUNXQ"
 drumChar :: Int -> String
 drumChar d = SCU.slice d (d + 1) drums
 
--- | ドラム用のボイス 112〜128
+-- | ドラム用のボイスの先頭 (メロディ用の後ろ)
 drumVoiceBase :: Int
 drumVoiceBase = melodicVoices
 
--- | ドラムの番号 (DRUMS の何番目か) → ボイス (H と O は同じ)
+-- | ドラムの番号 (drums の何番目か) → ボイス。H (クローズハイハット) と O (オープン) は同じボイスにするので、
+-- | O から後ろは 1 つ詰める
 drumVoice :: Int -> Int
-drumVoice k = fromMaybe 0 (A.index [ 0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 ] k)
+drumVoice k
+  | k < 0 || k >= SCU.length drums = 0
+  | k >= drumIndex 'O' = k - 1
+  | otherwise = k
 
 -- | 文字 → ドラム番号 (無ければ -1)
 drumIndex :: Char -> Int
@@ -106,9 +186,9 @@ maxChord = 16
 rhythmName :: String
 rhythmName = "R"
 
--- | 1 段 2 dB
+-- | 音量 v → 振幅。maxVol が 1.0 で、1 段下がるごとに volStepDb 小さくする
 volToGain :: Int -> Number
-volToGain v = if v <= 0 then 0.0 else pow 10.0 ((-(toN (15 - v)) * 2.0) / 20.0)
+volToGain v = if v <= 0 then 0.0 else pow 10.0 ((-(toN (maxVol - v)) * volStepDb) / 20.0)
 
 -- | 音符。ドラムは drum >= 0 (note は -1)、メロディは drum = -1
 type Note =
@@ -162,73 +242,123 @@ type Song =
   , segs :: Array TempoSeg
   }
 
--- 文字コード
+-- 文字コード。MML は 1 文字ずつ数値で調べるので、調べる文字に名前を付けてある (空白は全角などを含む)
 cSpace :: Int
-cSpace = 32
--- | 以下 c〜 は文字コード (数) の別名。MML を 1 文字ずつ数値で調べるので、記号に名前を付けてある
--- | (Space/Tab/LF/CR、| & ^ % . + - # ' [ ] : > <)
+cSpace = toCharCode ' '
 cTab :: Int
-cTab = 9
+cTab = toCharCode '\t'
 cLF :: Int
-cLF = 10
+cLF = toCharCode '\n'
 cCR :: Int
-cCR = 13
+cCR = toCharCode '\r'
+cVTab :: Int
+cVTab = toCharCode '\x0B'
+cFF :: Int
+cFF = toCharCode '\x0C'
+cNbsp :: Int
+cNbsp = toCharCode '\xA0'
+cIdeoSpace :: Int
+cIdeoSpace = toCharCode '\x3000'
 cBar :: Int
-cBar = 124
+cBar = toCharCode '|'
 cAmp :: Int
-cAmp = 38
+cAmp = toCharCode '&'
 cHat :: Int
-cHat = 94
+cHat = toCharCode '^'
 cPct :: Int
-cPct = 37
+cPct = toCharCode '%'
 cDot :: Int
-cDot = 46
+cDot = toCharCode '.'
 cPlus :: Int
-cPlus = 43
+cPlus = toCharCode '+'
 cMinus :: Int
-cMinus = 45
+cMinus = toCharCode '-'
 cSharp :: Int
-cSharp = 35
+cSharp = toCharCode '#'
 cQuote :: Int
-cQuote = 39
+cQuote = toCharCode '\''
 cLBr :: Int
-cLBr = 91
+cLBr = toCharCode '['
 cRBr :: Int
-cRBr = 93
+cRBr = toCharCode ']'
 cColon :: Int
-cColon = 58
+cColon = toCharCode ':'
 cGt :: Int
-cGt = 62
+cGt = toCharCode '>'
 cLt :: Int
-cLt = 60
+cLt = toCharCode '<'
+cLParen :: Int
+cLParen = toCharCode '('
+cRParen :: Int
+cRParen = toCharCode ')'
+cAt :: Int
+cAt = toCharCode '@'
+c0 :: Int
+c0 = toCharCode '0'
+c9 :: Int
+c9 = toCharCode '9'
+cUpperA :: Int
+cUpperA = toCharCode 'A'
+cUpperZ :: Int
+cUpperZ = toCharCode 'Z'
+cA :: Int
+cA = toCharCode 'a'
+cB :: Int
+cB = toCharCode 'b'
+cC :: Int
+cC = toCharCode 'c'
+cD :: Int
+cD = toCharCode 'd'
+cE :: Int
+cE = toCharCode 'e'
+cF :: Int
+cF = toCharCode 'f'
+cG :: Int
+cG = toCharCode 'g'
+cK :: Int
+cK = toCharCode 'k'
+cL :: Int
+cL = toCharCode 'l'
+cO :: Int
+cO = toCharCode 'o'
+cP :: Int
+cP = toCharCode 'p'
+cQ :: Int
+cQ = toCharCode 'q'
+cR :: Int
+cR = toCharCode 'r'
+cT :: Int
+cT = toCharCode 't'
+cV :: Int
+cV = toCharCode 'v'
 
 -- | 文字コードが数字 (0〜9) か
 isDigit :: Int -> Boolean
-isDigit c = c >= 48 && c <= 57
+isDigit c = c >= c0 && c <= c9
 
 -- | 文字コードが空白か (半角・全角スペース、タブ、改行などを含む)
 isWs :: Int -> Boolean
-isWs c = c == cSpace || c == cTab || c == cLF || c == cCR || c == 11 || c == 12 || c == 160 || c == 0x3000
+isWs c = c == cSpace || c == cTab || c == cLF || c == cCR || c == cVTab || c == cFF || c == cNbsp || c == cIdeoSpace
 
 -- | 文字コードが英大文字か
 isUpper :: Int -> Boolean
-isUpper c = c >= 65 && c <= 90
+isUpper c = c >= cUpperA && c <= cUpperZ
 
 -- | 英大文字なら小文字にする (MML の音名・コマンドは大文字小文字を区別しない)
 lower :: Int -> Int
-lower c = if isUpper c then c + 32 else c
+lower c = if isUpper c then c + (cA - cUpperA) else c
 
 -- | c d e f g a b の半音 (それ以外は -1)
 noteOff :: Int -> Int
-noteOff c = case c of
-  99 -> 0
-  100 -> 2
-  101 -> 4
-  102 -> 5
-  103 -> 7
-  97 -> 9
-  98 -> 11
-  _ -> -1
+noteOff c
+  | c == cC = 0
+  | c == cD = 2
+  | c == cE = 4
+  | c == cF = 5
+  | c == cG = 7
+  | c == cA = 9
+  | c == cB = 11
+  | otherwise = -1
 
 -- | 文字コード → 1 文字の文字列 (負なら空)
 chr :: Int -> String
@@ -420,7 +550,7 @@ compileBody name s tempos errors = do
           while ((\j -> j < rd.end && codeAt j s /= cQuote) <$> Ref.read rd.pos) (advance rd 1)
           advance rd 1
         else readChordNotes rd len
-      else if c == 114 then readRest rd len -- r
+      else if c == cR then readRest rd len
       else readCommand rd len c raw
   ns <- STA.freeze rd.notes
   endTick <- Ref.read rd.tick
@@ -455,19 +585,19 @@ type Reader r =
   , errors :: STA.STArray r String -- エラーの一覧 (全トラックで共有する)
   }
 
--- | 読み始めの状態を作る。最初の値は o4 (このとき c が中央のド = 60)、l4、v12、@0、p64 (中央)、
--- | q7 (音長の 7/8 だけ鳴らす)、移調なし
+-- | 読み始めの状態を作る。最初の値は o4 (defaultOctave)、l4 (defaultLen)、v12 (defaultVol)、@0、中央の定位、
+-- | q7 (defaultQ。音長の 7/8 だけ鳴らす)、移調なし
 newReader :: forall r. String -> String -> STA.STArray r Tempo -> STA.STArray r String -> ST r (Reader r)
 newReader name src tempos errors = do
   notes <- STA.new
   pos <- Ref.new 0
   tick <- Ref.new 0.0
-  oct <- Ref.new 4
-  len <- Ref.new (whole / 4.0)
-  vol <- Ref.new 12
+  oct <- Ref.new defaultOctave
+  len <- Ref.new defaultLen
+  vol <- Ref.new defaultVol
   patch <- Ref.new 0
-  pan <- Ref.new 64
-  q <- Ref.new 7.0
+  pan <- Ref.new centerPan
+  q <- Ref.new defaultQ
   trans <- Ref.new 0
   errCount <- Ref.new 0
   pure { src, name, end: SCU.length src, pos, tick, oct, len, vol, patch, pan, q, trans, errCount, notes, tempos, errors }
@@ -480,11 +610,11 @@ peek rd = (\i -> codeAt i rd.src) <$> Ref.read rd.pos
 advance :: forall r. Reader r -> Int -> ST r Unit
 advance rd n = void $ Ref.modify (_ + n) rd.pos
 
--- | エラーを記録する (1 トラックにつき 5 件まで)
+-- | エラーを記録する (1 トラックにつき maxErrorsPerTrack 件まで)
 report :: forall r. Reader r -> String -> ST r Unit
 report rd msg = do
   n <- Ref.modify (_ + 1) rd.errCount
-  when (n <= 5) $ void $ STA.push ("トラック" <> rd.name <> ": " <> msg) rd.errors
+  when (n <= maxErrorsPerTrack) $ void $ STA.push ("トラック" <> rd.name <> ": " <> msg) rd.errors
 
 -- | 読み取った音符を 1 つ追加する
 pushNote :: forall r. Reader r -> Note -> ST r Unit
@@ -572,7 +702,7 @@ readPitch rd letter = do
   o <- Ref.read rd.oct
   tr <- Ref.read rd.trans
   sm <- Ref.read semi
-  pure ((o + 1) * 12 + sm + tr)
+  pure (noteOfC o + sm + tr)
 
 -- | ' の直後から閉じ ' までを読んで、音程の配列 (低い順、重複なし) を返す。
 -- |   - 中のオクターブ指定 (o > <) は和音の中だけで、閉じると元に戻る
@@ -595,11 +725,11 @@ readChord rd = do
           void $ Ref.modify (\xs -> if A.elem m xs then xs else A.snoc xs m) out
           void (readUInt rd)
           loop
-        else if ch == cGt then Ref.modify (\o -> min 8 (o + 1)) rd.oct *> loop
+        else if ch == cGt then Ref.modify (\o -> min maxOctave (o + 1)) rd.oct *> loop
         else if ch == cLt then Ref.modify (\o -> max 0 (o - 1)) rd.oct *> loop
-        else if ch == 111 then do
+        else if ch == cO then do
           n <- readUInt rd
-          for_ n \x -> Ref.write (clampI 0 8 (truncI x)) rd.oct
+          for_ n \x -> Ref.write (clampI 0 maxOctave (truncI x)) rd.oct
           loop
         else do
           report rd ("和音の中では使えない文字 '" <> chr ch <> "' があります")
@@ -683,11 +813,15 @@ readNote rd len letter = do
   q <- Ref.read rd.q
   patch <- Ref.read rd.patch
   pan <- Ref.read rd.pan
-  if vol > 0 && midi >= 0 && midi < 128 then do
-    let gate = if legato then dur else max 1.0 ((dur * q) / 8.0)
+  if vol > 0 && midi >= 0 && midi <= maxNote then do
+    let gate = if legato then dur else gateOf dur q
     pushNote rd { tick, gate, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato, lane: 0 }
-  else when (midi < 0 || midi >= 128) $ report rd ("音域外の音があります (" <> show midi <> ")")
+  else when (midi < 0 || midi > maxNote) $ report rd ("音域外の音があります (" <> show midi <> ")")
   void $ Ref.write (tick + dur) rd.tick
+
+-- | ゲート q で鳴らす長さ (音長の q / qDivisions。少なくとも 1 ティック)
+gateOf :: Number -> Number -> Number
+gateOf dur q = max 1.0 ((dur * q) / qDivisions)
 
 -- | 和音 1 つを読む (最初の ' は読み済み)。音長は閉じ ' の後ろに書く。
 -- | タイは &長さ か、まったく同じ音の和音 &'…' でつなぐ。和音にスラーはなく、q の割合だけ鳴らす。
@@ -725,8 +859,8 @@ readChordNotes rd len = do
     patch <- Ref.read rd.patch
     pan <- Ref.read rd.pan
     when (vol > 0) $ for_ (A.mapWithIndex (\lane m -> { lane, m }) pitches) \{ lane, m: midi } ->
-      if midi < 0 || midi >= 128 then report rd ("音域外の音があります (" <> show midi <> ")")
-      else pushNote rd { tick, gate: max 1.0 ((dur * q) / 8.0), len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato: false, lane }
+      if midi < 0 || midi > maxNote then report rd ("音域外の音があります (" <> show midi <> ")")
+      else pushNote rd { tick, gate: gateOf dur q, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato: false, lane }
     void $ Ref.write (tick + dur) rd.tick
 
 -- | 休符を読む (r は読み済み)。&長さ (^長さ) で伸ばせる。音符のタイと同じく、& の前後の空白と小節線は飛ばす。
@@ -765,7 +899,7 @@ readDrums rd = do
   tick <- Ref.read rd.tick
   hs <- Ref.read hits
   when (vol > 0) $ for_ hs \k ->
-    pushNote rd { tick, gate: dur, len: dur, note: -1, drum: k, gain: volToGain vol, vol, patch: 0, pan: 64, legato: false, lane: 0 }
+    pushNote rd { tick, gate: dur, len: dur, note: -1, drum: k, gain: volToGain vol, vol, patch: 0, pan: centerPan, legato: false, lane: 0 }
   void $ Ref.write (tick + dur) rd.tick
 
 -- | 音符・休符以外の指定を読む (c は小文字にした文字コード、raw は書かれたままの文字コード。
@@ -778,29 +912,29 @@ readDrums rd = do
 -- | 必要な数字がないときや、知らない文字はエラーにする
 readCommand :: forall r. Reader r -> Number -> Int -> Int -> ST r Unit
 readCommand rd len c raw
-  | c == 111 = withNumber rd "'o' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 8 (truncI x)) rd.oct -- o
-  | c == cGt = void $ Ref.modify (\o -> min 8 (o + 1)) rd.oct -- >
-  | c == cLt = void $ Ref.modify (\o -> max 0 (o - 1)) rd.oct -- <
-  | c == 108 = do -- l
+  | c == cO = withNumber rd "'o' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 maxOctave (truncI x)) rd.oct
+  | c == cGt = void $ Ref.modify (\o -> min maxOctave (o + 1)) rd.oct
+  | c == cLt = void $ Ref.modify (\o -> max 0 (o - 1)) rd.oct
+  | c == cL = do
       nc <- peek rd
       if not (isDigit nc || nc == cPct) then report rd "'l' の後に音長が必要です"
       else do
         l <- readLength rd len
         void $ Ref.write l rd.len
-  | c == 116 = withNumber rd "'t' の後にテンポが必要です" \x -> do -- t
+  | c == cT = withNumber rd "'t' の後にテンポが必要です" \x -> do
       tick <- Ref.read rd.tick
-      void $ STA.push { tick, bpm: clampN 20.0 400.0 x } rd.tempos
-  | c == 118 = withNumber rd "'v' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 15 (truncI x)) rd.vol -- v
-  | c == 40 = do -- ( (音量を下げる)
+      void $ STA.push { tick, bpm: clampBpm x } rd.tempos
+  | c == cV = withNumber rd "'v' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 maxVol (truncI x)) rd.vol
+  | c == cLParen = do -- 音量を下げる
       n <- readUInt rd -- 省略は 1
       void $ Ref.modify (\v -> max 0 (v - maybe 1 truncI n)) rd.vol
-  | c == 41 = do -- ) (音量を上げる)
+  | c == cRParen = do -- 音量を上げる
       n <- readUInt rd
-      void $ Ref.modify (\v -> min 15 (v + maybe 1 truncI n)) rd.vol
-  | c == 64 = withNumber rd "'@' の後に音色番号が必要です" \x -> void $ Ref.write (truncI x) rd.patch -- @
-  | c == 113 = withNumber rd "'q' の後に数字が必要です" \x -> void $ Ref.write (clampN 1.0 8.0 x) rd.q -- q
-  | c == 112 = withNumber rd "'p' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 127 (truncI x)) rd.pan -- p
-  | c == 107 = do -- k
+      void $ Ref.modify (\v -> min maxVol (v + maybe 1 truncI n)) rd.vol
+  | c == cAt = withNumber rd "'@' の後に音色番号が必要です" \x -> void $ Ref.write (truncI x) rd.patch
+  | c == cQ = withNumber rd "'q' の後に数字が必要です" \x -> void $ Ref.write (clampN minQ qDivisions x) rd.q
+  | c == cP = withNumber rd "'p' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 maxPan (truncI x)) rd.pan
+  | c == cK = do
       n <- readInt rd
       case n of
         Nothing -> report rd "'k' の後に数字が必要です"
@@ -829,7 +963,7 @@ makeTempoMap tempos =
     sorted = sortWithImpl (\a b -> a.tick - b.tick) tempos
     list = case A.head sorted of
       Just t | t.tick <= 0.0 -> sorted
-      _ -> A.cons { tick: 0.0, bpm: 120.0 } sorted
+      _ -> A.cons { tick: 0.0, bpm: defaultBpm } sorted
     step segs t =
       let
         segs' = case A.last segs of
@@ -839,18 +973,24 @@ makeTempoMap tempos =
           Just p -> p.sec + (t.tick - p.tick) * p.spt
           Nothing -> 0.0
       in
-        A.snoc segs' { tick: t.tick, sec, spt: 60.0 / (t.bpm * toN tpq), bpm: t.bpm }
+        A.snoc segs' { tick: t.tick, sec, spt: secPerTick t.bpm, bpm: t.bpm }
   in
     foldl step [] list
+
+-- | テンポ bpm のときの 1 ティックの秒数
+secPerTick :: Number -> Number
+secPerTick bpm = 60.0 / (bpm * toN tpq)
 
 -- | ティック → 秒。tick を含むテンポ区切りを探し、その区切りの開始秒に (経過ティック × 1 ティックの秒数) を足す
 toSecWith :: Array TempoSeg -> Number -> Number
 toSecWith segs tick =
   let
-    seg = foldl (\acc s -> if s.tick <= tick then s else acc) (fromMaybe { tick: 0.0, sec: 0.0, spt: 60.0 / (120.0 * toN tpq), bpm: 120.0 } (A.head segs)) (A.drop 1 (takeWhileTick segs))
+    seg = foldl (\acc s -> if s.tick <= tick then s else acc) (fromMaybe first (A.head segs)) (A.drop 1 (takeWhileTick segs))
   in
     seg.sec + (tick - seg.tick) * seg.spt
   where
+  -- 区切りがないとき (makeTempoMap の結果では起きない) の代わり
+  first = { tick: 0.0, sec: 0.0, spt: secPerTick defaultBpm, bpm: defaultBpm }
   -- 区切りは時刻順なので、tick 以前のものだけ
   takeWhileTick ss = A.takeWhile (\s -> s.tick <= tick) ss
 
@@ -903,8 +1043,8 @@ compile text = run do
       if n.drum >= 0 then
         let v = drumVoiceBase + drumVoice n.drum
         in
-          [ { time: toSec n.tick, on: true, v, note: -1, drum: n.drum, gain: n.gain, pan: 64, patch: 0, track: t.name }
-          , { time: toSec (n.tick + n.gate), on: false, v, note: -1, drum: n.drum, gain: 0.0, pan: 64, patch: 0, track: t.name }
+          [ { time: toSec n.tick, on: true, v, note: -1, drum: n.drum, gain: n.gain, pan: centerPan, patch: 0, track: t.name }
+          , { time: toSec (n.tick + n.gate), on: false, v, note: -1, drum: n.drum, gain: 0.0, pan: centerPan, patch: 0, track: t.name }
           ]
       else
         let v = t.voice + n.lane
@@ -917,13 +1057,9 @@ compile text = run do
     { tracks: ts
     , events
     , duration: toSec endTick
-    , bpm: maybe120 (A.head segs)
+    , bpm: maybe defaultBpm _.bpm (A.head segs)
     , errors: errs
     , tempos: map (\g -> { tick: g.tick, bpm: g.bpm }) segs
     , endTick
     , segs
     }
-  where
-  maybe120 = case _ of
-    Just s -> s.bpm
-    Nothing -> 120.0

@@ -23,7 +23,7 @@ import Mml as Mml
 import Partial.Unsafe (unsafePartial)
 import Synth.Types (loop)
 import Unsafe.Coerce (unsafeCoerce)
-import Util (toN, truncI)
+import Util (accentRgb, blackKeyShift, blackKeyWidth, isBlack, rgb, toN, truncI)
 import Web.Dom as D
 
 type Scope =
@@ -40,6 +40,10 @@ type Scope =
 -- | 無音とみなす振幅
 silence :: Number
 silence = 1.0e-4
+
+-- | 波形の高さ (振幅 1 のときの、canvas の半分に対する比)
+scopeGain :: Number
+scopeGain = 0.9
 
 -- | オシロスコープを用意する。キャンバスの大きさが変わったら記憶を更新する (ここで測る方が毎フレーム測るより軽い)
 newScope :: Effect Scope
@@ -115,18 +119,24 @@ drawScope sc = do
             | otherwise = findStart (i + 1)
         -- Ref に入れて一度だけ計算させる (let のままだと x ごとに計算し直される)
         start <- Ref.read =<< Ref.new (findStart 1)
-        D.setStroke g "#0d9488"
+        D.setStroke g (rgb accentRgb)
         D.setLineWidth g (1.5 * dpr)
         D.beginPath g
         loop 0 wi \x -> do
           let
             v = at (start + Int.floor ((toN x / w) * toN span))
-            y = h / 2.0 - v * (h / 2.0) * 0.9
+            y = h / 2.0 - v * (h / 2.0) * scopeGain
           if x == 0 then D.moveTo g (toN x) y else D.lineTo g (toN x) y
         D.stroke g
 
 -- | ピアノロールに描く曲の音符を渡す (イベントの列と、トラック名 → 色)
 foreign import setRollNotes :: Array Mml.Event -> (String -> String) -> Effect Unit
 
+-- | 鍵の形 (画面の鍵盤と同じ)
+type KeyShape = { isBlack :: Int -> Boolean, blackShift :: Number, blackWidth :: Number }
+
+foreign import drawRollImpl :: KeyShape -> Int -> Int -> Number -> Number -> Boolean -> Number -> Effect Unit
+
 -- | ピアノロールを描く。引数は鍵盤の範囲 (低い音・高い音)、再生位置 (秒)、表示する秒数、ループ再生か、曲の長さ (秒)
-foreign import drawRoll :: Int -> Int -> Number -> Number -> Boolean -> Number -> Effect Unit
+drawRoll :: Int -> Int -> Number -> Number -> Boolean -> Number -> Effect Unit
+drawRoll = drawRollImpl { isBlack, blackShift: blackKeyShift, blackWidth: blackKeyWidth }
