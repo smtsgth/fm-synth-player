@@ -187,12 +187,23 @@ keyNameIn lang k = case lang of
 keyLabel :: String -> Int -> String
 keyLabel lang k = (if k > 0 then "♯" <> show k else if k < 0 then "♭" <> show (-k) else "♮") <> "  " <> keyNameIn lang k
 
--- | 楽譜エディタのツールバーやパネルの部品 (音長・入力モード・付点・3 連符・休符・和音・削除・移調・調号・拍子・
--- | 元に戻す/やり直し・再生・パート操作など) を作り、ボタンの操作を結び付ける
+-- | 楽譜エディタのツールバーやパネルの部品を作り、操作を結び付ける
 setupPanel :: Env -> Effect Unit
 setupPanel env = do
   buildPatchSelect env
   setPartButtonIcons
+  setupEditButtons env
+  setupTranspose env (D.focus env.scroller)
+  setupKeySelect env
+  setupPlayButtons env
+  setupSongSettings env
+  setupZoom env
+  setupPartButtons env
+  setupPartFields env
+
+-- | ツールバー: 音長・入力モード・付点・3 連符・休符・和音・削除・半音の上げ下げ (押した後は楽譜へ戻る)
+setupEditButtons :: Env -> Effect Unit
+setupEditButtons env = do
   let refocus = D.focus env.scroller
   lens <- D.qsa "#scLens button"
   for_ lens \b -> D.on b "click" \_ -> do
@@ -217,7 +228,10 @@ setupPanel env = do
   D.on' "#scDel" "click" (deleteSelection env *> refocus)
   D.on' "#scSemiUp" "click" (transposeSel env 1 *> refocus)
   D.on' "#scSemiDown" "click" (transposeSel env (-1) *> refocus)
-  setupTranspose env refocus
+
+-- | 調号の選択欄 (調の名前の言語は localStorage に覚える)
+setupKeySelect :: Env -> Effect Unit
+setupKeySelect env = do
   ks <- D.qs "#scKey"
   langSel <- D.qs "#scKeyLang"
   saved <- toMaybe <$> D.lsGet "fmKeyLang"
@@ -239,17 +253,26 @@ setupPanel env = do
     pushUndo env
     Ref.modify_ (\st -> st { score = st.score { key = Just (fromMaybe 0 (Int.fromString v)) } }) env.st
     changed env false
+
+-- | 元に戻す・やり直し・再生・停止
+setupPlayButtons :: Env -> Effect Unit
+setupPlayButtons env = do
   D.on' "#scUndo" "click" (undo env)
   D.on' "#scRedo" "click" (redo env)
   D.on' "#scPlay" "click" (playFrom env =<< _.cursor <$> Ref.read env.st)
   D.on' "#scPlayTop" "click" (playFrom env 0.0)
   D.on' "#scStop" "click" env.api.stop
+
+-- | 曲全体の設定: 拍子・テンポ (曲頭と、カーソル位置からの変更)・小節数
+setupSongSettings :: Env -> Effect Unit
+setupSongSettings env = do
   meter <- D.qs "#scMeter"
   D.on meter "change" \_ -> do
     v <- D.getValue meter
     case map Int.fromString (S.split (S.Pattern "/") v) of
       [ Just n, Just d ] -> do
         pushUndo env
+        -- 小節数を保ったまま拍子を変える
         Ref.modify_ (\st ->
           let
             bars = N.ceil (st.score.endTick / barTicks st.score)
@@ -274,28 +297,7 @@ setupPanel env = do
       in
         st { score = st.score { tempos = ts2 } }) env.st
     changed env false
-  D.on' "#scTempoAt" "click" do
-    st <- Ref.read env.st
-    let
-      cursor = st.cursor
-      ex = A.find (\t -> t.tick == cursor) st.score.tempos
-      cur0 = case ex of
-        Just t -> t.bpm
-        Nothing -> maybe 120.0 _.bpm (findLast (\g -> g.tick <= cursor) (SM.tempoSegs st.score.tempos))
-    ans <- D.prompt (posText st.score cursor <> " からのテンポ (BPM)。空欄でこの位置のテンポ変更を削除します。") (fmtNum cur0)
-    for_ (toMaybe ans) \a -> do
-      pushUndo env
-      let
-        ts1 = A.filter (\t -> t.tick /= cursor || cursor == 0.0) st.score.tempos
-        ts2 = case parseNum a of
-          Just v | S.trim a /= "" && v > 0.0 ->
-            let bpm = clampN 20.0 400.0 v
-            in case A.findIndex (\t -> t.tick == cursor) ts1 of
-              Just i -> fromMaybe ts1 (A.modifyAt i (_ { bpm = bpm }) ts1)
-              Nothing -> A.snoc ts1 { tick: cursor, bpm }
-          _ -> ts1
-      Ref.write st { score = st.score { tempos = A.sortWith _.tick ts2 } } env.st
-      changed env false
+  D.on' "#scTempoAt" "click" (tempoAtCursor env)
   barsEl <- D.qs "#scBars"
   D.on barsEl "change" \_ -> do
     s <- D.getValue barsEl
@@ -305,6 +307,35 @@ setupPanel env = do
     pushUndo env
     Ref.modify_ (\st -> st { score = st.score { endTick = toN n * barTicks st.score } }) env.st
     changed env false
+
+-- | カーソル位置からのテンポを尋ねて設定する (空欄なら、その位置のテンポ変更を削除)
+tempoAtCursor :: Env -> Effect Unit
+tempoAtCursor env = do
+  st <- Ref.read env.st
+  let
+    cursor = st.cursor
+    ex = A.find (\t -> t.tick == cursor) st.score.tempos
+    cur0 = case ex of
+      Just t -> t.bpm
+      Nothing -> maybe 120.0 _.bpm (findLast (\g -> g.tick <= cursor) (SM.tempoSegs st.score.tempos))
+  ans <- D.prompt (posText st.score cursor <> " からのテンポ (BPM)。空欄でこの位置のテンポ変更を削除します。") (fmtNum cur0)
+  for_ (toMaybe ans) \a -> do
+    pushUndo env
+    let
+      ts1 = A.filter (\t -> t.tick /= cursor || cursor == 0.0) st.score.tempos
+      ts2 = case parseNum a of
+        Just v | S.trim a /= "" && v > 0.0 ->
+          let bpm = clampN 20.0 400.0 v
+          in case A.findIndex (\t -> t.tick == cursor) ts1 of
+            Just i -> fromMaybe ts1 (A.modifyAt i (_ { bpm = bpm }) ts1)
+            Nothing -> A.snoc ts1 { tick: cursor, bpm }
+        _ -> ts1
+    Ref.write st { score = st.score { tempos = A.sortWith _.tick ts2 } } env.st
+    changed env false
+
+-- | 横方向の拡大率 (画面の中央の位置を保つ)
+setupZoom :: Env -> Effect Unit
+setupZoom env = do
   zoom <- D.qs "#scZoom"
   D.on zoom "input" \_ -> do
     v <- getView env
@@ -315,6 +346,9 @@ setupPanel env = do
     D.setScrollLeft env.scroller (max 0.0 (center * z + v.gutter - v.w / 2.0))
     render env
 
+-- | パートの追加・削除・並べ替え
+setupPartButtons :: Env -> Effect Unit
+setupPartButtons env = do
   D.on' "#scAddPart" "click" do
     st <- Ref.read env.st
     when (melodicCount st.score < Mml.maxTracks) $ for_ (nextPartName st.score) \name -> do
@@ -343,26 +377,32 @@ setupPanel env = do
         let parts = fromMaybe st.score.parts (A.deleteAt st.cur st.score.parts)
         Ref.write st { score = st.score { parts = parts }, cur = clampI 0 (A.length parts - 1) st.cur, sel = Set.empty } env.st
         changed env false
-  let
-    movePart d = do
-      st <- Ref.read env.st
-      let j = st.cur + d
-      when (j >= 0 && j < A.length st.score.parts) do
-        pushUndo env
-        let
-          ps = st.score.parts
-          swapped = case { a: A.index ps st.cur, b: A.index ps j } of
-            { a: Just a, b: Just b } -> fromMaybe ps (A.updateAt j a ps >>= A.updateAt st.cur b)
-            _ -> ps
-        Ref.write st { score = st.score { parts = swapped }, cur = j } env.st
-        changed env false
-  D.on' "#scPartUp" "click" (movePart (-1))
-  D.on' "#scPartDown" "click" (movePart 1)
-  partField "#scPatch" "patch" ""
-  partField "#scVol" "vol" "#scVolV"
-  partField "#scPan" "pan" "#scPanV"
-  partField "#scQ" "q" "#scQV"
-  partField "#scClef" "clef" ""
+  D.on' "#scPartUp" "click" (movePart env (-1))
+  D.on' "#scPartDown" "click" (movePart env 1)
+
+-- | 編集中のパートを d だけ上下へ移す
+movePart :: Env -> Int -> Effect Unit
+movePart env d = do
+  st <- Ref.read env.st
+  let j = st.cur + d
+  when (j >= 0 && j < A.length st.score.parts) do
+    pushUndo env
+    let
+      ps = st.score.parts
+      swapped = case { a: A.index ps st.cur, b: A.index ps j } of
+        { a: Just a, b: Just b } -> fromMaybe ps (A.updateAt j a ps >>= A.updateAt st.cur b)
+        _ -> ps
+    Ref.write st { score = st.score { parts = swapped }, cur = j } env.st
+    changed env false
+
+-- | パートの設定欄 (音色・音量・定位・ゲート・音部記号)
+setupPartFields :: Env -> Effect Unit
+setupPartFields env = do
+  partField env "#scPatch" "patch" ""
+  partField env "#scVol" "vol" "#scVolV"
+  partField env "#scPan" "pan" "#scPanV"
+  partField env "#scQ" "q" "#scQV"
+  partField env "#scClef" "clef" ""
   clefSel <- D.qs "#scClef"
   clefBtns <- D.qsa "#scClefBtns button"
   for_ clefBtns \b -> D.on b "click" \_ -> do
@@ -370,33 +410,36 @@ setupPanel env = do
     D.setValue clefSel v
     D.dispatch clefSel "input"
     D.dispatch clefSel "change"
-  where
-  partField id key fmtId = do
-    el <- D.qs id
-    pushed <- Ref.new false
-    D.on el "input" \_ -> do
-      st <- Ref.read env.st
-      let p = curPart st
-      pu <- Ref.read pushed
-      unless pu do
-        pushUndo env
-        Ref.write true pushed
-      sv <- D.getValue el
-      let
-        vn = fromMaybe 0.0 (N.fromString sv)
-        vi = truncI vn
-        -- 既定値と同じになった個別指定は消す
-        p2 = case key of
-          "patch" -> p { patch = vi, notes = map (\n -> if n.patch == vi then n { patch = -1 } else n) p.notes }
-          "vol" -> p { vol = vi, notes = map (\n -> if n.vol == vi then n { vol = -1 } else n) p.notes }
-          "pan" -> p { pan = vi, notes = map (\n -> if n.pan == vi then n { pan = -1 } else n) p.notes }
-          "q" -> p { q = vn, notes = map (\n -> if n.q == vn then n { q = -1.0 } else n) p.notes }
-          _ -> p { clef = sv }
-      Ref.write (modifyPart (const p2) st) env.st
-      when (key == "patch" && not p.rhythm && p.patch /= vi) $ env.api.previewNote vi (lastPitchBefore p st.cursor) 400 p.pan
-      when (fmtId /= "") $ flip D.setText (if key == "q" then fmtNum vn else show vi) =<< D.qs fmtId
-      changed env false
-    D.on el "change" \_ -> Ref.write false pushed
+
+-- | 設定欄 1 つ: 値 (key の項目) を編集中のパートに反映する。fmtId は値を表示する要素 (無ければ空)。
+-- | 元に戻すための記録は、操作の始め (最初の input) に 1 回だけ取る
+partField :: Env -> String -> String -> String -> Effect Unit
+partField env id key fmtId = do
+  el <- D.qs id
+  pushed <- Ref.new false
+  D.on el "input" \_ -> do
+    st <- Ref.read env.st
+    let p = curPart st
+    pu <- Ref.read pushed
+    unless pu do
+      pushUndo env
+      Ref.write true pushed
+    sv <- D.getValue el
+    let
+      vn = fromMaybe 0.0 (N.fromString sv)
+      vi = truncI vn
+      -- 既定値と同じになった個別指定は消す
+      p2 = case key of
+        "patch" -> p { patch = vi, notes = map (\n -> if n.patch == vi then n { patch = -1 } else n) p.notes }
+        "vol" -> p { vol = vi, notes = map (\n -> if n.vol == vi then n { vol = -1 } else n) p.notes }
+        "pan" -> p { pan = vi, notes = map (\n -> if n.pan == vi then n { pan = -1 } else n) p.notes }
+        "q" -> p { q = vn, notes = map (\n -> if n.q == vn then n { q = -1.0 } else n) p.notes }
+        _ -> p { clef = sv }
+    Ref.write (modifyPart (const p2) st) env.st
+    when (key == "patch" && not p.rhythm && p.patch /= vi) $ env.api.previewNote vi (lastPitchBefore p st.cursor) 400 p.pan
+    when (fmtId /= "") $ flip D.setText (if key == "q" then fmtNum vn else show vi) =<< D.qs fmtId
+    changed env false
+  D.on el "change" \_ -> Ref.write false pushed
 
 -- | 移調の画面 (対象: 選択した音 / パート / 曲全体、半音数)
 setupTranspose :: Env -> Effect Unit -> Effect Unit
