@@ -107,14 +107,13 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/App/SongPicker.purs` | タブ付きの曲選択画面 (「曲を選ぶ…」ボタン。上段は作曲者、下段はその作曲者のグループ。曲名・読み・作曲者で絞り込み。読みの表示は「読み」のチェックで切り替え) と曲リスト (プレイリスト。先頭の「★ 曲リスト」タブ。曲の ＋ または「このタブの曲を全て追加」で追加、行の ⠿ をドラッグまたは ▲▼ で並べ替え、🔀 でシャッフル、✕ で削除。ブラウザに保存。「名前を付けて保存」で複数の曲リストを名前付きで残せる。「JSON で書き出す」「JSON を読み込む」でファイルにも保存・復元できる。保存した曲リストや JSON は「追加で読み込む」でいまのリストの後ろに足せる。「リスト再生」で続けて再生) |
 | `src/Songs/Readings.purs`, `tools/make_readings.py` | 曲名の読み。`make_readings.py` が表から作り、`songs/index.json` の曲にも `reading` を書く |
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
-| `src/Audio.purs` / `.js` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む)。JS は Web Audio API の呼び出しと `.wasm` の埋め込み |
+| `src/Audio.purs` / `.js` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む)。JS は Web Audio API の呼び出しと、束ねたワークレットの JS・`.wasm` の埋め込み |
 | `src/Synth/Engine.purs` / `.js` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理)。ボイスの計算 (`render`) は、WebAssembly が使えるときはそちらに任せる (その接続もここにある) |
 | `wasm/` | WebAssembly の音源。`gen.mjs` が `Engine.purs` の `render` を写した AssemblyScript を生成する (詳しくは `wasm/README.md`) |
 | `bench/wasm/` | JS 版と WebAssembly 版の速度比べ (`npm run bench:wasm`) |
 | `tools/test_wasm.mjs` | 音源ワークレットのテスト (3 つの音源の出力の一致) |
 | `src/Synth/Worklet.purs` / `.js` | ワークレットの入口。JS は AudioWorkletProcessor を継承したクラスの登録と、WebAssembly の読み込み |
 | `src/Synth/Types.purs` | ワークレットとやりとりするメッセージ・イベントの型と、型付き配列の操作 (`arraybuffer` パッケージ) |
-| `src/Synth/Source.purs` / `.js` | 束ねたワークレットの JS を文字列として取り込む |
 | `src/Mml.purs` | MML パーサ |
 | `src/Midi.purs` | MIDI ファイルの読み込み・書き出し |
 | `src/Score/Model.purs` | 楽譜モデル (MML ⇄ 楽譜の変換、重なりの解決、テンポ) |
