@@ -28,7 +28,7 @@ import Effect (Effect, forE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Presets (extFirst, familySize, patchFamilies)
+import Presets (extFirst, familySize)
 import Score.Editor.Base (Env, barTicks, curPart, eighth, findLast, getView, loadGlyphFont, melodicCount, modifyPart)
 import Score.Editor.Draw (fitCanvas, render, setupMap, updateSize)
 import Score.Editor.Edit (afterLenChange, changed, deleteSelection, posText, pushUndo, redo, selectPart, setBaseLen, setMode, toggleChord, transposeScope, transposeSel, undo, updateStatus)
@@ -37,6 +37,7 @@ import Score.Model as SM
 import Score.Model (Score)
 import Util (AppApi, clampI, clampN, fmtNum, parseNum, toN, truncI)
 import Web.Dom as D
+import UiText as Txt
 
 -- | MML 欄を手で書き換えてから、楽譜に反映するまで待つ時間 (ミリ秒)
 mmlSyncDelayMs :: Int
@@ -180,7 +181,7 @@ buildPatchSelect env = do
   s <- D.qs "#scPatch"
   D.setHTML s ""
   -- GM の 128 音色ぶんの系統 (拡張音色とドラムは出さない)
-  forWithIndex_ (A.take (extFirst / familySize) patchFamilies) \f fam -> do
+  forWithIndex_ (A.take (extFirst / familySize) Txt.names.patchFamilies) \f fam -> do
     g <- D.addOptGroup s fam
     forE (f * familySize) ((f + 1) * familySize) \i -> do
       n <- env.api.patchName i
@@ -190,9 +191,9 @@ buildPatchSelect env = do
 setPartButtonIcons :: Effect Unit
 setPartButtonIcons = do
   addP <- D.qs "#scAddPart"
-  D.setHTML addP ("＋ <span class=\"patch-icon\">" <> Icons.svg "piano" 18 <> "</span> パート")
+  D.setHTML addP ("＋ <span class=\"patch-icon\">" <> Icons.svg "piano" 18 <> "</span> " <> Txt.score.addPart)
   addD <- D.qs "#scAddDrum"
-  D.setHTML addD ("＋ <span class=\"patch-icon\">" <> Icons.svg "kit" 18 <> "</span> ドラム")
+  D.setHTML addD ("＋ <span class=\"patch-icon\">" <> Icons.svg "kit" 18 <> "</span> " <> Txt.score.addDrum)
 
 -- | まだ使われていない次のパート名 (A〜Z。足りなければ A2〜Z2、…)
 nextPartName :: Score -> Maybe String
@@ -207,13 +208,11 @@ nextPartName s =
 -- | 調の名前 (lang: "ja" 日本語 / "en" 英語 / "de" ドイツ語)。k は ♯ の数 (♭ は負)。長調 / 平行短調
 keyNameIn :: String -> Int -> String
 keyNameIn lang k = case lang of
-  "en" -> pick [ "C♭", "G♭", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯" ] <> " major / "
-    <> pick [ "A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯", "G♯", "D♯", "A♯" ] <> " minor"
-  "de" -> pick [ "Ces", "Ges", "Des", "As", "Es", "B", "F", "C", "G", "D", "A", "E", "H", "Fis", "Cis" ] <> "-Dur / "
-    <> pick [ "as", "es", "b", "f", "c", "g", "d", "a", "e", "h", "fis", "cis", "gis", "dis", "ais" ] <> "-Moll"
+  "en" -> pick Txt.names.keysEn
+  "de" -> pick Txt.names.keysDe
   _ -> SM.keyName k
   where
-  pick xs = fromMaybe "" (A.index xs (k + SM.maxKeyAccs))
+  pick names = fromMaybe "" (A.index names (k + SM.maxKeyAccs))
 
 -- | 調号の表示名 (♯/♭ の数と、lang の言語での調の名前)
 keyLabel :: String -> Int -> String
@@ -356,7 +355,7 @@ tempoAtCursor env = do
     cur0 = case ex of
       Just t -> t.bpm
       Nothing -> maybe Mml.defaultBpm _.bpm (findLast (\g -> g.tick <= cursor) (SM.tempoSegs st.score.tempos))
-  ans <- D.prompt (posText st.score cursor <> " からのテンポ (BPM)。空欄でこの位置のテンポ変更を削除します。") (fmtNum cur0)
+  ans <- D.prompt (Txt.score.tempoPrompt { position: posText st.score cursor }) (fmtNum cur0)
   for_ (toMaybe ans) \a -> do
     pushUndo env
     let
@@ -412,7 +411,7 @@ setupPartButtons env = do
     st <- Ref.read env.st
     when (A.length st.score.parts > 1) do
       let p = curPart st
-      ok <- if A.null p.notes then pure true else D.confirm ("パート " <> p.name <> " (" <> show (A.length p.notes) <> " 音) を削除します。よろしいですか?")
+      ok <- if A.null p.notes then pure true else D.confirm (Txt.score.deletePartConfirm { name: p.name, count: show (A.length p.notes) })
       when ok do
         pushUndo env
         let parts = fromMaybe st.score.parts (A.deleteAt st.cur st.score.parts)

@@ -51,6 +51,7 @@ import Synth.Types as T
 import Unsafe.Coerce (unsafeCoerce)
 import Web.Dom (Blob)
 import Web.Dom as D
+import UiText as Txt
 
 -- ================================================================== Web Audio API の接続 (実体は Audio.js)
 
@@ -72,7 +73,7 @@ foreign import destination :: Context -> Node
 foreign import connect :: Node -> Node -> Effect Unit
 foreign import addModuleImpl :: Context -> String -> EffectFnAff Unit
 -- | 入力なし・出力 1 つ (チャンネル数を指定) の AudioWorkletNode
-foreign import newWorkletNode :: forall opts. Context -> String -> Int -> opts -> Effect Node
+foreign import newWorkletNode :: forall opts. Context -> String -> Int -> (String -> String) -> opts -> Effect Node
 foreign import postMessage :: forall msg. Node -> msg -> Effect Unit
 foreign import newGain :: Context -> Effect Node
 foreign import gainParam :: Node -> Param
@@ -188,7 +189,7 @@ buildGraph ctx opts gain = do
   url <- liftEffect getWorkletUrl
   addModule ctx url
   liftEffect do
-    node <- newWorkletNode ctx processorName outputChannels opts
+    node <- newWorkletNode ctx processorName outputChannels (\engine -> Txt.player.audioEngine { engine }) opts
     master <- newGain ctx
     setValue (gainParam master) gain
     comp <- newCompressor ctx

@@ -43,6 +43,7 @@ import Mml as Mml
 import Presets (centerPan, maxNote)
 import Score.Model as SM
 import Util (clampI, fromCharCodes, sortWithImpl, toN, truncI, utf8Bytes)
+import UiText as Txt
 
 
 -- | MML と同じ 1 四分音符あたりのティック数 (Number 版)
@@ -240,7 +241,7 @@ parse d = run do
   skipRmid bs
   okHead <- (_ == Nothing) <$> Ref.read err
   th <- tag bs
-  if not okHead || th /= "MThd" then pure (Left "MIDI ファイルではありません (MThd がありません)")
+  if not okHead || th /= "MThd" then pure (Left Txt.midi.notMidi)
   else do
     hlen <- u32 bs -- ヘッダの長さ (普通は 6)
     hstart <- Ref.read pos
@@ -250,7 +251,7 @@ parse d = run do
     -- ヘッダが 6 バイトより長いときは、残りを飛ばす
     _ <- Ref.write (chunkEnd (A.length d) hstart hlen) pos
     -- 分解能の最上位ビットが 1 なら SMPTE 形式
-    if division .&. 0x8000 /= 0 then pure (Left "SMPTE 形式の時間単位には対応していません")
+    if division .&. 0x8000 /= 0 then pure (Left Txt.midi.smpte)
     else do
       tracks <- readTracks bs ntrks
       e <- Ref.read err
@@ -272,7 +273,7 @@ failWith bs msg = do
 need :: forall r. Bytes r -> Int -> ST r Unit
 need bs n = do
   p <- Ref.read bs.pos
-  when (p + n > A.length bs.d) $ failWith bs "ファイルが途中で終わっています"
+  when (p + n > A.length bs.d) $ failWith bs Txt.midi.truncated
 
 -- | n バイト進めて、進む前の位置を返す
 consume :: forall r. Bytes r -> Int -> ST r Int
@@ -394,7 +395,7 @@ readTrack bs end = do
       let
         hi = st .&. 0xf0
         ch = st .&. 0x0f
-      if hi == 0 then failWith bs "MIDI データが壊れています"
+      if hi == 0 then failWith bs Txt.midi.broken
       else do
         a <- u8 bs
         b <- if hi == statusProgram || hi == statusChannelPressure then pure 0 else u8 bs
@@ -543,15 +544,15 @@ buildScore opts ev =
     meter = case A.find (\m -> m.tick < tpq) ev.meters of
       Just m | A.elem m.d SM.meterDens && m.n >= 1 && m.n <= SM.maxMeterNum -> { num: m.n, den: m.d }
       _ -> SM.defaultMeter
-    w1 = if A.any (\m -> m.tick >= tpq && (m.n /= meter.num || m.d /= meter.den)) ev.meters then [ "途中の拍子の変更は無視しました" ] else []
+    w1 = if A.any (\m -> m.tick >= tpq && (m.n /= meter.num || m.d /= meter.den)) ev.meters then [ Txt.midi.meterChangeIgnored ] else []
     key = (\k -> clampI (-SM.maxKeyAccs) SM.maxKeyAccs k.sf) <$> A.find (\k -> k.tick < tpq) ev.keys
     voices = splitVoices ev.notes
     kept = limitLanes opts.maxParts voices.lanes
     names = partNames (A.length kept.lanes)
     melParts = A.mapWithIndex (\i ns -> mkPart (fromMaybe "A" (A.index names i)) ns) kept.lanes
     parts = melParts <> A.fromFoldable (mkRhythmPart <$> voices.rhythm)
-    w2 = (if kept.dropped > 0 then [ "パートが " <> show opts.maxParts <> " を超えたため " <> show kept.dropped <> " 音を省きました" ] else [])
-      <> (if voices.droppedDrums > 0 then [ "対応するドラムのない打楽器 " <> show voices.droppedDrums <> " 音を省きました" ] else [])
+    w2 = (if kept.dropped > 0 then [ Txt.midi.partsDropped { max: show opts.maxParts, count: show kept.dropped } ] else [])
+      <> (if voices.droppedDrums > 0 then [ Txt.midi.drumsDropped { count: show voices.droppedDrums } ] else [])
     bar = SM.barTicksOf meter
     -- 先頭の音のない小節 (音色設定などのための準備の小節) を詰める
     firstTick = minimum (A.mapMaybe (\p -> _.tick <$> A.head p.notes) parts)
@@ -559,12 +560,12 @@ buildScore opts ev =
       Just ft | not opts.keepLeadingRest -> N.floor (ft / bar) * bar
       _ -> 0.0
     parts' = if shift > 0.0 then map (\p -> p { notes = map (\n -> n { tick = n.tick - shift }) p.notes }) parts else parts
-    w3 = if shift > 0.0 then [ "先頭の音のない " <> show (truncI (shift / bar)) <> " 小節を詰めました" ] else []
+    w3 = if shift > 0.0 then [ Txt.midi.leadingBarsTrimmed { count: show (truncI (shift / bar)) } ] else []
     lastTick = foldl (\m n -> max m n.end) 0.0 ev.notes
     endTick = max bar (N.ceil ((snap lastTick - shift) / bar) * bar)
     tempos = shiftTempos shift endTick ev.tempos
   in
-    if A.null parts then Left "音符がありません"
+    if A.null parts then Left Txt.midi.noNotes
     else Right
       { score: SM.renumber { meter, key, tempos, endTick, parts: parts' }
       , warnings: w1 <> w2 <> w3

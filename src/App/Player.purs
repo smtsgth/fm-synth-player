@@ -27,6 +27,7 @@ import Presets (Patch, bankSize, centerPan, drumFirst)
 import Synth.Types (melodicVoices, seqVoices)
 import Util (clampN, kbdHigh, kbdLow, noteName, toFixed, trackColor, truncI)
 import Web.Dom as D
+import UiText as Txt
 
 -- | マスター音量の欄が読めないときの値 (index.html の初期値と同じ) と、最大の音量 (倍)
 defaultMasterVol :: Number
@@ -66,9 +67,6 @@ meterSilence = 0.05
 rollSeconds :: Number
 rollSeconds = 1.5
 
-noNotesMessage :: String
-noNotesMessage = "演奏する音符がありません"
-
 -- | マスター音量のスライダー (0〜100) → 音量。二乗にして耳の感覚に合わせ、最大 maxMasterGain 倍まで上げられる
 masterGain :: Effect Number
 masterGain = do
@@ -83,16 +81,16 @@ updateAudioBadge = do
   st <- Au.audioState
   sr <- Au.sampleRate
   D.setText b case st of
-    "running" -> "音声: 動作中 " <> show (truncI sr) <> " Hz"
-    "suspended" -> "音声: 一時停止"
-    _ -> "音声: 未開始 (クリックで開始)"
+    "running" -> Txt.player.audioRunning { rate: show (truncI sr) }
+    "suspended" -> Txt.player.audioSuspended
+    _ -> Txt.player.audioNotStarted
   D.setClass b "on" (st == "running")
 
 -- | 音声を始めて、準備ができたら k
 ensureAudio :: Env -> Effect Unit -> Effect Unit
 ensureAudio env k =
   Au.ensure (Ref.read env.bank) masterGain updateAudioBadge
-    (\msg -> showErrors [ "オーディオの初期化に失敗しました: " <> msg ])
+    (\msg -> showErrors [ Txt.player.audioInitFailed { error: msg } ])
     k
 
 -- | MML のイベントをワークレットへ送る形にする (ドラムは音色・音程・定位をドラム音色から取る)
@@ -122,7 +120,7 @@ compileSong env = do
   let
     song = Mml.compile text
     missing = A.nub (A.mapMaybe (\e -> if e.on && e.drum < 0 && isNothing (A.index bank e.patch) then Just e.patch else Nothing) song.events)
-    errs = missing <#> \m -> "音色 @" <> show m <> " は存在しないため @0 で鳴らします (@0〜@" <> show (bankSize - 1) <> ")"
+    errs = missing <#> \m -> Txt.player.missingPatch { patch: show m, last: show (bankSize - 1) }
   pure song { errors = song.errors <> errs }
 
 -- | from0 秒から再生を始める。
@@ -133,7 +131,7 @@ play env from0 = do
   let from1 = if from0 > 0.0 then from0 else 0.0
   song <- compileSong env
   showErrors song.errors
-  if A.null song.events then showErrors (song.errors <> [ noNotesMessage ])
+  if A.null song.events then showErrors (song.errors <> [ Txt.player.noNotes ])
   else ensureAudio env do
     stop env
     let fromSec = if from1 >= song.duration then 0.0 else from1
@@ -308,7 +306,7 @@ updatePlayerUI env now = do
         Nothing -> ""
         Just pid ->
           let nm = maybe' "" _.name (A.index bank pid)
-          in if isDrum pid then "ドラム " <> nm else "@" <> show pid <> " " <> maybe' "?" _.name (A.index bank pid)
+          in if isDrum pid then Txt.player.drumPatch { name: nm } else "@" <> show pid <> " " <> maybe' "?" _.name (A.index bank pid)
       ikey = maybe' "" Icons.keyOfPatch st1.patch
       ntext = case st1.label of
         Just l | not (t.rhythm && st1.level < meterSilence) -> l
@@ -380,11 +378,12 @@ exportWav :: Env -> Effect Unit
 exportWav env = do
   song <- compileSong env
   showErrors song.errors
-  if A.null song.events then showErrors (song.errors <> [ noNotesMessage ])
+  if A.null song.events then showErrors (song.errors <> [ Txt.player.noNotes ])
   else do
     btn <- D.qs "#btnWav"
+    label <- D.textOf btn
     D.setDisabled btn true
-    D.setText btn "書き出し中…"
+    D.setText btn Txt.player.wavExporting
     bank <- Ref.read env.bank
     g <- masterGain
     sel <- D.qs "#songSelect"
@@ -393,11 +392,11 @@ exportWav env = do
       base = safeName (if txt == "" then "song" else txt)
       done = do
         D.setDisabled btn false
-        D.setText btn "WAV 書き出し"
+        D.setText btn label
     Au.renderWav bank (song.events <#> \e -> toEngineEvent bank e e.time) song.duration g
       (\blob -> do
         D.downloadBlobImpl ((if base == "" then "fm-song" else base) <> ".wav") blob
         done)
       (\msg -> do
-        showErrors [ "WAV 書き出しに失敗しました: " <> msg ]
+        showErrors [ Txt.player.wavFailed { error: msg } ]
         done)

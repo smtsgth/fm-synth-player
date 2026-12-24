@@ -63,6 +63,7 @@ import Data.Tuple (Tuple(..), fst, snd)
 import Mml as Mml
 import Presets (centerPan, middleC)
 import Util (clampI, clampN, divF, modP, sortWithImpl, toN, truncI)
+import UiText as Txt
 
 type SNote =
   { id :: Int
@@ -211,7 +212,7 @@ spell midi k =
 
 -- | 調号 k (♯ の数、♭ は負) → 調の名前 "ハ長調 / イ短調" の形 (日本語)
 keyName :: Int -> String
-keyName k = fromMaybe "" (A.index [ "変ハ長調 / 変イ短調", "変ト長調 / 変ホ短調", "変ニ長調 / 変ロ短調", "変イ長調 / ヘ短調", "変ホ長調 / ハ短調", "変ロ長調 / ト短調", "ヘ長調 / ニ短調", "ハ長調 / イ短調", "ト長調 / ホ短調", "ニ長調 / ロ短調", "イ長調 / 嬰ヘ短調", "ホ長調 / 嬰ハ短調", "ロ長調 / 嬰ト短調", "嬰ヘ長調 / 嬰ニ短調", "嬰ハ長調 / 嬰イ短調" ] (k + 7))
+keyName k = fromMaybe "" (A.index Txt.names.keysJa (k + 7))
 
 -- | 音符の高さから調を推定する (音階から外れる音が一番少ない調。同じなら調号の少ない方)
 detectKey :: Array Part -> Int
@@ -434,7 +435,7 @@ exportMML s title =
       , "#key " <> show key <> "   ; " <> keyName key
       ] <> A.mapMaybe (\p -> if p.clef == "treble" || p.clef == "bass" then Just ("#clef " <> p.name <> " " <> p.clef) else Nothing) (A.filter (not <<< _.rhythm) s.parts)
       <>
-      [ "; " <> (if title == "" then "楽譜エディタで編集した曲" else title)
+      [ "; " <> (if title == "" then Txt.score.mmlTitle else title)
       ]
     -- 曲の終わり (楽譜の長さと、はみ出した音の終わりの遅い方)
     end = foldl max s.endTick (map (\p -> foldl (\m n -> max m (n.tick + n.len)) 0.0 p.notes) s.parts)

@@ -105,13 +105,6 @@ trackColor name
 kbdColor :: String
 kbdColor = cssVar "--kbd-press"
 
--- | ドラム番号 → 日本語名 (Mml.drums の文字の順)
-drumJa :: Array String
-drumJa =
-  [ "バスドラム", "スネア", "クローズHH", "オープンHH", "クラッシュ", "ライド", "ハイタム", "ミッドタム", "ロータム", "クラップ", "リム", "カウベル"
-  , "フロアタム", "ハイコンガ", "ローコンガ", "タンバリン", "シェイカー", "クラベス"
-  ]
-
 -- | アプリ本体が楽譜エディタに渡す窓口
 type AppApi =
   { getMML :: Effect String

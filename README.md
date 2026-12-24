@@ -21,8 +21,8 @@ npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あ�
 
 | コマンド | 内容 |
 |---|---|
-| `npm run build` | 次の 6 つを順に実行する (これだけでよい): `spago build` で PureScript をコンパイル → `build:data` → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
-| `npm run build:data` | `tools/gen_data.mjs`。内蔵曲 (`src/Songs/`) とアイコン (`src/Icons.json`) をまとめて `output-es/` に書き出す (ファイルの不足や名前の取り違えはここで止まる) |
+| `npm run build` | 次の 6 つを順に実行する (これだけでよい): `build:data` → `spago build` で PureScript をコンパイル → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
+| `npm run build:data` | `tools/gen_data.mjs`。内蔵曲 (`src/Songs/`) とアイコン (`src/Icons.json`) をまとめて `output-es/` に書き出し、表示文字列 (`src/UiText.json`) から `src/UiText.purs` を作る (ファイルの不足や名前の取り違えはここで止まる)。`spago build` はこのモジュールを使うので、単独で実行するときは先にこれを実行する |
 | `npm run build:wasm` | WebAssembly の音源だけ作り直す (定数を `spago build` の結果から読むので、その後に実行する)。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
 | `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、Blob URL から読み込む |
 | `npm run bundle:app` | アプリ本体を `dist/app.js` にまとめる。`.txt` (ワークレットの JS・字形データ) は文字列として、`.wasm` はバイト列として埋め込む (`--loader:.txt=text --loader:.wasm=binary`) |
@@ -131,22 +131,24 @@ R l8 [BH H SH H BH BH SH H]2
 | `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |
 | `src/Icons.purs` / `.js` | 楽器のアイコンの描画 |
 | `src/Icons.json` | アイコンの図形 (SVG パスと色) と、音色の系統・GM 104〜127・ドラムとの対応表 |
+| `src/UiText.json` | 画面に出す文字列 (ボタンの説明・確認の文・エラー文など) と、波形・音色の系統・ドラム・調の名前の表。`src/UiText.purs` はここから作る (コミットしない) |
 | `src/Util.purs` / `.js` | 共有の補助 (数値の書式・音名・トラックの色・楽譜エディタとアプリ本体の窓口など) |
 | `src/Web/Dom.purs` / `.js` | DOM と Canvas 2D への薄い接続 (FFI。1 つの API を呼ぶだけで、判断や計算は PureScript 側) |
 | `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |
-| `tools/gen_data.mjs` | `src/Songs/` と `src/Icons.json` を、ビルドのときにアプリに取り込める形にまとめる |
+| `tools/gen_data.mjs` | `src/Songs/`・`src/Icons.json`・`src/UiText.json` を、ビルドのときにアプリに取り込める形にまとめる |
 
-## 内蔵曲・色・アイコンの直し方
+## 内蔵曲・表示文字列・色・アイコンの直し方
 
 | 直すもの | 場所 | 反映のしかた |
 |---|---|---|
 | 内蔵曲 | `src/Songs/*.mml`。曲を足すときは `.mml` を置き、`src/Songs/index.json` に 1 行足す (`group`・`name`・`file`・`reading`・`composer`) | `npm run build` |
+| 表示文字列 | `src/UiText.json` (画面ごとに分けてある。`{name}` のような部分には値が入る)。`index.html` に書いてある見出し・ボタン・ヘルプの文は `index.html` を直接直す | `npm run build` (キーや `{…}` の名前を書き間違えると、ビルドがそこで止まる)。`index.html` は再読み込みするだけ |
 | 色 | `css/style.css` の先頭の CSS 変数 | 再読み込みするだけ (ビルド不要) |
 | アイコン | `src/Icons.json` (24×24 の枠の SVG パスを、書いた順に重ねて描く) | `npm run build`。画像ファイル (`icons/instruments/`) は `tools/make-icons.js` で作り直す |
 
-内蔵曲とアイコンはビルドのときに `dist/app.js` へ取り込むので、`index.html` を直接開いた場合も使えます。
+内蔵曲・表示文字列・アイコンはビルドのときに `dist/app.js` へ取り込むので、`index.html` を直接開いた場合も使えます。
 
 ## Acid Jazz のオリジナル曲 (`songs/aj-*.mml`)
 

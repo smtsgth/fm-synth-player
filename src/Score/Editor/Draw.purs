@@ -22,8 +22,9 @@ import Mml as Mml
 import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colBarNum, colBarNumPast, colBg, colChipText, colCurRow, colCursor, colCursorBg, colGhost, colGutter, colLabelBg, colLabelBgCur, colLabelEdge, colLabelEdgeCur, colLabelText, colLine, colLinePast, colMapBar, colMapBarMajor, colMapCur, colMapName, colMapNameBg, colMapSep, colMapShade, colMapStripe, colNote, colOther, colPlay, colRest, colRowSep, colSel, colSelBg, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, drumPosMax, drumPosMin, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headShift, headWhole, header, keySigStep, keySigX, linePos, log2i, ls, meterX, midLine, monoFont, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, staffLeft, staffLines, staffSpan, topLine, tpq, uiFont, whole, xOf, yOfPos)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (at, clampI, clampN, cssVar, divF, drumJa, fmtNum, modP, toN, trackColor, truncI)
+import Util (at, clampI, clampN, cssVar, divF, fmtNum, modP, toN, trackColor, truncI)
 import Web.Dom as D
+import UiText as Txt
 
 -- | 曲の終わりの後に空ける小節数と、右端・下端の余白 (px)
 extraBars :: Number
@@ -528,7 +529,7 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
     top = rowTop v r
     y = top + 4.0
     h = 29.0
-    label = if p.rhythm then "ドラム" else "@" <> show p.patch <> "  " <> pname
+    label = if p.rhythm then Txt.score.drumPartLabel else "@" <> show p.patch <> "  " <> pname
     isCur = r == st.cur
     nameFont = uiFont "bold 15px"
     labelFont = uiFont "15px"
@@ -657,7 +658,7 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
       else noteHead c x y (if st.baseLen >= whole / 2.0 then "hollow" else "filled")
       D.setFont c (uiFont "10px")
       D.setTextBaseline c "middle"
-      D.fillText c (if p.rhythm then at "" h.value drumJa else noteLabel k h.value <> (if h.join then " (和音)" else "")) (x + 9.0) (y - 8.0)
+      D.fillText c (if p.rhythm then at "" h.value Txt.names.drums else if h.join then Txt.score.chordPreview { note: noteLabel k h.value } else noteLabel k h.value) (x + 9.0) (y - 8.0)
     _ -> pure unit
 
 -- 1 小節分の描画要素 (休符、または和音・単音)

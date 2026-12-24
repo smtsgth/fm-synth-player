@@ -31,6 +31,7 @@ import Mml as Mml
 import Presets (Patch, drumFirst, extFirst, maxNote, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
+import UiText as Txt
 import Util (AppApi, fromCharCodes, jsonStringify, readSavedSong)
 import Web.Dom as D
 
@@ -109,7 +110,7 @@ loadSong env lib i = do
         when (sel == show i) do
           setSongText env text
           saveSongSoon env)
-      (\err -> showErrors [ "曲を読み込めませんでした (" <> s.file <> "): " <> err <> " ※ファイルを直接開いた場合は読み込めません" ])
+      (\err -> showErrors [ Txt.app.libraryLoadFailed { file: s.file, error: err } ])
 
 -- | MIDI に書き出すときの GM の楽器番号 (拡張音色は近い GM 楽器、ドラム音色は 0)
 gmOf :: Array Patch -> Int -> Int
@@ -129,7 +130,7 @@ init = do
   env <- newEnv -- 状態 (保存した音色バンクもここで読み込む)
   songSel <- D.qs "#songSelect"
   mml <- D.qs "#mml"
-  D.addOption songSel "編集中の曲 (自動保存)" editingValue
+  D.addOption songSel Txt.app.editingSong editingValue
   -- 音色の選択欄 (楽譜エディタと音色エディタ) を、押すとダイアログが開くようにする
   initPatchPicker "#scPatch"
   initPatchPicker "#patchSelect"
@@ -218,7 +219,7 @@ setupSongSelect env lib songSel mml = do
     if i < 0 then D.setValue songSel last
     else do
       dirty <- Ref.read env.songDirty
-      ok <- if dirty then D.confirm "編集中の曲を破棄してサンプル曲を読み込みます。よろしいですか?\n(残したい場合は先に「MML 保存」でファイルに保存してください)" else pure true
+      ok <- if dirty then D.confirm Txt.app.confirmDiscardForSample else pure true
       if not ok then D.setValue songSel last
       else do
         Ref.write v env.lastSel
@@ -255,7 +256,7 @@ setupSongFiles env songSel mml = do
     D.setValue fileMml "" -- 同じファイルをもう一度選べるようにする
     for_ (A.head files) \f -> do
       dirty <- Ref.read env.songDirty
-      ok <- if dirty then D.confirm "編集中の曲を破棄してファイルを読み込みます。よろしいですか?" else pure true
+      ok <- if dirty then D.confirm Txt.app.confirmDiscardForFile else pure true
       when ok $ D.readFileBytes f (openFile env (D.fileName f))
 
 -- | 読み込んだファイルを MML 欄に入れる。MIDI は楽譜モデルを経て MML に変換する。
@@ -264,11 +265,11 @@ setupSongFiles env songSel mml = do
 openFile :: Env -> String -> Array Int -> Effect Unit
 openFile env name bytes =
   if isMidi then case Midi.toScore bytes { maxParts: Mml.maxTracks, keepLeadingRest: false } of
-    Left err -> showErrors [ "MIDI ファイルを読み込めませんでした: " <> err ]
+    Left err -> showErrors [ Txt.app.midiReadFailed { error: err } ]
     Right { score, warnings } -> do
       let title = Re.replace (Re.unsafeRegex "\\.[^.]+$" Re.noFlags) "" name
-      setSongText env (SM.exportMML score (title <> " (MIDI ファイルから変換)"))
-      unless (A.null warnings) $ showErrors (map ("MIDI 読み込み: " <> _) warnings)
+      setSongText env (SM.exportMML score (Txt.app.midiConvertedTitle { title }))
+      unless (A.null warnings) $ showErrors (map (\message -> Txt.app.midiWarning { message }) warnings)
       edited
   else do
     setSongText env (D.decodeUtf8 bytes)

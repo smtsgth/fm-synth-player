@@ -1,0 +1,231 @@
+{
+  "app": {
+    "libraryLoadFailed": "曲を読み込めませんでした ({file}): {error} ※ファイルを直接開いた場合は読み込めません",
+    "editingSong": "編集中の曲 (自動保存)",
+    "confirmDiscardForSample": "編集中の曲を破棄してサンプル曲を読み込みます。よろしいですか?\n(残したい場合は先に「MML 保存」でファイルに保存してください)",
+    "confirmDiscardForFile": "編集中の曲を破棄してファイルを読み込みます。よろしいですか?",
+    "midiReadFailed": "MIDI ファイルを読み込めませんでした: {error}",
+    "midiConvertedTitle": "{title} (MIDI ファイルから変換)",
+    "midiWarning": "MIDI 読み込み: {message}"
+  },
+
+  "player": {
+    "noNotes": "演奏する音符がありません",
+    "audioRunning": "音声: 動作中 {rate} Hz",
+    "audioSuspended": "音声: 一時停止",
+    "audioNotStarted": "音声: 未開始 (クリックで開始)",
+    "audioInitFailed": "オーディオの初期化に失敗しました: {error}",
+    "audioEngine": "音声合成: {engine}",
+    "missingPatch": "音色 @{patch} は存在しないため @0 で鳴らします (@0〜@{last})",
+    "drumPatch": "ドラム {name}",
+    "wavExporting": "書き出し中…",
+    "wavExport": "WAV 書き出し",
+    "wavFailed": "WAV 書き出しに失敗しました: {error}"
+  },
+
+  "songPicker": {
+    "otherComposer": "その他",
+    "composerOrder": [
+      "オリジナル・テスト", "民謡・賛美歌",
+      "ヴィヴァルディ", "バッハ", "ヘンデル", "ボッケリーニ", "ペツォールト", "パッヘルベル",
+      "ハイドン", "モーツァルト", "ベートーヴェン",
+      "ウェーバー", "ロッシーニ", "シューベルト", "メンデルスゾーン", "ショパン", "シューマン", "クララ・シューマン", "リスト",
+      "ワーグナー", "ヴェルディ", "J. シュトラウス I", "J. シュトラウス II", "オッフェンバック", "ビゼー", "ブラームス",
+      "グルーバー", "ピアポント", "ジョプリン", "スメタナ", "ボロディン", "ムソルグスキー", "チャイコフスキー", "ドヴォルザーク",
+      "リムスキー=コルサコフ", "グリーグ", "サン=サーンス", "エルガー", "プッチーニ", "ドビュッシー", "サティ", "シベリウス", "ラヴェル"
+    ],
+    "masterpieceGroupPrefix": "クラシック名曲",
+    "masterpieceTab": "名曲の主題 (抜粋)",
+    "folkGroupPrefix": "クラシック・",
+    "folkTab": "名曲・民謡",
+    "allWorksTab": "全曲版",
+
+    "allInPlaylist": "✓ すべて曲リストに入っています",
+    "addAll": "＋ {target}を全て曲リストに追加 ({count})",
+    "addAllTargetTab": "このタブの曲",
+    "addAllTargetSearch": "検索結果",
+    "addAllTip": "まだ曲リストに入っていない曲を、表示順にすべて加えます",
+    "noMatch": "該当する曲がありません",
+    "addToPlaylist": "曲リストに加える",
+    "removeFromPlaylist": "曲リストから外す",
+
+    "playlistTab": "★ 曲リスト",
+    "playlistEmpty": "曲リストは空です。曲の右にある ＋ を押すと加わります。「リスト再生」を入れると、この順に続けて再生します。",
+    "shuffle": "🔀 シャッフル",
+    "shuffleTip": "曲リストの順番をランダムに入れ替える",
+    "clear": "リストを空にする",
+    "clearTip": "曲リストの曲をすべて外す",
+    "clearConfirm": "曲リストの曲をすべて外します。よろしいですか?",
+    "savedListsTip": "名前を付けて保存した曲リスト",
+    "savedListsNone": "(保存した曲リストを選ぶ)",
+    "savedListOption": "{name} ({count}曲)",
+    "load": "読み込む",
+    "loadTip": "選んだ曲リストに置き換える",
+    "loadConfirm": "いまの曲リストを「{name}」で置き換えます。よろしいですか?\n(いまの曲リストは、先に名前を付けて保存すると残せます)",
+    "loadAppend": "追加で読み込む",
+    "loadAppendTip": "選んだ曲リストの曲を、いまの曲リストの後ろに加える (入っている曲は除く)",
+    "delete": "削除",
+    "deleteTip": "選んだ保存済みの曲リストを削除する",
+    "deleteConfirm": "保存した曲リスト「{name}」を削除します。よろしいですか?",
+    "save": "名前を付けて保存",
+    "saveTip": "いまの曲リストに名前を付けて保存する (同じ名前なら上書き)",
+    "savePrompt": "曲リストの名前を入れてください",
+    "overwriteConfirm": "「{name}」はすでにあります。上書きします。よろしいですか?",
+    "exportJson": "JSON で書き出す",
+    "exportJsonTip": "いまの曲リストを JSON ファイルに書き出す",
+    "exportFileName": "曲リスト",
+    "importJson": "JSON を読み込む",
+    "importJsonTip": "書き出した JSON ファイルを読み込んで、曲リストを置き換える",
+    "importAppendJson": "JSON を追加で読み込む",
+    "importAppendJsonTip": "書き出した JSON ファイルの曲を、いまの曲リストの後ろに加える (入っている曲は除く)",
+    "importInvalid": "曲リストの JSON として読み込めませんでした。このアプリの「JSON で書き出す」で作ったファイルを選んでください。",
+    "importConfirm": "いまの曲リストを、ファイルの {count} 曲で置き換えます。よろしいですか?\n(いまの曲リストは、先に名前を付けて保存すると残せます)",
+    "importMissing": "{count} 曲は、このアプリに見つからなかったため「読み込めません」と表示されます。",
+
+    "unavailableSong": "{name} (読み込めません)",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "dragTip": "つかんで上下にドラッグすると並べ替えられます"
+  },
+
+  "patchEditor": {
+    "amTip": "LFO のトレモロをこの OP に掛ける",
+    "waveTip": "オペレータの波形",
+    "wave": "波形",
+    "carrier": "キャリア",
+    "modulator": "モジュレータ",
+    "familyGroup": "{family} (@{first}〜@{last})",
+    "drumGroup": "ドラム (リズムトラック R、@{first}〜@{last})",
+    "drumFamily": "ドラム",
+    "paramPrompt": "{label} ({min}〜{max})",
+    "resetAllConfirm": "すべての音色 (ドラムを含む) をプリセットに戻します。よろしいですか?",
+    "importInvalid": "読み込めませんでした: 音色の配列ではありません"
+  },
+
+  "params": {
+    "arTip": "アタックレート (大きいほど速い。0 で発音しない)",
+    "drTip": "ディケイレート (SL まで減衰する速さ)",
+    "slTip": "サスティンレベル (1 段 {db} dB の減衰)",
+    "srTip": "サスティンレート (SL 到達後の減衰。0 で保持)",
+    "rrTip": "リリースレート (キーオフ後の減衰)",
+    "tlTip": "トータルレベル (出力の減衰、1 段 {db} dB)",
+    "ksTip": "キースケール (高音ほどエンベロープを速く)",
+    "mulTip": "周波数倍率 (0 = {ratio} 倍)。ノイズ波形では明るさ",
+    "dtTip": "デチューン (1 段 {cents} セント)",
+    "fbTip": "OP1 のセルフフィードバック量",
+    "lfoFreq": "LFO 速度",
+    "lfoFreqTip": "LFO の周波数",
+    "vibrato": "ビブラート",
+    "vibratoTip": "LFO による音程の揺れ幅",
+    "tremolo": "トレモロ",
+    "tremoloTip": "LFO による音量の揺れ幅 (AM をオンにした OP に掛かる)",
+    "pitchEg": "ピッチEG",
+    "pitchEgTip": "発音直後の音程のずれ (ドラムのピッチ下降など)",
+    "semitoneUnit": "半音",
+    "pitchTime": "EG 時間",
+    "pitchTimeTip": "ピッチのずれが約 1/3 に戻るまでの時間",
+    "secondUnit": "秒",
+    "note": "発音ノート",
+    "noteTip": "リズムトラックで鳴らすときの音程",
+    "pan": "パン",
+    "panTip": "リズムトラックで鳴らすときの定位 ({center} が中央)"
+  },
+
+  "keyboard": {
+    "drumPadTip": "R トラックの {key}。右クリックで音色エディタに表示"
+  },
+
+  "songs": {
+    "tourAll": "全 128 音色を @0 から順番に鳴らします",
+    "tourExtended": "拡張音色 @128〜@159 を順番に鳴らします (和音と単音)"
+  },
+
+  "score": {
+    "addPart": "パート",
+    "addDrum": "ドラム",
+    "drumPartLabel": "ドラム",
+    "drumPartKind": "ドラム (リズム)",
+    "chordPreview": "{note} (和音)",
+    "tempoPrompt": "{position} からのテンポ (BPM)。空欄でこの位置のテンポ変更を削除します。",
+    "deletePartConfirm": "パート {name} ({count} 音) を削除します。よろしいですか?",
+    "transposeZero": "移調する半音数が 0 です",
+    "transposeNoSelection": "移調する音を選択してください",
+    "transposeDrum": "ドラムのパートは移調できません",
+    "transposeNoNotes": "移調する音がありません",
+    "transposeOutOfRange": "音域 ({low}〜{high}) を超える音が {count} 個あるため、移調しませんでした",
+    "position": "{bar}小節 {beat}拍",
+    "status": "カーソル {position} ・ 長さ {length}",
+    "statusChordInput": " ・ 和音入力",
+    "statusNote": " ・ 選択: {note} {length}",
+    "statusChord": " ・ 和音: {notes}",
+    "statusCount": " ・ {count} 個選択",
+    "wholeNote": "全",
+    "noteLength": "{n}分",
+    "dottedLength": "付点{n}分",
+    "tripletLength": "{n}分3連",
+    "mmlTitle": "楽譜エディタで編集した曲"
+  },
+
+  "midi": {
+    "notMidi": "MIDI ファイルではありません (MThd がありません)",
+    "smpte": "SMPTE 形式の時間単位には対応していません",
+    "truncated": "ファイルが途中で終わっています",
+    "broken": "MIDI データが壊れています",
+    "meterChangeIgnored": "途中の拍子の変更は無視しました",
+    "partsDropped": "パートが {max} を超えたため {count} 音を省きました",
+    "drumsDropped": "対応するドラムのない打楽器 {count} 音を省きました",
+    "leadingBarsTrimmed": "先頭の音のない {count} 小節を詰めました",
+    "noNotes": "音符がありません"
+  },
+
+  "mml": {
+    "tooManyTracks": "{line}行目: メロディのトラックは {max} 個までです ({name} は無視します)",
+    "trackError": "トラック{track}: {message}",
+    "loopTooLarge": "ループの展開結果が大きすぎます",
+    "unmatchedLoopEnd": "対応する '[' のない ']' があります",
+    "unclosedLoop": "']' が閉じられていません",
+    "noteInRhythm": "リズムトラックでは音符 '{char}' は使えません (ドラムは大文字)",
+    "chordInRhythm": "リズムトラックでは和音 ' ' は使えません",
+    "zeroLength": "音長 0 は使えません",
+    "badCharInChord": "和音の中では使えない文字 '{char}' があります",
+    "unclosedChord": "和音の ' が閉じられていません",
+    "chordTooBig": "和音は {max} 音までです",
+    "outOfRange": "音域外の音があります ({note})",
+    "unknownDrum": "不明なドラム '{char}' (使えるのは {drums})",
+    "needNumber": "'{command}' の後に数字が必要です",
+    "needLength": "'l' の後に音長が必要です",
+    "needTempo": "'t' の後にテンポが必要です",
+    "needPatch": "'@' の後に音色番号が必要です",
+    "unknownCommand": "不明なコマンド '{char}'",
+    "noVoices": "ボイスが足りないため鳴らせません (和音の音数を減らしてください)",
+    "voicesTrimmed": "ボイスが足りないため和音の上の音を省きます"
+  },
+
+  "names": {
+    "waves": ["サイン", "ハーフサイン", "絶対値サイン", "矩形", "ノコギリ", "ノイズ"],
+    "patchFamilies": [
+      "ピアノ", "クロマチック・パーカッション", "オルガン", "ギター", "ベース", "ストリングス", "アンサンブル", "ブラス",
+      "リード", "パイプ", "シンセリード", "シンセパッド", "シンセ効果", "民族楽器", "パーカッシブ", "効果音",
+      "拡張: FM キー・ベル", "拡張: FM ベース・リード", "拡張: チップチューン", "拡張: パッド・効果"
+    ],
+    "drums": [
+      "バスドラム", "スネア", "クローズHH", "オープンHH", "クラッシュ", "ライド", "ハイタム", "ミッドタム", "ロータム", "クラップ", "リム", "カウベル",
+      "フロアタム", "ハイコンガ", "ローコンガ", "タンバリン", "シェイカー", "クラベス"
+    ],
+    "keysJa": [
+      "変ハ長調 / 変イ短調", "変ト長調 / 変ホ短調", "変ニ長調 / 変ロ短調", "変イ長調 / ヘ短調", "変ホ長調 / ハ短調", "変ロ長調 / ト短調", "ヘ長調 / ニ短調",
+      "ハ長調 / イ短調",
+      "ト長調 / ホ短調", "ニ長調 / ロ短調", "イ長調 / 嬰ヘ短調", "ホ長調 / 嬰ハ短調", "ロ長調 / 嬰ト短調", "嬰ヘ長調 / 嬰ニ短調", "嬰ハ長調 / 嬰イ短調"
+    ],
+    "keysEn": [
+      "C♭ major / A♭ minor", "G♭ major / E♭ minor", "D♭ major / B♭ minor", "A♭ major / F minor", "E♭ major / C minor", "B♭ major / G minor", "F major / D minor",
+      "C major / A minor",
+      "G major / E minor", "D major / B minor", "A major / F♯ minor", "E major / C♯ minor", "B major / G♯ minor", "F♯ major / D♯ minor", "C♯ major / A♯ minor"
+    ],
+    "keysDe": [
+      "Ces-Dur / as-Moll", "Ges-Dur / es-Moll", "Des-Dur / b-Moll", "As-Dur / f-Moll", "Es-Dur / c-Moll", "B-Dur / g-Moll", "F-Dur / d-Moll",
+      "C-Dur / a-Moll",
+      "G-Dur / e-Moll", "D-Dur / h-Moll", "A-Dur / fis-Moll", "E-Dur / cis-Moll", "H-Dur / gis-Moll", "Fis-Dur / dis-Moll", "Cis-Dur / ais-Moll"
+    ]
+  }
+}

@@ -14,13 +14,11 @@ module Presets
   , Pitch
   , Patch
   , presetBank
-  , waveNames
   , drumKeys
   , extFirst
   , drumFirst
   , drumCount
   , bankSize
-  , patchFamilies
   , familySize
   , offOp
   , opCount
@@ -62,10 +60,6 @@ type Patch =
   , note :: Int
   , pan :: Int
   }
-
--- | オペレータの波形の名前 (番号 0〜5 の順。Synth.Engine の波形表と対応)
-waveNames :: Array String
-waveNames = [ "サイン", "ハーフサイン", "絶対値サイン", "矩形", "ノコギリ", "ノイズ" ]
 
 -- | ドラムの PC キーの並び (ドラム番号の順。Mml.drums と同じ並び)
 drumKeys :: String
@@ -137,14 +131,6 @@ centerPan = 64
 -- | 中央のド (o4 の c) のノート番号。ドラム以外の音色の note にも入れる
 middleC :: Int
 middleC = 60
-
--- | 音色の系統 (8 音ごとの GM の分類名。拡張の系統を含む)
-patchFamilies :: Array String
-patchFamilies =
-  [ "ピアノ", "クロマチック・パーカッション", "オルガン", "ギター", "ベース", "ストリングス", "アンサンブル", "ブラス"
-  , "リード", "パイプ", "シンセリード", "シンセパッド", "シンセ効果", "民族楽器", "パーカッシブ", "効果音"
-  , "拡張: FM キー・ベル", "拡張: FM ベース・リード", "拡張: チップチューン", "拡張: パッド・効果"
-  ]
 
 -- | 波形番号: ノイズ (下の音色の表で使う短い名前)
 noise :: Int

@@ -17,10 +17,11 @@ import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Effect (Effect)
 import Foreign.Object as O
-import Presets (Op, Patch, algCount, bankSize, centerPan, defLfo, defPitch, drumFirst, extFirst, maxNote, maxPan, offOp, opCount, presetBank, waveNames)
+import Presets (Op, Patch, algCount, bankSize, centerPan, defLfo, defPitch, drumFirst, extFirst, maxNote, maxPan, offOp, opCount, presetBank)
 import Synth.Types (dtCents, maxRate, sustainMax, sustainStepDb, totalLevelStepDb, zeroMulRatio)
 import Util (clampN, fmtNum, noteName, numStr, toN, truncI)
 import Web.Dom as D
+import UiText as Txt
 
 -- | 音色の名前の最大の文字数 (音色エディタの入力と、読み込みの両方)
 maxNameLen :: Int
@@ -64,42 +65,42 @@ pdef key label min max step unit tip = { key, label, min, max, step, unit, tip, 
 -- | ここの範囲は、読み込んだ値を収めるときにも使う (sanitize)
 opParams :: Array ParamDef
 opParams =
-  [ pdef "ar" "AR" 0.0 maxRate 1.0 Nothing "アタックレート (大きいほど速い。0 で発音しない)"
-  , pdef "dr" "DR" 0.0 maxRate 1.0 Nothing "ディケイレート (SL まで減衰する速さ)"
-  , pdef "sl" "SL" 0.0 (toN sustainMax) 1.0 Nothing ("サスティンレベル (1 段 " <> fmtNum sustainStepDb <> " dB の減衰)")
-  , pdef "sr" "SR" 0.0 maxRate 1.0 Nothing "サスティンレート (SL 到達後の減衰。0 で保持)"
-  , pdef "rr" "RR" 0.0 15.0 1.0 Nothing "リリースレート (キーオフ後の減衰)"
-  , pdef "tl" "TL" 0.0 127.0 1.0 Nothing ("トータルレベル (出力の減衰、1 段 " <> fmtNum totalLevelStepDb <> " dB)")
-  , pdef "ks" "KS" 0.0 3.0 1.0 Nothing "キースケール (高音ほどエンベロープを速く)"
-  , pdef "mul" "MUL" 0.0 15.0 1.0 Nothing ("周波数倍率 (0 = " <> fmtNum zeroMulRatio <> " 倍)。ノイズ波形では明るさ")
-  , pdef "dt" "DT" (-7.0) 7.0 1.0 Nothing ("デチューン (1 段 " <> fmtNum dtCents <> " セント)")
+  [ pdef "ar" "AR" 0.0 maxRate 1.0 Nothing Txt.params.arTip
+  , pdef "dr" "DR" 0.0 maxRate 1.0 Nothing Txt.params.drTip
+  , pdef "sl" "SL" 0.0 (toN sustainMax) 1.0 Nothing (Txt.params.slTip { db: fmtNum sustainStepDb })
+  , pdef "sr" "SR" 0.0 maxRate 1.0 Nothing Txt.params.srTip
+  , pdef "rr" "RR" 0.0 15.0 1.0 Nothing Txt.params.rrTip
+  , pdef "tl" "TL" 0.0 127.0 1.0 Nothing (Txt.params.tlTip { db: fmtNum totalLevelStepDb })
+  , pdef "ks" "KS" 0.0 3.0 1.0 Nothing Txt.params.ksTip
+  , pdef "mul" "MUL" 0.0 15.0 1.0 Nothing (Txt.params.mulTip { ratio: fmtNum zeroMulRatio })
+  , pdef "dt" "DT" (-7.0) 7.0 1.0 Nothing (Txt.params.dtTip { cents: fmtNum dtCents })
   ]
 
 -- | 音色全体のパラメータ (FB・LFO・ピッチエンベロープ・ドラムの音程と定位。ALG は別の選択欄)。
 -- | 範囲は、読み込んだ値を収めるときにも使う (sanitize) ので、1 つずつ名前を付けてある
 fbDef :: ParamDef
-fbDef = pdef "fb" "FB" 0.0 7.0 1.0 Nothing "OP1 のセルフフィードバック量"
+fbDef = pdef "fb" "FB" 0.0 7.0 1.0 Nothing Txt.params.fbTip
 
 lfoFreqDef :: ParamDef
-lfoFreqDef = pdef "lfo.freq" "LFO 速度" 0.0 20.0 0.1 (Just "Hz") "LFO の周波数"
+lfoFreqDef = pdef "lfo.freq" Txt.params.lfoFreq 0.0 20.0 0.1 (Just "Hz") Txt.params.lfoFreqTip
 
 lfoPmdDef :: ParamDef
-lfoPmdDef = pdef "lfo.pmd" "ビブラート" 0.0 100.0 1.0 (Just "cent") "LFO による音程の揺れ幅"
+lfoPmdDef = pdef "lfo.pmd" Txt.params.vibrato 0.0 100.0 1.0 (Just "cent") Txt.params.vibratoTip
 
 lfoAmdDef :: ParamDef
-lfoAmdDef = pdef "lfo.amd" "トレモロ" 0.0 24.0 0.5 (Just "dB") "LFO による音量の揺れ幅 (AM をオンにした OP に掛かる)"
+lfoAmdDef = pdef "lfo.amd" Txt.params.tremolo 0.0 24.0 0.5 (Just "dB") Txt.params.tremoloTip
 
 pitchStartDef :: ParamDef
-pitchStartDef = pdef "pitch.start" "ピッチEG" (-48.0) 48.0 1.0 (Just "半音") "発音直後の音程のずれ (ドラムのピッチ下降など)"
+pitchStartDef = pdef "pitch.start" Txt.params.pitchEg (-48.0) 48.0 1.0 (Just Txt.params.semitoneUnit) Txt.params.pitchEgTip
 
 pitchTimeDef :: ParamDef
-pitchTimeDef = pdef "pitch.time" "EG 時間" 0.005 1.0 0.005 (Just "秒") "ピッチのずれが約 1/3 に戻るまでの時間"
+pitchTimeDef = pdef "pitch.time" Txt.params.pitchTime 0.005 1.0 0.005 (Just Txt.params.secondUnit) Txt.params.pitchTimeTip
 
 noteDef :: ParamDef
-noteDef = (pdef "note" "発音ノート" 0.0 (toN maxNote) 1.0 (Just "") "リズムトラックで鳴らすときの音程") { drum = true, fmt = \v -> fmtNum v <> " " <> noteName (truncI v) }
+noteDef = (pdef "note" Txt.params.note 0.0 (toN maxNote) 1.0 (Just "") Txt.params.noteTip) { drum = true, fmt = \v -> fmtNum v <> " " <> noteName (truncI v) }
 
 panDef :: ParamDef
-panDef = (pdef "pan" "パン" 0.0 (toN maxPan) 1.0 (Just "") ("リズムトラックで鳴らすときの定位 (" <> show centerPan <> " が中央)")) { drum = true }
+panDef = (pdef "pan" Txt.params.pan 0.0 (toN maxPan) 1.0 (Just "") (Txt.params.panTip { center: show centerPan })) { drum = true }
 
 globalParams :: Array ParamDef
 globalParams = [ fbDef, lfoFreqDef, lfoPmdDef, lfoAmdDef, pitchStartDef, pitchTimeDef, noteDef, panDef ]
@@ -186,7 +187,7 @@ sanitize id p =
         am = case s of
           Just o | o.am >= 0 -> o.am == 1
           _ -> b.am
-        wave = truncI (N.round (fld "wave" 0.0 (toN (A.length waveNames - 1)) (toN b.wave)))
+        wave = truncI (N.round (fld "wave" 0.0 (toN (A.length Txt.names.waves - 1)) (toN b.wave)))
       in
         o1 { am = am, wave = wave }
   in

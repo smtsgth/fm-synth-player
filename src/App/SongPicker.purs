@@ -30,6 +30,7 @@ import Data.String.Pattern (Pattern(..), Replacement(..))
 import Effect (Effect)
 import Effect.Ref as Ref
 import Web.Dom as D
+import UiText as Txt
 
 -- | 一覧の 1 曲。value は選択欄 (#songSelect) の値 (曲の番号)、reading は読み (ひらがな)
 type Entry = { composer :: String, group :: String, name :: String, value :: String, reading :: String }
@@ -55,11 +56,11 @@ parseLibrary s = A.mapMaybe one (fromMaybe [] (hush (jsonParser s) >>= J.toArray
     group <- str "group"
     name <- str "name"
     file <- str "file"
-    pure { group, name, file, reading: fromMaybe "" (str "reading"), composer: fromMaybe "その他" (str "composer") }
+    pure { group, name, file, reading: fromMaybe "" (str "reading"), composer: fromMaybe Txt.songPicker.otherComposer (str "composer") }
 
 -- | 曲の選択ダイアログの、自分で作る曲リストのタブ名
 listTab :: String
-listTab = "★ 曲リスト"
+listTab = Txt.songPicker.playlistTab
 
 -- | 曲を特定するキー (グループ名とタブ区切りの曲名。曲リストの保存に使う)
 keyOf :: Entry -> String
@@ -196,29 +197,17 @@ advance pk auto playAfter delta = do
   when (n > 0 && (not auto || li) && idx >= 0) $
     for_ (A.index items idx) \e -> goTo pk playAfter e.value
 
--- | 作曲者のタブの並び (先頭にあるものから)。ここにない作曲者は最後に出てきた順
-composerOrder :: Array String
-composerOrder =
-  [ "オリジナル・テスト", "民謡・賛美歌"
-  , "ヴィヴァルディ", "バッハ", "ヘンデル", "ボッケリーニ", "ペツォールト", "パッヘルベル"
-  , "ハイドン", "モーツァルト", "ベートーヴェン"
-  , "ウェーバー", "ロッシーニ", "シューベルト", "メンデルスゾーン", "ショパン", "シューマン", "クララ・シューマン", "リスト"
-  , "ワーグナー", "ヴェルディ", "J. シュトラウス I", "J. シュトラウス II", "オッフェンバック", "ビゼー", "ブラームス"
-  , "グルーバー", "ピアポント", "ジョプリン", "スメタナ", "ボロディン", "ムソルグスキー", "チャイコフスキー", "ドヴォルザーク"
-  , "リムスキー=コルサコフ", "グリーグ", "サン=サーンス", "エルガー", "プッチーニ", "ドビュッシー", "サティ", "シベリウス", "ラヴェル"
-  ]
-
--- | 作曲者のタブを並べる
+-- | 作曲者のタブを並べる (並びは UiText.json の composerOrder。ここにない作曲者は最後に出てきた順)
 orderComposers :: Array String -> Array String
 orderComposers cs =
-  A.filter (\c -> A.elem c cs) composerOrder <> A.filter (\c -> not (A.elem c composerOrder)) cs
+  A.filter (\c -> A.elem c cs) Txt.songPicker.composerOrder <> A.filter (\c -> not (A.elem c Txt.songPicker.composerOrder)) cs
 
 -- | 下段のタブに出すグループ名 (作曲者名と重なる部分は省く)
 subLabel :: String -> String -> String
 subLabel composer g
-  | Just _ <- S.stripPrefix (Pattern "クラシック名曲") g = "名曲の主題 (抜粋)"
-  | Just _ <- S.stripPrefix (Pattern "クラシック・") g = "名曲・民謡"
-  | g == composer = "全曲版"
+  | Just _ <- S.stripPrefix (Pattern Txt.songPicker.masterpieceGroupPrefix) g = Txt.songPicker.masterpieceTab
+  | Just _ <- S.stripPrefix (Pattern Txt.songPicker.folkGroupPrefix) g = Txt.songPicker.folkTab
+  | g == composer = Txt.songPicker.allWorksTab
   | otherwise = case S.stripPrefix (Pattern (composer <> " ")) g of
       Just r -> r
       Nothing -> g
@@ -456,8 +445,8 @@ renderSongs ui { ks, cur, q } shown = do
   unless (A.null shown) do
     tools <- element "div" "pltools"
     addAll <- miniButton
-      (if A.null fresh then "✓ すべて曲リストに入っています" else "＋ " <> (if q == "" then "このタブの曲" else "検索結果") <> "を全て曲リストに追加 (" <> show (A.length fresh) <> ")")
-      "まだ曲リストに入っていない曲を、表示順にすべて加えます"
+      (if A.null fresh then Txt.songPicker.allInPlaylist else Txt.songPicker.addAll { target: if q == "" then Txt.songPicker.addAllTargetTab else Txt.songPicker.addAllTargetSearch, count: show (A.length fresh) })
+      Txt.songPicker.addAllTip
       (changeKeys ui (\arr -> arr <> map keyOf fresh))
     D.setDisabled addAll (A.null fresh)
     D.appendChild tools addAll
@@ -468,7 +457,7 @@ renderSongs ui { ks, cur, q } shown = do
     colEm = min maxColEm (max minColEm (A.foldl (\m e -> max m (emWidth (labelOf e))) 0.0 shown + colPadEm))
   D.setStyle ui.list "grid-template-columns" ("repeat(auto-fill, minmax(min(100%, " <> show colEm <> "em), 1fr))")
   for_ shown \e -> songRow ui ks cur e (labelOf e)
-  when (A.null shown) $ emptyNote ui.list "該当する曲がありません"
+  when (A.null shown) $ emptyNote ui.list Txt.songPicker.noMatch
 
 -- | 曲の一覧の 1 行: 曲名 (押すと読み込んで閉じる。再生はしない) と ＋ / ✓ (曲リストに加える / 外す)
 songRow :: Dialog -> Array String -> String -> Entry -> String -> Effect Unit
@@ -483,7 +472,7 @@ songRow ui ks cur e label = do
     close ui
   D.appendChild row b
   let inList = A.elem (keyOf e) ks
-  ab <- miniButton (if inList then "✓" else "＋") (if inList then "曲リストから外す" else "曲リストに加える")
+  ab <- miniButton (if inList then "✓" else "＋") (if inList then Txt.songPicker.removeFromPlaylist else Txt.songPicker.addToPlaylist)
     (changeKeys ui (\arr -> if inList then A.filter (_ /= keyOf e) arr else A.snoc arr (keyOf e)))
   D.setClass ab "in" inList
   D.appendChild row ab
@@ -495,15 +484,15 @@ songRow ui ks cur e label = do
 renderPlaylist :: Dialog -> View -> Effect Unit
 renderPlaylist ui view@{ ks } = do
   playlistTools ui view
-  if A.null ks then emptyNote ui.list "曲リストは空です。曲の右にある ＋ を押すと加わります。「リスト再生」を入れると、この順に続けて再生します。"
+  if A.null ks then emptyNote ui.list Txt.songPicker.playlistEmpty
   else do
     tools <- element "div" "pltools"
-    shuf <- miniButton "🔀 シャッフル" "曲リストの順番をランダムに入れ替える" do
+    shuf <- miniButton Txt.songPicker.shuffle Txt.songPicker.shuffleTip do
       ks' <- Ref.read ui.picker.keys
       sh <- shuffle ks'
       changeKeys ui (const sh)
-    clr <- miniButton "リストを空にする" "曲リストの曲をすべて外す" do
-      ok <- D.confirm "曲リストの曲をすべて外します。よろしいですか?"
+    clr <- miniButton Txt.songPicker.clear Txt.songPicker.clearTip do
+      ok <- D.confirm Txt.songPicker.clearConfirm
       when ok (changeKeys ui (const []))
     D.setDisabled shuf (A.length ks < 2)
     D.appendChild tools shuf
@@ -522,41 +511,41 @@ playlistTools ui { es, ks } = do
     chosen = A.find (\s -> s.name == selN) sv
   bar <- element "div" "pltools"
   pick <- D.createElement "select"
-  D.setTitle pick "名前を付けて保存した曲リスト"
-  D.addOption pick "(保存した曲リストを選ぶ)" ""
-  for_ sv \s -> D.addOption pick (s.name <> " (" <> show (A.length s.keys) <> "曲)") s.name
+  D.setTitle pick Txt.songPicker.savedListsTip
+  D.addOption pick Txt.songPicker.savedListsNone ""
+  for_ sv \s -> D.addOption pick (Txt.songPicker.savedListOption { name: s.name, count: show (A.length s.keys) }) s.name
   D.setValue pick selN
   D.on pick "change" \_ -> do
     v <- D.getValue pick
     Ref.write v ui.selSaved
     renderKeep ui
-  load <- miniButton "読み込む" "選んだ曲リストに置き換える" do
+  load <- miniButton Txt.songPicker.load Txt.songPicker.loadTip do
     for_ chosen \s -> do
       ok <- if A.null ks || ks == s.keys then pure true
-            else D.confirm ("いまの曲リストを「" <> s.name <> "」で置き換えます。よろしいですか?\n(いまの曲リストは、先に名前を付けて保存すると残せます)")
+            else D.confirm (Txt.songPicker.loadConfirm { name: s.name })
       when ok (changeKeys ui (const s.keys))
   D.setDisabled load (selN == "")
-  loadAdd <- miniButton "追加で読み込む" "選んだ曲リストの曲を、いまの曲リストの後ろに加える (入っている曲は除く)" do
+  loadAdd <- miniButton Txt.songPicker.loadAppend Txt.songPicker.loadAppendTip do
     for_ chosen \s ->
       changeKeys ui (\arr -> arr <> A.filter (\k -> not (A.elem k arr)) s.keys)
   D.setDisabled loadAdd (selN == "")
-  delete <- miniButton "削除" "選んだ保存済みの曲リストを削除する" do
-    ok <- D.confirm ("保存した曲リスト「" <> selN <> "」を削除します。よろしいですか?")
+  delete <- miniButton Txt.songPicker.delete Txt.songPicker.deleteTip do
+    ok <- D.confirm (Txt.songPicker.deleteConfirm { name: selN })
     when ok do
       storeLists ui (A.filter (\s -> s.name /= selN) sv) ""
   D.setDisabled delete (selN == "")
-  save <- miniButton "名前を付けて保存" "いまの曲リストに名前を付けて保存する (同じ名前なら上書き)" (saveAs ui sv selN)
+  save <- miniButton Txt.songPicker.save Txt.songPicker.saveTip (saveAs ui sv selN)
   D.setDisabled save (A.null ks)
-  export <- miniButton "JSON で書き出す" "いまの曲リストを JSON ファイルに書き出す" do
+  export <- miniButton Txt.songPicker.exportJson Txt.songPicker.exportJsonTip do
     cur <- Ref.read ui.picker.keys
     let
       -- 保存した曲リストから変えていなければ、その名前をファイル名にする
       name = maybe "" _.name (A.find (\s -> s.name == selN && s.keys == cur) sv)
-      file = (if name == "" then "曲リスト" else fileSafe name) <> ".json"
+      file = (if name == "" then Txt.songPicker.exportFileName else fileSafe name) <> ".json"
     D.downloadText file (playlistJson name es cur) "application/json"
   D.setDisabled export (A.null ks)
-  imp <- importButton ui "JSON を読み込む" "書き出した JSON ファイルを読み込んで、曲リストを置き換える" false
-  impAdd <- importButton ui "JSON を追加で読み込む" "書き出した JSON ファイルの曲を、いまの曲リストの後ろに加える (入っている曲は除く)" true
+  imp <- importButton ui Txt.songPicker.importJson Txt.songPicker.importJsonTip false
+  impAdd <- importButton ui Txt.songPicker.importAppendJson Txt.songPicker.importAppendJsonTip true
   for_ [ pick, load, loadAdd, delete, save, export, imp, impAdd ] (D.appendChild bar)
   D.appendChild ui.list bar
 
@@ -571,12 +560,12 @@ storeLists ui lists selected = do
 -- | 名前を聞いて、いまの曲リストを保存する (同じ名前があれば確認して上書き)
 saveAs :: Dialog -> Array Saved -> String -> Effect Unit
 saveAs ui sv selN = do
-  r <- toMaybe <$> D.prompt "曲リストの名前を入れてください" selN
+  r <- toMaybe <$> D.prompt Txt.songPicker.savePrompt selN
   for_ r \raw -> do
     let name = S.trim raw
     when (name /= "") do
       cur <- Ref.read ui.picker.keys
-      ok <- if A.any (\s -> s.name == name) sv then D.confirm ("「" <> name <> "」はすでにあります。上書きします。よろしいですか?") else pure true
+      ok <- if A.any (\s -> s.name == name) sv then D.confirm (Txt.songPicker.overwriteConfirm { name }) else pure true
       when ok $ storeLists ui (A.filter (\s -> s.name /= name) sv `A.snoc` { name, keys: cur }) name
 
 -- | JSON を読み込むボタン (append なら追加、そうでなければ置き換え)。
@@ -599,7 +588,7 @@ importButton ui label title append = do
     D.setValue input ""
     for_ (A.head files) \f -> D.readFileBytes f \bytes ->
       case parsePlaylist (D.decodeUtf8 bytes) of
-        Nothing -> D.alert "曲リストの JSON として読み込めませんでした。このアプリの「JSON で書き出す」で作ったファイルを選んでください。"
+        Nothing -> D.alert Txt.songPicker.importInvalid
         Just songs -> importSongs ui append songs
   pure button
 
@@ -622,10 +611,10 @@ importSongs ui append songs = do
     newKeys = if append then cur <> added else fileKeys
     missing = A.length (A.filter (\k -> not (A.any (\en -> keyOf en == k) es)) (if append then added else fileKeys))
   ok <- if append || A.null cur || cur == newKeys then pure true
-        else D.confirm ("いまの曲リストを、ファイルの " <> show (A.length newKeys) <> " 曲で置き換えます。よろしいですか?\n(いまの曲リストは、先に名前を付けて保存すると残せます)")
+        else D.confirm (Txt.songPicker.importConfirm { count: show (A.length newKeys) })
   when ok do
     changeKeys ui (const newKeys)
-    when (missing > 0) $ D.alert (show missing <> " 曲は、このアプリに見つからなかったため「読み込めません」と表示されます。")
+    when (missing > 0) $ D.alert (Txt.songPicker.importMissing { count: show missing })
 
 -- | 曲リストの 1 行: 番号、並べ替えのつまみ、曲名、▲▼✕
 playlistRow :: Dialog -> View -> Int -> String -> Effect Unit
@@ -646,14 +635,14 @@ playlistRow ui { es, ks, cur } i k = do
         goTo ui.picker true e.value
         close ui
     Nothing -> do
-      D.setText b (fromMaybe k (A.last (S.split (Pattern "\t") k)) <> " (読み込めません)")
+      D.setText b (Txt.songPicker.unavailableSong { name: fromMaybe k (A.last (S.split (Pattern "\t") k)) })
       D.setDisabled b true
   D.appendChild row b
-  up <- miniButton "▲" "上へ" (changeKeys ui (swapAt i (i - 1)))
+  up <- miniButton "▲" Txt.songPicker.moveUp (changeKeys ui (swapAt i (i - 1)))
   D.setDisabled up (i == 0)
-  down <- miniButton "▼" "下へ" (changeKeys ui (swapAt i (i + 1)))
+  down <- miniButton "▼" Txt.songPicker.moveDown (changeKeys ui (swapAt i (i + 1)))
   D.setDisabled down (i == A.length ks - 1)
-  rm <- miniButton "✕" "曲リストから外す" (changeKeys ui (\arr -> fromMaybe arr (A.deleteAt i arr)))
+  rm <- miniButton "✕" Txt.songPicker.removeFromPlaylist (changeKeys ui (\arr -> fromMaybe arr (A.deleteAt i arr)))
   for_ [ up, down, rm ] (D.appendChild row)
   D.appendChild ui.list row
 
@@ -662,7 +651,7 @@ dragGrip :: Dialog -> D.Element -> Int -> Effect D.Element
 dragGrip ui row i = do
   grip <- element "span" "grip"
   D.setText grip "⠿"
-  D.setTitle grip "つかんで上下にドラッグすると並べ替えられます"
+  D.setTitle grip Txt.songPicker.dragTip
   dragTo <- Ref.new i
   let
     clearMarks = do

@@ -72,6 +72,7 @@ import Data.Tuple.Nested ((/\))
 import Presets (centerPan, maxNote, maxPan)
 import Synth.Types as Types
 import Util (clampI, clampN, codeAt, fromCharCodes, parseNum, sortWithImpl, truncI, toN)
+import UiText as Txt
 
 -- | 1 四分音符あたりのティック数 (時間の最小単位)。48 なら 32 分音符 = 6 ティック、3 連符も割り切れる
 tpq :: Int
@@ -393,7 +394,7 @@ splitTracks text = run do
           void $ Ref.write (Just nb.name) lastRef
         Nothing ->
           if nb.name /= rhythmName && A.length (A.filter (_ /= rhythmName) ns) >= maxTracks then
-            void $ STA.push (show (li + 1) <> "行目: メロディのトラックは " <> show maxTracks <> " 個までです (" <> nb.name <> " は無視します)") errors
+            void $ STA.push (Txt.mml.tooManyTracks { line: show (li + 1), max: show maxTracks, name: nb.name }) errors
           else do
             _ <- STA.push nb.name names
             _ <- STA.push (" " <> nb.body) srcs
@@ -444,13 +445,13 @@ expandLoops src track = run do
                   o' = o <> first <> rest <> " "
                 _ <- Ref.write o' outR
                 t <- Ref.modify (_ + SCU.length o') totalR
-                when (t > maxExpanded) $ void $ Ref.write (Just ("トラック" <> track <> ": ループの展開結果が大きすぎます")) res
+                when (t > maxExpanded) $ void $ Ref.write (Just (Txt.mml.trackError { track, message: Txt.mml.loopTooLarge })) res
                 void $ Ref.write (kk + 1) k
               o <- Ref.read outR
               void $ Ref.modify (_ <> o) cur
         else if ch == cRBr then do
           if not inLoop then do
-            _ <- STA.push ("トラック" <> track <> ": 対応する '[' のない ']' があります") errs
+            _ <- STA.push (Txt.mml.trackError { track, message: Txt.mml.unmatchedLoopEnd }) errs
             void $ Ref.write (i + 1) iR
           else do
             _ <- Ref.write (i + 1) iR
@@ -466,7 +467,7 @@ expandLoops src track = run do
           _ <- Ref.modify (_ <> SCU.slice i j src) cur
           void $ Ref.write j iR
       d <- Ref.read done
-      when (inLoop && not d) $ void $ STA.push ("トラック" <> track <> ": ']' が閉じられていません") errs
+      when (inLoop && not d) $ void $ STA.push (Txt.mml.trackError { track, message: Txt.mml.unclosedLoop }) errs
       r <- Ref.read res
       case r of
         Just e -> pure (Left e)
@@ -540,13 +541,13 @@ compileBody name s tempos errors = do
       len <- Ref.read rd.len -- 既定の音長 (l)。音長を省略した音符・和音・休符が使う
       if noteOff c >= 0 then
         if rhythm then do
-          report rd ("リズムトラックでは音符 '" <> chr raw <> "' は使えません (ドラムは大文字)")
+          report rd (Txt.mml.noteInRhythm { char: chr raw })
           void $ readLength rd len
         else readNote rd len c
       else if c == cQuote then
         if rhythm then do
           -- 閉じの ' まで読み飛ばす
-          report rd "リズムトラックでは和音 ' ' は使えません"
+          report rd Txt.mml.chordInRhythm
           while ((\j -> j < rd.end && codeAt j s /= cQuote) <$> Ref.read rd.pos) (advance rd 1)
           advance rd 1
         else readChordNotes rd len
@@ -614,7 +615,7 @@ advance rd n = void $ Ref.modify (_ + n) rd.pos
 report :: forall r. Reader r -> String -> ST r Unit
 report rd msg = do
   n <- Ref.modify (_ + 1) rd.errCount
-  when (n <= maxErrorsPerTrack) $ void $ STA.push ("トラック" <> rd.name <> ": " <> msg) rd.errors
+  when (n <= maxErrorsPerTrack) $ void $ STA.push (Txt.mml.trackError { track: rd.name, message: msg }) rd.errors
 
 -- | 読み取った音符を 1 つ追加する
 pushNote :: forall r. Reader r -> Note -> ST r Unit
@@ -676,7 +677,7 @@ readLength rd def = do
       n <- readUInt rd
       case n of
         Nothing -> pure def
-        Just x | x <= 0.0 -> report rd "音長 0 は使えません" *> pure def
+        Just x | x <= 0.0 -> report rd Txt.mml.zeroLength *> pure def
         Just x -> pure (whole / x)
   tR <- Ref.new t0
   dR <- Ref.new t0
@@ -732,13 +733,13 @@ readChord rd = do
           for_ n \x -> Ref.write (clampI 0 maxOctave (truncI x)) rd.oct
           loop
         else do
-          report rd ("和音の中では使えない文字 '" <> chr ch <> "' があります")
+          report rd (Txt.mml.badCharInChord { char: chr ch })
           loop
       else pure unit
   loop
   c <- peek rd
   if c /= cQuote then do
-    report rd "和音の ' が閉じられていません"
+    report rd Txt.mml.unclosedChord
     _ <- Ref.write saveOct rd.oct
     pure Nothing
   else do
@@ -749,7 +750,7 @@ readChord rd = do
     else do
       let sorted = A.sort xs
       if A.length sorted > maxChord then do
-        report rd ("和音は " <> show maxChord <> " 音までです")
+        report rd (Txt.mml.chordTooBig { max: show maxChord })
         pure (Just (A.take maxChord sorted))
       else pure (Just sorted)
 
@@ -816,7 +817,7 @@ readNote rd len letter = do
   if vol > 0 && midi >= 0 && midi <= maxNote then do
     let gate = if legato then dur else gateOf dur q
     pushNote rd { tick, gate, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato, lane: 0 }
-  else when (midi < 0 || midi > maxNote) $ report rd ("音域外の音があります (" <> show midi <> ")")
+  else when (midi < 0 || midi > maxNote) $ report rd (Txt.mml.outOfRange { note: show midi })
   void $ Ref.write (tick + dur) rd.tick
 
 -- | ゲート q で鳴らす長さ (音長の q / qDivisions。少なくとも 1 ティック)
@@ -859,7 +860,7 @@ readChordNotes rd len = do
     patch <- Ref.read rd.patch
     pan <- Ref.read rd.pan
     when (vol > 0) $ for_ (A.mapWithIndex (\lane m -> { lane, m }) pitches) \{ lane, m: midi } ->
-      if midi < 0 || midi > maxNote then report rd ("音域外の音があります (" <> show midi <> ")")
+      if midi < 0 || midi > maxNote then report rd (Txt.mml.outOfRange { note: show midi })
       else pushNote rd { tick, gate: gateOf dur q, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato: false, lane }
     void $ Ref.write (tick + dur) rd.tick
 
@@ -890,7 +891,7 @@ readDrums rd = do
   while ((\j -> j < rd.end && isUpper (codeAt j rd.src)) <$> Ref.read rd.pos) do
     ch <- peek rd
     let k = drumIndexCode ch
-    if k < 0 then report rd ("不明なドラム '" <> chr ch <> "' (使えるのは " <> S.joinWith " " (map SCU.singleton (SCU.toCharArray drums)) <> ")")
+    if k < 0 then report rd (Txt.mml.unknownDrum { char: chr ch, drums: S.joinWith " " (map SCU.singleton (SCU.toCharArray drums)) })
     else void $ Ref.modify (\xs -> if A.elem k xs then xs else A.snoc xs k) hits
     advance rd 1
   len <- Ref.read rd.len
@@ -912,34 +913,34 @@ readDrums rd = do
 -- | 必要な数字がないときや、知らない文字はエラーにする
 readCommand :: forall r. Reader r -> Number -> Int -> Int -> ST r Unit
 readCommand rd len c raw
-  | c == cO = withNumber rd "'o' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 maxOctave (truncI x)) rd.oct
+  | c == cO = withNumber rd (Txt.mml.needNumber { command: "o" }) \x -> void $ Ref.write (clampI 0 maxOctave (truncI x)) rd.oct
   | c == cGt = void $ Ref.modify (\o -> min maxOctave (o + 1)) rd.oct
   | c == cLt = void $ Ref.modify (\o -> max 0 (o - 1)) rd.oct
   | c == cL = do
       nc <- peek rd
-      if not (isDigit nc || nc == cPct) then report rd "'l' の後に音長が必要です"
+      if not (isDigit nc || nc == cPct) then report rd Txt.mml.needLength
       else do
         l <- readLength rd len
         void $ Ref.write l rd.len
-  | c == cT = withNumber rd "'t' の後にテンポが必要です" \x -> do
+  | c == cT = withNumber rd Txt.mml.needTempo \x -> do
       tick <- Ref.read rd.tick
       void $ STA.push { tick, bpm: clampBpm x } rd.tempos
-  | c == cV = withNumber rd "'v' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 maxVol (truncI x)) rd.vol
+  | c == cV = withNumber rd (Txt.mml.needNumber { command: "v" }) \x -> void $ Ref.write (clampI 0 maxVol (truncI x)) rd.vol
   | c == cLParen = do -- 音量を下げる
       n <- readUInt rd -- 省略は 1
       void $ Ref.modify (\v -> max 0 (v - maybe 1 truncI n)) rd.vol
   | c == cRParen = do -- 音量を上げる
       n <- readUInt rd
       void $ Ref.modify (\v -> min maxVol (v + maybe 1 truncI n)) rd.vol
-  | c == cAt = withNumber rd "'@' の後に音色番号が必要です" \x -> void $ Ref.write (truncI x) rd.patch
-  | c == cQ = withNumber rd "'q' の後に数字が必要です" \x -> void $ Ref.write (clampN minQ qDivisions x) rd.q
-  | c == cP = withNumber rd "'p' の後に数字が必要です" \x -> void $ Ref.write (clampI 0 maxPan (truncI x)) rd.pan
+  | c == cAt = withNumber rd Txt.mml.needPatch \x -> void $ Ref.write (truncI x) rd.patch
+  | c == cQ = withNumber rd (Txt.mml.needNumber { command: "q" }) \x -> void $ Ref.write (clampN minQ qDivisions x) rd.q
+  | c == cP = withNumber rd (Txt.mml.needNumber { command: "p" }) \x -> void $ Ref.write (clampI 0 maxPan (truncI x)) rd.pan
   | c == cK = do
       n <- readInt rd
       case n of
-        Nothing -> report rd "'k' の後に数字が必要です"
+        Nothing -> report rd (Txt.mml.needNumber { command: "k" })
         Just x -> void $ Ref.write x rd.trans
-  | otherwise = report rd ("不明なコマンド '" <> chr raw <> "'")
+  | otherwise = report rd (Txt.mml.unknownCommand { char: chr raw })
 
 -- | 数字を読んで f に渡す (数字がなければ msg を記録する)
 withNumber :: forall r. Reader r -> String -> (Number -> ST r Unit) -> ST r Unit
@@ -1022,10 +1023,10 @@ compile text = run do
           let avail = melodicVoices - voice
           tr <-
             if avail <= 0 then do
-              _ <- STA.push ("トラック" <> name <> ": ボイスが足りないため鳴らせません (和音の音数を減らしてください)") errors
+              _ <- STA.push (Txt.mml.trackError { track: name, message: Txt.mml.noVoices }) errors
               pure { name, rhythm, notes: [], endTick: t.endTick, lanes: 0, voice }
             else if t.lanes > avail then do
-              _ <- STA.push ("トラック" <> name <> ": ボイスが足りないため和音の上の音を省きます") errors
+              _ <- STA.push (Txt.mml.trackError { track: name, message: Txt.mml.voicesTrimmed }) errors
               pure { name, rhythm, notes: A.filter (\n -> n.lane < avail) t.notes, endTick: t.endTick, lanes: avail, voice }
             else pure { name, rhythm, notes: t.notes, endTick: t.endTick, lanes: t.lanes, voice }
           _ <- Ref.write (voice + tr.lanes) voiceR

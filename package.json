@@ -3,7 +3,7 @@
   "private": true,
   "description": "FM Synth Player (PureScript)",
   "scripts": {
-    "build": "spago build && npm run build:data && cp src/Score/Editor/glyphs.txt output-es/glyphs.txt && npm run build:wasm && npm run bundle:worklet && npm run bundle:app",
+    "build": "npm run build:data && spago build && cp src/Score/Editor/glyphs.txt output-es/glyphs.txt && npm run build:wasm && npm run bundle:worklet && npm run bundle:app",
     "build:data": "node tools/gen_data.mjs",
     "bundle:worklet": "esbuild --bundle --format=iife --minify-syntax --minify-whitespace --target=es2020 output-es/Synth.Worklet/index.js --global-name=FMWorklet --footer:js=\"FMWorklet.main();\" --outfile=output-es/fm-worklet.txt",
     "bundle:app": "esbuild --bundle --format=iife --minify-syntax --minify-whitespace --target=es2020 output-es/Main/index.js --global-name=FMMain --footer:js=\"FMMain.main();\" --loader:.txt=text --loader:.wasm=binary --outfile=dist/app.js",

@@ -22,8 +22,9 @@ import Score.Editor.Base (Env, Snap, barTicks, curKeyOf, curLen, curPart, extend
 import Score.Editor.Draw (partIconKey, render, updateSize)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (at, clampI, drumJa, fmtNum, noteName, toN, trackColor, truncI)
+import Util (at, clampI, fmtNum, noteName, toN, trackColor, truncI)
 import Web.Dom as D
+import UiText as Txt
 
 -- | 「元に戻す」の履歴の最大の件数
 maxUndo :: Int
@@ -182,11 +183,11 @@ transposeScope env scope semi = do
     anyNote = A.any (\p -> not p.rhythm && not (A.null p.notes)) st.score.parts
     cur = A.index st.score.parts st.cur
     rhythmCur = maybe false _.rhythm cur
-  if semi == 0 then pure "移調する半音数が 0 です"
-  else if scope == "sel" && Set.isEmpty st.sel then pure "移調する音を選択してください"
-  else if scope /= "all" && rhythmCur then pure "ドラムのパートは移調できません"
-  else if not anyNote then pure "移調する音がありません"
-  else if hit > 0 then pure ("音域 (" <> noteName SM.noteMin <> "〜" <> noteName SM.noteMax <> ") を超える音が " <> show hit <> " 個あるため、移調しませんでした")
+  if semi == 0 then pure Txt.score.transposeZero
+  else if scope == "sel" && Set.isEmpty st.sel then pure Txt.score.transposeNoSelection
+  else if scope /= "all" && rhythmCur then pure Txt.score.transposeDrum
+  else if not anyNote then pure Txt.score.transposeNoNotes
+  else if hit > 0 then pure (Txt.score.transposeOutOfRange { low: noteName SM.noteMin, high: noteName SM.noteMax, count: show hit })
   else do
     pushUndo env
     let
@@ -304,7 +305,7 @@ selectPart env i keepScroll = do
 -- | パート一覧に出す音色の表示 (リズムは「ドラム (リズム)」、それ以外は "@番号 名前")
 partLabel :: Env -> Part -> Effect String
 partLabel env p =
-  if p.rhythm then pure "ドラム (リズム)"
+  if p.rhythm then pure Txt.score.drumPartKind
   else do
     n <- env.api.patchName p.patch
     pure ("@" <> show p.patch <> " " <> n)
@@ -456,21 +457,21 @@ toggleChord env = do
   refreshToolbar env
   render env
 
--- | 音長 (ティック) → 日本語の音符の名前 (全・2分・付点4分・8分3連 …。表にないときは「Ntick」)
+-- | 音長 (ティック) → 日本語の音符の名前 (全・2分・付点4分・8分3連 …。表にないときは「Ntick」。名前は UiText.json)
 lenJa :: Number -> String
 lenJa t = case A.find (\(Tuple k _) -> k == t) table of
   Just (Tuple _ s) -> s
   Nothing -> fmtNum t <> "tick"
   where
   table =
-    [ note 1.0 "全", dotted 2.0 "付点2分", note 2.0 "2分", dotted 4.0 "付点4分", triplet 2.0 "2分3連", note 4.0 "4分", dotted 8.0 "付点8分"
-    , triplet 4.0 "4分3連", note 8.0 "8分", dotted 16.0 "付点16分", triplet 8.0 "8分3連", note 16.0 "16分", dotted 32.0 "付点32分", triplet 16.0 "16分3連"
-    , note 32.0 "32分", triplet 32.0 "32分3連", note 64.0 "64分"
+    [ Tuple whole Txt.score.wholeNote, dotted 2, note 2, dotted 4, triplet 2, note 4, dotted 8
+    , triplet 4, note 8, dotted 16, triplet 8, note 16, dotted 32, triplet 16
+    , note 32, triplet 32, note 64
     ]
   -- n 分音符 (note)、その付点 (dotted)、3 連符 (triplet) の長さと名前
-  note n s = Tuple (whole / n) s
-  dotted n s = Tuple (whole / n * 1.5) s
-  triplet n s = Tuple (whole / n * 2.0 / 3.0) s
+  note n = Tuple (whole / toN n) (Txt.score.noteLength { n: show n })
+  dotted n = Tuple (whole / toN n * 1.5) (Txt.score.dottedLength { n: show n })
+  triplet n = Tuple (whole / toN n * 2.0 / 3.0) (Txt.score.tripletLength { n: show n })
 
 -- | ティック → "N小節 M拍" (拍に収まらない端数は + ティック数)
 posText :: Score -> Number -> String
@@ -483,7 +484,7 @@ posText s tick =
     bt = N.floor (inBar / beat)
     rest = inBar - bt * beat
   in
-    show (truncI b + 1) <> "小節 " <> show (truncI bt + 1) <> "拍" <> (if rest /= 0.0 then "+" <> fmtNum rest else "")
+    Txt.score.position { bar: show (truncI b + 1), beat: show (truncI bt + 1) } <> (if rest /= 0.0 then "+" <> fmtNum rest else "")
 
 -- | ステータス行を更新する。カーソル位置・入力の音長・和音入力か・選択中の音 (1 つなら音名と長さ、和音ならその音名、複数なら個数) を表示する
 updateStatus :: Env -> Effect Unit
@@ -493,17 +494,17 @@ updateStatus env = do
     p = curPart st
     k = curKeyOf st.score
     sel = selected st
-    base = "カーソル " <> posText st.score st.cursor <> " ・ 長さ " <> lenJa (curLen st)
-      <> (if st.chordMode && not p.rhythm then " ・ 和音入力" else "")
+    base = Txt.score.status { position: posText st.score st.cursor, length: lenJa (curLen st) }
+      <> (if st.chordMode && not p.rhythm then Txt.score.statusChordInput else "")
     selS = case sel of
-      [ n ] -> " ・ 選択: " <> (if p.rhythm then at "" n.drum drumJa else noteLabel k n.note) <> " " <> lenJa n.len
+      [ n ] -> Txt.score.statusNote { note: if p.rhythm then at "" n.drum Txt.names.drums else noteLabel k n.note, length: lenJa n.len }
       _ | A.length sel > 1 ->
         let
           t0 = maybe 0.0 _.tick (A.head sel)
           chord = not p.rhythm && A.all (\n -> n.tick == t0) sel
         in
-          if chord then " ・ 和音: " <> S.joinWith " " (map (noteLabel k) (A.sort (map _.note sel)))
-          else " ・ " <> show (A.length sel) <> " 個選択"
+          if chord then Txt.score.statusChord { notes: S.joinWith " " (map (noteLabel k) (A.sort (map _.note sel))) }
+          else Txt.score.statusCount { count: show (A.length sel) }
       _ -> ""
   el <- D.qs "#scStatus"
   D.setText el (base <> selS)

@@ -23,10 +23,11 @@ import Data.Tuple (Tuple(..))
 import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
-import Presets (Op, Patch, algCount, algorithms, bankSize, drumFirst, drumKeys, familySize, middleC, offOp, opCount, patchFamilies, presetBank, waveNames, waveNoise)
+import Presets (Op, Patch, algCount, algorithms, bankSize, drumFirst, drumKeys, familySize, middleC, offOp, opCount, presetBank, waveNoise)
 import Synth.Types (attackCoef, dbPerSample, envMax, keyScaleBoost, releaseRate, stAttack, stDecay, stOff, stRelease, stSustain, sustainDb, totalLevelDb)
 import Util (at, clampI, clampN, cssVar, fmtNum, toN, truncI)
 import Web.Dom as D
+import UiText as Txt
 
 
 -- | パラメータ 1 行 (スライダー + 数値) を作る。スライダーを動かす・数値を直接入力すると get/set で音色に反映し、onPatchEdited で保存と音源への送信を行う。
@@ -55,7 +56,7 @@ paramRow env def get set = do
   D.on val "dblclick" \e -> do
     D.preventDefault e
     cur <- D.getValue range
-    ans <- D.prompt (def.label <> " (" <> fmtNum def.min <> "〜" <> fmtNum def.max <> ")") cur
+    ans <- D.prompt (Txt.patchEditor.paramPrompt { label: def.label, min: fmtNum def.min, max: fmtNum def.max }) cur
     case N.fromString =<< toMaybe ans of
       Just v | N.isFinite v -> do
         D.setValue range (fmtNum (clampN def.min def.max v))
@@ -102,11 +103,11 @@ buildEditor env = do
     col <- D.createElement "div"
     D.setClassName col "op"
     D.setHTML col ("<div class=\"ophead\"><span class=\"opname\">OP" <> show (i + 1) <> "</span><span class=\"oprole\"></span>"
-      <> "<label class=\"check am\" title=\"LFO のトレモロをこの OP に掛ける\"><input type=\"checkbox\"> AM</label></div>"
+      <> "<label class=\"check am\" title=\"" <> Txt.patchEditor.amTip <> "\"><input type=\"checkbox\"> AM</label></div>"
       <> "<canvas class=\"env\"></canvas>"
-      <> "<label class=\"prow wave\" title=\"オペレータの波形\"><span class=\"plabel\">波形</span><select></select></label>")
+      <> "<label class=\"prow wave\" title=\"" <> Txt.patchEditor.waveTip <> "\"><span class=\"plabel\">" <> Txt.patchEditor.wave <> "</span><select></select></label>")
     waveSel <- fromMaybe col <<< toMaybe <$> D.qsIn col ".wave select"
-    forWithIndex_ waveNames \k w -> D.addOption waveSel w (show k)
+    forWithIndex_ Txt.names.waves \k w -> D.addOption waveSel w (show k)
     let modOp f = modifyCur env \p -> p { ops = fromMaybe p.ops (A.modifyAt i f p.ops) }
     let opOf p = fromMaybe offOp (A.index p.ops i)
     D.on waveSel "change" \_ -> do
@@ -141,11 +142,11 @@ refreshPatchSelect env = do
   sel <- D.qs "#patchSelect"
   D.setHTML sel ""
   bank <- Ref.read env.bank
-  forWithIndex_ patchFamilies \f fam -> do
+  forWithIndex_ Txt.names.patchFamilies \f fam -> do
     let first = f * familySize
-    g <- D.addOptGroup sel (fam <> " (@" <> show first <> "〜@" <> show (first + familySize - 1) <> ")")
+    g <- D.addOptGroup sel (Txt.patchEditor.familyGroup { family: fam, first: show first, last: show (first + familySize - 1) })
     forE first (first + familySize) \i -> D.addOption g (patchLabel bank i) (show i)
-  g <- D.addOptGroup sel ("ドラム (リズムトラック R、@" <> show drumFirst <> "〜@" <> show (bankSize - 1) <> ")")
+  g <- D.addOptGroup sel (Txt.patchEditor.drumGroup { first: show drumFirst, last: show (bankSize - 1) })
   forE drumFirst bankSize \i -> D.addOption g (patchLabel bank i) (show i)
   D.setValue sel <<< show =<< Ref.read env.curPatch
 
@@ -231,7 +232,7 @@ drawPatchVisuals env = do
     let isCar = A.elem i car
     D.setClass col "carrier" isCar
     role <- D.qsIn col ".oprole"
-    for_ (toMaybe role) \r -> D.setText r (if isCar then "キャリア" else "モジュレータ")
+    for_ (toMaybe role) \r -> D.setText r (if isCar then Txt.patchEditor.carrier else Txt.patchEditor.modulator)
     cv <- D.qsIn col "canvas.env"
     for_ (toMaybe cv) \c -> for_ (A.index p.ops i) \o -> drawEnv c o isCar
 
@@ -477,11 +478,11 @@ initPatchPicker selector = do
 
 -- | 系統の一覧 (GM の系統 + ドラム)
 allFams :: Array String
-allFams = patchFamilies <> [ "ドラム" ]
+allFams = Txt.names.patchFamilies <> [ Txt.patchEditor.drumFamily ]
 
 -- | 音色番号 → 系統の番号 (ドラムは系統の後ろ)
 groupOf :: Int -> Int
-groupOf i = if i >= drumFirst then A.length patchFamilies else i / familySize
+groupOf i = if i >= drumFirst then A.length Txt.names.patchFamilies else i / familySize
 
 -- ---------------------------------------------------------------- 音色エディタの操作
 
@@ -538,7 +539,7 @@ setupPatchEditor env = do
     modifyCur env \_ -> preset i
     afterReplace
   D.on' "#btnResetAll" "click" do
-    ok <- D.confirm "すべての音色 (ドラムを含む) をプリセットに戻します。よろしいですか?"
+    ok <- D.confirm Txt.patchEditor.resetAllConfirm
     when ok do
       Ref.write presetBank env.bank
       replaced
@@ -552,7 +553,7 @@ setupPatchEditor env = do
     D.setValue fileImport ""
     for_ (A.head files) \f -> D.readFileBytes f \bytes ->
       case readBank (D.decodeUtf8 bytes) of
-        Nothing -> D.alert "読み込めませんでした: 音色の配列ではありません"
+        Nothing -> D.alert Txt.patchEditor.importInvalid
         Just arr -> do
           Ref.write (bankFrom (if A.length arr == oldBankSize then migrateOld arr else arr)) env.bank
           replaced

@@ -23,8 +23,9 @@ import Effect.Ref as Ref
 import Mml as Mml
 import Presets (centerPan, drumFirst, drumKeys, maxNote)
 import Synth.Types (keyVoiceStart, numVoices)
-import Util (at, blackKeyShift, blackKeyWidth, clampI, drumJa, isBlack, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
+import Util (at, blackKeyShift, blackKeyWidth, clampI, isBlack, kbdColor, kbdHigh, kbdLow, noteName, numStr, toN)
 import Web.Dom as D
+import UiText as Txt
 
 -- | ベロシティの欄が読めないときの値 (index.html の初期値と同じ) と最大。音量はベロシティの比を velocityCurve 乗する
 defaultVelocity :: Number
@@ -166,8 +167,8 @@ buildDrumPads env = do
     let k = SCU.slice i (i + 1) drumKeys
     b <- D.createElement "button"
     D.setClassName b "pad"
-    D.setHTML b ("<b class=\"mono\">" <> k <> "</b><i class=\"padico\">" <> Icons.svg (Icons.keyOfPatch (drumFirst + i)) 24 <> "</i><span>" <> at "" i drumJa <> "</span>")
-    D.setTitle b ("R トラックの " <> k <> "。右クリックで音色エディタに表示")
+    D.setHTML b ("<b class=\"mono\">" <> k <> "</b><i class=\"padico\">" <> Icons.svg (Icons.keyOfPatch (drumFirst + i)) 24 <> "</i><span>" <> at "" i Txt.names.drums <> "</span>")
+    D.setTitle b (Txt.keyboard.drumPadTip { key: k })
     let id = drumFirst + i
     D.on b "pointerdown" \e -> when (D.evButton e == 0) do
       D.setPointerCapture b (D.evPointerId e)

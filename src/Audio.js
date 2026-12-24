@@ -41,9 +41,10 @@ const wasmEnabled = () => { try { return new URLSearchParams(location.search).ge
 // (「運命」で約 2.8 倍)、出力ファイルは JS の音源だけで計算したときとビット単位で一致する。
 // ワークレットが作った直後に知らせてくる音源の種類 ({ engine: 'wasm-simd' | 'wasm' | 'js' }) は、画面の再生用のノードだけ、
 // <html> の data-engine と、画面上部の「音声」の表示 (#audioState) の title に出す (WAV 書き出し用は、画面に関係ないので出さない)。
+// title の文章は、engineTitle (音源の名前 → 文章) で作る。
 // port.onmessage は、AudioWorkletNode を作った直後 (ワークレット側のクラスが作られる前) に登録する。
 // ワークレットが先に送ってしまっても、メッセージは登録まで保持されるので、取りこぼさない
-export const newWorkletNode = (ctx) => (name) => (channels) => (processorOptions) => () => {
+export const newWorkletNode = (ctx) => (name) => (channels) => (engineTitle) => (processorOptions) => () => {
   const opts = wasmEnabled() ? Object.assign({}, processorOptions, { wasm: { simd: wasmSimd, scalar: wasmScalar } }) : processorOptions;
   const node = new AudioWorkletNode(ctx, name, { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [channels], processorOptions: opts });
   if (!(ctx instanceof OfflineAudioContext)) {
@@ -54,7 +55,7 @@ export const newWorkletNode = (ctx) => (name) => (channels) => (processorOptions
       document.documentElement.dataset.engine = e.data.engine;
       // 「音声」の表示にカーソルを合わせたときの説明 (title)。名前の表に無い値は、そのまま出す
       const badge = document.getElementById('audioState');
-      if (badge) badge.title = '音声合成: ' + ({ 'wasm-simd': 'WebAssembly (SIMD)', wasm: 'WebAssembly', js: 'JavaScript' }[e.data.engine] || e.data.engine);
+      if (badge) badge.title = engineTitle({ 'wasm-simd': 'WebAssembly (SIMD)', wasm: 'WebAssembly', js: 'JavaScript' }[e.data.engine] || e.data.engine);
     };
   }
   return node;
