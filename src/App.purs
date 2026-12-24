@@ -1,4 +1,5 @@
--- | アプリ本体: 画面、MML シーケンサ、音色エディタ、鍵盤・ドラムパッド、保存
+-- | アプリ本体の組み立て: 曲の一覧・読み込み・自動保存・ファイル・再生の結び付けと、楽譜エディタ向けの窓口。
+-- | 音色エディタの操作は App.PatchEditor、鍵盤まわりは App.Keyboard、再生の中身は App.Player にある
 module App (init) where
 
 import Prelude
