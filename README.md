@@ -21,7 +21,8 @@ npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あ�
 
 | コマンド | 内容 |
 |---|---|
-| `npm run build` | 次の 5 つを順に実行する (これだけでよい): `spago build` で PureScript をコンパイル → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
+| `npm run build` | 次の 6 つを順に実行する (これだけでよい): `spago build` で PureScript をコンパイル → `build:data` → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
+| `npm run build:data` | `tools/gen_data.mjs`。内蔵曲 (`src/Songs/`) とアイコン (`src/Icons.json`) をまとめて `output-es/` に書き出す (ファイルの不足や名前の取り違えはここで止まる) |
 | `npm run build:wasm` | WebAssembly の音源だけ作り直す (定数を `spago build` の結果から読むので、その後に実行する)。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
 | `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、Blob URL から読み込む |
 | `npm run bundle:app` | アプリ本体を `dist/app.js` にまとめる。`.txt` (ワークレットの JS・字形データ) は文字列として、`.wasm` はバイト列として埋め込む (`--loader:.txt=text --loader:.wasm=binary`) |
@@ -95,7 +96,7 @@ R l8 [BH H SH H BH BH SH H]2
 
 | ファイル | 内容 |
 |---|---|
-| `index.html` / `css/style.css` | 画面 |
+| `index.html` / `css/style.css` | 画面。canvas に描く色 (楽譜エディタ・ピアノロール・エンベロープ図・パートの色) も `style.css` の CSS 変数で決める |
 | `dist/app.js` | `src/` から作ったビルド済みの本体 (`npm run build`) |
 | `src/Main.purs` | 入口 (アプリ本体と楽譜エディタをつなぐ) |
 | `src/App.purs` | アプリ本体の初期化 (画面の組み立て、曲の読み込み・保存) |
@@ -105,7 +106,7 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/App/PatchEditor.purs` | 音色エディタ (パラメータ、アルゴリズム図、エンベロープ図) と、音色を選ぶダイアログ |
 | `src/App/Visuals.purs` / `.js` | オシロスコープ (大きさが変わったときだけ測り、無音が続く間は描き直さない) とピアノロール |
 | `src/App/SongPicker.purs` | タブ付きの曲選択画面 (「曲を選ぶ…」ボタン。上段は作曲者、下段はその作曲者のグループ。曲名・読み・作曲者で絞り込み。読みの表示は「読み」のチェックで切り替え) と曲リスト (プレイリスト。先頭の「★ 曲リスト」タブ。曲の ＋ または「このタブの曲を全て追加」で追加、行の ⠿ をドラッグまたは ▲▼ で並べ替え、🔀 でシャッフル、✕ で削除。ブラウザに保存。「名前を付けて保存」で複数の曲リストを名前付きで残せる。「JSON で書き出す」「JSON を読み込む」でファイルにも保存・復元できる。保存した曲リストや JSON は「追加で読み込む」でいまのリストの後ろに足せる。「リスト再生」で続けて再生) |
-| `src/Songs/Readings.purs`, `tools/make_readings.py` | 曲名の読み。`make_readings.py` が表から作り、`songs/index.json` の曲にも `reading` を書く |
+| `tools/make_readings.py` / `organ_readings.py` | `songs/index.json` の曲に、曲名の読み (`reading`) と作曲者を書く (内蔵曲の分は `src/Songs/index.json` に直接書く) |
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
 | `src/Audio.purs` / `.js` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む)。JS は Web Audio API の呼び出しと、束ねたワークレットの JS・`.wasm` の埋め込み |
 | `src/Synth/Engine.purs` / `.js` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理)。ボイスの計算 (`render`) は、WebAssembly が使えるときはそちらに任せる (その接続もここにある) |
@@ -123,15 +124,28 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Score/Editor/Edit.purs` | 編集操作・元に戻す・MML への書き出し、ステータス行やパート一覧などの表示 |
 | `src/Score/Editor/Input.purs` | マウス・タッチ・キーボード操作、再生位置の追従 |
 | `src/Presets.purs` | プリセット音色と、アルゴリズム (つなぎ方) の定義 |
-| `src/Songs.purs` | 内蔵のサンプル曲 |
+| `src/Songs.purs` / `.js` | 内蔵のサンプル曲の組み立て (全音色を順番に鳴らす 2 曲はここで作る) |
+| `src/Songs/` | 内蔵曲。1 曲 1 ファイルの `.mml` と、一覧 `index.json` (分類・曲名・読み・作曲者。この順に並ぶ) |
 | `songs/` | 全曲版の MML 564 曲と一覧 (`index.json`)。曲を選んだときに読み込む。music21 のコーパスから `tools/` のスクリプトで作った (下記) |
 | `tools/corpus_to_midi.py` / `tools/midi_to_mml.mjs` | `songs/` を作る手順: music21 のコーパス → MIDI → (アプリの MIDI 読み込みと同じ変換で) MML |
-| `src/Icons.purs` | 楽器のアイコン (音色の系統ごと) |
+| `src/Icons.purs` / `.js` | 楽器のアイコンの描画 |
+| `src/Icons.json` | アイコンの図形 (SVG パスと色) と、音色の系統・GM 104〜127・ドラムとの対応表 |
 | `src/Util.purs` / `.js` | 共有の補助 (数値の書式・音名・トラックの色・楽譜エディタとアプリ本体の窓口など) |
 | `src/Web/Dom.purs` / `.js` | DOM と Canvas 2D への薄い接続 (FFI。1 つの API を呼ぶだけで、判断や計算は PureScript 側) |
 | `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |
+| `tools/gen_data.mjs` | `src/Songs/` と `src/Icons.json` を、ビルドのときにアプリに取り込める形にまとめる |
+
+## 内蔵曲・色・アイコンの直し方
+
+| 直すもの | 場所 | 反映のしかた |
+|---|---|---|
+| 内蔵曲 | `src/Songs/*.mml`。曲を足すときは `.mml` を置き、`src/Songs/index.json` に 1 行足す (`group`・`name`・`file`・`reading`・`composer`) | `npm run build` |
+| 色 | `css/style.css` の先頭の CSS 変数 | 再読み込みするだけ (ビルド不要) |
+| アイコン | `src/Icons.json` (24×24 の枠の SVG パスを、書いた順に重ねて描く) | `npm run build`。画像ファイル (`icons/instruments/`) は `tools/make-icons.js` で作り直す |
+
+内蔵曲とアイコンはビルドのときに `dist/app.js` へ取り込むので、`index.html` を直接開いた場合も使えます。
 
 ## 全曲版の曲 (`songs/`)
 

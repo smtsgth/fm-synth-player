@@ -25,7 +25,7 @@ import Effect.Ref as Ref
 import Icons as Icons
 import Presets (Op, Patch, algCount, algorithms, bankSize, drumFirst, drumKeys, familySize, middleC, offOp, opCount, patchFamilies, presetBank, waveNames, waveNoise)
 import Synth.Types (attackCoef, dbPerSample, envMax, keyScaleBoost, releaseRate, stAttack, stDecay, stOff, stRelease, stSustain, sustainDb, totalLevelDb)
-import Util (accent2Rgb, accentRgb, at, clampI, clampN, fmtNum, rgb, rgba, toN, truncI)
+import Util (at, clampI, clampN, cssVar, fmtNum, toN, truncI)
 import Web.Dom as D
 
 
@@ -374,7 +374,7 @@ drawEnv cv op isCar = do
     { out, onN } = envCurve op
     len = toN (A.length out)
     kx = (toN onN / len) * w
-  D.setStroke g "rgba(0,0,0,0.12)"
+  D.setStroke g (cssVar "--env-keyoff")
   D.setLineWidth g 1.0
   D.beginPath g
   D.moveTo g kx 0.0
@@ -389,10 +389,9 @@ drawEnv cv op isCar = do
   D.lineTo g w h
   D.lineTo g 0.0 h
   D.closePath g
-  let col = if isCar then accentRgb else accent2Rgb
-  D.setFill g (rgba col 0.18)
+  D.setFill g (cssVar (if isCar then "--env-carrier-fill" else "--env-mod-fill"))
   D.fill g
-  D.setStroke g (rgb col)
+  D.setStroke g (cssVar (if isCar then "--env-carrier" else "--env-mod"))
   D.setLineWidth g (1.5 * dpr)
   D.stroke g
 

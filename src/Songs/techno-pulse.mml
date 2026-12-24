@@ -1,0 +1,13 @@
+; Techno Pulse (オリジナル) — 4 つ打ちテクノ
+A t132 @81 v8 q4 l16 p80
+A [r1]4 [ [o4 a >c e a<]8 [o4 f a >c f<]4 [o4 g b >d g<]4 ]3
+B @39 v12 q4 l8
+B [ [r o2a]8 [r o2f]4 [r o2g]4 ]4
+C @95 v8 q8 l1 p40
+C [r1]8 [o4 e e f d]2
+D @95 v7 q8 l1 p88
+D [r1]8 [o4 c c c <b]2
+E @84 v9 q3 l8
+E [r1]8 [o5 a r a r >c r< a r | a r a r >c r< a r | f r f r a r f r | g r g r b r g r]2
+R v11 l8
+R [B4]16 [B O BP O B O BP O]12

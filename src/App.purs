@@ -31,7 +31,6 @@ import Mml as Mml
 import Presets (Patch, drumFirst, extFirst, maxNote, presetBank)
 import Score.Model as SM
 import Songs (sampleSongs)
-import Songs.Readings (composerOf, readingOf)
 import Util (AppApi, fromCharCodes, jsonStringify, readSavedSong)
 import Web.Dom as D
 
@@ -168,7 +167,7 @@ setupSongList songSel pk = do
           pure g
       D.addOption g name value
       SP.addEntry pk composer group name reading value
-  forWithIndex_ sampleSongs \i s -> add (composerOf s.name) s.group s.name (readingOf s.name) (show i)
+  forWithIndex_ sampleSongs \i s -> add s.composer s.group s.name s.reading (show i)
   lib <- Ref.new ([] :: Array SP.LibSong)
   D.fetchText "songs/index.json"
     (\text -> do

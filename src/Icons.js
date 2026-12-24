@@ -1,3 +1,8 @@
+// アイコンの図形と対応表 (src/Icons.json)。tools/gen_data.mjs がまとめたものを、ビルドのときに取り込む
+import data from '../icons-data.js';
+
+export const iconData = data;
+
 // 絵の範囲 (SVG の getBBox) と Path2D をキャッシュする
 // アイコンの絵の範囲 (SVG の getBBox) と Path2D の保存。同じ絵を何度も測る・作ることを避ける
 const boxes = new Map();

@@ -1,7 +1,8 @@
 /*
- * 全体の色などの設定 (CSS 変数)。色を変えるときはここを直す。
+ * 全体の色などの設定 (CSS 変数)。色を変えるときはここ (と、この下の「canvas に描く色」) を直す。
  * bg 背景、panel パネル、field 入力欄の背景、border 枠線、text 文字、dim 薄い文字、
  * accent 基本の色 (緑)、accent2 補助の色 (オレンジ。モジュレータなど)、danger 警告の赤
+ * 末尾が -rgb のものは RGB の 3 つの数で、同じ色の濃いものと半透明のものを、ここから作る。
  */
 :root {
   --bg: #f4f6f9;
@@ -11,11 +12,83 @@
   --border: #d9dee5;
   --text: #1f2933;
   --dim: #66717f;
-  --accent: #0d9488;
-  --accent-soft: #e3f4f2;
-  --accent2: #d97706;
+  --accent-rgb: 13, 148, 136;
+  --accent: rgb(var(--accent-rgb));
+  --accent-soft-rgb: 227, 244, 242;
+  --accent-soft: rgb(var(--accent-soft-rgb));
+  --accent2-rgb: 217, 119, 6;
+  --accent2: rgb(var(--accent2-rgb));
   --danger: #c53030;
   color-scheme: light;
+}
+
+/*
+ * canvas (絵として描く部分) で使う色。JavaScript がここの値を読み取って描く (src/Util.js の cssVar)。
+ * 読み取りは画面を開いたときの 1 回だけなので、変えたら再読み込みする。
+ */
+:root {
+  /* パートの色 (鍵盤・楽譜エディタ・ピアノロール)。色相はパートの順にずらし、鮮やかさと明るさをここで決める */
+  --part-saturation: 70%;
+  --part-lightness: 62%;
+  --part-lightness-alt: 52%;          /* 8 パートごとに、明るさをこちらと交互にする */
+  --part-lightness-map: 42%;          /* 曲全体の図の音符 (パートの色を濃くしたもの) */
+  --part-lightness-list: 50%;         /* パート一覧の図の音符 (同じく) */
+  --part-rhythm: #f687b3;             /* リズムパート (R) */
+  --chip-text: #0e1117;               /* パートの色の上に書く文字 */
+  --kbd-press: #f6ad55;               /* PC のキー・マウスで押さえている鍵 */
+
+  /* 楽譜エディタ */
+  --score-bg: #ffffff;
+  --score-gutter: #fafbfc;            /* 左の欄と全体図の地 */
+  --score-band: var(--panel2);        /* 上の小節番号の帯 */
+  --score-band-line: #d5dae1;
+  --score-bar-num: #3c4552;
+  --score-bar-num-past: #b8bfca;      /* 曲の終わりより後の小節番号 */
+  --score-line: #a3abb7;              /* 五線 */
+  --score-line-past: rgba(163, 171, 183, 0.35);  /* 曲の終わりより後の五線 */
+  --score-bar: #7c8694;               /* 小節線と加線 */
+  --score-row-sep: rgba(0, 0, 0, 0.07);
+  --score-note: #1a202c;              /* 編集中のパートの音符 */
+  --score-other: #4a5568;             /* ほかのパートの音符 */
+  --score-rest: #4a5568;
+  --score-sel: var(--accent);
+  --score-sel-bg: rgba(var(--accent-rgb), 0.1);      /* 選んでいる範囲・行の薄い地色 */
+  --score-cur-row: rgba(var(--accent-rgb), 0.05);    /* 編集中のパートの段 */
+  --score-ghost: rgba(var(--accent-rgb), 0.55);      /* 置く前の下書きの音符 */
+  --score-cursor-rgb: 221, 107, 32;
+  --score-cursor: rgb(var(--score-cursor-rgb));
+  --score-cursor-bg: rgba(var(--score-cursor-rgb), 0.1);
+  --score-play: #e53e3e;              /* 再生位置の線 */
+  /* パートの見出し */
+  --score-label-bg: rgba(255, 255, 255, 0.88);
+  --score-label-bg-cur: rgba(var(--accent-soft-rgb), 0.92);
+  --score-label-edge: rgba(0, 0, 0, 0.1);
+  --score-label-edge-cur: rgba(var(--accent-rgb), 0.5);
+  --score-label-text: #2d3748;
+  /* 全体図 (ミニマップ) */
+  --map-bar: #edf0f3;
+  --map-bar-major: #d5dae1;           /* 4 本ごとの目印の小節線 */
+  --map-stripe: rgba(0, 0, 0, 0.025);
+  --map-sep: rgba(0, 0, 0, 0.08);
+  --map-name-bg: rgba(255, 255, 255, 0.85);
+  --map-name: var(--text);
+  --map-shade: rgba(31, 41, 51, 0.1); /* 見えていない部分を少し暗くする */
+  --map-cur: rgba(var(--accent-rgb), 0.12);          /* 編集中のパートの行 */
+
+  /* 音色エディタのエンベロープの図 */
+  --env-keyoff: rgba(0, 0, 0, 0.12);  /* 鍵を離す位置の縦線 */
+  --env-carrier: var(--accent);
+  --env-carrier-fill: rgba(var(--accent-rgb), 0.18);
+  --env-mod: var(--accent2);
+  --env-mod-fill: rgba(var(--accent2-rgb), 0.18);
+
+  /* 波形の表示 */
+  --scope-wave: var(--accent);
+  --scope-mid: rgba(0, 0, 0, 0.1);    /* 中央の線 */
+
+  /* ピアノロール */
+  --roll-bg: #151a22;
+  --roll-octave: #232a35;             /* オクターブの区切り (C の左) */
 }
 
 /* 幅・高さに枠線と余白を含める (計算しやすくするため) */
@@ -109,7 +182,7 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 .ticon { display: flex; align-items: center; color: #4a5568; }
 .ficon { display: block; flex: none; }
 .patch-icon { display: inline-flex; align-items: center; color: var(--accent); }
-.tname { color: #0e1117; font-weight: 700; text-align: center; border-radius: 4px; }
+.tname { color: var(--chip-text); font-weight: 700; text-align: center; border-radius: 4px; }
 .tpatch { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tmeter { height: 6px; background: #e4e8ee; border-radius: 3px; overflow: hidden; }
 .tmeter i { display: block; height: 100%; width: 0; background: var(--accent); }
@@ -218,7 +291,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .prt { display: grid; grid-template-columns: 30px 20px 1fr auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: 12px; }
 .prt:hover { background: var(--panel2); }
 .prt.cur { background: var(--accent-soft); outline: 1px solid var(--accent); }
-.prt .pchip { color: #0e1117; font-weight: 700; text-align: center; border-radius: 4px; font-size: 11px; }
+.prt .pchip { color: var(--chip-text); font-weight: 700; text-align: center; border-radius: 4px; font-size: 11px; }
 .prt .picon { display: flex; color: #4a5568; }
 .prt .pinst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prt .pcount { color: var(--dim); font-size: 11px; }
@@ -232,7 +305,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 /* 楽譜 + 右の縦ミニマップ + 下の横ミニマップの格子 */
 .score-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-rows: auto 56px; gap: 6px; }
 /* 楽譜は画面の下まで (つまみで高さを変えられる) */
-.score-scroll { position: relative; height: calc(100vh - 200px); height: calc(100dvh - 200px); min-height: 280px; resize: vertical; overflow: scroll; background: #fff; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+.score-scroll { position: relative; height: calc(100vh - 200px); height: calc(100dvh - 200px); min-height: 280px; resize: vertical; overflow: scroll; background: var(--score-bg); border: 1px solid var(--border); border-radius: 8px; outline: none; }
 /* スクロールバーを常に太く表示 */
 .score-scroll::-webkit-scrollbar { width: 16px; height: 16px; }
 .score-scroll::-webkit-scrollbar-track { background: #eef1f5; }
@@ -244,7 +317,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
   .score-scroll { scrollbar-width: auto; scrollbar-color: #9aa5b3 #eef1f5; }
 }
 /* ミニマップ (縦: パート、横: 曲全体) */
-.score-map { position: relative; min-width: 0; min-height: 0; background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; touch-action: none; }
+.score-map { position: relative; min-width: 0; min-height: 0; background: var(--score-gutter); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; touch-action: none; }
 .score-map canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .score-map-corner { min-width: 0; }
 .score-scroll:focus-visible, .score-scroll:focus { border-color: var(--accent); }
@@ -458,6 +531,6 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 /* 落下式ピアノロール */
 .kbd-keys { position: relative; }
 /* 落下式ピアノロール (canvas)。鍵盤と同じ幅で、鍵盤の真上に置く */
-.kbd-fall { display: block; width: 100%; height: 150px; background: #151a22; border-radius: 6px 6px 0 0; }
+.kbd-fall { display: block; width: 100%; height: 150px; background: var(--roll-bg); border-radius: 6px 6px 0 0; }
 .kbd-fall[hidden] { display: none; }
 @media (max-width: 700px) { .kbd-fall { height: 110px; } }

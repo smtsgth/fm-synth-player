@@ -5,8 +5,6 @@ const UNKNOWN_LEN = 0.1; // 消音がまだ分からない音の長さ (秒)
 const MIN_FRAME_MS = 62; // 描き直す最短の間隔 (約 15 コマ/秒)
 const JUMP_SEC = 0.2; // これ以上進んでいたら、間引かずにすぐ描く
 const MIDI_NOTES = 128; // ノート番号の数
-const BG_COLOR = '#151a22';
-const OCTAVE_LINE_COLOR = '#232a35';
 
 let buckets = [];
 let dur = 0; // 曲の長さ (最後のイベントの時刻)
@@ -48,10 +46,10 @@ let sizeW = 0, sizeH = 0, ro = null, lastT = 0;
 let lastEl = -1, lastW = 0, lastH = 0, lastKey = '', frameId = 0, skip = 0;
 let xs = null, ws = null, blk = null;
 
-// ピアノロールを 1 回描く。keys は鍵の形 (黒鍵かの判定と、黒鍵の位置・幅の比)、low〜high は鍵盤の範囲 (ノート番号)。
+// ピアノロールを 1 回描く。style は鍵の形 (黒鍵かの判定と、黒鍵の位置・幅の比) と色 (bg・octaveLine)、low〜high は鍵盤の範囲 (ノート番号)。
 // el: 再生位置 (秒)、win: 表示する秒数、total: 曲の長さ (ループ時は先頭も続けて描く)
 // 毎フレーム呼ばれるが、停止中・画面外・非表示・間引き (約 15 コマ/秒) のときは何も描かない。
-export const drawRollImpl = (keys) => (low) => (high) => (el) => (win) => (loop) => (total) => () => {
+export const drawRollImpl = (style) => (low) => (high) => (el) => (win) => (loop) => (total) => () => {
   if (!cvEl) {
     cvEl = document.getElementById('kbdFall'); onEl = document.getElementById('kbdFallOn');
     // 大きさは変わったときだけ測る (毎フレーム測るとレイアウト計算が走る)
@@ -90,17 +88,17 @@ export const drawRollImpl = (keys) => (low) => (high) => (el) => (win) => (loop)
     lastKey = key;
     xs = new Float32Array(MIDI_NOTES); ws = new Float32Array(MIDI_NOTES); blk = new Uint8Array(MIDI_NOTES);
     let whites = 0;
-    for (let n = low; n <= high; n++) if (!keys.isBlack(n)) whites++;
+    for (let n = low; n <= high; n++) if (!style.isBlack(n)) whites++;
     const ww = cw / whites;
     let wi = 0;
     for (let n = low; n <= high; n++) {
-      if (keys.isBlack(n)) { blk[n] = 1; xs[n] = wi * ww - ww * keys.blackShift + 0.5; ws[n] = Math.max(1, ww * keys.blackWidth - 1); }
+      if (style.isBlack(n)) { blk[n] = 1; xs[n] = wi * ww - ww * style.blackShift + 0.5; ws[n] = Math.max(1, ww * style.blackWidth - 1); }
       else { xs[n] = wi * ww + 1; ws[n] = Math.max(1, ww - 2); wi++; }
     }
   }
-  g.fillStyle = BG_COLOR;
+  g.fillStyle = style.bg;
   g.fillRect(0, 0, cw, ch);
-  g.fillStyle = OCTAVE_LINE_COLOR;
+  g.fillStyle = style.octaveLine;
   for (let n = low; n <= high; n++) if (n % 12 === 0) g.fillRect(xs[n] - 1, 0, 1, ch);
   const pass = (t) => {
     frameId++;

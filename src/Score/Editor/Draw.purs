@@ -22,7 +22,7 @@ import Mml as Mml
 import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colBarNum, colBarNumPast, colBg, colChipText, colCurRow, colCursor, colCursorBg, colGhost, colGutter, colLabelBg, colLabelBgCur, colLabelEdge, colLabelEdgeCur, colLabelText, colLine, colLinePast, colMapBar, colMapBarMajor, colMapCur, colMapName, colMapNameBg, colMapSep, colMapShade, colMapStripe, colNote, colOther, colPlay, colRest, colRowSep, colSel, colSelBg, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, drumPosMax, drumPosMin, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headShift, headWhole, header, keySigStep, keySigX, linePos, log2i, ls, meterX, midLine, monoFont, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, staffLeft, staffLines, staffSpan, topLine, tpq, uiFont, whole, xOf, yOfPos)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (at, clampI, clampN, divF, drumJa, fmtNum, modP, toN, trackColor, truncI)
+import Util (at, clampI, clampN, cssVar, divF, drumJa, fmtNum, modP, toN, trackColor, truncI)
 import Web.Dom as D
 
 -- | 曲の終わりの後に空ける小節数と、右端・下端の余白 (px)
@@ -257,8 +257,8 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
   D.setTextAlign c "left"
 
 -- 横: 曲全体 (全パートの音の並び)。縦: パートの一覧。どちらも今見えている範囲を枠で示し、クリック・ドラッグでそこへ移動する。
-darker :: String -> Int -> String
-darker col l = Re.replace (Re.unsafeRegex "\\d+%\\)$" Re.noFlags) (show l <> "%)") col
+darker :: String -> String -> String
+darker col l = Re.replace (Re.unsafeRegex "\\d+%\\)$" Re.noFlags) (l <> ")") col
 
 -- | 全体図 (マップ) を 1 つ用意する。kind が "h" なら横 (曲全体)、"v" なら縦 (パート一覧)。クリック・ドラッグでその位置へ移動する
 setupMap :: Env -> String -> String -> Effect Unit
@@ -405,7 +405,7 @@ drawMapBases env mh mv = do
       D.setFill c colMapStripe
       D.fillRect c 0.0 y0 dh.w band
     let m = min 1.5 (band * 0.15)
-    drawMiniNotes c p 0.0 dh.w (y0 + m) (y0 + band - m) hx (darker (trackColor p.name) 42)
+    drawMiniNotes c p 0.0 dh.w (y0 + m) (y0 + band - m) hx (darker (trackColor p.name) (cssVar "--part-lightness-map"))
   -- 縦
   dv <- fitMap mv
   let cv = mv.baseCtx
@@ -433,7 +433,7 @@ drawMapBases env mh mv = do
     D.fillRect cv 0.0 (y1 - 1.0) dv.w 1.0
     -- 音の並び (横は今見えている範囲だけ)
     let top = if hgt >= mapTallRow then y0 + 18.0 else y0 + 2.0
-    when (y1 - 3.0 > top) $ drawMiniNotes cv p 8.0 (dv.w - 3.0) top (y1 - 3.0) (\t -> 8.0 + ((t - tA) / tSpan) * (dv.w - 11.0)) (darker col 50)
+    when (y1 - 3.0 > top) $ drawMiniNotes cv p 8.0 (dv.w - 3.0) top (y1 - 3.0) (\t -> 8.0 + ((t - tA) / tSpan) * (dv.w - 11.0)) (darker col (cssVar "--part-lightness-list"))
     -- 名前とアイコン
     when (hgt >= 13.0) do
       let

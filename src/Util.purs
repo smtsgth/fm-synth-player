@@ -22,6 +22,8 @@ foreign import sortWithImpl :: forall a. (a -> a -> Number) -> Array a -> Array 
 foreign import jsonStringify :: forall a. a -> String
 foreign import jsonStringifyPretty :: forall a. a -> String
 foreign import fromCharCodes :: Array Int -> String
+-- | css/style.css の :root で定義した変数の値 (例: cssVar "--accent")。canvas に描く色はここから読む
+foreign import cssVar :: String -> String
 
 -- | 文字列 → 数 (JS の parseFloat。数でなければ Nothing)
 parseNum :: String -> Maybe Number
@@ -87,34 +89,21 @@ noteNames = [ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" ]
 noteName :: Int -> String
 noteName n = at "" (n `mod` 12) noteNames <> show (Int.floor (Int.toNumber n / 12.0) - 1)
 
--- | 画面の基調色 (css/style.css の --accent と --accent2 と同じ色) の RGB。rgb / rgba の色を作るのに使う
-accentRgb :: String
-accentRgb = "13, 148, 136"
-
-accent2Rgb :: String
-accent2Rgb = "217, 119, 6"
-
--- | RGB (例: accentRgb) から "rgb(r, g, b)" の形の色を作る
-rgb :: String -> String
-rgb c = "rgb(" <> c <> ")"
-
--- | RGB と不透明度から "rgba(r, g, b, a)" の形の色を作る
-rgba :: String -> Number -> String
-rgba c a = "rgba(" <> c <> ", " <> numStr a <> ")"
-
--- | トラック名ごとの色 (R はピンク)。A, B, … Z, A2, … の順の番号から色相をずらして決める
+-- | トラック名ごとの色。A, B, … Z, A2, … の順の番号から色相をずらして決める
+-- | (鮮やかさ・明るさと、リズム R の色は css/style.css の --part-*)
 trackColor :: String -> String
 trackColor name
-  | name == "R" = "#f687b3"
+  | name == "R" = cssVar "--part-rhythm"
   | otherwise =
       let
         n = (codeAt 0 name - toCharCode 'A') + 26 * fromMaybe 0 (Int.fromString (S.drop 1 name))
+        lightness = cssVar (if n `mod` 16 < 8 then "--part-lightness" else "--part-lightness-alt")
       in
-        "hsl(" <> show ((n * 47 + 175) `mod` 360) <> " 70% " <> (if n `mod` 16 < 8 then "62" else "52") <> "%)"
+        "hsl(" <> show ((n * 47 + 175) `mod` 360) <> " " <> cssVar "--part-saturation" <> " " <> lightness <> ")"
 
 -- | PC・マウスで押さえている鍵の色 (パートの色と区別するオレンジ)
 kbdColor :: String
-kbdColor = "#f6ad55"
+kbdColor = cssVar "--kbd-press"
 
 -- | ドラム番号 → 日本語名 (Mml.drums の文字の順)
 drumJa :: Array String

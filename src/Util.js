@@ -4,6 +4,18 @@
 // Effect (副作用のある処理) は「引数なしの関数」で表し、呼んだときに実行される。
 // 副作用のない値は、そのまま値か関数にする。
 export const codeAt = (i) => (s) => (i >= 0 && i < s.length ? s.charCodeAt(i) : -1);
+// css/style.css の :root で定義した変数 (--name) の値を読む。canvas に描く色はここから取る。
+// 一度読んだ値は覚えておく。画面の無い所 (音源のワークレットや Node) では "" にする
+const cssValues = new Map();
+export const cssVar = (name) => {
+  let v = cssValues.get(name);
+  if (v === undefined) {
+    if (typeof getComputedStyle !== 'function') return '';
+    v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    if (v) cssValues.set(name, v);
+  }
+  return v;
+};
 // 文字列 → 数 (JS の parseFloat。読めなければ NaN)
 export const parseFloatImpl = (s) => parseFloat(s);
 // 小数 d 桁の文字列にする

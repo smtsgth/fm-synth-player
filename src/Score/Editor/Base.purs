@@ -14,7 +14,7 @@ import Effect.Ref as Ref
 import Mml as Mml
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
-import Util (AppApi, accentRgb, at, divF, modP, rgb, rgba, toN, truncI)
+import Util (AppApi, at, cssVar, divF, modP, toN, truncI)
 import Web.Dom as D
 
 -- | 1 四分音符のティック数 (Number 版)
@@ -85,43 +85,44 @@ keySigStep = 7.0
 meterX :: Int -> Number
 meterX accs = 101.0 + toN accs * keySigStep
 
--- 色 (楽譜・帯)
-colLine = "#a3abb7" :: String
-colLinePast = "rgba(163, 171, 183, 0.35)" :: String -- 曲の終わりより後の五線
-colBar = "#7c8694" :: String
-colNote = "#1a202c" :: String
-colOther = "#4a5568" :: String
-colSel = rgb accentRgb :: String
-colSelBg = rgba accentRgb 0.1 :: String -- 選んでいる範囲・行の薄い地色
-colCursor = "#dd6b20" :: String
-colCursorBg = "rgba(221, 107, 32, 0.10)" :: String
-colPlay = "#e53e3e" :: String
-colCurRow = rgba accentRgb 0.05 :: String
-colGhost = rgba accentRgb 0.55 :: String
-colRest = "#4a5568" :: String
-colBg = "#ffffff" :: String
-colRowSep = "rgba(0, 0, 0, 0.07)" :: String
-colBand = "#f3f5f8" :: String
-colBandLine = "#d5dae1" :: String
-colBarNum = "#3c4552" :: String
-colBarNumPast = "#b8bfca" :: String -- 曲の終わりより後の小節番号
-colGutter = "#fafbfc" :: String
+-- 色は css/style.css の変数から読む (色を変えるときは CSS を直す)
+-- 楽譜・帯
+colLine = cssVar "--score-line" :: String
+colLinePast = cssVar "--score-line-past" :: String
+colBar = cssVar "--score-bar" :: String
+colNote = cssVar "--score-note" :: String
+colOther = cssVar "--score-other" :: String
+colSel = cssVar "--score-sel" :: String
+colSelBg = cssVar "--score-sel-bg" :: String
+colCursor = cssVar "--score-cursor" :: String
+colCursorBg = cssVar "--score-cursor-bg" :: String
+colPlay = cssVar "--score-play" :: String
+colCurRow = cssVar "--score-cur-row" :: String
+colGhost = cssVar "--score-ghost" :: String
+colRest = cssVar "--score-rest" :: String
+colBg = cssVar "--score-bg" :: String
+colRowSep = cssVar "--score-row-sep" :: String
+colBand = cssVar "--score-band" :: String
+colBandLine = cssVar "--score-band-line" :: String
+colBarNum = cssVar "--score-bar-num" :: String
+colBarNumPast = cssVar "--score-bar-num-past" :: String
+colGutter = cssVar "--score-gutter" :: String
 -- パートの見出し
-colLabelBg = "rgba(255, 255, 255, 0.88)" :: String
-colLabelBgCur = "rgba(227, 244, 242, 0.92)" :: String
-colLabelEdge = "rgba(0, 0, 0, 0.10)" :: String
-colLabelEdgeCur = rgba accentRgb 0.5 :: String
-colChipText = "#0e1117" :: String
-colLabelText = "#2d3748" :: String
+colLabelBg = cssVar "--score-label-bg" :: String
+colLabelBgCur = cssVar "--score-label-bg-cur" :: String
+colLabelEdge = cssVar "--score-label-edge" :: String
+colLabelEdgeCur = cssVar "--score-label-edge-cur" :: String
+colChipText = cssVar "--chip-text" :: String
+colLabelText = cssVar "--score-label-text" :: String
 -- ミニマップ
-colMapBar = "#edf0f3" :: String
-colMapBarMajor = "#d5dae1" :: String
-colMapStripe = "rgba(0, 0, 0, 0.025)" :: String
-colMapSep = "rgba(0, 0, 0, 0.08)" :: String
-colMapNameBg = "rgba(255, 255, 255, 0.85)" :: String
-colMapName = "#1f2933" :: String
-colMapShade = "rgba(31, 41, 51, 0.10)" :: String -- 見えていない部分を少し暗く
-colMapCur = rgba accentRgb 0.12 :: String -- 編集中のパートの行
+colMapBar = cssVar "--map-bar" :: String
+colMapBarMajor = cssVar "--map-bar-major" :: String
+colMapStripe = cssVar "--map-stripe" :: String
+colMapSep = cssVar "--map-sep" :: String
+colMapNameBg = cssVar "--map-name-bg" :: String
+colMapName = cssVar "--map-name" :: String
+colMapShade = cssVar "--map-shade" :: String
+colMapCur = cssVar "--map-cur" :: String
 
 -- フォントの指定 (canvas の font)。引数は太さや大きさ ("bold 15px" など)
 monoFont :: String -> String

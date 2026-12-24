@@ -6,16 +6,16 @@
  *
  * 作るもの
  *   icons/favicon-32.png, icons/favicon-16.png, icons/apple-touch-icon.png (180px)  ← icons/favicon.svg から
- *   icons/instruments/<名前>.svg, <名前>.png (128px)                              ← src/Icons.purs の楽器アイコン
+ *   icons/instruments/<名前>.svg, <名前>.png (128px)                              ← src/Icons.json の楽器アイコン
  * Playwright (Chromium) を使う。
  *
  * 仕組み
- *   アイコンの絵は PureScript (src/Icons.purs) に SVG のパスとして持っていて、アプリの画面でしか描けない。
+ *   アイコンの絵は src/Icons.json に SVG のパスとして持っていて、描くのはアプリ (src/Icons.purs) なので、画面でしか描けない。
  *   そこでアプリを Chromium で開き、アプリが window.FMIcons に公開した関数 (src/Icons.js の exposeIconsImpl) を
  *   呼んで絵を取り出し、ファイルに書く。アプリを先に起動しておく必要があるのはこのため。
  *   ファビコンは、元になる icons/favicon.svg を各サイズの PNG に縮小して作る。
  *
- * 注意: 作ったファイルは icons/ に上書きされる。絵を直したら Icons.purs を直して `npm run build` し、
+ * 注意: 作ったファイルは icons/ に上書きされる。絵を直したら Icons.json を直して `npm run build` し、
  *       もう一度この手順で作り直す (手で icons/instruments/ を直しても、次の実行で消える)。
  */
 const fs = require('fs');

@@ -1,0 +1,14 @@
+; Dungeon Depths (オリジナル) — 暗い地下迷宮
+A t76 @68 v11 q7
+A [r1]8
+A o4 d4. e8 f4 e4 | d2 <a2> | b-4. a8 g4 f4 | e2. r4 | f4. g8 a4 g4 | f2 d2 | g4 f4 e4 d4 | c+2. r4
+B @43 v12 q8 l1
+B [o2 d d <b- a]4
+C @92 v8 q8 l1 p44
+C [o4 f f f e]4
+D @92 v7 q8 l1 p84
+D [o3 a a b- >c+]4
+E @98 v6 q4 l8 p100
+E [o6 r2 a r r4 | r1 | r4 f r r2 | r1]4
+R v9
+R [L4 r4 L8 L8 r4]16

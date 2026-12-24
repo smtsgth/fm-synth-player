@@ -1,0 +1,10 @@
+; Pixel Quest (オリジナル) — 矩形波で冒険の始まり
+A t150 @80 v11 q6 l8
+A [o5 g4 e g >c4< b a | g4 d g b4 a g | a4 e a >c4< b a | f4 a >c d4 c< a |
+A  g4 e g >c4 d e | d4 <b g b4 >d4 | c4 <a f a4 >c4 | <b4 >d4 <g2 ]2
+B @38 v12 q5 l8
+B [ [o2c o3c]4 [o2g o3g]4 [o2a o3a]4 [o2f o3f]4 [o2c o3c]4 [o2g o3g]4 [o2f o3f]4 [o2g o3g]4 ]2
+C @80 v6 q5 l16 p90
+C [o4 [c e g >c<]4 [<b >d g b]4 [c e a >c<]4 [c f a >c<]4 [c e g >c<]4 [<b >d g b]4 [c f a >c<]4 [<b >d g b]4 ]2
+R v10 l8
+R [BH H SH H BH BH SH H]16
