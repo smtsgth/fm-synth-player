@@ -288,6 +288,12 @@ buildTrackMonitor env song = do
 -- | 3. 再生位置 (時間表示) とピアノロールを更新
 updatePlayerUI :: Env -> Number -> Effect Unit
 updatePlayerUI env now = do
+  updateTrackRows env now
+  updatePosition env now
+
+-- | 鳴った時刻を過ぎたイベントを反映して、トラックの表示 (音色・音名・音量の棒) を更新する
+updateTrackRows :: Env -> Number -> Effect Unit
+updateTrackRows env now = do
   q <- Ref.read env.uiQueue
   tv <- Ref.read env.tracks
   -- 鳴った時刻を過ぎたイベントを画面に反映
@@ -318,20 +324,6 @@ updatePlayerUI env now = do
     when (ntext /= st1.ntext) $ D.setText t.elNote ntext
     when (meter /= st1.meter) $ D.setStyle t.elMeter "width" (show meter <> "%")
     Ref.write st1 { iconKey = ikey, ptext = ptext, ntext = ntext, meter = meter } t.st
-  ms <- Ref.read env.song
-  case ms of
-    Nothing -> pure unit
-    Just song -> do
-      pl <- Ref.read env.playing
-      start <- Ref.read env.startTime
-      loop <- loopOn
-      let
-        e0 = if pl then max 0.0 (now - start) else 0.0
-        e1 = if loop && song.duration > 0.0 then fmodN e0 song.duration else e0
-        el = min e1 song.duration
-      pos <- D.qs "#position"
-      D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
-      drawRoll kbdLow kbdHigh el rollSeconds loop song.duration
   where
   maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
   maybe' d f m = case m of
@@ -354,6 +346,24 @@ updatePlayerUI env now = do
           case A.head ns of
             Nothing -> st1 { midi = Nothing, label = Nothing }
             Just lo -> st1 { midi = Just lo, label = Just (noteName lo <> (if A.length ns > 1 then "+" <> show (A.length ns - 1) else "")) }
+
+-- | 再生位置の時刻と、鍵盤の上に落ちる棒を更新する
+updatePosition :: Env -> Number -> Effect Unit
+updatePosition env now = do
+  ms <- Ref.read env.song
+  case ms of
+    Nothing -> pure unit
+    Just song -> do
+      pl <- Ref.read env.playing
+      start <- Ref.read env.startTime
+      loop <- loopOn
+      let
+        e0 = if pl then max 0.0 (now - start) else 0.0
+        e1 = if loop && song.duration > 0.0 then fmodN e0 song.duration else e0
+        el = min e1 song.duration
+      pos <- D.qs "#position"
+      D.setText pos (fmtTime el <> " / " <> fmtTime song.duration)
+      drawRoll kbdLow kbdHigh el rollSeconds loop song.duration
 
 -- | 小数の余り (a mod b)。ループ再生の位置を曲の長さの中に戻すのに使う
 fmodN :: Number -> Number -> Number

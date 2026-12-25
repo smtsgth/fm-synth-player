@@ -290,6 +290,38 @@ clefsOf text = A.mapMaybe one (S.split (S.Pattern "\n") text)
       [ "#clef", nm, c ] | c == "treble" || c == "bass" -> Just (Tuple nm c)
       _ -> Nothing
 
+-- | MML のトラック 1 つ → パート。音量・音色・定位・ゲートは、最初の音の値をパートの設定にして、
+-- | 違う音にだけ値を持たせる (持たないときは -1)
+partOf :: Mml.Track -> Part
+partOf t =
+  let
+    p0 = newPart t.name t.rhythm 0
+    p = case A.head t.notes of
+      Nothing -> p0
+      Just f ->
+        if t.rhythm then p0 { vol = f.vol }
+        else p0
+          { vol = f.vol
+          , patch = f.patch
+          , pan = f.pan
+          , q = maybe p0.q gateToQ (A.find (not <<< _.legato) t.notes)
+          }
+    conv n =
+      if t.rhythm then (mkNote n.tick n.len (-1) n.drum) { vol = if n.vol /= p.vol then n.vol else -1 }
+      else
+        let
+          q = gateToQ n
+        in
+          (mkNote n.tick n.len n.note (-1))
+            { vol = if n.vol /= p.vol then n.vol else -1
+            , patch = if n.patch /= p.patch then n.patch else -1
+            , pan = if n.pan /= p.pan then n.pan else -1
+            , slur = n.legato
+            , q = if not n.legato && q /= p.q then q else -1.0
+            }
+  in
+    sortNotes (p { notes = map conv t.notes })
+
 -- | MML のテキスト → 楽譜。Mml.compile の結果 (音符・休符・テンポなど) を、楽譜エディタが扱うパートと音符に直す。
 -- | #meter・#key・#clef の指定、音量・音色・定位・ゲートの変化も、パートまたは音符ごとの設定として取り込む
 importMML :: String -> { score :: Score, errors :: Array String }
@@ -317,38 +349,6 @@ importMML text =
         }
     , errors: res.errors
     }
-  where
-  partOf t =
-    let
-      p0 = newPart t.name t.rhythm 0
-      p = case A.head t.notes of
-        Nothing -> p0
-        Just f ->
-          if t.rhythm then p0 { vol = f.vol }
-          else p0
-            { vol = f.vol
-            , patch = f.patch
-            , pan = f.pan
-            , q = maybe p0.q gateToQ (A.find (not <<< _.legato) t.notes)
-            }
-      conv n =
-        if t.rhythm then (mkNote n.tick n.len (-1) n.drum) { vol = if n.vol /= p.vol then n.vol else -1 }
-        else
-          let
-            q = gateToQ n
-          in
-            (mkNote n.tick n.len n.note (-1))
-              { vol = if n.vol /= p.vol then n.vol else -1
-              , patch = if n.patch /= p.patch then n.patch else -1
-              , pan = if n.pan /= p.pan then n.pan else -1
-              , slur = n.legato
-              , q = if not n.legato && q /= p.q then q else -1.0
-              }
-    in
-      sortNotes (p { notes = map conv t.notes })
-  maybe d f m = case m of
-    Just x -> f x
-    Nothing -> d
 
 -- ---------------------------------------------------------------- 楽譜 → MML
 -- | 1 つの音長を表す MML の書き方 (4, 8., 12 など)。登録順を保つ

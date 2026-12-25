@@ -378,16 +378,20 @@ mapMinWindow = 6.0
 -- | 全体図の下地を描く (横は全パートの音の並び、縦はパート名とアイコン)。音符の数だけ描くので、楽譜が変わったときだけ呼ぶ
 drawMapBases :: Env -> MapView -> MapView -> Effect Unit
 drawMapBases env mh mv = do
+  drawMapAcross env mh
+  drawMapDown env mv
+
+-- | 横の全体図の下地 (曲全体): 小節線と、パートごとの音の並び
+drawMapAcross :: Env -> MapView -> Effect Unit
+drawMapAcross env mh = do
   st <- Ref.read env.st
   ppt <- Ref.read env.ppt
   contentW <- D.offsetWidth env.inner
-  contentH <- D.offsetHeight env.inner
   let
     s = st.score
     parts = s.parts
     gutter = gutterOf (curKeyOf s)
     bar = barTicks s
-  -- 横
   dh <- fitMap mh
   let c = mh.baseCtx
   D.setTransform c dh.dpr 0.0 0.0 dh.dpr 0.0 0.0
@@ -411,7 +415,16 @@ drawMapBases env mh mv = do
       D.fillRect c 0.0 y0 dh.w band
     let m = min 1.5 (band * 0.15)
     drawMiniNotes c p 0.0 dh.w (y0 + m) (y0 + band - m) hx (darker (trackColor p.name) (cssVar "--part-lightness-map"))
-  -- 縦
+-- | 縦の全体図の下地 (パートの一覧): 行ごとの色・音の並び・名前とアイコン
+drawMapDown :: Env -> MapView -> Effect Unit
+drawMapDown env mv = do
+  st <- Ref.read env.st
+  ppt <- Ref.read env.ppt
+  contentH <- D.offsetHeight env.inner
+  let
+    s = st.score
+    parts = s.parts
+    gutter = gutterOf (curKeyOf s)
   dv <- fitMap mv
   let cv = mv.baseCtx
   D.setTransform cv dv.dpr 0.0 0.0 dv.dpr 0.0 0.0

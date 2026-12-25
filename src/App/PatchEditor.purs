@@ -427,27 +427,14 @@ initPatchPicker selector = do
       let
         groups = A.nub (map (groupOf <<< fromMaybe (-1) <<< Int.fromString) vals)
       forWithIndex_ allFams \f fam -> when (A.elem f groups) do
-        b <- D.createElement "button"
-        D.setClassName b ("tab" <> (if f == af then " on" else ""))
-        D.setText b fam
-        D.on b "click" \_ -> Ref.write f active *> render
+        b <- familyTab fam (f == af) (Ref.write f active *> render)
         D.appendChild fams b
       for_ opts \o -> do
         v <- D.getValue o
         let i = fromMaybe (-1) (Int.fromString v)
         when (groupOf i == af && i >= 0) do
           t <- D.textOf o
-          b <- D.createElement "button"
-          D.setClassName b ("song patchbtn" <> (if i == cur then " cur" else ""))
-          ic <- D.createElement "span"
-          D.setClassName ic "patch-icon"
-          D.setHTML ic (Icons.svg (Icons.keyOfPatch i) 26)
-          nm <- D.createElement "span"
-          D.setClassName nm "pname"
-          D.setText nm t
-          D.appendChild b ic
-          D.appendChild b nm
-          D.on b "click" \_ -> do
+          b <- patchButton i t (i == cur) do
             D.setValue sel v
             D.dispatch sel "input"
             D.dispatch sel "change"
@@ -476,6 +463,31 @@ initPatchPicker selector = do
     o <- Ref.read isOpen
     when (o && D.evKey e == "Escape") close
 
+-- | 音色ダイアログの系統のタブ (on は開いている系統)
+familyTab :: String -> Boolean -> Effect Unit -> Effect D.Element
+familyTab name on choose = do
+  b <- D.createElement "button"
+  D.setClassName b ("tab" <> (if on then " on" else ""))
+  D.setText b name
+  D.on b "click" \_ -> choose
+  pure b
+
+-- | 音色ダイアログの一覧のボタン (アイコンと名前)。i は音色番号、cur はいま選んでいる音色
+patchButton :: Int -> String -> Boolean -> Effect Unit -> Effect D.Element
+patchButton i label cur choose = do
+  b <- D.createElement "button"
+  D.setClassName b ("song patchbtn" <> (if cur then " cur" else ""))
+  ic <- D.createElement "span"
+  D.setClassName ic "patch-icon"
+  D.setHTML ic (Icons.svg (Icons.keyOfPatch i) 26)
+  nm <- D.createElement "span"
+  D.setClassName nm "pname"
+  D.setText nm label
+  D.appendChild b ic
+  D.appendChild b nm
+  D.on b "click" \_ -> choose
+  pure b
+
 -- | 系統の一覧 (GM の系統 + ドラム)
 allFams :: Array String
 allFams = Txt.names.patchFamilies <> [ Txt.patchEditor.drumFamily ]
@@ -500,6 +512,15 @@ setupPatchEditor env = do
     selectPatch env (fromMaybe 0 (Int.fromString v))
   D.on' "#patchPrev" "click" (selectPatch env <<< (_ - 1) =<< Ref.read env.curPatch)
   D.on' "#patchNext" "click" (selectPatch env <<< (_ + 1) =<< Ref.read env.curPatch)
+  bindPatchName env
+  bindPatchClipboard env
+  bindBankButtons env
+  D.onWindow "resize" \_ -> drawPatchVisuals env
+
+-- | 音色の名前の欄
+bindPatchName :: Env -> Effect Unit
+bindPatchName env = do
+  patchSel <- D.qs "#patchSelect"
   nameEl <- D.qs "#patchName"
   -- 名前は maxNameLen 文字まで (空なら defaultName)。選択欄の表示もすぐ直す
   D.on nameEl "input" \_ -> do
@@ -510,6 +531,10 @@ setupPatchEditor env = do
     bank <- Ref.read env.bank
     D.setOptionText patchSel (show i) (patchLabel bank i)
     saveBank env
+
+-- | 音色 1 つの操作: コピー・貼り付け・プリセットに戻す
+bindPatchClipboard :: Env -> Effect Unit
+bindPatchClipboard env = do
   -- コピー先はアプリの中だけ (OS のクリップボードは使わない)
   D.on' "#btnCopy" "click" do
     p <- curPatchOf env
@@ -538,6 +563,10 @@ setupPatchEditor env = do
     i <- Ref.read env.curPatch
     modifyCur env \_ -> preset i
     afterReplace
+
+-- | バンク全体 (全音色) の操作: 全て初期化・JSON の書き出しと読み込み
+bindBankButtons :: Env -> Effect Unit
+bindBankButtons env = do
   D.on' "#btnResetAll" "click" do
     ok <- D.confirm Txt.patchEditor.resetAllConfirm
     when ok do
@@ -557,7 +586,6 @@ setupPatchEditor env = do
         Just arr -> do
           Ref.write (bankFrom (if A.length arr == oldBankSize then migrateOld arr else arr)) env.bank
           replaced
-  D.onWindow "resize" \_ -> drawPatchVisuals env
   where
   -- バンク全体を入れ替えた後: 全音色を音源へ送って保存し、選択欄と編集画面を作り直す
   replaced = do
