@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 569 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 570 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 246 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
-| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 38 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
+| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 39 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 4 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)、宮城道雄の春の海 (MIDI の表記「Copyright © 2010 by Windy softmedia service」) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 10 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -24,7 +24,7 @@
 
 ## 作曲者
 
-原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
+原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディアで確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
 
 | 作曲者 | 正式名称 | 生没年 | 曲数 |
 |---|---|---|---|
@@ -67,6 +67,7 @@
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
 | ガストルディ | ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi) | c.1554–1609 | 1 |
+| ポーランド民謡 | ポーランド民謡 (作者不詳) | — | 1 |
 
 ## 曲ごとの一覧
 
@@ -922,6 +923,12 @@
 | 曲名 | ファイル |
 |---|---|
 | メヌエット Op. 11-5 G 275 | `songs/boccherini-minuet.mml` |
+
+### ポーランド民謡 — ポーランド民謡 (作者不詳) / onlinesequencer.net (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| クラリネットポルカ | `songs/clarinet-polka.mml` |
 
 ### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / onlinesequencer.net (1 曲)
 

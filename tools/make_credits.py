@@ -21,7 +21,7 @@ SOURCES = {
     'Mutopia Project': ('Mutopia Project', 'バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲',
         'https://www.mutopiaproject.org/',
         'パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)'),
-    'onlinesequencer.net': ('onlinesequencer.net の MIDI', 'ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)',
+    'onlinesequencer.net': ('onlinesequencer.net の MIDI', 'ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ',
         'https://onlinesequencer.net/4353438',
         '利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認'),
     'mu-tech.co.jp': ('mu-tech.co.jp の MIDI', 'オッフェンバックのホフマンの舟歌 (全曲版)',
@@ -83,6 +83,7 @@ COMPOSERS = {
     'サティ': ('エリック・サティ', 'Erik Satie', '1866–1925'),
     'ジョプリン': ('スコット・ジョプリン', 'Scott Joplin', '1868–1917'),
     '宮城道雄': ('宮城道雄', 'Miyagi Michio', '1894–1956'),
+    'ポーランド民謡': ('ポーランド民謡 (作者不詳)', '', '—'),
 }
 def formal(c):
     j, o, y = COMPOSERS.get(c, (c, '', ''))
@@ -120,7 +121,7 @@ for k in counts:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
 o += [f'| 本アプリのオリジナル曲 (songs/) | {len(originals)} | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |',
       '| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |\n',
-      '## 作曲者\n', '原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
+      '## 作曲者\n', '原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディアで確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
 def by_year(c):
     return COMPOSERS.get(c, ('', '', '9999'))[2]
 for c, n in sorted(comp_counts.items(), key=lambda kv: by_year(kv[0])):
