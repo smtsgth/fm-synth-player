@@ -192,6 +192,11 @@ node tools/compose_acid_jazz.mjs   # songs/aj-*.mml と songs/index.json、CREDI
 
 `.mml` を直接直した場合は、このスクリプトを実行すると上書きされます。
 
+## クープランの墓 管弦楽版 (`songs/ravel-tombeau-orch-*.mml`)
+
+ピアノ版 (`ravel-tombeau-1,3,5,4.mml`) の音を、ラヴェルの管弦楽版に近い編成に割り振った 4 曲です。`npm run build` のあと `node tools/orchestrate_tombeau.mjs` で作り直せます (区間ごとの楽器はこのファイルの表)。
+音の高さと時刻はピアノ版のままで、楽器の割り振りはこのプロジェクトで決めたものです。ラヴェルの総譜の写しではありません。
+
 ## 全曲版の曲 (`songs/`)
 
 取り込んだ曲の出典・権利は [CREDITS.md](CREDITS.md) にまとめています (画面の「曲の出典」ボタンでも見られます)。

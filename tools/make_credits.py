@@ -40,7 +40,7 @@ SOURCES = {
     'kunstderfuge.com': ('kunstderfuge.com の MIDI', 'グリーグのペール・ギュント (朝・ソルヴェイグの歌)、ドヴォルザークのユーモレスク、チャイコフスキーの白鳥の湖・花のワルツ', 'https://kunstderfuge.com/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 (個人利用に限る旨の条件がある場合があります)'),
     'ne.jp/asahi/yyy/simarisu': ('ne.jp/asahi/yyy/simarisu の MIDI', 'ヘンデルのオンブラ・マイ・フ', 'http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'home.g07.itscom.net/chappy': ('home.g07.itscom.net/chappy の MIDI', 'ハイドンのセレナーデ', 'http://home.g07.itscom.net/chappy/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
-    'chiptune.app': ('chiptune.app の MIDI', 'ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」)', 'https://chiptune.app/browse/Classical%20MIDI/Ravel',
+    'chiptune.app': ('chiptune.app の MIDI', 'ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」)', 'https://chiptune.app/browse/Classical%20MIDI/Ravel',
         '利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認'),
     'midiworld.com': ('midiworld.com の MIDI', 'バッハの小フーガ ト短調 BWV 578',
         'https://www.midiworld.com/',

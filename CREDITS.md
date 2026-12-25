@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 564 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 568 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -17,7 +17,7 @@
 | [kunstderfuge.com の MIDI](https://kunstderfuge.com/) | 5 | グリーグのペール・ギュント (朝・ソルヴェイグの歌)、ドヴォルザークのユーモレスク、チャイコフスキーの白鳥の湖・花のワルツ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 (個人利用に限る旨の条件がある場合があります) |
 | [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
-| [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 9 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
+| [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリのオリジナル曲 (songs/) | 50 | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |
@@ -59,7 +59,7 @@
 | シベリウス | ジャン・シベリウス (Jean Sibelius) | 1865–1957 | 1 |
 | サティ | エリック・サティ (Erik Satie) | 1866–1925 | 2 |
 | ジョプリン | スコット・ジョプリン (Scott Joplin) | 1868–1917 | 1 |
-| ラヴェル | モーリス・ラヴェル (Maurice Ravel) | 1875–1937 | 11 |
+| ラヴェル | モーリス・ラヴェル (Maurice Ravel) | 1875–1937 | 15 |
 | J. シュトラウス I | J. シュトラウス I |  | 1 |
 | エルガー | エルガー |  | 2 |
 | ワーグナー | ワーグナー |  | 2 |
@@ -405,7 +405,7 @@
 |---|---|
 | 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
 
-### ラヴェル 名曲 — モーリス・ラヴェル (Maurice Ravel, 1875–1937) / chiptune.app (9 曲)
+### ラヴェル 名曲 — モーリス・ラヴェル (Maurice Ravel, 1875–1937) / chiptune.app (13 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -415,6 +415,10 @@
 | クープランの墓 M. 68 第 4 曲 リゴードン | `songs/ravel-tombeau-4.mml` |
 | クープランの墓 M. 68 第 5 曲 メヌエット | `songs/ravel-tombeau-5.mml` |
 | クープランの墓 M. 68 第 6 曲 トッカータ | `songs/ravel-tombeau-6.mml` |
+| クープランの墓 管弦楽版 第 1 曲 プレリュード | `songs/ravel-tombeau-orch-1.mml` |
+| クープランの墓 管弦楽版 第 2 曲 フォルラーヌ | `songs/ravel-tombeau-orch-2.mml` |
+| クープランの墓 管弦楽版 第 3 曲 メヌエット | `songs/ravel-tombeau-orch-3.mml` |
+| クープランの墓 管弦楽版 第 4 曲 リゴードン | `songs/ravel-tombeau-orch-4.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 1 楽章 アレグラメンテ | `songs/ravel-pc-1.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 2 楽章 アダージョ・アッサイ | `songs/ravel-pc-2.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 3 楽章 プレスト | `songs/ravel-pc-3.mml` |
