@@ -82,6 +82,11 @@ type VoiceParams =
   , envDecay :: Number
   }
 
+-- | 開いた SoundFont のブラウザへの保存 (名前とファイルの中身)。次に開いたときに loadSaved で読み戻す
+foreign import storeSaved :: String -> ArrayBuffer -> Effect Unit -> (String -> Effect Unit) -> Effect Unit
+foreign import loadSaved :: (String -> ArrayBuffer -> Effect Unit) -> Effect Unit
+foreign import removeSaved :: Effect Unit -> (String -> Effect Unit) -> Effect Unit
+
 -- ================================================================== 読み込んだ SoundFont
 
 -- | 波形 1 つの見出し (shdr)。位置は smpl の先頭からのサンプル数

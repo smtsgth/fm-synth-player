@@ -11,6 +11,9 @@
 
   "soundFont": {
     "loading": "読み込み中…",
+    "saveFailed": "SoundFont をブラウザに保存できませんでした: {error} (今回はこのまま使えます)",
+    "removeConfirm": "ブラウザに保存した SoundFont を削除して、FM 音源に戻します。よろしいですか?",
+    "removeFailed": "保存した SoundFont を削除できませんでした: {error}",
     "option": "SoundFont: {name}",
     "notSf2": "SoundFont (.sf2) ではありません",
     "compressed": "圧縮された波形の SoundFont (SF3 など) には対応していません",

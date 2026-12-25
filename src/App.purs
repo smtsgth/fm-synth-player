@@ -18,7 +18,7 @@ import Data.Foldable (for_)
 import Data.FoldableWithIndex (forWithIndex_)
 import Data.Int as Int
 import Data.Map as Map
-import Data.Maybe (Maybe(..), fromMaybe, isJust, maybe)
+import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing, maybe)
 import Data.Nullable (toMaybe)
 import Data.String as S
 import Data.String.Regex (replace, test) as Re
@@ -282,44 +282,80 @@ openFile env name bytes =
     Ref.write editingValue env.lastSel
     markEdited env
 
--- | 音源の切り替え (FM 音源 / SoundFont) と、SoundFont ファイルを開く操作。開けたら、その音源に切り替える
+-- | 使っている音源 ("fm" か "sf") を localStorage に覚えるキー
+soundSourceKey :: String
+soundSourceKey = "fm.soundSource"
+
+-- | 音源の切り替え (FM 音源 / SoundFont) と、SoundFont ファイルを開く・保存を消す操作。
+-- | 開いたファイルはブラウザに保存して、次に開いたときに読み戻す (そのとき使っていた音源も戻す)
 setupSoundSource :: Effect Unit
 setupSoundSource = do
   select <- D.qs "#soundSource"
   input <- D.qs "#fileSf2"
+  sfOption <- D.qs "#sfOption"
+  removeButton <- D.qs "#btnSfRemove"
   loaded <- Ref.new Nothing
   let
     use font = do
       -- 再生中なら、鳴っている音を止めてから切り替える (再生は続き、次の音から新しい音源になる)
       Au.setSoundFont font
       D.setValue select (maybe "fm" (const "sf") font)
+    remember source = void $ D.lsSet soundSourceKey source
     option label = D.setOptionText select "sf" label
+    -- 読めたら一覧に出して k。読めなければ理由を出して、表示を元に戻す
+    register name buffer k = SF.parse buffer >>= case _ of
+      Left reason -> failed case reason of
+        "notSf2" -> Txt.soundFont.notSf2
+        "compressed" -> Txt.soundFont.compressed
+        _ -> Txt.soundFont.broken
+      Right font -> do
+        let label = Txt.soundFont.option { name }
+        Ref.write (Just { font, label }) loaded
+        option label
+        D.setDisabled sfOption false
+        k font
+    failed message = do
+      option =<< (Ref.read loaded <#> maybe "SoundFont" _.label)
+      showErrors [ Txt.soundFont.failed { error: message } ]
   D.on select "change" \_ -> do
     v <- D.getValue select
+    remember v
     use =<< if v == "sf" then map _.font <$> Ref.read loaded else pure Nothing
   D.on input "change" \e -> do
     let files = D.evFiles e
     D.setValue input ""
     for_ (A.head files) \file -> do
       option Txt.soundFont.loading
-      let
-        failed message = do
-          option =<< (Ref.read loaded <#> maybe "SoundFont" _.label)
-          showErrors [ Txt.soundFont.failed { error: message } ]
       SF.readBuffer file
-        (\buffer -> SF.parse buffer >>= case _ of
-          Left reason -> failed case reason of
-            "notSf2" -> Txt.soundFont.notSf2
-            "compressed" -> Txt.soundFont.compressed
-            _ -> Txt.soundFont.broken
-          Right font -> do
-            let label = Txt.soundFont.option { name: D.fileName file }
-            Ref.write (Just { font, label }) loaded
-            option label
-            flip D.setDisabled false =<< D.qs "#sfOption"
+        ( \buffer -> register (D.fileName file) buffer \font -> do
             showErrors []
-            use (Just font))
+            use (Just font)
+            remember "sf"
+            SF.storeSaved (D.fileName file) buffer (D.setHidden removeButton false)
+              (\message -> showErrors [ Txt.soundFont.saveFailed { error: message } ])
+        )
         failed
+  D.on removeButton "click" \_ -> do
+    ok <- D.confirm Txt.soundFont.removeConfirm
+    when ok do
+      SF.removeSaved
+        ( do
+            Ref.write Nothing loaded
+            use Nothing
+            remember "fm"
+            option "SoundFont"
+            D.setDisabled sfOption true
+            D.setHidden removeButton true
+        )
+        (\message -> showErrors [ Txt.soundFont.removeFailed { error: message } ])
+  -- 前に保存した SoundFont を読み戻す (読み終わる前に別のファイルを開いていたら、そちらを優先する)
+  SF.loadSaved \name buffer -> do
+    D.setHidden removeButton false
+    current <- Ref.read loaded
+    when (isNothing current) do
+      register name buffer \font -> do
+        source <- toMaybe <$> D.lsGet soundSourceKey
+        when (source == Just "sf") $ use (Just font)
 
 -- | 再生・停止・WAV 書き出し・音量のボタン、MML 欄のキー操作 (Ctrl+Enter 再生、Esc 停止、Tab 入力)、
 -- | 全消音 (停止して、押している鍵の記録も消す)、同時発音数の上限

@@ -107,3 +107,34 @@ export const onEachStep = (ctx) => (step) => (count) => (k) => () => {
 export const readBuffer = (file) => (ok) => (ng) => () => {
   file.arrayBuffer().then((b) => ok(b)(), (e) => ng(String(e))());
 };
+
+// ---- 開いた SoundFont の保存 (IndexedDB。1 つだけ保存し、次に開いたファイルで置き換える)
+const DB = 'fm-synth-player', STORE = 'soundfont', KEY = 'current';
+// run(store) の操作を 1 つして、書き込みが終わったら ok(結果)。失敗は ng(理由)
+const withStore = (mode, run, ok, ng) => {
+  const failed = (e) => ng(String((e && (e.message || e.name)) || e));
+  try {
+    const open = indexedDB.open(DB, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(STORE);
+    open.onerror = () => failed(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        const tx = db.transaction(STORE, mode);
+        const request = run(tx.objectStore(STORE));
+        tx.oncomplete = () => { db.close(); ok(request.result); };
+        tx.onabort = () => { db.close(); failed(tx.error); };
+      } catch (e) { db.close(); failed(e); }
+    };
+  } catch (e) { failed(e); }
+};
+export const storeSaved = (name) => (data) => (ok) => (ng) => () => {
+  withStore('readwrite', (s) => s.put({ name, data }, KEY), () => ok(), (e) => ng(e)());
+};
+// 保存が無いとき・読めないときは、何もしない
+export const loadSaved = (ok) => () => {
+  withStore('readonly', (s) => s.get(KEY), (v) => { if (v) ok(v.name)(v.data)(); }, () => {});
+};
+export const removeSaved = (ok) => (ng) => () => {
+  withStore('readwrite', (s) => s.delete(KEY), () => ok(), (e) => ng(e)());
+};
