@@ -276,6 +276,8 @@
           <span class="inline">キー表示 <span class="seg" id="kbdHintBtns"><button type="button" class="toggle" data-row="upper" title="上段のキー (Q〜P) を鍵盤に表示 / 非表示">上段</button><button type="button" class="toggle" data-row="lower" title="下段のキー (Z〜/) を鍵盤に表示 / 非表示">下段</button></span></span>
           <!-- ピアノロールの表示の入切 -->
           <label class="inline check" title="演奏中の音符を鍵盤の上に落ちる棒で表示します"><input type="checkbox" id="kbdFallOn" checked> ピアノロール</label>
+          <label class="inline" title="ピアノロールを 1 秒に何回描き直すか。大きいほど滑らかで、負荷が増えます">fps <input type="range" id="rollFps" min="15" max="60" step="1" value="15"><span id="rollFpsV" class="mono">15</span></label>
+          <label class="inline" title="ピアノロールの縦の長さ。長くすると、先の音まで見えます">ロールの高さ <input type="range" id="rollHeight" min="80" max="600" step="10" value="150"></label>
           <label class="inline">ベロシティ <input type="range" id="velocity" min="1" max="127" value="100"></label>
           <span class="hint">PC キー: Z〜/ (下段) ・ Q〜P (上段、1 オクターブ上) ・ ← → でオクターブ移動 ・ パッドを右クリックでドラム音色を編集</span>
         </div>

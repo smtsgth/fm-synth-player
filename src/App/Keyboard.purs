@@ -7,6 +7,7 @@ import App.Bank (preset)
 import App.Env (Env, HeldKey(..), getPatch)
 import App.PatchEditor (selectPatch)
 import App.Player (ensureAudio)
+import App.Visuals (setRollFps)
 import Audio as Au
 import Data.Array as A
 import Data.Foldable (foldl, for_)
@@ -50,9 +51,38 @@ setupKeyboard env = do
   buildDrumPads env
   setupPcKeys env
   setupKeyHintMode env
+  setupRollControls
   setOctave env =<< Ref.read env.kbdOctave
   D.on' "#octDown" "click" (setOctave env <<< (_ - 1) =<< Ref.read env.kbdOctave)
   D.on' "#octUp" "click" (setOctave env <<< (_ + 1) =<< Ref.read env.kbdOctave)
+
+-- | ピアノロールの描き直しの回数 (fps) と高さ。選んだ値は localStorage に覚える
+setupRollControls :: Effect Unit
+setupRollControls = do
+  fps <- D.qs "#rollFps"
+  fpsText <- D.qs "#rollFpsV"
+  height <- D.qs "#rollHeight"
+  canvas <- D.qs "#kbdFall"
+  let
+    applyFps v = for_ (N.fromString v) \n -> do
+      setRollFps n
+      D.setText fpsText v
+    applyHeight v = D.setStyle canvas "height" (v <> "px")
+    -- 保存した値があれば戻す。変えたら保存する
+    remember el key apply = do
+      saved <- toMaybe <$> D.lsGet key
+      for_ saved \v -> do
+        D.setValue el v
+        apply =<< D.getValue el
+      D.on el "input" \_ -> do
+        v <- D.getValue el
+        apply v
+        void (D.lsSet key v)
+  -- 高さの初期値は CSS のまま (画面の幅で違う) なので、つまみをそれに合わせる
+  h <- D.clientHeight canvas
+  when (h > 0.0) $ D.setValue height (show (Int.round h))
+  remember fps "fm.rollFps" applyFps
+  remember height "fm.rollHeight" applyHeight
 
 -- | 鍵盤・パッド用のボイス (keyVoiceStart 以降) から、次に使うものを選ぶ。
 -- | 空いているボイスのうち一番長く使っていないものを選び、全部使用中なら一番古いものを奪う

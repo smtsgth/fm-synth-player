@@ -5,7 +5,7 @@
 -- | - canvas の大きさは ResizeObserver で変わったときだけ測る (毎フレーム測るとレイアウト計算が起きる)
 -- | - 波形は Float32Array のまま読み、描く x の数だけ取り出す
 -- | - 無音が続いている間は描き直さない
-module App.Visuals (Scope, newScope, drawScope, setRollNotes, drawRoll) where
+module App.Visuals (Scope, newScope, drawScope, setRollNotes, setRollFps, drawRoll) where
 
 import Prelude
 
@@ -136,9 +136,12 @@ foreign import setRollNotes :: Array Mml.Event -> (String -> String) -> Effect U
 type RollStyle =
   { isBlack :: Int -> Boolean, blackShift :: Number, blackWidth :: Number, bg :: String, octaveLine :: String }
 
+-- | ピアノロールを描き直す回数 (1 秒あたり)
+foreign import setRollFps :: Number -> Effect Unit
+
 foreign import drawRollImpl :: RollStyle -> Int -> Int -> Number -> Number -> Boolean -> Number -> Effect Unit
 
--- | ピアノロールを描く。引数は鍵盤の範囲 (低い音・高い音)、再生位置 (秒)、表示する秒数、ループ再生か、曲の長さ (秒)
+-- | ピアノロールを描く。引数は鍵盤の範囲 (低い音・高い音)、再生位置 (秒)、標準の高さで表示する秒数、ループ再生か、曲の長さ (秒)
 drawRoll :: Int -> Int -> Number -> Number -> Boolean -> Number -> Effect Unit
 drawRoll = drawRollImpl
   { isBlack, blackShift: blackKeyShift, blackWidth: blackKeyWidth, bg: cssVar "--roll-bg", octaveLine: cssVar "--roll-octave" }
