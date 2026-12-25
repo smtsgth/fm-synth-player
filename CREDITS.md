@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 571 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 572 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 246 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
-| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 40 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (2 種) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
+| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 40 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (合奏版・クラリネット版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 4 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)、宮城道雄の春の海 (MIDI の表記「Copyright © 2010 by Windy softmedia service」) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 10 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -18,6 +18,7 @@
 | [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
+| [gifx.co の MIDI](https://gifx.co/music/MIDI/Bill%20Evans/Clarinet%20Polka.mid) | 1 | ポーランド民謡のクラリネットポルカ (バンド版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリのオリジナル曲 (songs/) | 50 | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |
@@ -67,7 +68,7 @@
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
 | ガストルディ | ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi) | c.1554–1609 | 1 |
-| ポーランド民謡 | ポーランド民謡 (作者不詳) | — | 2 |
+| ポーランド民謡 | ポーランド民謡 (作者不詳) | — | 3 |
 
 ## 曲ごとの一覧
 
@@ -424,6 +425,12 @@
 | ピアノ協奏曲 ト長調 M. 83 第 1 楽章 アレグラメンテ | `songs/ravel-pc-1.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 2 楽章 アダージョ・アッサイ | `songs/ravel-pc-2.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 3 楽章 プレスト | `songs/ravel-pc-3.mml` |
+
+### ポーランド民謡 — ポーランド民謡 (作者不詳) / gifx.co (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| クラリネットポルカ (バンド版) | `songs/clarinet-polka-3.mml` |
 
 ### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / home.g07.itscom.net/chappy (1 曲)
 
