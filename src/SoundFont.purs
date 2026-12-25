@@ -493,7 +493,8 @@ startRegion font ctx out ev key r t = case A.index font.samples r.sample of
       , envDecay: max 0.001 (keyScaled gModDecay gKeyToModDecay * modDrop)
       , vibDelay: seconds (gen g gVibLfoDelay)
       , vibFreq: hertz (gen g gVibLfoFreq)
-      , vibPitch: depth gVibLfoToPitch
+      -- MML の m (ビブラートの深さ) は、SoundFont の標準の割り当て (モジュレーションホイール) と同じく、最大 ±50 セントを足す
+      , vibPitch: depth gVibLfoToPitch + Int.toNumber ev.modDepth / 127.0 * 50.0
       , lfoDelay: seconds (gen g gModLfoDelay)
       , lfoFreq: hertz (gen g gModLfoFreq)
       , lfoPitch: depth gModLfoToPitch

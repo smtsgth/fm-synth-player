@@ -296,7 +296,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .prt .pinst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prt .pcount { color: var(--dim); font-size: 11px; }
 .inspector { display: grid; gap: 5px; font-size: 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-.irow { display: grid; grid-template-columns: 58px 1fr 34px; align-items: center; gap: 6px; color: var(--dim); }
+.irow { display: grid; grid-template-columns: 68px 1fr 34px; align-items: center; gap: 6px; color: var(--dim); }
 .irow select { grid-column: 2 / 4; padding: 3px 6px; font-size: 12px; min-width: 0; }
 .irow input[type="range"] { width: 100%; min-width: 0; }
 .irow span { color: var(--text); text-align: right; }
@@ -458,7 +458,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
  * (例: .score-body、.parts-col、.tabs.cats の高さ)。直すときは、全体を検索して最後の指定を直す
  */
 .inspector.collapsed { display: none; }
-.irow.patchrow { grid-template-columns: 58px 26px 1fr; }
+.irow.patchrow { grid-template-columns: 68px 26px 1fr; }
 .irow.patchrow select { grid-column: 3; }
 .irow.patchrow .patch-icon { justify-content: center; }
 .dlg-box.patchbox { height: auto; max-height: min(88vh, 640px); width: min(760px, 100%); }

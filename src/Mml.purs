@@ -30,6 +30,7 @@ module Mml
   , maxVol
   , volStepDb
   , defaultQ
+  , maxModDepth
   , minQ
   , qDivisions
   , defaultOctave
@@ -115,6 +116,10 @@ maxVol = 15
 
 volStepDb :: Number
 volStepDb = 2.0
+
+-- | ビブラートの深さ m は 0〜maxModDepth (MIDI のモジュレーション CC1 と同じ)。最大で ±modCents セント揺れる
+maxModDepth :: Int
+maxModDepth = 127
 
 -- | ゲート q は minQ〜qDivisions。音長の q / qDivisions だけ鳴らす
 defaultQ :: Number
@@ -202,6 +207,7 @@ type Note =
   , vol :: Int
   , patch :: Int
   , pan :: Int
+  , modDepth :: Int
   , legato :: Boolean
   , lane :: Int
   }
@@ -225,6 +231,7 @@ type Event =
   , gain :: Number
   , pan :: Int
   , patch :: Int
+  , modDepth :: Int
   , track :: String
   }
 
@@ -320,6 +327,8 @@ cK :: Int
 cK = toCharCode 'k'
 cL :: Int
 cL = toCharCode 'l'
+cM :: Int
+cM = toCharCode 'm'
 cO :: Int
 cO = toCharCode 'o'
 cP :: Int
@@ -517,7 +526,7 @@ compileTrack name src tempos errors = do
 -- |   a〜g                          readNote        音符
 -- |   '                             readChordNotes  和音
 -- |   r                             readRest        休符
--- |   それ以外                      readCommand     o l t v @ q p k などの指定
+-- |   それ以外                      readCommand     o l t v @ q p k m などの指定
 -- | メロディのトラックは大文字・小文字を区別しない。リズムトラックでは大文字がドラム、小文字が休符と指定になる。
 -- | 返り値の lanes はこのトラックが同時に使う音の数 (和音の最大音数。ボイスの割り当てに使う)
 compileBody
@@ -578,6 +587,7 @@ type Reader r =
   , vol :: STRef r Int -- 音量 (v ( ))
   , patch :: STRef r Int -- 音色 (@)
   , pan :: STRef r Int -- 定位 (p)
+  , modDepth :: STRef r Int -- ビブラートの深さ (m)
   , q :: STRef r Number -- ゲート (q。音長の q/8 だけ鳴らす)
   , trans :: STRef r Int -- 移調 (k)
   , errCount :: STRef r Int -- このトラックのエラーの数 (記録するのは 5 件まで)
@@ -587,7 +597,7 @@ type Reader r =
   }
 
 -- | 読み始めの状態を作る。最初の値は o4 (defaultOctave)、l4 (defaultLen)、v12 (defaultVol)、@0、中央の定位、
--- | q7 (defaultQ。音長の 7/8 だけ鳴らす)、移調なし
+-- | q7 (defaultQ。音長の 7/8 だけ鳴らす)、移調なし、ビブラートなし
 newReader :: forall r. String -> String -> STA.STArray r Tempo -> STA.STArray r String -> ST r (Reader r)
 newReader name src tempos errors = do
   notes <- STA.new
@@ -598,10 +608,11 @@ newReader name src tempos errors = do
   vol <- Ref.new defaultVol
   patch <- Ref.new 0
   pan <- Ref.new centerPan
+  modDepth <- Ref.new 0
   q <- Ref.new defaultQ
   trans <- Ref.new 0
   errCount <- Ref.new 0
-  pure { src, name, end: SCU.length src, pos, tick, oct, len, vol, patch, pan, q, trans, errCount, notes, tempos, errors }
+  pure { src, name, end: SCU.length src, pos, tick, oct, len, vol, patch, pan, modDepth, q, trans, errCount, notes, tempos, errors }
 
 -- | 読み位置の文字コード (末尾を越えたら -1)
 peek :: forall r. Reader r -> ST r Int
@@ -814,9 +825,10 @@ readNote rd len letter = do
   q <- Ref.read rd.q
   patch <- Ref.read rd.patch
   pan <- Ref.read rd.pan
+  modDepth <- Ref.read rd.modDepth
   if vol > 0 && midi >= 0 && midi <= maxNote then do
     let gate = if legato then dur else gateOf dur q
-    pushNote rd { tick, gate, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato, lane: 0 }
+    pushNote rd { tick, gate, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, modDepth, legato, lane: 0 }
   else when (midi < 0 || midi > maxNote) $ report rd (Txt.mml.outOfRange { note: show midi })
   void $ Ref.write (tick + dur) rd.tick
 
@@ -859,9 +871,10 @@ readChordNotes rd len = do
     q <- Ref.read rd.q
     patch <- Ref.read rd.patch
     pan <- Ref.read rd.pan
+    modDepth <- Ref.read rd.modDepth
     when (vol > 0) $ for_ (A.mapWithIndex (\lane m -> { lane, m }) pitches) \{ lane, m: midi } ->
       if midi < 0 || midi > maxNote then report rd (Txt.mml.outOfRange { note: show midi })
-      else pushNote rd { tick, gate: gateOf dur q, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, legato: false, lane }
+      else pushNote rd { tick, gate: gateOf dur q, len: dur, note: midi, drum: -1, gain: volToGain vol, vol, patch, pan, modDepth, legato: false, lane }
     void $ Ref.write (tick + dur) rd.tick
 
 -- | 休符を読む (r は読み済み)。&長さ (^長さ) で伸ばせる。音符のタイと同じく、& の前後の空白と小節線は飛ばす。
@@ -900,7 +913,7 @@ readDrums rd = do
   tick <- Ref.read rd.tick
   hs <- Ref.read hits
   when (vol > 0) $ for_ hs \k ->
-    pushNote rd { tick, gate: dur, len: dur, note: -1, drum: k, gain: volToGain vol, vol, patch: 0, pan: centerPan, legato: false, lane: 0 }
+    pushNote rd { tick, gate: dur, len: dur, note: -1, drum: k, gain: volToGain vol, vol, patch: 0, pan: centerPan, modDepth: 0, legato: false, lane: 0 }
   void $ Ref.write (tick + dur) rd.tick
 
 -- | 音符・休符以外の指定を読む (c は小文字にした文字コード、raw は書かれたままの文字コード。
@@ -910,6 +923,7 @@ readDrums rd = do
 -- |   v n      音量 (0〜15)                ( n、) n    音量を n 下げる・上げる (省略は 1)
 -- |   @ n      音色番号                    q n         ゲート (1〜8。音長の q/8 だけ鳴らす)
 -- |   p n      定位 (0〜127、64 が中央)    k ±n        移調 (半音)
+-- |   m n      ビブラートの深さ (0〜127、0 でなし)
 -- | 必要な数字がないときや、知らない文字はエラーにする
 readCommand :: forall r. Reader r -> Number -> Int -> Int -> ST r Unit
 readCommand rd len c raw
@@ -935,6 +949,7 @@ readCommand rd len c raw
   | c == cAt = withNumber rd Txt.mml.needPatch \x -> void $ Ref.write (truncI x) rd.patch
   | c == cQ = withNumber rd (Txt.mml.needNumber { command: "q" }) \x -> void $ Ref.write (clampN minQ qDivisions x) rd.q
   | c == cP = withNumber rd (Txt.mml.needNumber { command: "p" }) \x -> void $ Ref.write (clampI 0 maxPan (truncI x)) rd.pan
+  | c == cM = withNumber rd (Txt.mml.needNumber { command: "m" }) \x -> void $ Ref.write (clampI 0 maxModDepth (truncI x)) rd.modDepth
   | c == cK = do
       n <- readInt rd
       case n of
@@ -1044,14 +1059,14 @@ compile text = run do
       if n.drum >= 0 then
         let v = drumVoiceBase + drumVoice n.drum
         in
-          [ { time: toSec n.tick, on: true, v, note: -1, drum: n.drum, gain: n.gain, pan: centerPan, patch: 0, track: t.name }
-          , { time: toSec (n.tick + n.gate), on: false, v, note: -1, drum: n.drum, gain: 0.0, pan: centerPan, patch: 0, track: t.name }
+          [ { time: toSec n.tick, on: true, v, note: -1, drum: n.drum, gain: n.gain, pan: centerPan, patch: 0, modDepth: 0, track: t.name }
+          , { time: toSec (n.tick + n.gate), on: false, v, note: -1, drum: n.drum, gain: 0.0, pan: centerPan, patch: 0, modDepth: 0, track: t.name }
           ]
       else
         let v = t.voice + n.lane
         in
-          [ { time: toSec n.tick, on: true, v, note: n.note, drum: -1, gain: n.gain, pan: n.pan, patch: n.patch, track: t.name }
-          , { time: toSec (n.tick + n.gate), on: false, v, note: n.note, drum: -1, gain: 0.0, pan: n.pan, patch: n.patch, track: t.name }
+          [ { time: toSec n.tick, on: true, v, note: n.note, drum: -1, gain: n.gain, pan: n.pan, patch: n.patch, modDepth: n.modDepth, track: t.name }
+          , { time: toSec (n.tick + n.gate), on: false, v, note: n.note, drum: -1, gain: 0.0, pan: n.pan, patch: n.patch, modDepth: n.modDepth, track: t.name }
           ]
     events = sortWithImpl (\a b -> if a.time /= b.time then a.time - b.time else (if a.on then 1.0 else 0.0) - (if b.on then 1.0 else 0.0)) evs
   pure

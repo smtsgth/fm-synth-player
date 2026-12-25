@@ -92,8 +92,8 @@ const mkNotes = (fromFrame, toFrame, count) => {
   const ev = [];
   for (let k = 0; k < count; k++) {
     const v = ri(T.numVoices), t = fromFrame + ri(toFrame - fromFrame), len = 2000 + ri(60000);
-    ev.push({ t, on: true, v, note: 36 + ri(60), gain: 0.2 + rand() * 0.6, pan: ri(128), patch: ri(presetBank.length) });
-    ev.push({ t: t + len, on: false, v, note: 0, gain: 0, pan: 64, patch: 0 });
+    ev.push({ t, on: true, v, note: 36 + ri(60), gain: 0.2 + rand() * 0.6, pan: ri(128), patch: ri(presetBank.length), modDepth: k % 3 === 0 ? k % 128 : 0 });
+    ev.push({ t: t + len, on: false, v, note: 0, gain: 0, pan: 64, patch: 0, modDepth: 0 });
   }
   return ev;
 };

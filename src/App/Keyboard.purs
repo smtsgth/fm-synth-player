@@ -87,7 +87,7 @@ voiceOn env key patch note pan = do
       -- 初期化を待つ間に離されていなければ鳴らす
       when (Map.lookup key h2 == Just v) do
         vel <- fromMaybe defaultVelocity <<< N.fromString <$> (D.getValue =<< D.qs "#velocity")
-        Au.postEvents [ { t: 0.0, on: true, v, note, gain: N.pow (vel / maxVelocity) velocityCurve, pan, patch } ]
+        Au.postEvents [ { t: 0.0, on: true, v, note, gain: N.pow (vel / maxVelocity) velocityCurve, pan, patch, modDepth: 0 } ]
 
 -- | 押さえているキーを離して、そのボイスを消音する
 voiceOff :: Env -> HeldKey -> Effect Unit
@@ -95,7 +95,7 @@ voiceOff env key = do
   h <- Ref.read env.held
   for_ (Map.lookup key h) \v -> do
     Ref.modify_ (Map.delete key) env.held
-    Au.postEvents [ { t: 0.0, on: false, v, note: 0, gain: 0.0, pan: centerPan, patch: 0 } ]
+    Au.postEvents [ { t: 0.0, on: false, v, note: 0, gain: 0.0, pan: centerPan, patch: 0, modDepth: 0 } ]
 
 -- | 鍵盤の音を鳴らす (現在選んでいる音色で、定位は中央)
 kbdNoteOn :: Env -> Int -> Effect Unit

@@ -213,6 +213,16 @@ a4Note = 69.0
 minPitchTime :: Number
 minPitchTime = 0.001
 
+-- | 音符のビブラート (MML の m): 深さ最大で ±modCents セント。音色に LFO がなければ modHz で揺らす
+modCents :: Number
+modCents = 50.0
+
+modMax :: Number
+modMax = 127.0
+
+modHz :: Number
+modHz = 5.0
+
 -- | 全部のオペレータを並列に足すアルゴリズム (ボイスの初期値と、代わりの音色に使う)
 parallelAlg :: Int
 parallelAlg = 7
@@ -242,6 +252,7 @@ vAmd = 13 :: Int
 vPegStart = 14 :: Int -- ピッチエンベロープの初期値 (半音)
 vPegTime = 15 :: Int
 vPegT = 16 :: Int -- 発音からの経過秒
+vMod = 17 :: Int -- 音符のビブラートの深さ (0〜127。MML の m)
 
 opBase = 20 :: Int -- ボイス単位の項目 (0〜19) のあとにオペレータ 4 つ分が続く
 opStride = 16 :: Int
@@ -424,9 +435,12 @@ applyPatch eng v p = do
   wr st (b + vAlg) (toNumber (p.alg .&. (algCount - 1)))
   -- FB7 = 2 周期 (4π)、FB1 = 1/32 周期 (π/16)
   wr st (b + vFbs) (if p.fb > 0 then pow 2.0 (toNumber p.fb - feedbackExponentBias) else 0.0)
-  wr st (b + vLfoFreq) p.lfo.freq
-  wr st (b + vPmd) p.lfo.pmd
-  wr st (b + vAmd) p.lfo.amd
+  depth <- rd st (b + vMod)
+  -- ビブラートの指定があれば、音色の LFO の音程の揺れに足す
+  let vibrato = depth > 0.0
+  wr st (b + vLfoFreq) (if vibrato && p.lfo.freq <= 0.0 then modHz else p.lfo.freq)
+  wr st (b + vPmd) (if vibrato then p.lfo.pmd + depth / modMax * modCents else p.lfo.pmd)
+  wr st (b + vAmd) (if vibrato && p.lfo.freq <= 0.0 then 0.0 else p.lfo.amd)
   wr st (b + vPegStart) p.pitch.start
   wr st (b + vPegTime) (max minPitchTime (if p.pitch.time > 0.0 then p.pitch.time else defPitch.time))
   note <- rd st (b + vNote)
@@ -471,6 +485,7 @@ noteOn eng e = do
   wr st (b + vGain) e.gain
   wr st (b + vPanL) (cos th)
   wr st (b + vPanR) (sin th)
+  wr st (b + vMod) (toNumber e.modDepth)
   applyPatch eng v =<< patchOf eng e.patch
   loop 0 opCount \k -> do
     let o = opAt v k

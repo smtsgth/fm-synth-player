@@ -220,7 +220,7 @@ releaseRate rr = toNumber (rr * 2 + 1)
 
 -- | 発音・消音の予約。t はサンプルフレーム (0 なら届いたらすぐ)。
 -- | on が false (消音) のときは v だけを見る
-type EngineEvent = { t :: Number, on :: Boolean, v :: Int, note :: Int, gain :: Number, pan :: Int, patch :: Int }
+type EngineEvent = { t :: Number, on :: Boolean, v :: Int, note :: Int, gain :: Number, pan :: Int, patch :: Int, modDepth :: Int }
 
 data Msg
   = SetPatch Int Patch -- ^ 音色の登録・更新 (鳴っているボイスにも反映)

@@ -105,6 +105,7 @@
             <tr><th>v<i>n</i> ( )</th><td>音量 0〜15 (1 段 2 dB) / 1 段下げる / 1 段上げる</td></tr>
             <tr><th>q<i>n</i></th><td>ゲートタイム 1〜8 (8 で音長いっぱい、初期値 7)</td></tr>
             <tr><th>p<i>n</i></th><td>パン 0 (左) 〜 64 (中央) 〜 127 (右)</td></tr>
+            <tr><th>m<i>n</i></th><td>ビブラートの深さ 0〜127 (0 でなし)。以降の音符に付きます。127 で上下に ±50 セント (半音の半分)。例 <code>m64 c2 m0</code></td></tr>
             <tr><th>k<i>n</i></th><td>移調 (半音単位、例 <code>k-2</code>)</td></tr>
             <tr><th>[ … ]<i>n</i></th><td>n 回繰り返し (入れ子可)。<code>:</code> があると最後の回はそこで抜ける</td></tr>
             <tr><th>|</th><td>見やすさのための区切り (無視されます)</td></tr>
@@ -180,6 +181,7 @@
             <label class="irow patchrow">楽器 <span id="scPatchIcon" class="patch-icon"></span><select id="scPatch"></select></label>
             <label class="irow">音量 <input type="range" id="scVol" min="0" max="15" step="1"><span id="scVolV" class="mono"></span></label>
             <label class="irow">パン <input type="range" id="scPan" min="0" max="127" step="1"><span id="scPanV" class="mono"></span></label>
+            <label class="irow">ビブラート <input type="range" id="scMod" min="0" max="127" step="1"><span id="scModV" class="mono"></span></label>
             <label class="irow">音の長さ <input type="range" id="scQ" min="1" max="8" step="1"><span id="scQV" class="mono"></span></label>
             <div class="irow clefrow">音部記号
               <span class="seg" id="scClefBtns">

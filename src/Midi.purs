@@ -93,6 +93,9 @@ metaKeySig :: Int
 metaKeySig = 0x59
 
 -- | 使うコントロール番号
+ccModulation :: Int
+ccModulation = 1
+
 ccVolume :: Int
 ccVolume = 7
 
@@ -101,6 +104,10 @@ ccPan = 10
 
 ccExpression :: Int
 ccExpression = 11
+
+-- | コントローラの値を元に戻す指定 (モジュレーションは 0 に戻る)
+ccResetControllers :: Int
+ccResetControllers = 121
 
 -- | チャンネル数と、ドラムのチャンネル (10。番号は 0 始まり)
 midiChannels :: Int
@@ -448,10 +455,10 @@ mostCommon arr def = (foldl step { m: Map.empty, best: def, bc: 0 } arr).best
 
 -- | MIDI から読み取った音 1 つ。時刻はティック (4 分音符 = 48)、vol は MML の音量 (1〜15)、
 -- | track はトラックの番号、k は鳴り始めの順の番号
-type RawNote = { start :: Number, end :: Number, ch :: Int, note :: Int, vel :: Int, program :: Int, vol :: Int, pan :: Int, track :: Int, k :: Int }
+type RawNote = { start :: Number, end :: Number, ch :: Int, note :: Int, vel :: Int, program :: Int, vol :: Int, pan :: Int, modDepth :: Int, track :: Int, k :: Int }
 
 -- | 開始と長さを整えた後の音 (パートの音符のもと)
-type QNote = { tick :: Number, len :: Number, note :: Int, vol :: Int, patch :: Int, pan :: Int }
+type QNote = { tick :: Number, len :: Number, note :: Int, vol :: Int, patch :: Int, pan :: Int, modDepth :: Int }
 
 -- | リズムの打点
 type Hit = { tick :: Number, len :: Number, drum :: Int, vol :: Int }
@@ -475,7 +482,7 @@ toScore buf opts = parse buf >>= (readEvents >>> buildScore opts)
 -- | コントロールチェンジが他のトラックにあることもあるので、トラックをまたいで時刻順に読む
 -- | (同じ時刻なら、トラックの順、トラックの中の順)。
 -- |   - 時刻はファイルの分解能から、4 分音符 = 48 ティックに直す
--- |   - チャンネルごとの音色・音量 (CC7)・エクスプレッション (CC11)・パン (CC10) を覚えておき、
+-- |   - チャンネルごとの音色・音量 (CC7)・エクスプレッション (CC11)・パン (CC10)・モジュレーション (CC1) を覚えておき、
 -- |     音の始まりの時点の値を使う
 -- |   - ノートオフは、同じチャンネル・同じ高さで鳴っている一番古い音を終わらせる
 -- |   - 終わりのない音は 4 分音符にする
@@ -488,7 +495,7 @@ readEvents mf =
     scale = tpq / toN (if mf.division == 0 then defaultDivision else mf.division)
     all = sortWithImpl (\x y -> if x.e.tick /= y.e.tick then toN (x.e.tick - y.e.tick) else if x.track /= y.track then toN (x.track - y.track) else toN (x.k - y.k))
       (A.concat (A.mapWithIndex (\ti evs -> A.mapWithIndex (\k e -> { e, track: ti, k }) evs) mf.tracks))
-    initCh = { program: 0, cc7: defaultChannelVolume, cc11: defaultExpression, pan: centerPan }
+    initCh = { program: 0, cc7: defaultChannelVolume, cc11: defaultExpression, pan: centerPan, modDepth: 0 }
     -- notes は音の番号 (鳴り始めの順) → 音。open はチャンネルと高さ → 鳴っている音の番号 (古い順)
     init = { tempos: [], meters: [], keys: [], notes: Map.empty, count: 0, open: Map.empty, chs: A.replicate midiChannels initCh }
     step acc { e, track } =
@@ -512,11 +519,13 @@ readEvents mf =
             | e.a == ccVolume -> setCs cs { cc7 = e.b }
             | e.a == ccExpression -> setCs cs { cc11 = e.b }
             | e.a == ccPan -> setCs cs { pan = e.b }
+            | e.a == ccModulation -> setCs cs { modDepth = e.b }
+            | e.a == ccResetControllers -> setCs cs { modDepth = 0 }
             | otherwise -> acc
           "on" ->
             let
               idx = acc.count
-              n = { start: t, end: -1.0, ch: e.ch, note: e.a, vel: e.b, program: cs.program, vol: volOf e.b cs.cc7 cs.cc11, pan: cs.pan, track, k: idx }
+              n = { start: t, end: -1.0, ch: e.ch, note: e.a, vel: e.b, program: cs.program, vol: volOf e.b cs.cc7 cs.cc11, pan: cs.pan, modDepth: cs.modDepth, track, k: idx }
             in
               acc { notes = Map.insert idx n acc.notes, count = idx + 1, open = Map.insert nkey (A.snoc (fromMaybe [] (Map.lookup nkey acc.open)) idx) acc.open }
           "off" ->
@@ -623,13 +632,14 @@ shiftTempos shift endTick tempos =
 absI :: Int -> Int
 absI x = if x < 0 then -x else x
 
--- | レーン 1 本 → メロディのパート。いちばん多い音量・音色・定位をパートの設定にして、違う音だけ個別に持つ
+-- | レーン 1 本 → メロディのパート。いちばん多い音量・音色・定位・ビブラートをパートの設定にして、違う音だけ個別に持つ
 mkPart :: String -> Array QNote -> SM.Part
 mkPart name ns =
   let
     vol = mostCommon (map _.vol ns) Mml.defaultVol
     patch = mostCommon (map _.patch ns) 0
     pan = mostCommon (map _.pan ns) centerPan
+    modDepth = mostCommon (map _.modDepth ns) 0
     -- 強弱の細かい揺れは消す (ほとんどの音がパートの音量の ±volumeJitter なら全部そろえる)
     near = toN (A.length (A.filter (\n -> absI (n.vol - vol) <= volumeJitter) ns)) / toN (A.length ns)
     p0 = SM.newPart name false patch
@@ -637,11 +647,13 @@ mkPart name ns =
     p0
       { vol = vol
       , pan = pan
+      , modDepth = modDepth
       , notes = ns <#> \n ->
           (SM.mkNote n.tick n.len (clampI SM.noteMin SM.noteMax n.note) (-1))
             { vol = if near < uniformVolumeRatio && n.vol /= vol then n.vol else -1
             , patch = if n.patch /= patch then n.patch else -1
             , pan = if n.pan /= pan then n.pan else -1
+            , modDepth = if n.modDepth /= modDepth then n.modDepth else -1
             }
       }
 
@@ -685,7 +697,7 @@ melodicLanes list =
               Just c -> s + c
               Nothing -> e0
       in
-        { tick: s, len: e - s, note: n.note, vol: n.vol, patch: n.program, pan: n.pan }
+        { tick: s, len: e - s, note: n.note, vol: n.vol, patch: n.program, pan: n.pan, modDepth: n.modDepth }
     -- レーンは、置いた音 (notes) と、直前に置いた音の開始・長さ・高さ、その和音の音数、鳴り終わる時刻を持つ
     place lanes n =
       let
@@ -803,7 +815,7 @@ drumEvents t = A.concatMap (\n ->
     , { tick: on + toN (max 1 (min (truncI (N.round n.gate)) maxDrumTicks)), order: 1.0, bytes: [ statusNoteOff .|. drumChannel, note, 0 ] }
     ]) t.notes
 
--- | メロディのトラックのイベント。音色と定位は、直前の音から変わったときだけ送る。
+-- | メロディのトラックのイベント。音色・定位・ビブラートは、直前の音から変わったときだけ送る。
 -- | 先頭でチャンネル音量 (CC7) を defaultChannelVolume にする。音符のないトラックには、音色 0 を入れておく
 melodyEvents :: (Int -> Int) -> Int -> Mml.Track -> Array TEv
 melodyEvents gmOf ch t =
@@ -817,8 +829,9 @@ melodyEvents gmOf ch t =
       g = gmOf n.patch
       program = if g /= maybe (-1) (gmOf <<< _.patch) prev then [ { tick: on, order: 1.5, bytes: [ statusProgram .|. ch, g .&. 0x7f ] } ] else []
       pan = if n.pan /= maybe (-1) _.pan prev then [ { tick: on, order: 1.5, bytes: [ statusControl .|. ch, ccPan, n.pan .&. 0x7f ] } ] else []
+      modulation = if n.modDepth /= maybe 0 _.modDepth prev then [ { tick: on, order: 1.5, bytes: [ statusControl .|. ch, ccModulation, n.modDepth .&. 0x7f ] } ] else []
     in
-      program <> pan <>
+      program <> pan <> modulation <>
         [ { tick: on, order: 2.0, bytes: [ statusNoteOn .|. ch, n.note, velOf n.vol ] }
         , { tick: max (on + 1.0) (N.round (n.tick + n.gate)), order: 1.0, bytes: [ statusNoteOff .|. ch, n.note, 0 ] }
         ]

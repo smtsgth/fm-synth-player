@@ -379,6 +379,9 @@ refreshInspector env = do
     field "#scPan" (show p.pan)
     text "#scPanV" (show p.pan)
     dis "#scPan" p.rhythm
+    field "#scMod" (show p.modDepth)
+    text "#scModV" (show p.modDepth)
+    dis "#scMod" p.rhythm
     field "#scQ" (show (truncI (N.round p.q)))
     text "#scQV" (fmtNum p.q)
     dis "#scQ" p.rhythm

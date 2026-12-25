@@ -74,6 +74,7 @@ type SNote =
   , vol :: Int
   , patch :: Int
   , pan :: Int
+  , modDepth :: Int
   , q :: Number
   , slur :: Boolean
   }
@@ -84,6 +85,7 @@ type Part =
   , patch :: Int
   , vol :: Int
   , pan :: Int
+  , modDepth :: Int
   , q :: Number
   , clef :: String
   , notes :: Array SNote
@@ -138,13 +140,13 @@ whole :: Number
 whole = Mml.whole
 
 -- | 音符を作る (開始・長さ・音高・ドラム番号。音高かドラムのどちらかは使わず -1 にする)。
--- | vol・patch・pan・q が -1 なのは「パートの設定に従う」の意味。id は後で renumber / newId が振る
+-- | vol・patch・pan・modDepth・q が -1 なのは「パートの設定に従う」の意味。id は後で renumber / newId が振る
 mkNote :: Number -> Number -> Int -> Int -> SNote
-mkNote tick len note drum = { id: 0, tick, len, note, drum, vol: -1, patch: -1, pan: -1, q: -1.0, slur: false }
+mkNote tick len note drum = { id: 0, tick, len, note, drum, vol: -1, patch: -1, pan: -1, modDepth: -1, q: -1.0, slur: false }
 
 -- | パートを作る (名前・リズムか・音色)。音量・定位・ゲートは既定値、音部記号は自動 (clef = "auto")
 newPart :: String -> Boolean -> Int -> Part
-newPart name rhythm patch = { name, rhythm, patch, vol: Mml.defaultVol, pan: centerPan, q: Mml.defaultQ, clef: "auto", notes: [] }
+newPart name rhythm patch = { name, rhythm, patch, vol: Mml.defaultVol, pan: centerPan, modDepth: 0, q: Mml.defaultQ, clef: "auto", notes: [] }
 
 -- | 空の楽譜 (4/4、ハ長調、既定のテンポ、defaultBars 小節、パート A だけ)
 emptyScore :: Score
@@ -304,6 +306,7 @@ partOf t =
           { vol = f.vol
           , patch = f.patch
           , pan = f.pan
+          , modDepth = f.modDepth
           , q = maybe p0.q gateToQ (A.find (not <<< _.legato) t.notes)
           }
     conv n =
@@ -316,6 +319,7 @@ partOf t =
             { vol = if n.vol /= p.vol then n.vol else -1
             , patch = if n.patch /= p.patch then n.patch else -1
             , pan = if n.pan /= p.pan then n.pan else -1
+            , modDepth = if n.modDepth /= p.modDepth then n.modDepth else -1
             , slur = n.legato
             , q = if not n.legato && q /= p.q then q else -1.0
             }
@@ -491,6 +495,7 @@ type Emit =
   , patch :: Int -- 今の音色 (@)
   , vol :: Int -- 今の音量 (v)
   , pan :: Int -- 今の定位 (p)
+  , modDepth :: Int -- 今のビブラートの深さ (m)
   , q :: Number -- 今のゲート (q)
   }
 
@@ -508,8 +513,10 @@ emitPart p bar cutTicks tempos padTo0 key =
       (if p.rhythm then [] else [ "@" <> show p.patch ])
         <> [ "v" <> show p.vol ]
         <> (if p.rhythm then [] else [ "p" <> show p.pan, "q" <> fmtQ p.q ])
+        -- ビブラートは、使うパートだけ書く (MML の既定は 0)
+        <> (if p.rhythm || p.modDepth == 0 then [] else [ "m" <> show p.modDepth ])
         <> [ "l" <> defTok ]
-    st0 = pushTempoUpTo ctx 0.0 { out: Nil, tick: 0.0, oct: Nothing, ti: 0, patch: p.patch, vol: p.vol, pan: p.pan, q: p.q }
+    st0 = pushTempoUpTo ctx 0.0 { out: Nil, tick: 0.0, oct: Nothing, ti: 0, patch: p.patch, vol: p.vol, pan: p.pan, modDepth: p.modDepth, q: p.q }
     st1 = foldl (flip push) st0 head
     groups = groupsOf p.notes
     nextOf i = A.index groups (i + 1)
@@ -620,19 +627,21 @@ melodyGroup ctx st { g, next } =
     in
       stE { tick = e }
 
--- | 音色・音量・定位・ゲートが変わるときだけ書く (スラーの音ではゲートを変えない)
+-- | 音色・音量・定位・ビブラート・ゲートが変わるときだけ書く (スラーの音ではゲートを変えない)
 noteParams :: Part -> SNote -> Boolean -> Emit -> Emit
 noteParams p n slur st =
   let
     patch = if n.patch >= 0 then n.patch else p.patch
     vol = if n.vol >= 0 then n.vol else p.vol
     pan = if n.pan >= 0 then n.pan else p.pan
+    modDepth = if n.modDepth >= 0 then n.modDepth else p.modDepth
     q = if n.q >= 0.0 then n.q else p.q
     st1 = if patch /= st.patch then push ("@" <> show patch) st { patch = patch } else st
     st2 = if vol /= st1.vol then push ("v" <> show vol) st1 { vol = vol } else st1
     st3 = if pan /= st2.pan then push ("p" <> show pan) st2 { pan = pan } else st2
+    st4 = if modDepth /= st3.modDepth then push ("m" <> show modDepth) st3 { modDepth = modDepth } else st3
   in
-    if not slur && q /= st3.q then push ("q" <> fmtQ q) st3 { q = q } else st3
+    if not slur && q /= st4.q then push ("q" <> fmtQ q) st4 { q = q } else st4
 
 -- | MIDI ノート番号の、調に合わせた音名とオクターブ
 spelled :: Int -> Int -> { oct :: Int, name :: String }

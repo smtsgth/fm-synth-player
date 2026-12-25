@@ -452,12 +452,13 @@ movePart env d = do
     Ref.write st { score = st.score { parts = swapped }, cur = j } env.st
     changed env false
 
--- | パートの設定欄 (音色・音量・定位・ゲート・音部記号)
+-- | パートの設定欄 (音色・音量・定位・ビブラート・ゲート・音部記号)
 setupPartFields :: Env -> Effect Unit
 setupPartFields env = do
   partField env "#scPatch" "patch" ""
   partField env "#scVol" "vol" "#scVolV"
   partField env "#scPan" "pan" "#scPanV"
+  partField env "#scMod" "modDepth" "#scModV"
   partField env "#scQ" "q" "#scQV"
   partField env "#scClef" "clef" ""
   -- 音部記号のボタンは、隠した選択欄の値を変えて、同じ処理を通す
@@ -491,6 +492,7 @@ partField env id key fmtId = do
         "patch" -> p { patch = vi, notes = map (\n -> if n.patch == vi then n { patch = -1 } else n) p.notes }
         "vol" -> p { vol = vi, notes = map (\n -> if n.vol == vi then n { vol = -1 } else n) p.notes }
         "pan" -> p { pan = vi, notes = map (\n -> if n.pan == vi then n { pan = -1 } else n) p.notes }
+        "modDepth" -> p { modDepth = vi, notes = map (\n -> if n.modDepth == vi then n { modDepth = -1 } else n) p.notes }
         "q" -> p { q = vn, notes = map (\n -> if n.q == vn then n { q = -1.0 } else n) p.notes }
         _ -> p { clef = sv }
     Ref.write (modifyPart (const p2) st) env.st

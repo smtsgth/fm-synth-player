@@ -96,14 +96,14 @@ ensureAudio env k =
 -- | MML のイベントをワークレットへ送る形にする (ドラムは音色・音程・定位をドラム音色から取る)
 toEngineEvent :: Array Patch -> Mml.Event -> Number -> Au.EngineEvent
 toEngineEvent bank ev t
-  | not ev.on = { t, on: false, v: ev.v, note: 0, gain: 0.0, pan: centerPan, patch: 0 }
+  | not ev.on = { t, on: false, v: ev.v, note: 0, gain: 0.0, pan: centerPan, patch: 0, modDepth: 0 }
   | ev.drum >= 0 =
       let
         id = drumFirst + ev.drum
         p = fromMaybe (preset id) (A.index bank id)
       in
-        { t, on: true, v: ev.v, note: p.note, gain: ev.gain, pan: p.pan, patch: id }
-  | otherwise = { t, on: true, v: ev.v, note: ev.note, gain: ev.gain, pan: ev.pan, patch: if isJust (A.index bank ev.patch) then ev.patch else 0 }
+        { t, on: true, v: ev.v, note: p.note, gain: ev.gain, pan: p.pan, patch: id, modDepth: 0 }
+  | otherwise = { t, on: true, v: ev.v, note: ev.note, gain: ev.gain, pan: ev.pan, patch: if isJust (A.index bank ev.patch) then ev.patch else 0, modDepth: ev.modDepth }
 
 -- | 曲の繰り返し。「リスト再生」中は 1 曲を繰り返さず、曲リストの次へ進む
 loopOn :: Effect Boolean
