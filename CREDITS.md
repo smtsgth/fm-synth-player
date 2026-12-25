@@ -68,7 +68,7 @@
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
 | ガストルディ | ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi) | c.1554–1609 | 1 |
-| ポーランド民謡 | ポーランド民謡 (作者不詳) | — | 3 |
+| 民謡・賛美歌 | 民謡・賛美歌 (作者不詳) | — | 3 |
 
 ## 曲ごとの一覧
 
@@ -426,7 +426,7 @@
 | ピアノ協奏曲 ト長調 M. 83 第 2 楽章 アダージョ・アッサイ | `songs/ravel-pc-2.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 3 楽章 プレスト | `songs/ravel-pc-3.mml` |
 
-### ポーランド民謡 — ポーランド民謡 (作者不詳) / gifx.co (1 曲)
+### 民謡・賛美歌 — 民謡・賛美歌 (作者不詳) / gifx.co (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -931,13 +931,6 @@
 |---|---|
 | メヌエット Op. 11-5 G 275 | `songs/boccherini-minuet.mml` |
 
-### ポーランド民謡 — ポーランド民謡 (作者不詳) / onlinesequencer.net (2 曲)
-
-| 曲名 | ファイル |
-|---|---|
-| クラリネットポルカ | `songs/clarinet-polka.mml` |
-| クラリネットポルカ (クラリネット版) | `songs/clarinet-polka-2.mml` |
-
 ### ムソルグスキー 名曲 — モデスト・ムソルグスキー (Modest Mussorgsky, 1839–1881) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
@@ -976,6 +969,13 @@
 |---|---|
 | 四季「春」RV 269 第 1 楽章 (ヴィヴァルディ) | `songs/vivaldi-spring.mml` |
 | 四季「冬」RV 297 第 1 楽章 (ヴィヴァルディ) | `songs/vivaldi-winter.mml` |
+
+### 民謡・賛美歌 — 民謡・賛美歌 (作者不詳) / onlinesequencer.net (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| クラリネットポルカ | `songs/clarinet-polka.mml` |
+| クラリネットポルカ (クラリネット版) | `songs/clarinet-polka-2.mml` |
 
 ### ガストルディ 名曲 — ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi, c.1554–1609) / scorebase.org (1 曲)
 
