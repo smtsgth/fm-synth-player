@@ -28,6 +28,9 @@
     <div class="master">
       <!-- 音声の状態。ブラウザは操作の後でないと音を出せないので、押すと開始する -->
       <button id="audioState" class="badge" title="クリックで音声を開始">音声: 未開始</button>
+      <!-- 音源の切り替え。SoundFont は、下のボタンで .sf2 ファイルを開くと選べるようになる (再読み込みすると FM 音源に戻る) -->
+      <label class="inline">音源 <select id="soundSource"><option value="fm">FM 音源</option><option value="sf" id="sfOption" disabled>SoundFont</option></select></label>
+      <label class="filebtn" title="SoundFont (.sf2) を開いて、その音で演奏します。ファイルはこの端末の中だけで使い、送信しません">SoundFont を開く<input type="file" id="fileSf2" accept=".sf2" hidden></label>
       <label class="inline">音量 <input type="range" id="masterVol" min="0" max="100" value="70"></label>
       <button id="btnPanic" title="全ての音を止める">全消音</button>
       <button id="btnCredits" title="取り込んだ曲の出典を表示">曲の出典</button>
@@ -73,6 +76,13 @@
       <!-- MML のエラー表示 (無ければ隠す。JS が showErrors で書く) -->
       <pre id="mmlErrors" class="errors" hidden></pre>
       <!-- 折りたたみのヘルプ: MML の書き方 (コマンドの一覧) -->
+      <details class="help">
+        <summary>SoundFont で鳴らす</summary>
+        <div>
+          <p>画面上の「SoundFont を開く」で <code>.sf2</code> ファイルを選ぶと、FM 音源のかわりにその音で演奏します (再生・鍵盤・WAV 書き出し)。「音源」でいつでも FM 音源に戻せます。ファイルは付属していないので、ご自身で用意してください (利用条件はファイルごとに確認してください)。</p>
+          <p><code>@0</code>〜<code>@127</code> は SoundFont の同じ番号の楽器 (GM の並び)、拡張音色は近い GM 楽器、ドラムは GM のドラムキットになります。音色エディタの変更は SoundFont には反映されません。ビブラートなどの揺れと、SF3 (圧縮波形) には対応していません。再読み込みすると FM 音源に戻ります。</p>
+        </div>
+      </details>
       <details class="help">
         <summary>MML の書き方</summary>
         <div class="help-body">

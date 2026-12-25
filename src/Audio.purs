@@ -1,4 +1,4 @@
--- | オーディオグラフと音源ワークレット (Synth.Worklet) への接続
+-- | オーディオグラフと音源への接続。音源は、FM 音源のワークレット (Synth.Worklet) か、読み込んだ SoundFont (SoundFont.purs)
 -- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Audio.js)、その文字列から作った URL で読み込む (loadWorklet)。
 -- | 別のファイルを取りに行かないので、index.html をファイルとして直接開いた (file://) 場合でも動く。
 -- | 前半は Web Audio API への薄い接続 (FFI。実体は Audio.js)、後半はそれを使うアプリ側の処理。
@@ -17,6 +17,7 @@ module Audio
   , postPatches
   , postStop
   , postPanic
+  , setSoundFont
   , wavRate
   , renderWav
   ) where
@@ -44,6 +45,7 @@ import Effect.Exception (message)
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
 import Effect.Unsafe (unsafePerformEffect)
+import SoundFont as SF
 import Partial.Unsafe (unsafePartial)
 import Presets (Patch)
 import Synth.Types (Msg(..), loop, processorName, toIdx)
@@ -170,6 +172,10 @@ live = unsafePerformEffect (Ref.new Nothing)
 workletUrl :: Ref (Maybe String)
 workletUrl = unsafePerformEffect (Ref.new Nothing)
 
+-- | FM 音源のかわりに使う SoundFont と、画面の再生用の演奏状態 (Nothing なら FM 音源)。演奏状態は最初に鳴らすときに作る
+soundFont :: Ref (Maybe { font :: SF.Font, player :: Maybe SF.Player })
+soundFont = unsafePerformEffect (Ref.new Nothing)
+
 -- | オシロスコープ用に波形を読み出すバッファ (毎フレーム使い回して割り当てを避ける)
 scopeBuf :: Float32Array
 scopeBuf = unsafePerformEffect (TA.empty scopeSize)
@@ -279,9 +285,37 @@ scopeData = Ref.read live >>= \l -> case l >>= _.analyser of
     getFloatTimeDomainData an scopeBuf
     pure (Just scopeBuf)
 
+-- | 音源を切り替える (Nothing は FM 音源)。鳴っている音はすべて止める
+setSoundFont :: Maybe SF.Font -> Effect Unit
+setSoundFont font = do
+  postPanic
+  Ref.write (font <#> \f -> { font: f, player: Nothing }) soundFont
+
+-- | SoundFont を使っていて音声が始まっていれば、演奏状態を用意して k を呼ぶ
+withPlayer :: (SF.Player -> Context -> Node -> Effect Unit) -> Effect Unit
+withPlayer k = do
+  msf <- Ref.read soundFont
+  ml <- Ref.read live
+  case msf, ml of
+    Just sf, Just { ctx, master: Just master } -> do
+      player <- case sf.player of
+        Just p -> pure p
+        Nothing -> do
+          p <- SF.newPlayer sf.font true
+          Ref.write (Just sf { player = Just p }) soundFont
+          pure p
+      k player ctx master
+    _, _ -> pure unit
+
 -- | 発音・消音の予約を送る (空なら送らない)
 postEvents :: Array EngineEvent -> Effect Unit
-postEvents evs = unless (A.null evs) $ postMsg (Events evs)
+postEvents evs = unless (A.null evs) do
+  Ref.read soundFont >>= case _ of
+    Nothing -> postMsg (Events evs)
+    Just _ -> withPlayer \player ctx master -> do
+      now <- ctxTime ctx
+      -- イベントの時刻はサンプルフレーム (0 はすぐ)
+      SF.play player ctx master now (\e -> e.t / ctxSampleRate ctx) evs
 
 -- | 音色 1 つの更新を送る (鳴っている音にも反映される)
 postPatch :: Int -> Patch -> Effect Unit
@@ -293,11 +327,17 @@ postPatches = postMsg <<< SetPatches
 
 -- | 指定したボイスの予約を捨て、鳴っている音をリリースへ (曲の停止)
 postStop :: Array Int -> Effect Unit
-postStop = postMsg <<< Stop
+postStop voices = do
+  postMsg (Stop voices)
+  withPlayer \player ctx _ -> do
+    now <- ctxTime ctx
+    SF.stopVoices player now (\v -> A.elem v voices)
 
 -- | 全ボイスを即座に止め、予約もすべて捨てる
 postPanic :: Effect Unit
-postPanic = postMsg Panic
+postPanic = do
+  postMsg Panic
+  withPlayer \player _ _ -> SF.panic player
 
 -- | WAV 書き出しのサンプルレート
 wavRate :: Number
@@ -308,8 +348,12 @@ wavRate = defaultSampleRate
 renderWav :: Array Patch -> Array EngineEvent -> Number -> Number -> (Blob -> Effect Unit) -> (String -> Effect Unit) -> Effect Unit
 renderWav patches events duration gain onDone onError = runAff_ done do
   off <- liftEffect $ newOfflineContext outputChannels (toIdx (ceil ((duration + wavTailSeconds) * wavRate))) wavRate
-  g <- buildGraph off { patches, events: events <#> \e -> e { t = round (e.t * wavRate) } } gain
-  liftEffect $ connect g.out (destination off)
+  sf <- liftEffect $ Ref.read soundFont
+  let engineEvents = if isJust sf then [] else events <#> \e -> e { t = round (e.t * wavRate) }
+  g <- buildGraph off { patches, events: engineEvents } gain
+  liftEffect do
+    connect g.out (destination off)
+    for_ sf \{ font } -> SF.render font off g.master duration events
   buf <- startRendering off
   liftEffect $ encodeWav buf
   where

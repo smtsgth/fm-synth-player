@@ -67,6 +67,7 @@ WebAssembly 版と JS 版の出力はビット単位で一致します (`npm run
   - 楽譜を編集すると MML 欄が書き換わり、MML 欄を書き換えると楽譜に反映される
 - **音色エディタ**: 系統別の音色一覧、アルゴリズム図、エンベロープ表示、コピー / 貼り付け、JSON 書き出し / 読み込み (編集内容は localStorage に自動保存)
 - **鍵盤**: マウス・タッチ (ドラッグでグリッサンド)、PC キーボード (Z〜/ 下段、Q〜P 上段)、ドラムパッド (右クリックでドラム音色を編集)
+- **SoundFont 再生**: 手元の `.sf2` ファイルを開くと、FM 音源のかわりにその波形で演奏 (再生・鍵盤・WAV 書き出し)。音色番号は GM の楽器・ドラムに対応させます。LFO (ビブラートなど) と SF3 には非対応。SoundFont は同梱していません
 
 ## MML
 
@@ -109,6 +110,7 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/App/SongPicker.purs` | タブ付きの曲選択画面 (「曲を選ぶ…」ボタン。上段は作曲者、下段はその作曲者のグループ。曲名・読み・作曲者で絞り込み。読みの表示は「読み」のチェックで切り替え) と曲リスト (プレイリスト。先頭の「★ 曲リスト」タブ。曲の ＋ または「このタブの曲を全て追加」で追加、行の ⠿ をドラッグまたは ▲▼ で並べ替え、🔀 でシャッフル、✕ で削除。ブラウザに保存。「名前を付けて保存」で複数の曲リストを名前付きで残せる。「JSON で書き出す」「JSON を読み込む」でファイルにも保存・復元できる。保存した曲リストや JSON は「追加で読み込む」でいまのリストの後ろに足せる。「リスト再生」で続けて再生) |
 | `tools/make_readings.py` / `organ_readings.py` | `songs/index.json` の曲に、曲名の読み (`reading`) と作曲者を書く (内蔵曲の分は `src/Songs/index.json` に直接書く) |
 | `src/App/Keyboard.purs` | 鍵盤・ドラムパッド・PC キーボードでの演奏 |
+| `src/SoundFont.purs` / `.js` | SoundFont (`.sf2`) の読み込みと、その波形での演奏 (Web Audio のノードで鳴らす) |
 | `src/Audio.purs` / `.js` | オーディオグラフの組み立てとワークレットへの接続、オシロスコープ、WAV 書き出し (16bit PCM への変換を含む)。JS は Web Audio API の呼び出しと、束ねたワークレットの JS・`.wasm` の埋め込み |
 | `src/Synth/Engine.purs` / `.js` | FM 音源エンジン (エンベロープ・アルゴリズム・LFO・予約の処理)。ボイスの計算 (`render`) は、WebAssembly が使えるときはそちらに任せる (その接続もここにある) |
 | `wasm/` | WebAssembly の音源。`gen.mjs` が `Engine.purs` の `render` を写した AssemblyScript を生成する (詳しくは `wasm/README.md`) |

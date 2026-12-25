@@ -30,6 +30,7 @@ import Midi as Midi
 import Mml as Mml
 import Presets (Patch, drumFirst, extFirst, maxNote, presetBank)
 import Score.Model as SM
+import SoundFont as SF
 import Songs (sampleSongs)
 import UiText as Txt
 import Util (AppApi, fromCharCodes, jsonStringify, readSavedSong)
@@ -281,6 +282,45 @@ openFile env name bytes =
     Ref.write editingValue env.lastSel
     markEdited env
 
+-- | 音源の切り替え (FM 音源 / SoundFont) と、SoundFont ファイルを開く操作。開けたら、その音源に切り替える
+setupSoundSource :: Effect Unit
+setupSoundSource = do
+  select <- D.qs "#soundSource"
+  input <- D.qs "#fileSf2"
+  loaded <- Ref.new Nothing
+  let
+    use font = do
+      -- 再生中なら、鳴っている音を止めてから切り替える (再生は続き、次の音から新しい音源になる)
+      Au.setSoundFont font
+      D.setValue select (maybe "fm" (const "sf") font)
+    option label = D.setOptionText select "sf" label
+  D.on select "change" \_ -> do
+    v <- D.getValue select
+    use =<< if v == "sf" then map _.font <$> Ref.read loaded else pure Nothing
+  D.on input "change" \e -> do
+    let files = D.evFiles e
+    D.setValue input ""
+    for_ (A.head files) \file -> do
+      option Txt.soundFont.loading
+      let
+        failed message = do
+          option =<< (Ref.read loaded <#> maybe "SoundFont" _.label)
+          showErrors [ Txt.soundFont.failed { error: message } ]
+      SF.readBuffer file
+        (\buffer -> SF.parse buffer >>= case _ of
+          Left reason -> failed case reason of
+            "notSf2" -> Txt.soundFont.notSf2
+            "compressed" -> Txt.soundFont.compressed
+            _ -> Txt.soundFont.broken
+          Right font -> do
+            let label = Txt.soundFont.option { name: D.fileName file }
+            Ref.write (Just { font, label }) loaded
+            option label
+            flip D.setDisabled false =<< D.qs "#sfOption"
+            showErrors []
+            use (Just font))
+        failed
+
 -- | 再生・停止・WAV 書き出し・音量のボタン、MML 欄のキー操作 (Ctrl+Enter 再生、Esc 停止、Tab 入力)、
 -- | 全消音 (停止して、押している鍵の記録も消す)、同時発音数の上限
 setupPlayback :: Env -> D.Element -> Effect Unit
@@ -301,6 +341,7 @@ setupPlayback env mml = do
       D.preventDefault e
       D.insertTab mml
   D.on' "#masterVol" "input" (Au.setMasterGain =<< masterGain)
+  setupSoundSource
   D.on' "#audioState" "click" (ensureAudio env (pure unit))
   D.on' "#btnPanic" "click" do
     stop env

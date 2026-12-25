@@ -9,6 +9,15 @@
     "midiWarning": "MIDI 読み込み: {message}"
   },
 
+  "soundFont": {
+    "loading": "読み込み中…",
+    "option": "SoundFont: {name}",
+    "notSf2": "SoundFont (.sf2) ではありません",
+    "compressed": "圧縮された波形の SoundFont (SF3 など) には対応していません",
+    "broken": "SoundFont の中身を読めません",
+    "failed": "SoundFont を読み込めませんでした: {error}"
+  },
+
   "player": {
     "noNotes": "演奏する音符がありません",
     "audioRunning": "音声: 動作中 {rate} Hz",
