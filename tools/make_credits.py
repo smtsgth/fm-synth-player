@@ -21,7 +21,7 @@ SOURCES = {
     'Mutopia Project': ('Mutopia Project', 'バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲',
         'https://www.mutopiaproject.org/',
         'パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)'),
-    'onlinesequencer.net': ('onlinesequencer.net の MIDI', 'ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ',
+    'onlinesequencer.net': ('onlinesequencer.net の MIDI', 'ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (2 種)',
         'https://onlinesequencer.net/4353438',
         '利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認'),
     'mu-tech.co.jp': ('mu-tech.co.jp の MIDI', 'オッフェンバックのホフマンの舟歌 (全曲版)',

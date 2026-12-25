@@ -1,0 +1,25 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; クラリネットポルカ (クラリネット版) (onlinesequencer.net の MIDI より)
+; 元の MIDI はピアノ 1 トラック。各時点のいちばん上の音 (旋律) をクラリネット (@71) に、残りをピアノに分けた
+A  t120 @71 v10 p64 q7 l16 o5 d4 c4 < a2 | r8 g b8 r8. > d2 | < b8 b r b8 b r8 > c < a f+ r4 | r e f+ a r2.
+A  r2&8 b r4&16 | r8 g b8 r8. > d2 | < b8 b r b8 b r8 > c < a f+ r4 | r e f+ a r2.
+A  r4. a r2&16 | a8 a r8 a r a r2 | r1 | a8 a b r a r a r2
+A  r1
+B  @71 v10 p64 q7 l16 r2.. o6 d8 | d4. < b g r8 < b8 b8 b > d | r8. d r8. d d r4&16 > d8 | d4. c < a f+8 f+8 f+8 e d
+B  f+8 e d f+8 e d e d r4 > d8 | d4. < b g r8 < b8 b8 b > d | r8. d r8. d d r4&16 > d8 | d4. c < a f+8 f+8 f+8 e d
+B  f+8 e d c < b r4 b8 r4 | r8. b > c+ r c+ r d c+ d e f+4 | g g g f+ e4 f+ f+ f+ e d4 | r4 c+ r c+ r d c+ d e f+4
+B  g g g f+ e8 c+8 d8 f+8 d4
+C  @71 v10 p64 q7 l16 r2..&16 o4 c | r d r8. d r2&8 | r2. d4 | r4 d e r2&8
+C  r2&8. g d8 r c | r d r8. d r2&8 | r2. d4 | r4 d e r2&8
+C  r4.. f+ g8 r8 g4
+D  @3 v7 p64 q7 l8 o2 'f+a>f+>a'4 'eb>e>g'4 'da>f+>f+'2 | > b 'db' b 'db' r 'db' r 'db' | r 'db' r 'db' r 'ca' r 'ca' | > d < 'ca' r 'ca' r 'ca' r 'ca'
+D  r 'ca' r 'ca' r 'db' r 'db>d' | b 'db' b 'db' r 'db' r 'db' | r 'db' r 'db' r 'ca' r 'ca' | > d < 'ca' r 'ca' r 'ca' r 'ca'
+D  r 'ca' r 'ca' r 'db' r4 | < a4 e4 f+4 d4 | a4 e4 f+4 d4 | a4 e4 f+4 d4
+D  a4 e4 f+4 'da>f+'4
+E  @3 v7 p64 q7 l4 r2.. o4 d8 | o2 g d g d | g d a d | a d a d
+E  a d g d | g d g d | g d a d | a d a d
+E  a d g 'd>db' | r8 > 'ca'8 r8 'ca'8 r8 < 'a>f+'8 r8 'a>f+'8 | r8 > 'ca'8 r8 'ca'8 r8 < 'a>f+'8 r8 'a>f+'8 | r8 > 'ca'8 r8 'ca'8 r8 < 'a>f+'8 r8 'a>f+'8
+E  r8 > 'ca'8 r8 'ca'8 < 'a>f+'8 'b>g'8
+F  @3 v7 p64 q7 l16 r1 | r4. o4 g > d < b8 r4. | r1 | r4. f+ > d d2
+F  r2 e8 r4. | r4. < g > d < b8 r4. | r1 | r4. f+ > d d2
