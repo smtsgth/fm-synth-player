@@ -25,7 +25,18 @@ export const cached = (cache) => (key) => (make) => () => {
   return v;
 };
 
-// 時刻 t に 1 つの波形を鳴らし始める。つなぎ方は、波形 → (ローパス) → エンベロープ → 消音 → 定位 → out。
+const curves = new Map();
+const tremoloCurve = (db) => {
+  let curve = curves.get(db);
+  if (!curve) {
+    curve = Float32Array.from({ length: 257 }, (_, i) => Math.pow(10, ((i / 128 - 1) * db) / 20) - 1);
+    curves.set(db, curve);
+  }
+  return curve;
+};
+
+// 時刻 t に 1 つの波形を鳴らし始める。つなぎ方は、波形 → (ローパス) → エンベロープ → (音量の揺れ) → 消音 → 定位 → out。
+// LFO は三角波の発振器で、深さを決める GainNode を通して、音程・フィルタ・音量のつまみに足し込む。
 // 消音を別のノードにするので、アタックや減衰の途中で離しても、そのときの大きさから消えていく
 export const startVoice = (ctx) => (out) => (buffer) => (p) => (t) => () => {
   const source = ctx.createBufferSource();
@@ -50,6 +61,25 @@ export const startVoice = (ctx) => (out) => (buffer) => (p) => (t) => () => {
   const panner = ctx.createStereoPanner();
   panner.pan.value = p.pan;
   let head = source;
+  const lfos = [];
+  const lfo = (freq, delay) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    osc.start(t + delay);
+    lfos.push(osc);
+    return osc;
+  };
+  const send = (osc, depth, param) => {
+    if (depth === 0) return;
+    const amount = ctx.createGain();
+    amount.gain.value = depth;
+    osc.connect(amount);
+    amount.connect(param);
+  };
+  if (p.vibPitch !== 0) send(lfo(p.vibFreq, p.vibDelay), p.vibPitch, source.detune);
+  const mod = p.lfoPitch !== 0 || p.lfoCutoff !== 0 || p.lfoVolume !== 0 ? lfo(p.lfoFreq, p.lfoDelay) : null;
+  if (mod) send(mod, p.lfoPitch, source.detune);
   if (p.cutoff > 0) {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -64,17 +94,36 @@ export const startVoice = (ctx) => (out) => (buffer) => (p) => (t) => () => {
       d.setValueAtTime(p.envCents, open + p.envHold);
       d.linearRampToValueAtTime(p.envSustain, open + p.envHold + p.envDecay);
     }
+    if (mod) send(mod, p.lfoCutoff, filter.detune);
     head.connect(filter);
     head = filter;
   }
   head.connect(env);
-  env.connect(release);
+  if (p.lfoVolume !== 0) {
+    // dB で揺らすので、三角波 (-1〜1) を「掛ける大きさ - 1」に変えてから、大きさ 1 のつまみに足す
+    const tremolo = ctx.createGain();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = tremoloCurve(p.lfoVolume);
+    mod.connect(shaper);
+    shaper.connect(tremolo.gain);
+    env.connect(tremolo);
+    tremolo.connect(release);
+  } else env.connect(release);
   release.connect(panner);
   panner.connect(out);
-  source.onended = () => panner.disconnect();
+  source.onended = () => {
+    stopAll(lfos);
+    panner.disconnect();
+  };
   source.start(t);
   // 繰り返さない波形は、最後まで鳴ったら終わる
-  return { source, release: release.gain, releaseAt: Infinity, start: t, end: p.loop ? Infinity : t + buffer.duration / p.speed };
+  const end = p.loop ? Infinity : t + buffer.duration / p.speed;
+  if (!p.loop) stopAll(lfos, end);
+  return { source, lfos, release: release.gain, releaseAt: Infinity, start: t, end };
+};
+// 発振器を時刻 at (省くと今) に止める
+const stopAll = (lfos, at) => {
+  for (const osc of lfos) try { osc.stop(at); } catch (e) { /* もう止まっている */ }
 };
 
 // 時刻 t から seconds 秒で小さくして止める (60 dB 下がるまで)
@@ -88,12 +137,14 @@ export const releaseVoice = (voice) => (t) => (seconds) => () => {
   voice.releaseAt = at;
   voice.end = at + seconds;
   voice.source.stop(voice.end);
+  stopAll(voice.lfos, voice.end);
 };
 export const killVoice = (voice) => () => {
   voice.end = 0;
   voice.source.onended = null;
   try { voice.source.stop(); } catch (e) { /* もう止まっている */ }
   voice.source.disconnect();
+  stopAll(voice.lfos);
 };
 export const voiceStart = (voice) => voice.start;
 export const voiceEnd = (voice) => () => voice.end;

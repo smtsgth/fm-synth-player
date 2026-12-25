@@ -6,8 +6,8 @@
 -- | 音色番号の対応: @0〜@127 は GM の同じ番号、拡張音色はその音色の gm の番号、ドラムは GM のドラムキット (バンク 128) の対応する打楽器。
 -- |
 -- | 対応しているもの: 音域・強さごとの波形の選択、ループ、音程の補正、音量のエンベロープ、定位、ローパスフィルタ (モジュレーションのエンベロープによる開閉を含む)、
--- | 排他クラス (ハイハットなど)。
--- | 対応していないもの: LFO (ビブラートなど)、エンベロープによる音程の変化、モジュレータ、24bit 波形の下位 8bit、圧縮波形 (SF3)。
+-- | 2 つの LFO (ビブラート用と、音程・音量・フィルタを揺らすモジュレーション用)、排他クラス (ハイハットなど)。
+-- | 対応していないもの: エンベロープによる音程の変化、モジュレータ、24bit 波形の下位 8bit、圧縮波形 (SF3)。
 module SoundFont where
 
 import Prelude
@@ -80,6 +80,16 @@ type VoiceParams =
   , envAttack :: Number
   , envHold :: Number
   , envDecay :: Number
+  -- ビブラート用の LFO: 始まるまでの秒、速さ (Hz)、音程の深さ (セント)
+  , vibDelay :: Number
+  , vibFreq :: Number
+  , vibPitch :: Number
+  -- モジュレーション用の LFO: 音程・フィルタはセント、音量は dB
+  , lfoDelay :: Number
+  , lfoFreq :: Number
+  , lfoPitch :: Number
+  , lfoCutoff :: Number
+  , lfoVolume :: Number
   }
 
 -- | 開いた SoundFont のブラウザへの保存 (名前とファイルの中身)。次に開いたときに loadSaved で読み戻す
@@ -147,6 +157,22 @@ gKeyToModHold :: Int
 gKeyToModHold = 31
 gKeyToModDecay :: Int
 gKeyToModDecay = 32
+gModLfoToPitch :: Int
+gModLfoToPitch = 5
+gVibLfoToPitch :: Int
+gVibLfoToPitch = 6
+gModLfoToFc :: Int
+gModLfoToFc = 10
+gModLfoToVolume :: Int
+gModLfoToVolume = 13
+gModLfoDelay :: Int
+gModLfoDelay = 21
+gModLfoFreq :: Int
+gModLfoFreq = 22
+gVibLfoDelay :: Int
+gVibLfoDelay = 23
+gVibLfoFreq :: Int
+gVibLfoFreq = 24
 gEndCoarse :: Int
 gEndCoarse = 12
 gPan :: Int
@@ -199,6 +225,7 @@ defaults :: Gens
 defaults = Map.fromFoldable
   [ Tuple gFilterFc 13500, Tuple gDelay (-12000), Tuple gAttack (-12000), Tuple gHold (-12000), Tuple gDecay (-12000)
   , Tuple gRelease (-12000), Tuple gModDelay (-12000), Tuple gModAttack (-12000), Tuple gModHold (-12000), Tuple gModDecay (-12000)
+  , Tuple gModLfoDelay (-12000), Tuple gVibLfoDelay (-12000)
   , Tuple gScaleTuning 100, Tuple gRootKey (-1)
   ]
 
@@ -207,6 +234,7 @@ additive :: Array Int
 additive =
   [ gFilterFc, gFilterQ, gPan, gDelay, gAttack, gHold, gDecay, gSustain, gRelease, gKeyToHold, gKeyToDecay, gAttenuation, gCoarseTune, gFineTune, gScaleTuning
   , gModEnvToFc, gModDelay, gModAttack, gModHold, gModDecay, gModSustain, gKeyToModHold, gKeyToModDecay
+  , gModLfoToPitch, gVibLfoToPitch, gModLfoToFc, gModLfoToVolume, gModLfoDelay, gModLfoFreq, gVibLfoDelay, gVibLfoFreq
   ]
 
 -- ================================================================== ファイルの解析
@@ -434,8 +462,13 @@ startRegion font ctx out ev key r t = case A.index font.samples r.sample of
       envCents = Int.toNumber (clamp (-12000) 12000 (gen g gModEnvToFc))
       -- モジュレーションの sustain は、最大からの下がり (0.1% 単位)。decay は全部下がりきるまでの時間
       modDrop = Int.toNumber (clamp 0 1000 (gen g gModSustain)) / 1000.0
+      depth i = Int.toNumber (clamp (-12000) 12000 (gen g i))
+      lfoCutoff = depth gModLfoToFc
       -- カットオフが開いたままで、動かないときは、フィルタを通さない
-      filtered = fc < 13500 || envCents < 0.0
+      filtered = fc < 13500 || envCents < 0.0 || lfoCutoff /= 0.0
+      hertz c = 8.176 * pow 2.0 (Int.toNumber c / 1200.0)
+      -- 音量の揺れ (指定は 0.1 dB 単位)。大きくなりすぎないように ±24 dB までにする
+      tremolo = Int.toNumber (clamp (-240) 240 (gen g gModLfoToVolume)) / 10.0
     buffer <- bufferOf font r.sample s start end
     voice <- startVoice ctx out buffer
       { speed: pow 2.0 (cents / 1200.0)
@@ -450,7 +483,7 @@ startRegion font ctx out ev key r t = case A.index font.samples r.sample of
       -- decay は 100 dB 下がる時間なので、サステインの大きさまでの分にする
       , decay: max 0.001 (keyScaled gDecay gKeyToDecay * sustainDb / 100.0)
       , sustain: amplitude sustainDb
-      , cutoff: if filtered then 8.176 * pow 2.0 (Int.toNumber fc / 1200.0) else 0.0
+      , cutoff: if filtered then hertz fc else 0.0
       , q: Int.toNumber (gen g gFilterQ) / 10.0 - 3.01
       , envCents
       , envSustain: envCents * (1.0 - modDrop)
@@ -458,6 +491,14 @@ startRegion font ctx out ev key r t = case A.index font.samples r.sample of
       , envAttack: seconds (gen g gModAttack)
       , envHold: keyScaled gModHold gKeyToModHold
       , envDecay: max 0.001 (keyScaled gModDecay gKeyToModDecay * modDrop)
+      , vibDelay: seconds (gen g gVibLfoDelay)
+      , vibFreq: hertz (gen g gVibLfoFreq)
+      , vibPitch: depth gVibLfoToPitch
+      , lfoDelay: seconds (gen g gModLfoDelay)
+      , lfoFreq: hertz (gen g gModLfoFreq)
+      , lfoPitch: depth gModLfoToPitch
+      , lfoCutoff
+      , lfoVolume: tremolo
       }
       t
     pure (Just { voice, release })
