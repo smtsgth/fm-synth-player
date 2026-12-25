@@ -27,7 +27,7 @@ SOURCES = {
     'mu-tech.co.jp': ('mu-tech.co.jp の MIDI', 'オッフェンバックのホフマンの舟歌 (全曲版)',
         'http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
-    'windy-vis.com': ('windy-vis.com の MIDI', 'メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)',
+    'windy-vis.com': ('windy-vis.com の MIDI', 'メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)、宮城道雄の春の海 (MIDI の表記「Copyright © 2010 by Windy softmedia service」)',
         'https://windy-vis.com/',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'midi.kaigakan.akazunoma.com': ('midi.kaigakan.akazunoma.com の MIDI', 'ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版)',
@@ -82,6 +82,7 @@ COMPOSERS = {
     'ドビュッシー': ('クロード・ドビュッシー', 'Claude Debussy', '1862–1918'),
     'サティ': ('エリック・サティ', 'Erik Satie', '1866–1925'),
     'ジョプリン': ('スコット・ジョプリン', 'Scott Joplin', '1868–1917'),
+    '宮城道雄': ('宮城道雄', 'Miyagi Michio', '1894–1956'),
 }
 def formal(c):
     j, o, y = COMPOSERS.get(c, (c, '', ''))
