@@ -6,6 +6,7 @@
 ## 起動
 
 `index.html` をブラウザ (Chrome / Edge / Firefox) で開くか、任意の静的サーバー (GitHub Pages など) に置くだけで動きます。
+ファイルとして直接開いた場合は、`songs/` の曲 (全曲版と acid jazz) だけが一覧に出ません (ブラウザが、別のファイルの読み込みを許さないため)。
 
 ## ビルド (ソースを変更したとき)
 
@@ -24,7 +25,7 @@ npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あ�
 | `npm run build` | 次の 6 つを順に実行する (これだけでよい): `build:data` → `spago build` で PureScript をコンパイル → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
 | `npm run build:data` | `tools/gen_data.mjs`。内蔵曲 (`src/Songs/`) とアイコン (`src/Icons.json`) をまとめて `output-es/` に書き出し、表示文字列 (`src/UiText.json`) から `src/UiText.purs` を作る (ファイルの不足や名前の取り違えはここで止まる)。`spago build` はこのモジュールを使うので、単独で実行するときは先にこれを実行する |
 | `npm run build:wasm` | WebAssembly の音源だけ作り直す (定数を `spago build` の結果から読むので、その後に実行する)。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
-| `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、Blob URL から読み込む |
+| `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、その文字列から作った URL で読み込む |
 | `npm run bundle:app` | アプリ本体を `dist/app.js` にまとめる。`.txt` (ワークレットの JS・字形データ) は文字列として、`.wasm` はバイト列として埋め込む (`--loader:.txt=text --loader:.wasm=binary`) |
 | `npm run test:wasm` | `tools/test_wasm.mjs`。JS・WebAssembly (SIMD なし)・WebAssembly (SIMD) の出力が一致するか確かめる (`build` のあとに実行する) |
 | `npm run bench:wasm` | `bench/wasm/bench.mjs`。3 つの音源の速さを比べる。引数でブロック数を変えられる (`node bench/wasm/bench.mjs 3000`) |
@@ -33,8 +34,8 @@ npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あ�
 `--runtime stub` (確保したメモリを解放しない最小の実行環境。この音源はメモリを確保しないので、実質的に何も入らない)、`--noAssert` (assert を取り除く)、`--optimizeLevel 3 --shrinkLevel 0` (大きさより速さを優先)、
 `--initialMemory 16` (メモリ 16 ページ = 1 MiB。使うのは約 400 KB で、増やさない)、`--enable simd` (SIMD 版だけ)。
 
-音源ワークレット (`src/Synth/Worklet.purs`) は別に束ねて文字列として `dist/app.js` に埋め込み、Blob URL から読み込みます。
-そのため `index.html` をファイルとして直接開いても (file://) 動きます。
+音源ワークレット (`src/Synth/Worklet.purs`) は別に束ねて文字列として `dist/app.js` に埋め込み、Blob URL で読み込みます。
+`index.html` をファイルとして直接開いた場合 (file://)、Chromium 系のブラウザ (Chrome・Edge など) は Blob URL のワークレットを読み込めないので、data: URL で読み直します。
 
 音の計算 (ボイスごとのオペレータの処理) は、WebAssembly 版 (`wasm/`、AssemblyScript で書いたもの) で行います。
 SIMD 版・SIMD なし版の 2 つをバイト列として `dist/app.js` に埋め込み、ワークレットが SIMD 版 → SIMD なし版の順に試します。

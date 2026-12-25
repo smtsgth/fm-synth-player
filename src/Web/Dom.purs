@@ -137,6 +137,8 @@ foreign import downloadBytes :: String -> Array Int -> String -> Effect Unit
 foreign import downloadBlobImpl :: String -> Blob -> Effect Unit
 -- | 文字列の Blob を作って URL (blob:) を返す
 foreign import textBlobUrl :: String -> String -> Effect String
+-- | 文字列 (1 つ目) を種類 (2 つ目) の data: URL にする
+foreign import textDataUrl :: String -> String -> String
 -- | ArrayBuffer の中身の Blob (種類 type)
 foreign import bufferBlob :: ArrayBuffer -> String -> Blob
 

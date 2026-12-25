@@ -160,6 +160,8 @@ export const downloadBytes = (name) => (bytes) => (type) => () => { downloadBlob
 export const downloadBlobImpl = (name) => (blob) => () => { downloadBlob(name, blob); };
 // 文字列から一時的な URL (blob:) を作る。ワークレットのコードを読み込むのに使う。作った URL は解放しない (アプリの間ずっと使うため)
 export const textBlobUrl = (text) => (type) => () => URL.createObjectURL(new Blob([text], { type }));
+// 文字列を data: URL (中身をそのまま書き込んだ URL) にする。Blob URL のワークレットを読み込めないとき (file:// で開いた Chromium 系のブラウザ) に使う
+export const textDataUrl = (text) => (type) => `data:${type};charset=utf-8,${encodeURIComponent(text)}`;
 // ArrayBuffer から Blob を作る (WAV の保存用)
 export const bufferBlob = (buf) => (type) => new Blob([buf], { type });
 

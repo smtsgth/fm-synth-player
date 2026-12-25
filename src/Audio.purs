@@ -1,6 +1,6 @@
 -- | オーディオグラフと音源ワークレット (Synth.Worklet) への接続
--- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Audio.js)、Blob URL から読み込む。
--- | こうすると index.html をファイルとして直接開いた (file://) 場合でも動く。
+-- | ワークレットは別に束ねた JS をビルド時に文字列として埋め込み (Audio.js)、その文字列から作った URL で読み込む (loadWorklet)。
+-- | 別のファイルを取りに行かないので、index.html をファイルとして直接開いた (file://) 場合でも動く。
 -- | 前半は Web Audio API への薄い接続 (FFI。実体は Audio.js)、後半はそれを使うアプリ側の処理。
 module Audio
   ( EngineEvent
@@ -37,7 +37,7 @@ import Data.Traversable (for_, traverse)
 import Data.TraversableWithIndex (forWithIndex)
 import Data.Tuple.Nested (type (/\), (/\))
 import Effect (Effect)
-import Effect.Aff (Aff, runAff_)
+import Effect.Aff (Aff, catchError, runAff_, throwError)
 import Effect.Aff.Compat (EffectFnAff, fromEffectFnAff)
 import Effect.Class (liftEffect)
 import Effect.Exception (message)
@@ -166,7 +166,7 @@ type Live =
 live :: Ref (Maybe Live)
 live = unsafePerformEffect (Ref.new Nothing)
 
--- | 音源ワークレットの JS を Blob URL にしたもの (最初に使うときに 1 度だけ作って使い回す)
+-- | 音源ワークレットのコードの URL。読み込めたものを覚えておき、次 (WAV 書き出しなど) からはそれを使う
 workletUrl :: Ref (Maybe String)
 workletUrl = unsafePerformEffect (Ref.new Nothing)
 
@@ -174,20 +174,26 @@ workletUrl = unsafePerformEffect (Ref.new Nothing)
 scopeBuf :: Float32Array
 scopeBuf = unsafePerformEffect (TA.empty scopeSize)
 
--- | ワークレットの Blob URL を返す (無ければ作る)
-getWorkletUrl :: Effect String
-getWorkletUrl = Ref.read workletUrl >>= case _ of
-  Just u -> pure u
+-- | 音源ワークレットのコードを読み込む。まず Blob URL を使い、だめなら data: URL (コードをそのまま書き込んだ URL) で読み直す。
+-- | Chromium 系のブラウザ (Chrome・Edge など) は、ファイルとして直接開いたページ (file://) では、Blob URL のワークレットを読み込めない
+-- | (data: URL なら読み込める)。公開サイトなど、ほかの場合は Blob URL で読み込める。
+-- | 両方だめなら最初のエラーを出す。data: URL の方のエラー文には、URL、つまりコード全体が入ることがあり、画面に出せないため
+loadWorklet :: Context -> Aff Unit
+loadWorklet ctx = liftEffect (Ref.read workletUrl) >>= case _ of
+  Just url -> addModule ctx url
   Nothing -> do
-    u <- D.textBlobUrl workletSource "text/javascript"
-    Ref.write (Just u) workletUrl
-    pure u
+    blobUrl <- liftEffect (D.textBlobUrl workletSource mime)
+    load blobUrl `catchError` \e -> load (D.textDataUrl workletSource mime) `catchError` \_ -> throwError e
+  where
+  mime = "text/javascript"
+  load url = do
+    addModule ctx url
+    liftEffect (Ref.write (Just url) workletUrl)
 
 -- | ワークレット → マスター音量 → コンプレッサー
 buildGraph :: forall opts. Context -> opts -> Number -> Aff { node :: Node, master :: Node, out :: Node }
 buildGraph ctx opts gain = do
-  url <- liftEffect getWorkletUrl
-  addModule ctx url
+  loadWorklet ctx
   liftEffect do
     node <- newWorkletNode ctx processorName outputChannels (\engine -> Txt.player.audioEngine { engine }) opts
     master <- newGain ctx
