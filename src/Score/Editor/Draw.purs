@@ -19,7 +19,7 @@ import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Score.Editor.Base (Env, MapView, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colBarNum, colBarNumPast, colBg, colChipText, colCurRow, colCursor, colCursorBg, colGhost, colGutter, colLabelBg, colLabelBgCur, colLabelEdge, colLabelEdgeCur, colLabelText, colLine, colLinePast, colMapBar, colMapBarMajor, colMapCur, colMapName, colMapNameBg, colMapSep, colMapShade, colMapStripe, colNote, colOther, colPlay, colRest, colRowSep, colSel, colSelBg, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, drumPosMax, drumPosMin, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headShift, headWhole, header, keySigStep, keySigX, linePos, log2i, ls, meterX, midLine, monoFont, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, staffLeft, staffLines, staffSpan, topLine, tpq, uiFont, whole, xOf, yOfPos)
+import Score.Editor.Base (Env, Hover, MapView, Rubber, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colBarNum, colBarNumPast, colBg, colChipText, colCurRow, colCursor, colCursorBg, colGhost, colGutter, colLabelBg, colLabelBgCur, colLabelEdge, colLabelEdgeCur, colLabelText, colLine, colLinePast, colMapBar, colMapBarMajor, colMapCur, colMapName, colMapNameBg, colMapSep, colMapShade, colMapStripe, colNote, colOther, colPlay, colRest, colRowSep, colSel, colSelBg, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, drumPosMax, drumPosMin, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headShift, headWhole, header, keySigStep, keySigX, linePos, log2i, ls, meterX, midLine, monoFont, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, staffLeft, staffLines, staffSpan, topLine, tpq, uiFont, whole, xOf, yOfPos)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
 import Util (at, clampI, clampN, cssVar, divF, fmtNum, modP, toN, trackColor, truncI)
@@ -139,79 +139,83 @@ draw env = do
     end = songEnd s
     firstRow = max 0 (Int.floor ((v.sTop - header) / staffH))
     lastRow = min (A.length s.parts - 1) (Int.floor ((v.sTop + v.h) / staffH))
+    eachRow f = forE firstRow (lastRow + 1) f
   D.setTransform c v.dpr 0.0 0.0 v.dpr 0.0 0.0
   D.clearRect c 0.0 0.0 v.w v.h
   D.setFill c colBg
   D.fillRect c 0.0 0.0 v.w v.h
-  D.save c
-  D.beginPath c
-  D.rectPath c v.gutter header (v.w - v.gutter) (v.h - header)
-  D.clip c
-  forE firstRow (lastRow + 1) \r -> drawPartRow env st v r t0 t1 bar end
-  -- カーソル・再生位置
-  when (isJust (A.index s.parts st.cur)) do
-    let
-      x = xOf v st.cursor + headOff - 7.0
-      y = rowTop v st.cur + cursorTop
-    D.setFill c colCursorBg
-    D.fillRect c x y (max 3.0 (curLen st * v.ppt)) cursorHeight
-    D.setFill c colCursor
-    D.fillRect c x y 2.0 cursorHeight
-  for_ rub \rb -> do
-    D.setStroke c colSel
-    D.setFill c colSelBg
-    let
-      x = min rb.x0 rb.x1
-      y = min rb.y0 rb.y1
-      w = N.abs (rb.x1 - rb.x0)
-      h = N.abs (rb.y1 - rb.y0)
-    D.fillRect c x y w h
-    D.strokeRect c (x + 0.5) (y + 0.5) w h
-  D.restore c
-
-  -- 上の帯: 小節番号・テンポ
-  D.setFill c colBand
-  D.fillRect c 0.0 0.0 v.w header
-  D.save c
-  D.beginPath c
-  D.rectPath c v.gutter 0.0 (v.w - v.gutter) header
-  D.clip c
-  D.setFont c (monoFont "bold 24px")
-  D.setTextBaseline c "middle"
-  let
-    bw = bar * v.ppt
-    every = if bw < 22.0 then 8 else if bw < 44.0 then 4 else if bw < 64.0 then 2 else 1
-    b0 = Int.floor (t0 / bar)
-    b1 = Int.ceil (t1 / bar)
-  forE b0 (b1 + 1) \b -> when (toN b * bar < t1 && b `mod` every == 0) do
-    D.setFill c (if toN b * bar < end then colBarNum else colBarNumPast)
-    D.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
-  D.setFill c colCursor
-  D.setFont c (monoFont "bold 30px") -- 速さは大きく
-  for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
-    D.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
-  D.restore c
-
+  clipped c v.gutter header (v.w - v.gutter) (v.h - header) do
+    eachRow \r -> drawPartRow env st v r t0 t1 bar end
+    drawCursorMark c st v
+    for_ rub (drawRubber c)
+  drawTopBand c s v { bar, t0, t1, end }
   -- 左の帯: パート名・音部記号・調号・拍子
   D.setFill c colGutter
   D.fillRect c 0.0 header v.gutter (v.h - header)
-  D.save c
-  D.beginPath c
-  D.rectPath c 0.0 header v.gutter (v.h - header)
-  D.clip c
-  forE firstRow (lastRow + 1) \r -> drawGutter c st v r
-  D.restore c
+  clipped c 0.0 header v.gutter (v.h - header) do
+    eachRow \r -> drawGutter c st v r
   D.setFill c colBandLine
   D.fillRect c (v.gutter - 1.0) 0.0 1.0 v.h
   D.fillRect c 0.0 (header - 1.0) v.w 1.0
   -- パート名 (五線の上。楽譜の側へはみ出してよい)
+  clipped c 0.0 header v.w (v.h - header) do
+    eachRow \r -> drawPartLabel env c st v r
+  present env
+
+-- | 矩形の範囲の中だけに f を描く (終わったら、切り抜きと描画の設定を元に戻す)
+clipped :: D.Ctx -> Number -> Number -> Number -> Number -> Effect Unit -> Effect Unit
+clipped c x y w h f = do
   D.save c
   D.beginPath c
-  D.rectPath c 0.0 header v.w (v.h - header)
+  D.rectPath c x y w h
   D.clip c
-  forE firstRow (lastRow + 1) \r -> drawPartLabel env c st v r
+  f
   D.restore c
-  present env
+
+-- | 入力位置 (カーソル): 音長ぶんの帯と、左端の線
+drawCursorMark :: D.Ctx -> St -> View -> Effect Unit
+drawCursorMark c st v = when (isJust (A.index st.score.parts st.cur)) do
+  let
+    x = xOf v st.cursor + headOff - 7.0
+    y = rowTop v st.cur + cursorTop
+  D.setFill c colCursorBg
+  D.fillRect c x y (max 3.0 (curLen st * v.ppt)) cursorHeight
+  D.setFill c colCursor
+  D.fillRect c x y 2.0 cursorHeight
+
+-- | 範囲選択の枠
+drawRubber :: D.Ctx -> Rubber -> Effect Unit
+drawRubber c rb = do
+  D.setStroke c colSel
+  D.setFill c colSelBg
+  let
+    x = min rb.x0 rb.x1
+    y = min rb.y0 rb.y1
+    w = N.abs (rb.x1 - rb.x0)
+    h = N.abs (rb.y1 - rb.y0)
+  D.fillRect c x y w h
+  D.strokeRect c (x + 0.5) (y + 0.5) w h
+
+-- | 上の帯: 小節番号・テンポ
+drawTopBand :: D.Ctx -> Score -> View -> { bar :: Number, t0 :: Number, t1 :: Number, end :: Number } -> Effect Unit
+drawTopBand c s v { bar, t0, t1, end } = do
+  D.setFill c colBand
+  D.fillRect c 0.0 0.0 v.w header
+  clipped c v.gutter 0.0 (v.w - v.gutter) header do
+    D.setFont c (monoFont "bold 24px")
+    D.setTextBaseline c "middle"
+    let
+      bw = bar * v.ppt
+      every = if bw < 22.0 then 8 else if bw < 44.0 then 4 else if bw < 64.0 then 2 else 1
+      b0 = Int.floor (t0 / bar)
+      b1 = Int.ceil (t1 / bar)
+    forE b0 (b1 + 1) \b -> when (toN b * bar < t1 && b `mod` every == 0) do
+      D.setFill c (if toN b * bar < end then colBarNum else colBarNumPast)
+      D.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
+    D.setFill c colCursor
+    D.setFont c (monoFont "bold 30px") -- 速さは大きく
+    for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
+      D.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
 
 -- | 行の左端 (パート名・音部記号・調号・拍子) を描く
 drawGutter :: D.Ctx -> St -> View -> Int -> Effect Unit
@@ -590,18 +594,25 @@ drawPartRow :: Env -> St -> View -> Int -> Number -> Number -> Number -> Number 
 drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
   hv <- Ref.read env.hover
   dr <- Ref.read env.drag
+  let c = env.baseCtx
+  drawStaff c st v r bar end
+  drawBars env st v r p t0 t1 bar end
+  drawEndLine c v r bar end
+  -- 入力位置の予告 (半透明の符頭)
+  case hv of
+    Just h | h.row == r && st.mode == "input" && isNothing dr -> drawGhostNote c st v r p h
+    _ -> pure unit
+
+-- | 1 パート分の行の背景と五線
+drawStaff :: D.Ctx -> St -> View -> Int -> Number -> Number -> Effect Unit
+drawStaff c st v r bar end = do
   let
-    c = env.baseCtx
     top = rowTop v r
     sb = staffBottom v r
-    isCur = r == st.cur
-    k = curKeyOf st.score
-    notes = p.notes
-    nn = A.length notes
-  when isCur do
+  when (r == st.cur) do
     D.setFill c colCurRow
     D.fillRect c v.gutter top v.w staffH
-  -- 五線
+  -- 五線 (曲の終わりより後ろは薄くする)
   let xEnd = min v.w (xOf v (N.ceil (end / bar) * bar))
   D.setFill c colLine
   forE 0 staffLines \i -> D.fillRect c v.gutter (sb - toN i * ls) (max 0.0 (xEnd - v.gutter)) 1.0
@@ -610,6 +621,17 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
   -- 区切り線
   D.setFill c colRowSep
   D.fillRect c v.gutter (top + staffH - 1.0) v.w 1.0
+
+-- | 見えている範囲の小節線と、小節ごとの音符・休符
+drawBars :: Env -> St -> View -> Int -> Part -> Number -> Number -> Number -> Number -> Effect Unit
+drawBars env st v r p t0 t1 bar end = do
+  let
+    c = env.baseCtx
+    sb = staffBottom v r
+    isCur = r == st.cur
+    k = curKeyOf st.score
+    notes = p.notes
+    nn = A.length notes
   -- t0 より前から鳴っている音符も拾う
   let firstBar = Int.floor (t0 / bar)
   jRef <- Ref.new (lowerBound notes (toN firstBar * bar - whole * 4.0))
@@ -638,28 +660,33 @@ drawPartRow env st v r t0 t1 bar end = for_ (A.index st.score.parts r) \p -> do
           items = if p.rhythm then drumItems st p inBar b0 b1 isCur else melodyItems st k p inBar b0 b1 isCur
         Ref.write j jRef
         drawItems c st v r items b0 b1 p.rhythm
-  -- 曲の終わりの終止線
-  when (end > 0.0) do
-    let xe = N.round (xOf v (N.ceil (end / bar) * bar))
-    D.setFill c colNote
-    D.fillRect c (xe - 4.0) (sb - staffSpan) 1.0 (staffSpan + 1.0)
-    D.fillRect c (xe - 1.0) (sb - staffSpan) 3.0 (staffSpan + 1.0)
-  -- 入力位置の予告 (半透明の符頭)
-  case hv of
-    Just h | h.row == r && st.mode == "input" && isNothing dr -> do
-      let
-        pos = if p.rhythm then drumPos h.value else (SM.spell h.value k).d - clefRef (clefOf p)
-        x = xOf v h.tick + headOff
-        y = yOfPos v r pos
-      ledger c v x r pos pos colGhost false false
-      D.setFill c colGhost
-      D.setStroke c colGhost
-      if p.rhythm then drumHead c x y (drumHeadOf (Mml.drumChar h.value)) colGhost false
-      else noteHead c x y (if st.baseLen >= whole / 2.0 then "hollow" else "filled")
-      D.setFont c (uiFont "10px")
-      D.setTextBaseline c "middle"
-      D.fillText c (if p.rhythm then at "" h.value Txt.names.drums else if h.join then Txt.score.chordPreview { note: noteLabel k h.value } else noteLabel k h.value) (x + 9.0) (y - 8.0)
-    _ -> pure unit
+
+-- | 曲の終わりの終止線
+drawEndLine :: D.Ctx -> View -> Int -> Number -> Number -> Effect Unit
+drawEndLine c v r bar end = when (end > 0.0) do
+  let
+    xe = N.round (xOf v (N.ceil (end / bar) * bar))
+    sb = staffBottom v r
+  D.setFill c colNote
+  D.fillRect c (xe - 4.0) (sb - staffSpan) 1.0 (staffSpan + 1.0)
+  D.fillRect c (xe - 1.0) (sb - staffSpan) 3.0 (staffSpan + 1.0)
+
+-- | マウスの下に置かれる予定の音 (半透明の符頭と音名)
+drawGhostNote :: D.Ctx -> St -> View -> Int -> Part -> Hover -> Effect Unit
+drawGhostNote c st v r p h = do
+  let
+    k = curKeyOf st.score
+    pos = if p.rhythm then drumPos h.value else (SM.spell h.value k).d - clefRef (clefOf p)
+    x = xOf v h.tick + headOff
+    y = yOfPos v r pos
+  ledger c v x r pos pos colGhost false false
+  D.setFill c colGhost
+  D.setStroke c colGhost
+  if p.rhythm then drumHead c x y (drumHeadOf (Mml.drumChar h.value)) colGhost false
+  else noteHead c x y (if st.baseLen >= whole / 2.0 then "hollow" else "filled")
+  D.setFont c (uiFont "10px")
+  D.setTextBaseline c "middle"
+  D.fillText c (if p.rhythm then at "" h.value Txt.names.drums else if h.join then Txt.score.chordPreview { note: noteLabel k h.value } else noteLabel k h.value) (x + 9.0) (y - 8.0)
 
 -- 1 小節分の描画要素 (休符、または和音・単音)
 type Head = { pos :: Int, kind :: String, color :: String, acc :: String, id :: Int }

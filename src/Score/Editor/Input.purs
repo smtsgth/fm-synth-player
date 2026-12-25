@@ -107,6 +107,19 @@ noteAt v st row x y = case A.index st.score.parts row of
 joinWanted :: St -> Part -> Boolean -> Boolean
 joinWanted st p alt = not p.rhythm && (st.chordMode || alt)
 
+-- | 左の帯 (パート名) か上の帯 (小節番号) を押したか。帯の操作は、マウスもタッチも clickBand で同じ
+inBand :: View -> Loc -> Boolean
+inBand v l = l.x < v.gutter || l.y < header
+
+-- | 左の帯はパート選択、上の帯はカーソル移動
+clickBand :: Env -> View -> Loc -> Effect Unit
+clickBand env v l =
+  if l.x < v.gutter then when (l.row >= 0) $ selectPart env l.row false
+  else do
+    Ref.modify_ (\st -> st { cursor = snapTick st l.rawTick, sel = Set.empty }) env.st
+    render env
+    updateStatus env
+
 -- | マウス・ペンを押したとき (タッチは onTouchDown)。
 -- | 左の帯はパート選択、上の帯 (小節番号) はカーソル移動、右クリックは音符の削除。
 -- | 音符の上ならドラッグ開始 (Shift で選択に追加・解除)。空きでは、入力モードなら音符を置いてドラッグを始め、
@@ -120,12 +133,7 @@ onPointerDown env ev
       l <- locate env ev
       v <- getView env
       st0 <- Ref.read env.st
-      if l.x < v.gutter then -- パート名の帯: パート選択だけ
-        when (l.row >= 0) $ selectPart env l.row false
-      else if l.y < header then do -- 小節番号の帯: カーソル移動
-        Ref.write st0 { cursor = snapTick st0 l.rawTick, sel = Set.empty } env.st
-        render env
-        updateStatus env
+      if inBand v l then clickBand env v l
       else when (l.row >= 0) do
         when (l.row /= st0.cur) $ selectPart env l.row true
         st <- Ref.read env.st
@@ -412,11 +420,7 @@ tapAt :: Env -> Loc -> Effect Unit
 tapAt env l = do
   v <- getView env
   st0 <- Ref.read env.st
-  if l.x < v.gutter then when (l.row >= 0) $ selectPart env l.row false
-  else if l.y < header then do
-    Ref.write st0 { cursor = snapTick st0 l.rawTick, sel = Set.empty } env.st
-    render env
-    updateStatus env
+  if inBand v l then clickBand env v l
   else when (l.row >= 0) do
     when (l.row /= st0.cur) $ selectPart env l.row true
     st <- Ref.read env.st
@@ -475,101 +479,143 @@ onKeyDown :: Env -> D.Event -> Effect Unit
 onKeyDown env e = when (D.isSameEl (D.evTarget e) env.scroller) do
   st <- Ref.read env.st
   let
-    p = curPart st
     code = D.evCode e
-    ctrl = D.evCtrl e
     shift = D.evShift e
-    k = curKeyOf st.score
-    letter = SCU.drop 3 code
-    simple f = f *> pure true
-  handled <-
-    if ctrl && code == "KeyZ" then simple (if shift then redo env else undo env)
-    else if ctrl && code == "KeyY" then simple (redo env)
-    else if ctrl && code == "KeyC" then simple (copySel env false)
-    else if ctrl && code == "KeyX" then simple (copySel env true)
-    else if ctrl && code == "KeyV" then simple (paste env)
-    else if ctrl && code == "KeyA" then simple do
-      Ref.write st { sel = Set.fromFoldable (map _.id p.notes) } env.st
-      render env
-      updateStatus env
-    else if ctrl && (code == "ArrowLeft" || code == "ArrowRight") then simple (shiftSel env ((if code == "ArrowLeft" then -1.0 else 1.0) * curLen st))
-    else if ctrl then pure false
-    else if code == "Space" then simple (togglePlay env)
-    else if code == "Escape" then simple do
-      pl <- env.api.isPlaying
-      when pl env.api.stop
-      Ref.write st { sel = Set.empty } env.st
-      render env
-      updateStatus env
-    else if code == "KeyN" && not p.rhythm then simple (setMode env (if st.mode == "input" then "select" else "input")) -- リズムパートの N はタンバリン
-    else if Map.member code lenKeys then simple (for_ (Map.lookup code lenKeys) (setBaseLen env))
-    else if code == "Period" || code == "NumpadDecimal" then simple do
-      Ref.write st { dotted = not st.dotted } env.st
-      afterLenChange env
-    else if code == "Slash" || code == "NumpadDivide" then simple do
-      Ref.write st { triplet = not st.triplet } env.st
-      afterLenChange env
-    else if code == "Delete" then simple (void (deleteSelection env))
-    else if code == "Backspace" then simple do
-      d <- deleteSelection env
-      unless d do
-        for_ (findLast (\n -> n.tick < st.cursor) p.notes) \prev -> do
-          pushUndo env
-          Ref.write ((modifyPart (\q -> q { notes = A.filter (\n -> n.id /= prev.id) q.notes }) st) { cursor = prev.tick }) env.st
-          changed env false
-    else if code == "ArrowUp" || code == "ArrowDown" then simple (transposeSel env ((if code == "ArrowUp" then 1 else -1) * (if shift then 12 else 1)))
-    else if code == "ArrowLeft" || code == "ArrowRight" then simple (moveCursor env (if code == "ArrowLeft" then -1.0 else 1.0))
-    else if code == "Home" then simple do
-      Ref.write st { cursor = 0.0 } env.st
-      scrollToTick env 0.0
-      render env
-      updateStatus env
-    else if code == "End" then simple do
-      let c = songEnd st.score
-      Ref.write st { cursor = c } env.st
-      scrollToTick env c
-      render env
-      updateStatus env
-    else if code == "KeyR" then simple (restInput env)
-    else if p.rhythm && SCU.take 3 code == "Key" && SCU.length letter == 1 && isJust (S.indexOf (S.Pattern letter) Mml.drums) then simple do
-      let
-        di = fromMaybe 0 (S.indexOf (S.Pattern letter) Mml.drums)
-        -- 同じ位置に続けて打つと重ねる (カーソルを戻して同時打ち)
-        tick = if shift then max 0.0 (st.cursor - curLen st) else st.cursor
-      insertNote env tick di { join: false, noUndo: false, keepCursor: false }
-      when shift $ Ref.modify_ (\s -> s { cursor = tick + curLen s }) env.st
-      changed env false
-      scrollToTick env =<< _.cursor <$> Ref.read env.st
-    else if not p.rhythm && code == "KeyH" then simple (toggleChord env)
-    else if not p.rhythm && Map.member code letterKeys then simple do
-      let
-        l = fromMaybe 0 (Map.lookup code letterKeys)
-        semi = at 0 l SM.naturalPC + at 0 l (SM.keyAccs k) + (if shift then 1 else 0) -- 調号どおり。Shift で半音上げる
-        -- 和音入力: 直前の和音の一番上の音より上に重ねる
-        prevTick = foldl (\m n -> if n.tick < st.cursor && n.tick > m then n.tick else m) (-1.0) p.notes
-      if (st.chordMode || D.evAlt e) && prevTick >= 0.0 then do
-        let
-          top = fromMaybe 0 (maximum (map _.note (A.filter (\n -> n.tick == prevTick) p.notes)))
-          m = A.find (_ > top) (map (\o -> Mml.noteOfC o + semi) (A.range 0 (Mml.maxOctave + 1)))
-        for_ m \mm -> when (mm <= SM.noteMax) do
-          insertNote env prevTick mm { join: true, noUndo: false, keepCursor: true }
-          changed env false
-      else do
-        let
-          ref = lastPitchBefore p st.cursor
-          cands = A.filter (\m -> m >= SM.noteMin && m <= SM.noteMax) (map (\o -> Mml.noteOfC o + semi) (A.range (-1) (Mml.maxOctave + 1)))
-          dist m = let d = m - ref in if d < 0 then -d else d
-          best = foldl (\b m -> case b of
-            Nothing -> Just m
-            Just x -> if dist m < dist x then Just m else b) Nothing cands
-        for_ best \b -> do
-          insertNote env st.cursor b { join: false, noUndo: false, keepCursor: false }
-          changed env false
-          scrollToTick env =<< _.cursor <$> Ref.read env.st
-    else pure false
+  handled <- if D.evCtrl e then ctrlKey env st code shift else plainKey env st code shift (D.evAlt e)
   when handled $ D.preventDefault e
   D.stopPropagation e -- 鍵盤の PC キー演奏に渡さない
   updateStatus env
+
+-- | Ctrl を押しながらのキー (元に戻す・コピー・貼り付け・全選択・選択の左右移動)。扱ったら true
+ctrlKey :: Env -> St -> String -> Boolean -> Effect Boolean
+ctrlKey env st code shift = case code of
+  "KeyZ" -> done (if shift then redo env else undo env)
+  "KeyY" -> done (redo env)
+  "KeyC" -> done (copySel env false)
+  "KeyX" -> done (copySel env true)
+  "KeyV" -> done (paste env)
+  "KeyA" -> done do
+    Ref.write st { sel = Set.fromFoldable (map _.id (curPart st).notes) } env.st
+    render env
+    updateStatus env
+  "ArrowLeft" -> done (shiftSel env (-(curLen st)))
+  "ArrowRight" -> done (shiftSel env (curLen st))
+  _ -> pure false
+
+-- | Ctrl を押していないときのキー。扱ったら true。
+-- | パートの種類で意味が変わる英字 (ドラム・音名) は、ほかのキーに当てはまらないときに letterKey で扱う
+plainKey :: Env -> St -> String -> Boolean -> Boolean -> Effect Boolean
+plainKey env st code shift alt = case code of
+  "Space" -> done (togglePlay env)
+  "Escape" -> done do
+    pl <- env.api.isPlaying
+    when pl env.api.stop
+    Ref.write st { sel = Set.empty } env.st
+    render env
+    updateStatus env
+  "KeyN" | not p.rhythm -> done (setMode env (if st.mode == "input" then "select" else "input")) -- リズムパートの N はタンバリン
+  "Period" -> dot
+  "NumpadDecimal" -> dot
+  "Slash" -> triplet
+  "NumpadDivide" -> triplet
+  "Delete" -> done (void (deleteSelection env))
+  "Backspace" -> done (backspace env st)
+  "ArrowUp" -> done (transposeSel env (if shift then 12 else 1))
+  "ArrowDown" -> done (transposeSel env (if shift then -12 else -1))
+  "ArrowLeft" -> done (moveCursor env (-1.0))
+  "ArrowRight" -> done (moveCursor env 1.0)
+  "Home" -> done (jumpTo env st 0.0)
+  "End" -> done (jumpTo env st (songEnd st.score))
+  "KeyR" -> done (restInput env)
+  _ -> case Map.lookup code lenKeys of
+    Just len -> done (setBaseLen env len)
+    Nothing -> letterKey env st code shift alt
+  where
+  p = curPart st
+  dot = done do
+    Ref.write st { dotted = not st.dotted } env.st
+    afterLenChange env
+  triplet = done do
+    Ref.write st { triplet = not st.triplet } env.st
+    afterLenChange env
+
+-- | 処理をして「扱った」を返す
+done :: Effect Unit -> Effect Boolean
+done f = f *> pure true
+
+-- | カーソルを時刻 tick へ移して、そこが見えるようにする (Home / End)
+jumpTo :: Env -> St -> Number -> Effect Unit
+jumpTo env st tick = do
+  Ref.write st { cursor = tick } env.st
+  scrollToTick env tick
+  render env
+  updateStatus env
+
+-- | 選択を削除する。選択が無ければ、カーソルより前の最後の音を削除してそこへ戻る
+backspace :: Env -> St -> Effect Unit
+backspace env st = do
+  d <- deleteSelection env
+  unless d do
+    for_ (findLast (\n -> n.tick < st.cursor) (curPart st).notes) \prev -> do
+      pushUndo env
+      Ref.write ((modifyPart (\q -> q { notes = A.filter (\n -> n.id /= prev.id) q.notes }) st) { cursor = prev.tick }) env.st
+      changed env false
+
+-- | 英字キーで音を置く。リズムパートはドラム (Mml.drums の文字)、それ以外は音名と H (和音入力の切り替え)
+letterKey :: Env -> St -> String -> Boolean -> Boolean -> Effect Boolean
+letterKey env st code shift alt
+  | (curPart st).rhythm =
+      let letter = SCU.drop 3 code
+      in
+        if SCU.take 3 code == "Key" && SCU.length letter == 1 then case S.indexOf (S.Pattern letter) Mml.drums of
+          Just di -> done (inputDrum env st di shift)
+          Nothing -> pure false
+        else pure false
+  | code == "KeyH" = done (toggleChord env)
+  | otherwise = case Map.lookup code letterKeys of
+      Just l -> done (inputPitch env st l shift (st.chordMode || alt))
+      Nothing -> pure false
+
+-- | ドラム di を置く。同じ位置に続けて打つと重ねる (Shift でカーソルを戻して同時打ち)
+inputDrum :: Env -> St -> Int -> Boolean -> Effect Unit
+inputDrum env st di shift = do
+  let tick = if shift then max 0.0 (st.cursor - curLen st) else st.cursor
+  insertNote env tick di { join: false, noUndo: false, keepCursor: false }
+  when shift $ Ref.modify_ (\s -> s { cursor = tick + curLen s }) env.st
+  changed env false
+  followCursor env
+
+-- | 音名 l (C = 0 … B = 6) の音を置く。調号どおりで、Shift は半音上げる。
+-- | chord なら直前の和音の一番上の音より上に重ね、そうでなければ直前の音に一番近いオクターブに置く
+inputPitch :: Env -> St -> Int -> Boolean -> Boolean -> Effect Unit
+inputPitch env st l shift chord = do
+  let
+    p = curPart st
+    semi = at 0 l SM.naturalPC + at 0 l (SM.keyAccs (curKeyOf st.score)) + (if shift then 1 else 0)
+    prevTick = foldl (\m n -> if n.tick < st.cursor && n.tick > m then n.tick else m) (-1.0) p.notes
+  if chord && prevTick >= 0.0 then do
+    let
+      top = fromMaybe 0 (maximum (map _.note (A.filter (\n -> n.tick == prevTick) p.notes)))
+      m = A.find (_ > top) (map (\o -> Mml.noteOfC o + semi) (A.range 0 (Mml.maxOctave + 1)))
+    for_ m \mm -> when (mm <= SM.noteMax) do
+      insertNote env prevTick mm { join: true, noUndo: false, keepCursor: true }
+      changed env false
+  else do
+    let
+      ref = lastPitchBefore p st.cursor
+      cands = A.filter (\m -> m >= SM.noteMin && m <= SM.noteMax) (map (\o -> Mml.noteOfC o + semi) (A.range (-1) (Mml.maxOctave + 1)))
+      dist m = let d = m - ref in if d < 0 then -d else d
+      best = foldl (\b m -> case b of
+        Nothing -> Just m
+        Just x -> if dist m < dist x then Just m else b) Nothing cands
+    for_ best \b -> do
+      insertNote env st.cursor b { join: false, noUndo: false, keepCursor: false }
+      changed env false
+      followCursor env
+
+-- | 入力で進んだカーソルが見えるように、楽譜を送る
+followCursor :: Env -> Effect Unit
+followCursor env = scrollToTick env <<< _.cursor =<< Ref.read env.st
 
 -- | カーソルを動かす。音符があれば前後の音符へ (同じ時刻の音は和音として選択して試聴)、無ければ音長ぶん動かす
 moveCursor :: Env -> Number -> Effect Unit

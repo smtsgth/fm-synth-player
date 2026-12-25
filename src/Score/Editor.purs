@@ -91,6 +91,21 @@ loadFromMML env text keepView = do
 -- | パネル・キー・マウス操作・スクロールを結び付ける。api は本体アプリとのやりとり (MML の読み書き、試聴、再生位置など)
 init :: AppApi -> Effect Unit
 init api = do
+  env <- newEnv api
+  setupPanel env
+  setupMap env "#scHMap" "h"
+  setupMap env "#scVMap" "v"
+  bindCanvas env
+  bindMML env
+  loadGlyphFont (Ref.write true env.mapDirty *> render env)
+  fitCanvas env
+  D.requestAnimationFrame \_ -> tickLoop env
+  -- テスト用
+  D.setScoreGlobal (_.score <$> Ref.read env.st)
+
+-- | 楽譜エディタの状態 (楽譜・選択・表示の位置や大きさ・マウス操作の途中の値など) を作る
+newEnv :: AppApi -> Effect Env
+newEnv api = do
   canvas <- D.qs "#scCanvas"
   ctx <- D.getContext canvas
   base <- D.newCanvas
@@ -119,23 +134,26 @@ init api = do
   touch <- Ref.new Nothing
   maps <- Ref.new []
   mapDirty <- Ref.new true
+  pure
+    { api, st, undoStack, redoStack, clip, nextId, exportTimer, lastExported, canvas, ctx, base, baseCtx, scroller, inner, ppt, viewW, viewH, dpr
+    , hover, rubber, playTick, renderQueued, cursorQueued, drag, touches, touch, maps, mapDirty
+    }
+
+-- | キャンバスと、それを入れたスクロール領域の操作を結び付ける
+bindCanvas :: Env -> Effect Unit
+bindCanvas env = do
   let
-    env =
-      { api, st, undoStack, redoStack, clip, nextId, exportTimer, lastExported, canvas, ctx, base, baseCtx, scroller, inner, ppt, viewW, viewH, dpr
-      , hover, rubber, playTick, renderQueued, cursorQueued, drag, touches, touch, maps, mapDirty
-      }
-  setupPanel env
-  setupMap env "#scHMap" "h"
-  setupMap env "#scVMap" "v"
+    canvas = env.canvas
+    scroller = env.scroller
   D.on canvas "pointerdown" (onPointerDown env)
   D.on canvas "pointermove" (onPointerMove env)
   D.on canvas "pointerup" (onPointerUp env)
   D.on canvas "pointercancel" (onPointerUp env)
   D.on canvas "pointerleave" \_ -> do
-    hv <- Ref.read hover
-    dr <- Ref.read drag
+    hv <- Ref.read env.hover
+    dr <- Ref.read env.drag
     when (isJust hv && isNothing dr) do
-      Ref.write Nothing hover
+      Ref.write Nothing env.hover
       render env
   D.on canvas "contextmenu" D.preventDefault
   D.on scroller "scroll" \_ -> render env
@@ -150,6 +168,10 @@ init api = do
     D.dispatch z "input"
   D.observeResize scroller (fitCanvas env)
 
+-- | MML 欄との同期: 最初の読み込みと、曲の読み込み・手での書き換えの反映
+bindMML :: Env -> Effect Unit
+bindMML env = do
+  let api = env.api
   text0 <- api.getMML
   loadFromMML env text0 false
   api.onSongLoaded do
@@ -162,16 +184,11 @@ init api = do
     D.clearTimeout =<< Ref.read timer
     t <- D.setTimeout mmlSyncDelayMs do
       text <- api.getMML
-      last <- Ref.read lastExported
+      last <- Ref.read env.lastExported
       unless (text == last) do
         pushUndo env
         loadFromMML env text true
     Ref.write t timer
-  loadGlyphFont (Ref.write true env.mapDirty *> render env)
-  fitCanvas env
-  D.requestAnimationFrame \_ -> tickLoop env
-  -- テスト用
-  D.setScoreGlobal (_.score <$> Ref.read st)
 
 -- ================================================================== パネル (パート一覧・設定・ツールバー・移調)
 
