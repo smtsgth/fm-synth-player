@@ -1,0 +1,1446 @@
+[
+  { "name": "Grand Piano", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl":  4, "sr":  2, "rr":  7, "tl":  28, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl":  4, "sr":  2, "rr":  7, "tl":  34, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Bright Piano", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  8, "sl":  4, "sr":  2, "rr":  7, "tl":  22, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  4, "sr":  2, "rr":  7, "tl":  28, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Electric Grand", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  8, "sl":  4, "sr":  2, "rr":  7, "tl":  24, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  4, "sr":  2, "rr":  7, "tl":  30, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Honky-tonk", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  8, "sl":  4, "sr":  2, "rr":  7, "tl":  26, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  4, "sr":  2, "rr":  7, "tl":  32, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  7, "am": false, "wave": 0 }
+    ] },
+  { "name": "E.Piano 1", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 10, "sl":  4, "sr":  2, "rr":  7, "tl":  40, "ks": 2, "mul": 14, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl":  4, "sr":  2, "rr":  7, "tl":  32, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "E.Piano 2", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  8, "sl":  4, "sr":  2, "rr":  7, "tl":  30, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  4, "sr":  2, "rr":  7, "tl":  38, "ks": 2, "mul":  8, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Harpsichord", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  18, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  26, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Clavinet", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl":  6, "sr":  4, "rr":  8, "tl":  16, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl":  8, "sr":  6, "rr":  8, "tl":  24, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Celesta", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  32, "ks": 2, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":  42, "ks": 2, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Glockenspiel", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  30, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":   0, "ks": 2, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":  40, "ks": 2, "mul": 15, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":  10, "ks": 2, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Music Box", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":  30, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr":  6, "tl":  40, "ks": 2, "mul": 11, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Vibraphone", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5.5, "pmd": 0, "amd": 4 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":  34, "ks": 2, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  44, "ks": 2, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Marimba", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr":  6, "tl":  30, "ks": 2, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr":  6, "tl":  40, "ks": 2, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Xylophone", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr":  6, "tl":  26, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr":  6, "tl":  36, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tubular Bells", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":  24, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  34, "ks": 2, "mul": 15, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Dulcimer", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  22, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  30, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Drawbar Organ", "alg": 7, "fb": 0,
+    "lfo": { "freq": 6.5, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  14, "ks": 0, "mul":  0, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":   6, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  10, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  16, "ks": 0, "mul":  4, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Percussive Organ", "alg": 7, "fb": 0,
+    "lfo": { "freq": 6.5, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  16, "ks": 0, "mul":  0, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":   6, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  12, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  9, "tl":   6, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Rock Organ", "alg": 7, "fb": 3,
+    "lfo": { "freq": 6.5, "pmd": 8, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  10, "ks": 0, "mul":  0, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":   4, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":   6, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":  12, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Church Organ", "alg": 7, "fb": 1,
+    "lfo": { "freq": 6.5, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 22, "dr":  0, "sl":  0, "sr":  0, "rr":  6, "tl":   6, "ks": 0, "mul":  0, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 22, "dr":  0, "sl":  0, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 22, "dr":  0, "sl":  0, "sr":  0, "rr":  6, "tl":   8, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 22, "dr":  0, "sl":  0, "sr":  0, "rr":  6, "tl":  10, "ks": 0, "mul":  4, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Reed Organ", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 2, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 20, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  34, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  40, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Accordion", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 20, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  26, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  32, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  4, "am": false, "wave": 0 }
+    ] },
+  { "name": "Harmonica", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 10, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 18, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 18, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 18, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  30, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 18, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tango Accordion", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 5, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 21, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  28, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 21, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 21, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  34, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 21, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt": -4, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Nylon Guitar", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  32, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  40, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Steel Guitar", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  24, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  32, "ks": 2, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Jazz Guitar", "alg": 4, "fb": 1,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  36, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  44, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Clean Guitar", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  26, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  5, "sr":  2, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  34, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  5, "sr":  2, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Muted Guitar", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr": 12, "tl":  28, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 10, "rr": 12, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 12, "tl":  36, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 13, "sl": 15, "sr": 10, "rr": 12, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Overdrive Guitar", "alg": 4, "fb": 7,
+    "lfo": { "freq": 5.8, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  12, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+  { "name": "Distortion Guitar", "alg": 4, "fb": 7,
+    "lfo": { "freq": 5.8, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   8, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 3 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  18, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 3 }
+    ] },
+  { "name": "Guitar Harmonics", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  8, "rr":  6, "tl":  40, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl": 15, "sr":  5, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":  50, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl": 15, "sr":  5, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Acoustic Bass", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 11, "sl":  5, "sr":  4, "rr": 10, "tl":  34, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  38, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Finger Bass", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 11, "sl":  5, "sr":  4, "rr": 10, "tl":  28, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  38, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Pick Bass", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 13, "sl":  5, "sr":  4, "rr": 10, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  38, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Fretless Bass", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  4, "sl":  2, "sr":  4, "rr": 10, "tl":  32, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  38, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Slap Bass 1", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 15, "sl":  5, "sr":  4, "rr": 10, "tl":  18, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  28, "ks": 1, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Slap Bass 2", "alg": 4, "fb": 7,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 16, "sl":  5, "sr":  4, "rr": 10, "tl":  16, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  30, "ks": 1, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Bass 1", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 11, "sl":  5, "sr":  4, "rr": 10, "tl":  26, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  38, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Bass 2", "alg": 4, "fb": 7,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl":  5, "sr":  4, "rr": 10, "tl":  20, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 4 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  44, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 4 }
+    ] },
+
+  { "name": "Violin", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5.5, "pmd": 12, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  26, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  28, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Viola", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 10, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  28, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Cello", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 10, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  32, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Contrabass", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  32, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tremolo Strings", "alg": 4, "fb": 2,
+    "lfo": { "freq": 8, "pmd": 0, "amd": 8 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  28, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Pizzicato", "alg": 4, "fb": 1,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  9, "tl":  34, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr":  8, "rr":  9, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  9, "tl":  42, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr":  8, "rr":  9, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Harp", "alg": 4, "fb": 1,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  36, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  44, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Timpani", "alg": 6, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 2, "time": 0.2 },
+    "ops": [
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  9, "tl":  36, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  9, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr": 10, "tl":  60, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Strings", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 11, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  32, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 11, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Slow Strings", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  32, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  34, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Strings 1", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  24, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  26, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -3, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Strings 2", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 11, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  20, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  3, "am": false, "wave": 4 },
+      { "ar": 11, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  60, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -4, "am": false, "wave": 4 }
+    ] },
+  { "name": "Choir Aahs", "alg": 5, "fb": 1,
+    "lfo": { "freq": 5.2, "pmd": 8, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  38, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  14, "ks": 0, "mul":  3, "dt": -1, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  20, "ks": 0, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Voice Oohs", "alg": 5, "fb": 1,
+    "lfo": { "freq": 5.2, "pmd": 8, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  44, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  18, "ks": 0, "mul":  2, "dt": -1, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Voice", "alg": 5, "fb": 1,
+    "lfo": { "freq": 5.2, "pmd": 8, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  34, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  14, "ks": 0, "mul":  4, "dt": -1, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  20, "ks": 0, "mul":  6, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Orchestra Hit", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 29, "dr":  6, "sl":  2, "sr":  8, "rr":  8, "tl":  14, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr":  8, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 28, "dr":  6, "sl":  2, "sr":  8, "rr":  8, "tl":  16, "ks": 1, "mul":  1, "dt":  4, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr":  8, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -4, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Trumpet", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5.5, "pmd": 8, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 15, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Trombone", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  26, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  28, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tuba", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 12, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  30, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 11, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  32, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Muted Trumpet", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 15, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  30, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  32, "ks": 1, "mul":  3, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "French Horn", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 11, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  34, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  36, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Brass Section", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 14, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  1, "dt":  5, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -5, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Brass 1", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 18, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  18, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  20, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Brass 2", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5.5, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 12, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 11, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  1, "dt":  4, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -4, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Soprano Sax", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 8, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  28, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Alto Sax", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  20, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  26, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tenor Sax", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 5, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  20, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  26, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Baritone Sax", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 3, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  28, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Oboe", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5, "pmd": 5, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  28, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "English Horn", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  26, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  32, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Bassoon", "alg": 4, "fb": 3,
+    "lfo": { "freq": 5, "pmd": 3, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  30, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Clarinet", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 5, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  28, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  34, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Piccolo", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 7, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  34, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  50, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Flute", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  26, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  52, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Recorder", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  24, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  60, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Pan Flute", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 11, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  26, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Blown Bottle", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  50, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  50, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  36, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Shakuhachi", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 10, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  36, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  26, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  34, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Whistle", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  60, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  60, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  60, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Ocarina", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  56, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  60, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+
+  { "name": "Square Lead", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5.8, "pmd": 8, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 3 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 3 }
+    ] },
+  { "name": "Saw Lead", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5.8, "pmd": 8, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 4 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 4 }
+    ] },
+  { "name": "Calliope", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  20, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  44, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Chiff Lead", "alg": 6, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 19, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 20, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  22, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr": 12, "sl":  2, "sr":  0, "rr":  7, "tl":  30, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Charang", "alg": 4, "fb": 7,
+    "lfo": { "freq": 5.8, "pmd": 10, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  30, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+  { "name": "Voice Lead", "alg": 5, "fb": 1,
+    "lfo": { "freq": 5.2, "pmd": 10, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  14, "ks": 0, "mul":  3, "dt": -1, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  20, "ks": 0, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Fifths Lead", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5.8, "pmd": 10, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 4 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 4 }
+    ] },
+  { "name": "Bass + Lead", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5.8, "pmd": 10, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 4 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  0, "dt":  0, "am": false, "wave": 4 }
+    ] },
+
+  { "name": "New Age Pad", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  40, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Warm Pad", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  36, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  38, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Polysynth", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  22, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 4 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  60, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 4 }
+    ] },
+  { "name": "Choir Pad", "alg": 5, "fb": 1,
+    "lfo": { "freq": 5.2, "pmd": 8, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  38, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  14, "ks": 0, "mul":  3, "dt": -1, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  20, "ks": 0, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Bowed Pad", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 4, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  28, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Metallic Pad", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  30, "ks": 0, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  32, "ks": 0, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Halo Pad", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 5, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  34, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Sweep Pad", "alg": 4, "fb": 2,
+    "lfo": { "freq": 0.3, "pmd": 12, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  20, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 4 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  22, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 4 }
+    ] },
+
+  { "name": "Rain", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr":  6, "tl":  28, "ks": 2, "mul":  9, "dt":  3, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr":  6, "tl":  38, "ks": 2, "mul": 15, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Soundtrack", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  34, "ks": 0, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  36, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Crystal", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":  28, "ks": 2, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":   0, "ks": 2, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  38, "ks": 2, "mul": 15, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":  10, "ks": 2, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Atmosphere", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  5, "tl":  30, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  6, "sr":  1, "rr":  5, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  5, "tl":  38, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl":  6, "sr":  1, "rr":  5, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Brightness", "alg": 4, "fb": 2,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  16, "ks": 0, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  18, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Goblins", "alg": 4, "fb": 7,
+    "lfo": { "freq": 0.8, "pmd": 30, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  30, "ks": 0, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  5, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  32, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  5, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Echoes", "alg": 4, "fb": 2,
+    "lfo": { "freq": 3, "pmd": 0, "amd": 10 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  26, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  28, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Sci-Fi", "alg": 4, "fb": 6,
+    "lfo": { "freq": 3, "pmd": 40, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  20, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  24, "ks": 1, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Sitar", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  14, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl":  8, "sr":  2, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  22, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  8, "sr":  2, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Banjo", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  20, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  28, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Shamisen", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  16, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  24, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Koto", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  6, "sr":  4, "rr":  8, "tl":  24, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl":  8, "sr":  4, "rr":  8, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr":  8, "tl":  32, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl":  8, "sr":  4, "rr":  8, "tl":   6, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Kalimba", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":  32, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  8, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 13, "sl": 15, "sr": 13, "rr":  6, "tl":  42, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  8, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Bagpipe", "alg": 4, "fb": 6,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 20, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  16, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Fiddle", "alg": 4, "fb": 4,
+    "lfo": { "freq": 5.5, "pmd": 14, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  22, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  24, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Shanai", "alg": 4, "fb": 5,
+    "lfo": { "freq": 5, "pmd": 12, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  16, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 17, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Tinkle Bell", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  24, "ks": 2, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":   0, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":  34, "ks": 2, "mul": 15, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":  10, "ks": 2, "mul":  3, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Agogo", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 13, "sl": 15, "sr": 13, "rr":  6, "tl":  26, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 15, "sl": 15, "sr": 15, "rr":  6, "tl":  36, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Steel Drums", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":  24, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr":  6, "tl":  34, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Woodblock", "alg": 6, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr":  9, "tl":  24, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr":  9, "tl":   0, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl": 127, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Taiko Drum", "alg": 6, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 5, "time": 0.06 },
+    "ops": [
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  9, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  9, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr": 10, "tl":  30, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Melodic Tom", "alg": 6, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 7, "time": 0.1 },
+    "ops": [
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  9, "tl":  30, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  9, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl":  50, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Synth Drum", "alg": 6, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 12, "time": 0.15 },
+    "ops": [
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  9, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  9, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl": 127, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Reverse Cymbal", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  0, "sl":  0, "sr":  0, "rr": 12, "tl":   8, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar":  6, "dr":  0, "sl":  0, "sr":  0, "rr": 12, "tl":   0, "ks": 0, "mul": 12, "dt":  0, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Fret Noise", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr":  8, "tl":  16, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr":  8, "tl":   0, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Breath Noise", "alg": 4, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 14, "dr":  6, "sl":  6, "sr":  0, "rr":  8, "tl":   6, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 14, "dr":  6, "sl":  6, "sr":  0, "rr":  8, "tl":   0, "ks": 0, "mul":  4, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Seashore", "alg": 4, "fb": 0,
+    "lfo": { "freq": 0.2, "pmd": 0, "amd": 14 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  4, "dr":  1, "sl":  2, "sr":  0, "rr":  8, "tl":   8, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar":  4, "dr":  1, "sl":  2, "sr":  0, "rr":  8, "tl":   0, "ks": 0, "mul":  2, "dt":  0, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Bird Tweet", "alg": 6, "fb": 4,
+    "lfo": { "freq": 14, "pmd": 100, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 13, "dr":  2, "sl":  1, "sr":  0, "rr":  7, "tl":  70, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 },
+      { "ar": 13, "dr":  1, "sl":  1, "sr":  0, "rr":  7, "tl":  60, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 13, "dr":  4, "sl":  2, "sr":  0, "rr":  7, "tl":  80, "ks": 0, "mul":  8, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Telephone Ring", "alg": 4, "fb": 0,
+    "lfo": { "freq": 16, "pmd": 0, "amd": 24 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am":  true, "wave": 3 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am":  true, "wave": 3 }
+    ] },
+  { "name": "Helicopter", "alg": 4, "fb": 0,
+    "lfo": { "freq": 12, "pmd": 0, "amd": 20 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  0, "sl":  0, "sr":  0, "rr":  8, "tl":   8, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 20, "dr":  0, "sl":  0, "sr":  0, "rr":  8, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Applause", "alg": 4, "fb": 0,
+    "lfo": { "freq": 7, "pmd": 0, "amd": 8 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  2, "sl":  4, "sr":  0, "rr":  8, "tl":   0, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 10, "dr":  2, "sl":  4, "sr":  0, "rr":  8, "tl":   0, "ks": 0, "mul":  9, "dt":  0, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Gunshot", "alg": 6, "fb": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr":  9, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr":  9, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr": 10, "tl":   0, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "DX E.Piano", "alg": 4, "fb": 0, "gm": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl":  4, "sr":  2, "rr":  7, "tl":  44, "ks": 2, "mul": 14, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 13, "sl":  4, "sr":  2, "rr":  7, "tl":  26, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tine Piano", "alg": 4, "fb": 1, "gm": 4,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl":  4, "sr":  2, "rr":  7, "tl":  34, "ks": 2, "mul": 15, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 15, "sl":  4, "sr":  2, "rr":  7, "tl":  30, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "FM Grand", "alg": 4, "fb": 3, "gm": 0,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  7, "sl":  4, "sr":  2, "rr":  7, "tl":  24, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl":  4, "sr":  2, "rr":  7, "tl":  40, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  3, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "FM Bell", "alg": 4, "fb": 0, "gm": 14,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":  22, "ks": 2, "mul":  3, "dt":  3, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl": 15, "sr":  9, "rr":  6, "tl":  32, "ks": 2, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  4, "sl": 15, "sr":  4, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Glass Harp", "alg": 4, "fb": 0, "gm": 98,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":  36, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl": 15, "sr":  3, "rr":  6, "tl":   0, "ks": 2, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  8, "rr":  6, "tl":  46, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl": 15, "sr":  3, "rr":  6, "tl":  10, "ks": 2, "mul":  2, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Toy Piano", "alg": 4, "fb": 0, "gm": 8,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr":  6, "tl":  26, "ks": 2, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  8, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 13, "sl": 15, "sr": 13, "rr":  6, "tl":  36, "ks": 2, "mul": 13, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  8, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Wood Mallet", "alg": 4, "fb": 0, "gm": 12,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 18, "sl": 15, "sr": 18, "rr":  6, "tl":  30, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 20, "sl": 15, "sr": 20, "rr":  6, "tl":  40, "ks": 2, "mul": 11, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Digital Clav", "alg": 4, "fb": 6, "gm": 7,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  8, "sl":  4, "sr":  2, "rr":  7, "tl":  14, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl":  8, "sr":  2, "rr":  7, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  9, "sl":  4, "sr":  2, "rr":  7, "tl":  20, "ks": 2, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl":  8, "sr":  2, "rr":  7, "tl":   2, "ks": 2, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "FM Bass", "alg": 4, "fb": 7, "gm": 38,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 10, "sl":  5, "sr":  4, "rr": 10, "tl":  14, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  30, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Wood Bass FM", "alg": 4, "fb": 3, "gm": 32,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 13, "sl":  5, "sr":  4, "rr": 10, "tl":  30, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl":  1, "sr":  4, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  38, "ks": 1, "mul":  4, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  8, "sl":  1, "sr":  4, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Rubber Bass", "alg": 4, "fb": 4, "gm": 39,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  6, "sl":  5, "sr":  4, "rr": 10, "tl":  22, "ks": 1, "mul":  0, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl":  8, "sr":  6, "rr": 10, "tl":  46, "ks": 1, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  5, "sl":  1, "sr":  2, "rr": 10, "tl":   6, "ks": 1, "mul":  1, "dt":  1, "am": false, "wave": 0 }
+    ] },
+  { "name": "Sync Lead", "alg": 4, "fb": 5, "gm": 81,
+    "lfo": { "freq": 5.8, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  10, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  22, "ks": 1, "mul":  5, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+  { "name": "Hollow Lead", "alg": 4, "fb": 2, "gm": 80,
+    "lfo": { "freq": 5.8, "pmd": 8, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  30, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  40, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+  { "name": "Brass Lead", "alg": 4, "fb": 6, "gm": 62,
+    "lfo": { "freq": 5.5, "pmd": 6, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 20, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  18, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 22, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 19, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  20, "ks": 1, "mul":  1, "dt":  2, "am": false, "wave": 0 },
+      { "ar": 22, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Whistle Lead", "alg": 4, "fb": 0, "gm": 78,
+    "lfo": { "freq": 5.8, "pmd": 12, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  60, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  70, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 20, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 0 }
+    ] },
+  { "name": "Solo Synth", "alg": 4, "fb": 3, "gm": 81,
+    "lfo": { "freq": 5.8, "pmd": 9, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":  34, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 4 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl":  60, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  4, "am": false, "wave": 4 }
+    ] },
+
+  { "name": "Chip Square", "alg": 7, "fb": 0, "gm": 80,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 3 }
+    ] },
+  { "name": "Chip Pulse", "alg": 4, "fb": 0, "gm": 80,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":  30, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 3 }
+    ] },
+  { "name": "Chip Triangle", "alg": 7, "fb": 0, "gm": 80,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 2 }
+    ] },
+  { "name": "Chip Saw", "alg": 7, "fb": 0, "gm": 81,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 4 }
+    ] },
+  { "name": "Chip Bass", "alg": 4, "fb": 0, "gm": 38,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 3 },
+      { "ar": 31, "dr":  6, "sl":  3, "sr":  0, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 3 }
+    ] },
+  { "name": "Chip Vibrato", "alg": 7, "fb": 0, "gm": 80,
+    "lfo": { "freq": 6, "pmd": 25, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 10, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 3 }
+    ] },
+  { "name": "Chip Blip", "alg": 7, "fb": 0, "gm": 80,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 12, "time": 0.02 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 12, "tl":   2, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 3 }
+    ] },
+  { "name": "Chip Noise", "alg": 7, "fb": 0, "gm": 127,
+    "lfo": { "freq": 6, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr": 10, "tl":   6, "ks": 0, "mul": 10, "dt":  0, "am": false, "wave": 5 }
+    ] },
+
+  { "name": "Glass Pad", "alg": 4, "fb": 2, "gm": 92,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  34, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  8, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":  44, "ks": 0, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  4, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Dark Pad", "alg": 4, "fb": 2, "gm": 89,
+    "lfo": { "freq": 5.5, "pmd": 3, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":  42, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  6, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":   4, "ks": 0, "mul":  1, "dt": -2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Bright Strings", "alg": 4, "fb": 5, "gm": 50,
+    "lfo": { "freq": 5.5, "pmd": 7, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  20, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt":  3, "am": false, "wave": 4 },
+      { "ar": 16, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  64, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 15, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":   4, "ks": 0, "mul":  1, "dt": -4, "am": false, "wave": 4 }
+    ] },
+  { "name": "Analog Brass", "alg": 4, "fb": 6, "gm": 62,
+    "lfo": { "freq": 5.5, "pmd": 3, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 10, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  16, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  9, "dr":  6, "sl":  2, "sr":  0, "rr":  8, "tl":  18, "ks": 1, "mul":  1, "dt":  5, "am": false, "wave": 0 },
+      { "ar": 12, "dr":  4, "sl":  1, "sr":  0, "rr":  8, "tl":   2, "ks": 1, "mul":  1, "dt": -5, "am": false, "wave": 0 }
+    ] },
+  { "name": "Space Choir", "alg": 5, "fb": 1, "gm": 91,
+    "lfo": { "freq": 5.2, "pmd": 6, "amd": 1 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  6, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":   4, "ks": 0, "mul":  1, "dt":  1, "am":  true, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":  14, "ks": 0, "mul":  5, "dt": -1, "am": false, "wave": 0 },
+      { "ar":  7, "dr":  2, "sl":  1, "sr":  0, "rr":  3, "tl":  20, "ks": 0, "mul":  4, "dt":  2, "am": false, "wave": 0 }
+    ] },
+  { "name": "Laser", "alg": 4, "fb": 0, "gm": 127,
+    "lfo": { "freq": 5.8, "pmd": 0, "amd": 0 }, "pitch": { "start": 36, "time": 0.12 },
+    "ops": [
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   0, "ks": 1, "mul":  1, "dt":  0, "am": false, "wave": 3 },
+      { "ar": 31, "dr":  3, "sl":  1, "sr":  0, "rr":  8, "tl": 127, "ks": 1, "mul":  2, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  2, "sl":  1, "sr":  0, "rr":  8, "tl":   4, "ks": 1, "mul":  1, "dt":  3, "am": false, "wave": 3 }
+    ] },
+  { "name": "Wind", "alg": 4, "fb": 0, "gm": 122,
+    "lfo": { "freq": 0.4, "pmd": 0, "amd": 12 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 10, "dr":  0, "sl":  0, "sr":  0, "rr":  6, "tl":   2, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 10, "dr":  0, "sl":  0, "sr":  0, "rr":  6, "tl":   0, "ks": 0, "mul":  6, "dt":  0, "am":  true, "wave": 0 }
+    ] },
+  { "name": "Water Drop", "alg": 4, "fb": 0, "gm": 96,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 12, "time": 0.03 },
+    "ops": [
+      { "ar": 31, "dr": 13, "sl": 15, "sr": 13, "rr":  6, "tl":  20, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":   0, "ks": 2, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 15, "sl": 15, "sr": 15, "rr":  6, "tl":  30, "ks": 2, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  6, "tl":  10, "ks": 2, "mul":  1, "dt":  2, "am": false, "wave": 0 }
+    ] },
+
+  { "name": "Bass Drum", "alg": 6, "fb": 0, "note": 36, "pan": 64,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 24, "time": 0.025 },
+    "ops": [
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr": 10, "tl":  36, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 24, "sl": 15, "sr": 24, "rr": 15, "tl":  24, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Snare Drum", "alg": 6, "fb": 0, "note": 55, "pan": 64,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 7, "time": 0.02 },
+    "ops": [
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr": 12, "tl":  40, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 15, "sl": 15, "sr": 15, "rr": 12, "tl":   6, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 13, "sl": 15, "sr": 13, "rr": 12, "tl":   2, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Closed Hi-Hat", "alg": 4, "fb": 0, "note": 84, "pan": 80,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl":   4, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr": 22, "sl": 15, "sr": 22, "rr": 15, "tl":   6, "ks": 0, "mul": 13, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Open Hi-Hat", "alg": 4, "fb": 0, "note": 84, "pan": 80,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  9, "tl":   4, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr":  9, "tl":   6, "ks": 0, "mul": 13, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Crash Cymbal", "alg": 4, "fb": 0, "note": 80, "pan": 44,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  7, "tl":   6, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  7, "rr":  6, "tl":   4, "ks": 0, "mul":  9, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  7, "tl":   2, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  6, "tl":   8, "ks": 0, "mul":  5, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Ride Cymbal", "alg": 4, "fb": 0, "note": 80, "pan": 88,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  6, "sl": 15, "sr":  6, "rr":  7, "tl":  26, "ks": 0, "mul":  7, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  7, "sl": 15, "sr":  6, "rr":  7, "tl":  10, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr":  7, "tl":   8, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  8, "sl": 15, "sr":  7, "rr":  7, "tl":  16, "ks": 0, "mul": 13, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "High Tom", "alg": 6, "fb": 0, "note": 57, "pan": 52,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 7, "time": 0.08 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl":  44, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 10, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 18, "sl": 15, "sr": 18, "rr": 12, "tl":  30, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Mid Tom", "alg": 6, "fb": 0, "note": 52, "pan": 64,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 7, "time": 0.08 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl":  44, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 10, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 18, "sl": 15, "sr": 18, "rr": 12, "tl":  30, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Low Tom", "alg": 6, "fb": 0, "note": 45, "pan": 76,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 7, "time": 0.08 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl":  44, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 10, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 18, "sl": 15, "sr": 18, "rr": 12, "tl":  30, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Hand Clap", "alg": 4, "fb": 0, "note": 64, "pan": 60,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 12, "tl":   0, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 12, "tl":   0, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Rim Shot", "alg": 6, "fb": 0, "note": 72, "pan": 70,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 20, "sl": 15, "sr": 20, "rr": 14, "tl":  30, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 20, "sl": 15, "sr": 20, "rr": 14, "tl":   4, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 24, "sl": 15, "sr": 24, "rr": 15, "tl":  18, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Cowbell", "alg": 7, "fb": 0, "note": 61, "pan": 56,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr": 10, "tl":   8, "ks": 0, "mul":  2, "dt":  0, "am": false, "wave": 3 },
+      { "ar": 31, "dr": 12, "sl": 15, "sr": 12, "rr": 10, "tl":  10, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 3 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Floor Tom", "alg": 6, "fb": 0, "note": 40, "pan": 84,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 7, "time": 0.08 },
+    "ops": [
+      { "ar": 31, "dr": 14, "sl": 15, "sr": 14, "rr": 10, "tl":  44, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 10, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 18, "sl": 15, "sr": 18, "rr": 12, "tl":  30, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "High Conga", "alg": 4, "fb": 0, "note": 67, "pan": 40,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 3, "time": 0.03 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 16, "sl": 15, "sr": 16, "rr": 12, "tl":  34, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 11, "sl": 15, "sr": 11, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Low Conga", "alg": 4, "fb": 0, "note": 60, "pan": 36,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 3, "time": 0.04 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 15, "sl": 15, "sr": 15, "rr": 12, "tl":  34, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 10, "sl": 15, "sr": 10, "rr": 10, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Tambourine", "alg": 4, "fb": 0, "note": 88, "pan": 92,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 12, "tl":   6, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 },
+      { "ar": 31, "dr": 15, "sl": 15, "sr": 15, "rr": 12, "tl":   4, "ks": 0, "mul": 11, "dt":  0, "am": false, "wave": 0 }
+    ] },
+  { "name": "Shaker", "alg": 7, "fb": 0, "note": 90, "pan": 100,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 26, "dr": 19, "sl": 15, "sr": 19, "rr": 14, "tl":   3, "ks": 0, "mul": 15, "dt":  0, "am": false, "wave": 5 }
+    ] },
+  { "name": "Claves", "alg": 4, "fb": 0, "note": 84, "pan": 28,
+    "lfo": { "freq": 5, "pmd": 0, "amd": 0 }, "pitch": { "start": 0, "time": 0.05 },
+    "ops": [
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr":  0, "sl":  0, "sr":  0, "rr": 15, "tl": 127, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 22, "sl": 15, "sr": 22, "rr": 15, "tl":  40, "ks": 0, "mul":  3, "dt":  0, "am": false, "wave": 0 },
+      { "ar": 31, "dr": 19, "sl": 15, "sr": 19, "rr": 14, "tl":   0, "ks": 0, "mul":  1, "dt":  0, "am": false, "wave": 0 }
+    ] }
+]

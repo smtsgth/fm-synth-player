@@ -23,7 +23,7 @@ npm run test:wasm   # 音源の出力が、JS 版と WebAssembly 版 (SIMD あ�
 | コマンド | 内容 |
 |---|---|
 | `npm run build` | 次の 6 つを順に実行する (これだけでよい): `build:data` → `spago build` で PureScript をコンパイル → 字形データを `output-es/` へコピー → `build:wasm` → `bundle:worklet` → `bundle:app` |
-| `npm run build:data` | `tools/gen_data.mjs`。内蔵曲 (`src/Songs/`) とアイコン (`src/Icons.json`) をまとめて `output-es/` に書き出し、表示文字列 (`src/UiText.json`) から `src/UiText.purs` を作る (ファイルの不足や名前の取り違えはここで止まる)。`spago build` はこのモジュールを使うので、単独で実行するときは先にこれを実行する |
+| `npm run build:data` | `tools/gen_data.mjs`。内蔵曲 (`src/Songs/`)・アイコン (`src/Icons.json`)・プリセット音色 (`src/Presets.json`) をまとめて `output-es/` に書き出し、表示文字列 (`src/UiText.json`) から `src/UiText.purs` を作る (ファイルの不足、名前の取り違え、範囲の外の値はここで止まる)。`spago build` はこのモジュールを使うので、単独で実行するときは先にこれを実行する |
 | `npm run build:wasm` | WebAssembly の音源だけ作り直す (定数を `spago build` の結果から読むので、その後に実行する)。`wasm/gen.mjs` が AssemblyScript のソース 2 つ (`wasm/assembly/engine.ts` = SIMD あり、`engine-scalar.ts` = SIMD なし) を書き出し、`asc` が `output-es/engine-simd.wasm` と `output-es/engine.wasm` にする |
 | `npm run bundle:worklet` | 音源ワークレット (`src/Synth/Worklet.purs`) を 1 つの JS (`output-es/fm-worklet.txt`) にまとめる。アプリはこれを文字列として埋め込み、その文字列から作った URL で読み込む |
 | `npm run bundle:app` | アプリ本体を `dist/app.js` にまとめる。`.txt` (ワークレットの JS・字形データ) は文字列として、`.wasm` はバイト列として埋め込む (`--loader:.txt=text --loader:.wasm=binary`) |
@@ -124,7 +124,8 @@ R l8 [BH H SH H BH BH SH H]2
 | `src/Score/Editor/Draw.purs` | 五線譜・音符・ミニマップの描画 |
 | `src/Score/Editor/Edit.purs` | 編集操作・元に戻す・MML への書き出し、ステータス行やパート一覧などの表示 |
 | `src/Score/Editor/Input.purs` | マウス・タッチ・キーボード操作、再生位置の追従 |
-| `src/Presets.purs` | プリセット音色と、アルゴリズム (つなぎ方) の定義 |
+| `src/Presets.purs` / `.js` | 音色の型と定数、アルゴリズム (つなぎ方) の定義 |
+| `src/Presets.json` | プリセット音色 178 種の値 (並び順が音色番号) |
 | `src/Songs.purs` / `.js` | 内蔵のサンプル曲の組み立て (全音色を順番に鳴らす 2 曲はここで作る) |
 | `src/Songs/` | 内蔵曲。1 曲 1 ファイルの `.mml` と、一覧 `index.json` (分類・曲名・読み・作曲者。この順に並ぶ) |
 | `songs/` | 全曲版の MML 564 曲と、このアプリのオリジナル曲 (acid jazz 50 曲、`aj-*.mml`)、一覧 `index.json`。曲を選んだときに読み込む。全曲版は music21 のコーパスなどから `tools/` のスクリプトで作った (下記) |
@@ -138,18 +139,42 @@ R l8 [BH H SH H BH BH SH H]2
 | `spago.yaml` / `package.json` | PureScript (spago) と npm の設定 |
 | `icons/` | ファビコン (`favicon.svg` と 16・32・180px の PNG)、楽器アイコンの画像 (`instruments/`、色付き、128px の SVG と PNG) |
 | `tools/make-icons.js` | 上の PNG・楽器アイコンの画像を作る開発用スクリプト (Playwright を使う) |
-| `tools/gen_data.mjs` | `src/Songs/`・`src/Icons.json`・`src/UiText.json` を、ビルドのときにアプリに取り込める形にまとめる |
+| `tools/gen_data.mjs` | `src/Songs/`・`src/Icons.json`・`src/Presets.json`・`src/UiText.json` を、ビルドのときにアプリに取り込める形にまとめる |
 
-## 内蔵曲・表示文字列・色・アイコンの直し方
+## 内蔵曲・音色・表示文字列・色・アイコンの直し方
 
 | 直すもの | 場所 | 反映のしかた |
 |---|---|---|
 | 内蔵曲 | `src/Songs/*.mml`。曲を足すときは `.mml` を置き、`src/Songs/index.json` に 1 行足す (`group`・`name`・`file`・`reading`・`composer`) | `npm run build` |
+| プリセット音色 | `src/Presets.json` (項目は下の表)。音色エディタの「JSON 書き出し」と同じ形式なので、アプリで作った音色のファイル (`fm-bank.json`) で置き換えてもよい | `npm run build` (値が範囲の外だと、ビルドがそこで止まる) |
 | 表示文字列 | `src/UiText.json` (画面ごとに分けてある。`{name}` のような部分には値が入る)。`index.html` に書いてある見出し・ボタン・ヘルプの文は `index.html` を直接直す | `npm run build` (キーや `{…}` の名前を書き間違えると、ビルドがそこで止まる)。`index.html` は再読み込みするだけ |
 | 色 | `css/style.css` の先頭の CSS 変数 | 再読み込みするだけ (ビルド不要) |
 | アイコン | `src/Icons.json` (24×24 の枠の SVG パスを、書いた順に重ねて描く) | `npm run build`。画像ファイル (`icons/instruments/`) は `tools/make-icons.js` で作り直す |
 
-内蔵曲・表示文字列・アイコンはビルドのときに `dist/app.js` へ取り込むので、`index.html` を直接開いた場合も使えます。
+内蔵曲・音色・表示文字列・アイコンはビルドのときに `dist/app.js` へ取り込むので、`index.html` を直接開いた場合も使えます。
+
+### プリセット音色 (`src/Presets.json`) の項目
+
+並び順が音色番号になります (`@0` から 178 個。数は変えられません)。
+小数を使えるのは `lfo` の 3 項目と `pitch` の `time` だけで、ほかの数は整数です。
+
+| 項目 | 範囲 | 意味 |
+|---|---|---|
+| `name` | 1〜24 文字 | 音色の名前 |
+| `alg` / `fb` | 0〜7 / 0〜7 | アルゴリズム (オペレータのつなぎ方) / OP1 のフィードバック |
+| `lfo` | `freq` 0〜20、`pmd` 0〜100、`amd` 0〜24 | LFO の周波数 (Hz)、ビブラートの深さ (cent)、トレモロの深さ (dB) |
+| `pitch` | `start` -48〜48、`time` 0.005〜1 | 発音直後の音程のずれ (半音) と、ずれが約 1/3 に戻るまでの時間 (秒) |
+| `ops` | 4 つ | OP1〜OP4。それぞれに次の項目を書く |
+| `ar` `dr` `sr` / `rr` | 0〜31 / 0〜15 | アタック・ディケイ・サスティン / リリースの速さ (大きいほど速い。`ar` が 0 だと発音せず、`sr` が 0 だと減衰しない) |
+| `sl` / `tl` | 0〜15 / 0〜127 | サスティンレベル / 出力の減衰 (どちらも 0 が最も大きい音) |
+| `ks` | 0〜3 | キースケール (高い音ほどエンベロープを速くする度合い) |
+| `mul` / `dt` | 0〜15 / -7〜7 | 周波数の倍率 (0 は 0.5 倍。ノイズ波形では明るさ) / デチューン |
+| `am` | true / false | LFO のトレモロを掛けるか |
+| `wave` | 0〜5 | 波形: 0 サイン、1 ハーフサイン、2 絶対値サイン、3 矩形、4 ノコギリ、5 ノイズ |
+| `gm` | 0〜127 | 拡張音色 (`@128`〜`@159`) だけ。MIDI に書き出すときの楽器番号 (0 から数える) |
+| `note` / `pan` | 0〜127 / 0〜127 | ドラム (`@160`〜`@177`) だけ。鳴らす音程 (ノート番号) / 定位 (64 が中央) |
+
+音色を編集したことのあるブラウザでは、そのブラウザに保存した音色が優先されます。直したプリセットに切り替えるには、音色エディタの「全て初期化」を押します (自分で作った音色も消えるので、残したいときは先に「JSON 書き出し」で保存します)。
 
 ## Acid Jazz のオリジナル曲 (`songs/aj-*.mml`)
 

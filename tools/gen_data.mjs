@@ -1,15 +1,16 @@
 // =====================================================================================================================
-// 分けて置いたデータ (内蔵曲・アイコン・表示文字列) を、アプリに取り込める形にまとめるスクリプト
+// 分けて置いたデータ (内蔵曲・アイコン・プリセット音色・表示文字列) を、アプリに取り込める形にまとめるスクリプト
 // =====================================================================================================================
 //
-// 【何をするか】 npm run build の最初 (spago build の前) に実行し、次の 3 つを書き出す。
+// 【何をするか】 npm run build の最初 (spago build の前) に実行し、次の 4 つを書き出す。
 //   output-es/builtin-songs.js  src/Songs/index.json と src/Songs/*.mml をまとめたもの (src/Songs.js が取り込む)
 //   output-es/icons-data.js     src/Icons.json をまとめたもの (src/Icons.js が取り込む)
+//   output-es/presets-data.js   src/Presets.json をまとめたもの (src/Presets.js が取り込む)
 //   src/UiText.purs             src/UiText.json の表示文字列を PureScript のモジュールにしたもの (コミットしない)
 // どれも dist/app.js の中に入るので、実行時にファイルを読みに行くことはない (index.html を直接開いても動く)。
 //
-// 曲のファイルが無い・曲名が重複している・アイコン名を取り違えた・名前の表の数が合わない、などの書き間違いは、
-// ここで止めて知らせる (データはコンパイラが調べてくれないため)。表示文字列のキーや差し込み箇所の間違いは、
+// 曲のファイルが無い・曲名が重複している・アイコン名を取り違えた・音色の値が範囲の外・名前の表の数が合わない、
+// などの書き間違いは、ここで止めて知らせる (データはコンパイラが調べてくれないため)。表示文字列のキーや差し込み箇所の間違いは、
 // 次の spago build の型の確認で止まる。
 // =====================================================================================================================
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -75,6 +76,56 @@ for (const key of ['family', 'gm', 'drums']) {
   for (const name of data[key]) if (!data.icons[name]) fail(`src/Icons.json の "${key}" にある "${name}" の図形がありません`);
 }
 write('output-es/icons-data.js', { icons, family: data.family, gm: data.gm, drums: data.drums });
+
+// ---- プリセット音色
+// 並び順が音色番号になる (@0〜@127 メロディ、@128〜@159 拡張、@160〜@177 ドラム)。形式は音色エディタの「JSON 書き出し」と同じ。
+// 項目の範囲も音色エディタと同じにする (src/App/Bank.purs の opParams など)
+const EXT_FIRST = 128, DRUM_FIRST = 160, BANK_SIZE = 178; // Presets.extFirst・drumFirst・bankSize
+const MAX_NAME = 24; // App.Bank.maxNameLen
+const OP_RANGES = { ar: [0, 31], dr: [0, 31], sr: [0, 31], rr: [0, 15], sl: [0, 15], tl: [0, 127], ks: [0, 3], mul: [0, 15], dt: [-7, 7], wave: [0, 5] };
+// o が、ちょうど keys の項目だけを持つことを確かめる
+const checkKeys = (where, o, keys) => {
+  if (typeof o !== 'object' || o === null || Array.isArray(o)) fail(`${where}: { … } の形にします`);
+  for (const key of keys) if (!(key in o)) fail(`${where}: "${key}" がありません`);
+  for (const key of Object.keys(o)) if (!keys.includes(key)) fail(`${where}: "${key}" は使えません (書けるのは ${keys.join('・')})`);
+};
+// o の項目 key を、min〜max の数として読む (decimal でなければ整数だけ)
+const number = (where, o, key, [min, max], decimal = false) => {
+  const v = o[key];
+  if (typeof v !== 'number' || v < min || v > max || !(decimal || Number.isInteger(v))) {
+    fail(`${where}: "${key}" は ${min}〜${max} の${decimal ? '数' : '整数'}にします (いまは ${JSON.stringify(v)})`);
+  }
+  return v;
+};
+const patches = readJson('src/Presets.json');
+if (!Array.isArray(patches) || patches.length !== BANK_SIZE) fail(`src/Presets.json: 音色を ${BANK_SIZE} 個並べます (いまは ${patches.length} 個)`);
+// src/Presets.purs の Patch と同じ形にする。gm (MIDI 書き出しの楽器番号) は拡張音色だけ、note・pan はドラムだけに書くので、ほかは既定値を入れる
+write('output-es/presets-data.js', patches.map((p, id) => {
+  const where = `src/Presets.json の @${id} (${p?.name})`;
+  const drum = id >= DRUM_FIRST, ext = id >= EXT_FIRST && !drum;
+  checkKeys(where, p, ['name', 'alg', 'fb', 'lfo', 'pitch', 'ops', ...(ext ? ['gm'] : []), ...(drum ? ['note', 'pan'] : [])]);
+  checkKeys(`${where} の lfo`, p.lfo, ['freq', 'pmd', 'amd']);
+  checkKeys(`${where} の pitch`, p.pitch, ['start', 'time']);
+  if (typeof p.name !== 'string' || !p.name || p.name.length > MAX_NAME) fail(`${where}: "name" は 1〜${MAX_NAME} 文字にします`);
+  if (!Array.isArray(p.ops) || p.ops.length !== 4) fail(`${where}: "ops" にはオペレータを 4 つ並べます`);
+  return {
+    name: p.name,
+    alg: number(where, p, 'alg', [0, 7]),
+    fb: number(where, p, 'fb', [0, 7]),
+    lfo: { freq: number(where, p.lfo, 'freq', [0, 20], true), pmd: number(where, p.lfo, 'pmd', [0, 100], true), amd: number(where, p.lfo, 'amd', [0, 24], true) },
+    pitch: { start: number(where, p.pitch, 'start', [-48, 48]), time: number(where, p.pitch, 'time', [0.005, 1], true) },
+    ops: p.ops.map((op, i) => {
+      const at = `${where} の OP${i + 1}`;
+      checkKeys(at, op, [...Object.keys(OP_RANGES), 'am']);
+      if (typeof op.am !== 'boolean') fail(`${at}: "am" は true か false にします`);
+      const v = Object.fromEntries(Object.entries(OP_RANGES).map(([key, range]) => [key, number(at, op, key, range)]));
+      return { ar: v.ar, dr: v.dr, sr: v.sr, rr: v.rr, sl: v.sl, tl: v.tl, ks: v.ks, mul: v.mul, dt: v.dt, am: op.am, wave: v.wave };
+    }),
+    gm: ext ? number(where, p, 'gm', [0, 127]) : -1,
+    note: drum ? number(where, p, 'note', [0, 127]) : 60, // 中央のド (Presets.middleC)
+    pan: drum ? number(where, p, 'pan', [0, 127]) : 64, // 中央 (Presets.centerPan)
+  };
+}));
 
 // ---- 表示文字列
 // { "画面名": { "キー": "文字列" か ["文字列", …] } } を、画面名ごとのレコードにする。
