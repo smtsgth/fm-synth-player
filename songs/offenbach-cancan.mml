@@ -1,0 +1,28 @@
+#meter 4/4
+#key 2   ; ニ長調 / ロ短調
+; 天国と地獄 ギャロップ (オッフェンバック) (onlinesequencer.net の MIDI より)
+A  t175 @45 v13 p64 q7 l8 o3 'f+>f+'16 'f>f'16 'e>e'16 r2 'g+>e>d'16 r8.&48 'e>dg+'24& | 'e>dg+'48 r8..&96 'a>c+a' o5 e16 r2&16 | r4 o3 'f+>f+'16 'f>f'16 'e>e'16 r2 'g+>e>d'16 | r8.&48 'e>dg+'16 r8..&96 'a>c+a'16 r4..
+A  r16 b16 a16 r4.. > b16 a16 r4 | r8. < b16 a16 r4.. > b16 a16 r | r4&16 < b16 a16 r&32 b16 a16 r&32 b16 a16 | r&32 b16 a16 r&32 'b>b'16 'a>a'16 r&32 'b>b'16 'a>a'16 r&32
+A  'b>>b'16 'a>>a'16 r&32 'b>>b'16 'a>>a'16 r8. 'a>c+ga' 'a>c+g>e' 'a>c+g>e' 'a>c+g>f+'32& | 'a>c+g>f+'16. 'a>df+>e' 'a>df+>d' 'a>df+>d' 'a>df+>f+' 'b>dg>g' 'b>dg>b' 'b>dg>>d' 'b>dg>b'32& | 'b>dg>b'16. 'a>df+>b' 'a>df+>a' 'a>df+>a' 'a>df+' 'a>c+g>b' 'a>c+g>c+' 'a>c+g>c+' 'a>c+g>b'32& | 'a>c+g>b'16. 'a>df+>a' 'a>df+>d' 'a>df+>d' 'a>df+>f+' 'g+>de>g+'16 o5 f+16 o3 'g+>de>e' 'g+>de>g+'16 o5 f+16 o3 'g+>de'32&
+A  'g+>de'32 r16 'a>c+e>g+'16 o5 f+16 r32 e16. r16 f+16 o3 'a>c+e>e' 'a>c+ga' 'a>c+g>e' 'a>c+g>e' 'a>c+g>f+'32& | 'a>c+g>f+'16. 'a>df+>e' 'a>df+>d' 'a>df+>d' 'a>df+>f+' 'b>dg>g' 'b>dg>b' r 'b>dg>b'32& | 'b>dg>b'16. 'a>df+>b' 'a>df+>a' 'a>df+>a' 'a>df+' 'a>c+g>b' 'a>c+g>c+' 'a>c+g>c+' 'a>c+g>b'32& | 'a>c+g>b'16. 'a>df+>a' 'a>df+>d' 'a>df+>d' 'a>df+>f+' 'a>c+e>g+'16 o5 f+16 o3 'a>c+e>e' 'a>c+e>g+'16 o5 f+16 o3 'a>c+e>e'32&
+A  'a>c+e>e'16. 'df+>d>e' 'df+>d>d' 'df+>d>d' r 'f+>f+>f+>f+' r4&32 | r2&8.. > 'c+ea>e>e' 'c+ea>f+>f+' 'c+ea>g>g'32& | 'c+ea>g>g'16. 'df+a>f+>f+' 'df+a>e>e' 'df+a>d>d' r < 'f+>f+>f+>f+' r 'd>d>d>d' r32 | r16. < 'b>b>b>b' r 'a>a>a>a' r o4 'c+ea>a' 'c+ea>a' 'c+eab>b' 'c+ea>c+>c+'32&
+A  'c+ea>c+>c+'16. 'df+a>e>e' 'df+a>d>d' 'df+a>d>d' r < 'f+>f+>f+>f+' r 'd>d>d>d' r32 | r16. < 'b>b>b>b' r 'a>a>a>a' r o4 'c+ea>a>a' 'c+ea>e>e' 'c+ea>f+>f+' 'c+ea>g>g'32& | 'c+ea>g>g'16. 'df+a>f+>f+' 'df+a>e>e' 'df+a>d>d' r < 'f+>f+>f+>f+' r 'd>d>d>d' r32 | r16. < 'b>b>b>b' r 'a>a>a>a' r o4 'c+ga>a' 'c+ga>a' 'c+gab>b' 'c+ga>c+>c+'32&
+A  'c+ga>c+>c+'16. 'df+a>d>d' > a < 'c+ga>e>c+' > a < 'df+a>d>d' > a < 'c+ga>e>c+' > a32& | a16. o3 'df+a>d>d>d' o5 a o3 'ega>c+>e>c+' o5 a o3 'df+a>d>d>d' o5 a o3 'ega>c+>e>c+' o5 a32& | a16. o3 'df+a>d>d>d'16 r16. o5 'd>d'16. 'd>d'16 r16. 'd>d'16. < 'd>d>d'16 r16. > 'd>d'16. < 'd>d>d'16 r16. | > 'd>d'16. o3 'd>d>d>d'16 r16. o5 'd>d'16. o3 'd>d>d>d'16 r16. o5 'd>d'16. o2 'd>d>>d>d'16 r16. o5 'd>d'16. o2 'd>d>>d>d'&32&
+A  'd>d>>d>d'16. > g 'b>d' d 'b>d' 'a>a' r 'd>b' > 'cda'32& | 'cda'16. < g 'b>d' d 'b>d' 'g>>d' 'b>d>e' r&32 | r16. > a&32 r16. a&32 r8.. 'cd>c' r&32 | r3&96 < 'd>>f+' 'b>d>e' 'a>>d' > 'cd>c' < 'd>b' > 'cda'32&
+A  'cda'16. < g 'b>d' d r4. 'd>b' > 'cda'32& | 'cda'16. < g 'b>d' d 'b>d' 'g>>d' 'b>d>e' r&32 | r16. > a&32 r16. a&32 r8.. 'cd>c' r&32 | r8.. > d r2&8&32
+A  r16. o3 g 'b>d' d 'b>d' 'a>a>ca' r 'd>b>db' > 'cda>ca'32& | 'cda>ca'16. < g 'b>d' d 'b>d' 'g>>db>d' 'b>d>e>ce' r&32 | r16. > 'a>f+a'8. r16 'a>f+a'8. r4..&32
+B  @45 v13 p64 q7 l8 r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  o5 e16. r o3 'a>c+e'16 r16 'a>c+e>g+'16 r2&16. | r2.&16. 'b>dg>>d' r32 | r1 | r1
+B  r2.&16. 'd>d>d>d' r32 | r16. < 'b>b>b>b' r 'a>a>a>a' r o4 'c+ea>a>a' r4&32 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r16. g2 r 'cd>c' r&32 | r16. > d&32 r16. d&32 r3&96 o3 'd>b' 'b>d>c'32& | 'b>d>c'16. a > 'cd' < d > 'cd' < 'a>a' r 'd>b' > 'cda'32& | 'cda'16. < 'g>g' 'b>d>g' r2&8&32
+B  r16. > g4&32 r16. < 'b>d' 'a>a' > 'cd>c' r&32 | r16. > d&32 r16. d&32 r3&96 o3 'd>b' 'b>d>c'32& | 'b>d>c'16. a > 'cd' < d > 'cd' < 'a>a' r 'd>b' > 'cda'32& | 'cda'16. < 'gb>dg' r 'f+>cda' > b < 'gb>dg'16 r8. 'df+>cdf+>d' r32
+B  r16. > 'gb>g'4.. r8. 'cd>ce>c' r&32 | r16. > 'db>d'8. r16 'db>d'8. r4&16 o3 'd>b>gb' 'b>d>ca>c'32& | 'b>d>ca>c'16. a > 'cd' < d > 'cd' 'a>f+a'16
+R  v12 l16 r1 | r1 | r1 | r1
+R  r4. K r2 K | r2 K r4.. | r K r4..&32 K r8.. K r | r8&32 K r8.. K r8.. K r8..
+R  K r8.. K r8.. K r K r K r K | r K r K r K r K r K r K r K r K | r K r K r K r K r K r K r K r K | r K r K r K r K r K r K r K r K
+R  r K r K r K r K r K r K r K r K | r K r K r K r K r K r K r K r K | r K r K r K r16. K r K r K r K r K32 | r32 r K r K r K r K r K r K r K r K32
+R  r32 r K r K r K8
