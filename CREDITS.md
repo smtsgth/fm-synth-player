@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 911 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 917 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -22,7 +22,7 @@
 | [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
-| [gifx.co の MIDI](https://gifx.co/) | 17 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62 のうち 16 曲 (データ作成: J. A. Gangi、G. Giulimondi、Angelo Ovidi。Ovidi の 3 曲は「Angelo Ovidi, 1999」の著作権表示あり) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [gifx.co の MIDI](https://gifx.co/) | 23 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67 のうち 22 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 4 曲は「Angelo Ovidi, 1999」の著作権表示あり) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid) | 4 | ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [Wikimedia Commons の MIDI (データ作成: Michael A. Abelson、D.L. Viens、改訂: wangyichi)](https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid) | 4 | ベートーヴェンの交響曲第 9 番 全 4 楽章 | 掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認 |
 | [IMSLP の MIDI (データ作成: Robert A. Hudson)](https://imslp.org/wiki/The_One_Horse_Open_Sleigh_(Pierpont%2C_James)) | 1 | ピアポントのジングルベル (原題 The One Horse Open Sleigh) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)。MML に変換 |
@@ -48,7 +48,7 @@
 | ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 86 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
 | シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 54 |
-| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 28 |
+| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 34 |
 | ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 46 |
 | シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 54 |
 | リスト | フランツ・リスト (Franz Liszt) | 1811–1886 | 3 |
@@ -905,7 +905,7 @@
 | ピアノソナタ 第 17 番 ニ長調 K. 576 第 2 楽章 | `songs/mozart-k576-s2.mml` |
 | ピアノソナタ 第 17 番 ニ長調 K. 576 第 3 楽章 | `songs/mozart-k576-s3.mml` |
 
-### メンデルスゾーン 無言歌集 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / gifx.co (16 曲)
+### メンデルスゾーン 無言歌集 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / gifx.co (22 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -925,6 +925,12 @@
 | 無言歌集 第 5 巻 Op. 62-3 ホ短調「葬送行進曲」 | `songs/mendelssohn-op62-3.mml` |
 | 無言歌集 第 5 巻 Op. 62-4 ト長調「朝の歌」 | `songs/mendelssohn-op62-4.mml` |
 | 無言歌集 第 5 巻 Op. 62-5 イ短調「ヴェネツィアの舟歌 第 3」 | `songs/mendelssohn-op62-5.mml` |
+| 無言歌集 第 6 巻 Op. 67-1 変ホ長調「瞑想」 | `songs/mendelssohn-op67-1.mml` |
+| 無言歌集 第 6 巻 Op. 67-2 嬰ヘ短調「失われた幻影」 | `songs/mendelssohn-op67-2.mml` |
+| 無言歌集 第 6 巻 Op. 67-3 変ロ長調「巡礼の歌」 | `songs/mendelssohn-op67-3.mml` |
+| 無言歌集 第 6 巻 Op. 67-4 ハ長調「紡ぎ歌」 | `songs/mendelssohn-op67-4.mml` |
+| 無言歌集 第 6 巻 Op. 67-5 ロ短調「羊飼いの嘆き」 | `songs/mendelssohn-op67-5.mml` |
+| 無言歌集 第 6 巻 Op. 67-6 ホ長調「子守歌」 | `songs/mendelssohn-op67-6.mml` |
 
 ### 民謡・賛美歌 — 民謡・賛美歌 (作者不詳) / gifx.co (1 曲)
 
