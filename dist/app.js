@@ -440,16 +440,7 @@ B 'dfb'2. | 'eg>c'2. | 'eg>c'4. 'dfb'4. | 'eg>c'2.
 C @46 v11 q8 k-2
 C o3 c4. o2 g4. | o3 c4. o2 g4. | o2 g4. o3 d4. | o3 c4. o2 g4. | o2 f4. o3 c4. | o3 c4. o2 g4. | o2 f4. o3 c4. | o3 c4. o2 g4. |
 C o2 g4. o3 d4. | o3 c4. o2 g4. | o3 c4. o2 g4. | o3 c2.
-`,make:"",reading:"\u304D\u3088\u3057\u3053\u306E\u3088\u308B \u3050\u308B\u30FC\u3070\u30FC",composer:"\u30B0\u30EB\u30FC\u30D0\u30FC"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u5BB6\u8DEF (\u30C9\u30F4\u30A9\u30EB\u30B6\u30FC\u30AF\u300C\u65B0\u4E16\u754C\u3088\u308A\u300D)",mml:`#key -5
-; \u4EA4\u97FF\u66F2\u7B2C 9 \u756A\u300C\u65B0\u4E16\u754C\u3088\u308A\u300D\u7B2C 2 \u697D\u7AE0 \u30E9\u30EB\u30B4\u306E\u4E3B\u984C (A. \u30C9\u30F4\u30A9\u30EB\u30B6\u30FC\u30AF) \u2014 \u5909\u30CB\u9577\u8ABF (k1 \u3067\u30CF\u9577\u8ABF\u304B\u3089\u79FB\u8ABF)
-A t52 @69 v12 q8 k1 o4
-A e4. g8 g2 | e4. d8 c2 | d4 e4 g4 e4 | d2. r4 |
-A e4. g8 g2 | e4. d8 c2 | d4 e4 d4 c4 | c2. r4
-B @49 v8 q8 k1 o3 p44
-B 'g>ce'1 | 'g>ce'1 | 'gb>d'1 | 'gb>d'1 | 'g>ce'1 | 'a>cf'2 'g>ce'2 | 'gb>df'1 | 'g>ce'1
-C @43 v11 q8 k1 o2 l1
-C c c g g c f2 c2 g c
-`,make:"",reading:"\u3044\u3048\u3058 \u3075\u308B\u3055\u3068 \u3069\u30F4\u3049\u308B\u3056\u30FC\u304F",composer:"\u30C9\u30F4\u30A9\u30EB\u30B6\u30FC\u30AF"},{group:"\u30C6\u30B9\u30C8",name:"\u30C9\u30E9\u30E0\u30AD\u30C3\u30C8\u8A66\u8074",mml:`; \u30C9\u30E9\u30E0\u30AD\u30C3\u30C8\u306E 18 \u97F3\u8272\u3068\u3001\u7D44\u307F\u5408\u308F\u305B\u306E\u4F8B
+`,make:"",reading:"\u304D\u3088\u3057\u3053\u306E\u3088\u308B \u3050\u308B\u30FC\u3070\u30FC",composer:"\u30B0\u30EB\u30FC\u30D0\u30FC"},{group:"\u30C6\u30B9\u30C8",name:"\u30C9\u30E9\u30E0\u30AD\u30C3\u30C8\u8A66\u8074",mml:`; \u30C9\u30E9\u30E0\u30AD\u30C3\u30C8\u306E 18 \u97F3\u8272\u3068\u3001\u7D44\u307F\u5408\u308F\u305B\u306E\u4F8B
 R t100 v12 l4
 R B S H O | C2 Y2 | T M L P | W K r2 | F G U N | X Q r2 |
 R [BH8 H8 SH8 H8 BH8 BH8 SH8 O8]2 [BY8 Y8 SY8 Y8 BY8 BY8 SPY8 Y8]2
