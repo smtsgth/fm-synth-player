@@ -4,14 +4,14 @@ module App.Player where
 import Prelude
 
 import App.Bank (isDrum, preset)
-import App.Env (Env, PolyNote, emptyTrackState, showErrors)
+import App.Env (Env, PolyNote, TrackState, emptyTrackState, showErrors)
 import App.Visuals (drawRoll, setRollNotes)
 import Audio as Au
 import Data.Array as A
 import Data.Foldable (for_)
 import Data.Int as Int
 import Data.Map as Map
-import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
+import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing, maybe)
 import Data.Nullable (toMaybe)
 import Data.Number as N
 import Data.Tuple (Tuple(..))
@@ -294,58 +294,58 @@ updatePlayerUI env now = do
 -- | 鳴った時刻を過ぎたイベントを反映して、トラックの表示 (音色・音名・音量の棒) を更新する
 updateTrackRows :: Env -> Number -> Effect Unit
 updateTrackRows env now = do
-  q <- Ref.read env.uiQueue
-  tv <- Ref.read env.tracks
-  -- 鳴った時刻を過ぎたイベントを画面に反映
-  let { init: due, rest } = A.span (\x -> x.time <= now) q
+  queue <- Ref.read env.uiQueue
+  rows <- Ref.read env.tracks
+  let { init: due, rest } = A.span (\x -> x.time <= now) queue
   unless (A.null due) do
     Ref.write rest env.uiQueue
-    foreachE due \{ ev } -> case A.find (\t -> t.name == ev.track) tv of
-      Nothing -> pure unit
-      Just t -> Ref.modify_ (applyEv ev) t.st
+    foreachE due \{ ev } -> for_ (A.find (\t -> t.name == ev.track) rows) \t -> Ref.modify_ (applyEvent ev) t.st
   bank <- Ref.read env.bank
-  foreachE tv \t -> do
-    st0 <- Ref.read t.st
-    let
-      st1 = if t.rhythm || isNothing st0.midi then st0 { level = st0.level * (if t.rhythm then drumMeterDecay else meterDecay) } else st0
-      ptext = case st1.patch of
-        Nothing -> ""
-        Just pid ->
-          let nm = maybe' "" _.name (A.index bank pid)
-          in if isDrum pid then Txt.player.drumPatch { name: nm } else "@" <> show pid <> " " <> maybe' "?" _.name (A.index bank pid)
-      ikey = maybe' "" Icons.keyOfPatch st1.patch
-      ntext = case st1.label of
-        Just l | not (t.rhythm && st1.level < meterSilence) -> l
-        _ -> "-"
-      meter = truncI (N.round (clampN 0.0 1.0 st1.level * 100.0))
+  foreachE rows \t -> do
+    old <- Ref.read t.st
+    let new = refreshRow bank t.rhythm old
     -- 表示は変わったときだけ書き換える (毎フレーム書くとスタイルとレイアウトの計算が起きる)
-    when (ptext /= st1.ptext) $ D.setText t.elPatch ptext
-    when (ikey /= st1.iconKey) $ D.setHTML t.elIcon (if ikey == "" then "" else Icons.svg ikey 18)
-    when (ntext /= st1.ntext) $ D.setText t.elNote ntext
-    when (meter /= st1.meter) $ D.setStyle t.elMeter "width" (show meter <> "%")
-    Ref.write st1 { iconKey = ikey, ptext = ptext, ntext = ntext, meter = meter } t.st
+    when (new.ptext /= old.ptext) $ D.setText t.elPatch new.ptext
+    when (new.iconKey /= old.iconKey) $ D.setHTML t.elIcon (if new.iconKey == "" then "" else Icons.svg new.iconKey 18)
+    when (new.ntext /= old.ntext) $ D.setText t.elNote new.ntext
+    when (new.meter /= old.meter) $ D.setStyle t.elMeter "width" (show new.meter <> "%")
+    Ref.write new t.st
+
+-- | 鳴った・止まったイベントを、パートの状態 (鳴っている音・音色・音の大きさ・音名) に反映する
+applyEvent :: Mml.Event -> TrackState -> TrackState
+applyEvent ev st
+  | ev.drum >= 0 =
+      if ev.on then st { level = ev.gain, label = Just (Mml.drumChar ev.drum), patch = Just (drumFirst + ev.drum) } else st
+  | ev.on = nameNotes st { level = ev.gain, notes = Map.insert ev.v ev.note st.notes, patch = Just ev.patch }
+  -- 同じボイスがもう次の音を鳴らしているときは、前の音の消音では消さない
+  | Map.lookup ev.v st.notes == Just ev.note = nameNotes st { notes = Map.delete ev.v st.notes }
+  | otherwise = nameNotes st
+
+-- | 鳴っている音から、画面に出す音名を決める (一番低い音の名前。和音なら残りの数を添える)
+nameNotes :: TrackState -> TrackState
+nameNotes st = case A.head notes of
+  Nothing -> st { midi = Nothing, label = Nothing }
+  Just lowest -> st { midi = Just lowest, label = Just (noteName lowest <> (if others > 0 then "+" <> show others else "")) }
   where
-  maybe' :: forall a b. b -> (a -> b) -> Maybe a -> b
-  maybe' d f m = case m of
-    Just x -> f x
-    Nothing -> d
-  applyEv ev st =
-    let
-      st1 =
-        if ev.on then
-          if ev.drum >= 0 then st { level = ev.gain, label = Just (Mml.drumChar ev.drum), patch = Just (drumFirst + ev.drum) }
-          else st { level = ev.gain, notes = Map.insert ev.v ev.note st.notes, patch = Just ev.patch }
-        else if ev.drum < 0 && Map.lookup ev.v st.notes == Just ev.note then st { notes = Map.delete ev.v st.notes }
-        else st
-    in
-      if ev.drum >= 0 then st1
-      else
-        let
-          ns = A.sort (A.fromFoldable (Map.values st1.notes))
-        in
-          case A.head ns of
-            Nothing -> st1 { midi = Nothing, label = Nothing }
-            Just lo -> st1 { midi = Just lo, label = Just (noteName lo <> (if A.length ns > 1 then "+" <> show (A.length ns - 1) else "")) }
+  notes = A.sort (A.fromFoldable (Map.values st.notes))
+  others = A.length notes - 1
+
+-- | 1 フレーム進める。メーターを下げ (鳴らしている間のメロディは下げない)、画面に出す文字とメーターの値を決め直す
+refreshRow :: Array Patch -> Boolean -> TrackState -> TrackState
+refreshRow bank rhythm st = st { level = level, iconKey = maybe "" Icons.keyOfPatch st.patch, ptext = maybe "" patchText st.patch, ntext = ntext, meter = meter }
+  where
+  level
+    | rhythm = st.level * drumMeterDecay
+    | isNothing st.midi = st.level * meterDecay
+    | otherwise = st.level
+  patchText id
+    | isDrum id = Txt.player.drumPatch { name: maybe "" _.name (A.index bank id) }
+    | otherwise = "@" <> show id <> " " <> maybe "?" _.name (A.index bank id)
+  -- ドラムの名前は、音が消えたら消す
+  ntext = case st.label of
+    Just l | not (rhythm && level < meterSilence) -> l
+    _ -> "-"
+  meter = truncI (N.round (clampN 0.0 1.0 level * 100.0))
 
 -- | 再生位置の時刻と、鍵盤の上に落ちる棒を更新する
 updatePosition :: Env -> Number -> Effect Unit

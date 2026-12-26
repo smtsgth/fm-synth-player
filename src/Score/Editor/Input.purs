@@ -120,6 +120,18 @@ clickBand env v l =
     render env
     updateStatus env
 
+-- | 楽譜の上の位置 l を押したとき。左の帯・上の帯なら clickBand。五線の上なら、そのパートを選んでから、
+-- | 見え方・状態・選んだパート・その位置の音符を k に渡す
+onStaff :: Env -> Loc -> (View -> St -> Part -> Maybe SNote -> Effect Unit) -> Effect Unit
+onStaff env l k = do
+  v <- getView env
+  before <- Ref.read env.st
+  if inBand v l then clickBand env v l
+  else when (l.row >= 0) do
+    when (l.row /= before.cur) $ selectPart env l.row true
+    st <- Ref.read env.st
+    k v st (curPart st) (noteAt v st st.cur l.x l.y)
+
 -- | マウス・ペンを押したとき (タッチは onTouchDown)。
 -- | 左の帯はパート選択、上の帯 (小節番号) はカーソル移動、右クリックは音符の削除。
 -- | 音符の上ならドラッグ開始 (Shift で選択に追加・解除)。空きでは、入力モードなら音符を置いてドラッグを始め、
@@ -131,15 +143,7 @@ onPointerDown env ev
   | otherwise = do
       D.focus env.scroller
       l <- locate env ev
-      v <- getView env
-      st0 <- Ref.read env.st
-      if inBand v l then clickBand env v l
-      else when (l.row >= 0) do
-        when (l.row /= st0.cur) $ selectPart env l.row true
-        st <- Ref.read env.st
-        let
-          p = curPart st
-          hit = noteAt v st st.cur l.x l.y
+      onStaff env l \v st p hit -> do
         if D.evButton ev == 2 then -- 右クリック: 削除
           for_ hit \h -> do
             pushUndo env
@@ -151,7 +155,7 @@ onPointerDown env ev
           case hit of
             Just h ->
               if D.evShift ev then do
-                Ref.write st { sel = if Set.member h.id st.sel then Set.delete h.id st.sel else Set.insert h.id st.sel } env.st
+                Ref.write st { sel = Set.toggle h.id st.sel } env.st
                 render env
               else do
                 Ref.write st { sel = if Set.member h.id st.sel then st.sel else Set.singleton h.id, cursor = h.tick } env.st
@@ -417,21 +421,11 @@ onTouchUp env ev = do
 
 -- | タップの処理 (マウスの押下に近い)。左の帯はパート選択、上の帯はカーソル移動、音符なら選択 (選択モードでは追加・解除)、空きなら入力モードで置く
 tapAt :: Env -> Loc -> Effect Unit
-tapAt env l = do
-  v <- getView env
-  st0 <- Ref.read env.st
-  if inBand v l then clickBand env v l
-  else when (l.row >= 0) do
-    when (l.row /= st0.cur) $ selectPart env l.row true
-    st <- Ref.read env.st
-    let p = curPart st
-    case noteAt v st st.cur l.x l.y of
+tapAt env l =
+  onStaff env l \v st p hit -> do
+    case hit of
       Just h -> do
-        let
-          sel =
-            if st.mode == "select" then (if Set.member h.id st.sel then Set.delete h.id st.sel else Set.insert h.id st.sel)
-            else Set.singleton h.id
-        Ref.write st { sel = sel, cursor = h.tick } env.st
+        Ref.write st { sel = if st.mode == "select" then Set.toggle h.id st.sel else Set.singleton h.id, cursor = h.tick } env.st
         preview env p h
       Nothing ->
         if st.mode == "input" then do

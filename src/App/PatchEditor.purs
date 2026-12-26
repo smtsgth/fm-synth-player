@@ -236,74 +236,95 @@ drawPatchVisuals env = do
     cv <- D.qsIn col "canvas.env"
     for_ (toMaybe cv) \c -> for_ (A.index p.ops i) \o -> drawEnv c o isCar
 
--- | 数を短い文字にする (fmtNum の別名)
-n2 :: Number -> String
-n2 = fmtNum
+-- | アルゴリズム図の寸法 (SVG の単位): オペレータの箱、箱の並ぶ間隔、図の左と上の余白
+algBoxW :: Number
+algBoxW = 34.0
+
+algBoxH :: Number
+algBoxH = 22.0
+
+algStepX :: Number
+algStepX = 58.0
+
+algStepY :: Number
+algStepY = 30.0
+
+algPadX :: Number
+algPadX = 12.0
+
+algPadY :: Number
+algPadY = 20.0
+
+-- | 図の線の引き方: 始点に移る・横に引く・縦に引く (SVG のパスの同じ名前の命令)
+data PathCmd = M Number Number | H Number | V Number
+
+-- | SVG の線。arrow は終わりに矢じりを付けるか (矢じりの形は drawAlg の marker)
+svgPath :: String -> Boolean -> Array PathCmd -> String
+svgPath cls arrow cmds =
+  "<path d=\"" <> S.joinWith " " (map cmd cmds) <> "\" class=\"" <> cls <> "\"" <> (if arrow then " marker-end=\"url(#arr)\"" else "") <> "/>"
+  where
+  cmd = case _ of
+    M x y -> "M" <> fmtNum x <> "," <> fmtNum y
+    H x -> "H" <> fmtNum x
+    V y -> "V" <> fmtNum y
+
+-- | SVG の文字
+svgText :: String -> Number -> Number -> String -> String
+svgText cls x y text = "<text x=\"" <> fmtNum x <> "\" y=\"" <> fmtNum y <> "\" class=\"" <> cls <> "\">" <> text <> "</text>"
 
 -- | アルゴリズム図を SVG で描く。オペレータを箱、変調を矢印、キャリアは色を変え、フィードバック (FB) が 0 でなければ OP1 に自分への矢印と FB の値を添える
 drawAlg :: D.Element -> Patch -> Effect Unit
 drawAlg svg patch = do
   let
-    alg = patch.alg
-    fb = patch.fb
-    pos = fromMaybe [] (A.index algPositions alg)
-    car = carriersOf alg
-    bw = 34.0
-    bh = 22.0
-    cx = 58.0
-    cy = 30.0
-    pad = 12.0
-    top = 20.0
+    pos = fromMaybe [] (A.index algPositions patch.alg)
+    carriers = carriersOf patch.alg
     maxCol = fromMaybe 0.0 (maximum (map (\(Tuple x _) -> x) pos))
     maxRow = fromMaybe 0.0 (maximum (map (\(Tuple _ y) -> y) pos))
-    busX = pad + maxCol * cx + bw + 18.0
-    w = busX + 46.0
-    h = top + maxRow * cy + bh + 10.0
+    -- キャリアの出力をまとめる縦線の位置
+    busX = algPadX + maxCol * algStepX + algBoxW + 18.0
+    -- 箱の左上と、線をつなぐ高さ (箱の中央)
     box i = case A.index pos i of
-      Just (Tuple x y) -> { x: pad + x * cx, y: top + y * cy }
+      Just (Tuple x y) -> { x: algPadX + x * algStepX, y: algPadY + y * algStepY }
       Nothing -> { x: 0.0, y: 0.0 }
-    edges = maybe [] _.edges (A.index algorithms alg) <#> \(Tuple a b) ->
+    middle i = (box i).y + algBoxH / 2.0
+    right i = (box i).x + algBoxW
+    edges = maybe [] _.edges (A.index algorithms patch.alg) <#> \(Tuple a b) ->
       let
-        aa = box a
-        bb = box b
-        x1 = aa.x + bw
-        y1 = aa.y + bh / 2.0
-        x2 = bb.x
-        y2 = bb.y + bh / 2.0
-        mx = x2 - 9.0
+        x2 = (box b).x
+        turn = if N.abs (middle a - middle b) < 0.5 then [] else [ H (x2 - 9.0), V (middle b) ]
       in
-        if N.abs (y1 - y2) < 0.5 then "<path d=\"M" <> n2 x1 <> "," <> n2 y1 <> " H" <> n2 (x2 - 1.0) <> "\" class=\"wire\" marker-end=\"url(#arr)\"/>"
-        else "<path d=\"M" <> n2 x1 <> "," <> n2 y1 <> " H" <> n2 mx <> " V" <> n2 y2 <> " H" <> n2 (x2 - 1.0) <> "\" class=\"wire\" marker-end=\"url(#arr)\"/>"
-    ys = car <#> \i -> (box i).y + bh / 2.0
-    outs = car <#> \i -> let bb = box i in "<path d=\"M" <> n2 (bb.x + bw) <> "," <> n2 (bb.y + bh / 2.0) <> " H" <> n2 busX <> "\" class=\"wire out\"/>"
-    yMin = fromMaybe 0.0 (minimum ys)
-    yMax = fromMaybe 0.0 (maximum ys)
+        svgPath "wire" true ([ M (right a) (middle a) ] <> turn <> [ H (x2 - 1.0) ])
+    outs = carriers <#> \i -> svgPath "wire out" false [ M (right i) (middle i), H busX ]
+    yMin = fromMaybe 0.0 (minimum (map middle carriers))
+    yMax = fromMaybe 0.0 (maximum (map middle carriers))
     midY = (yMin + yMax) / 2.0
-    f = box 0
-    fbS =
-      if fb > 0 then
-        "<path d=\"M" <> n2 (f.x + bw - 6.0) <> "," <> n2 f.y <> " V" <> n2 (f.y - 9.0) <> " H" <> n2 (f.x + 6.0) <> " V" <> n2 (f.y - 1.0) <> "\" class=\"wire fb\" marker-end=\"url(#arr)\"/>"
-          <> "<text x=\"" <> n2 (f.x + bw + 2.0) <> "\" y=\"" <> n2 (f.y - 6.0) <> "\" class=\"fblabel\">FB" <> show fb <> "</text>"
-      else ""
+    op1 = box 0
+    feedback =
+      if patch.fb > 0 then
+        [ svgPath "wire fb" true
+            [ M (op1.x + algBoxW - 6.0) op1.y, V (op1.y - 9.0), H (op1.x + 6.0), V (op1.y - 1.0) ]
+        , svgText "fblabel" (op1.x + algBoxW + 2.0) (op1.y - 6.0) ("FB" <> show patch.fb)
+        ]
+      else []
     boxes = A.range 0 (opCount - 1) <#> \i ->
       let
-        bb = box i
+        b = box i
         noise = maybe false (\o -> o.wave == waveNoise) (A.index patch.ops i)
+        cls = (if A.elem i carriers then "obox car" else "obox") <> (if noise then " noise" else "")
       in
-        "<rect x=\"" <> n2 bb.x <> "\" y=\"" <> n2 bb.y <> "\" width=\"" <> n2 bw <> "\" height=\"" <> n2 bh <> "\" rx=\"4\" class=\""
-          <> (if A.elem i car then "obox car" else "obox") <> (if noise then " noise" else "") <> "\"/>"
-          <> "<text x=\"" <> n2 (bb.x + bw / 2.0) <> "\" y=\"" <> n2 (bb.y + bh / 2.0 + 4.0) <> "\" class=\"olabel\">" <> (if noise then show (i + 1) <> "N" else show (i + 1)) <> "</text>"
-    s = "<defs><marker id=\"arr\" viewBox=\"0 0 6 6\" refX=\"5.5\" refY=\"3\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">"
-      <> "<path d=\"M0,0 L6,3 L0,6 z\" class=\"arrow\"/></marker></defs>"
-      <> S.joinWith "" edges
-      <> S.joinWith "" outs
-      <> "<path d=\"M" <> n2 busX <> "," <> n2 yMin <> " V" <> n2 yMax <> "\" class=\"wire out\"/>"
-      <> "<path d=\"M" <> n2 busX <> "," <> n2 midY <> " H" <> n2 (busX + 14.0) <> "\" class=\"wire out\" marker-end=\"url(#arr)\"/>"
-      <> "<text x=\"" <> n2 (busX + 17.0) <> "\" y=\"" <> n2 (midY + 4.0) <> "\" class=\"outlabel\">OUT</text>"
-      <> fbS
-      <> S.joinWith "" boxes
-  D.setAttr svg "viewBox" ("0 0 " <> n2 w <> " " <> n2 h)
-  D.setHTML svg s
+        "<rect x=\"" <> fmtNum b.x <> "\" y=\"" <> fmtNum b.y <> "\" width=\"" <> fmtNum algBoxW <> "\" height=\"" <> fmtNum algBoxH
+          <> "\" rx=\"4\" class=\"" <> cls <> "\"/>"
+          <> svgText "olabel" (b.x + algBoxW / 2.0) (middle i + 4.0) (show (i + 1) <> (if noise then "N" else ""))
+    marker =
+      "<defs><marker id=\"arr\" viewBox=\"0 0 6 6\" refX=\"5.5\" refY=\"3\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">"
+        <> "<path d=\"M0,0 L6,3 L0,6 z\" class=\"arrow\"/></marker></defs>"
+    bus =
+      [ svgPath "wire out" false [ M busX yMin, V yMax ]
+      , svgPath "wire out" true [ M busX midY, H (busX + 14.0) ]
+      , svgText "outlabel" (busX + 17.0) (midY + 4.0) "OUT"
+      ]
+  D.setAttr svg "viewBox" ("0 0 " <> fmtNum (busX + 46.0) <> " " <> fmtNum (algPadY + maxRow * algStepY + algBoxH + 10.0))
+  D.setHTML svg (S.joinWith "" ([ marker ] <> edges <> outs <> bus <> feedback <> boxes))
 
 -- | エンベロープの図の計算: 1 秒を envRate サンプルとして envSamples サンプル (2 秒) ぶん。envKeyOff (1.2 秒) で鍵を離す
 envRate :: Number

@@ -442,22 +442,12 @@ expandLoops src track = run do
                 digits = countDigits src j
                 count = if digits > 0 then fromMaybe 2 (Int.fromString (SCU.slice j (j + digits) src)) else 2
               _ <- Ref.write (j + digits) iR
-              -- 繰り返しの境目に空白を入れる (リズムトラックで "…H" と "B…" がつながって 1 打にならないように)
-              outR <- Ref.new " "
-              k <- Ref.new 0
-              while ((\kk r -> kk < count && r == Nothing) <$> Ref.read k <*> Ref.read res) do
-                kk <- Ref.read k
-                o <- Ref.read outR
-                let
-                  first = fromMaybe "" (A.head bodyParts)
-                  rest = if kk < count - 1 then S.joinWith "" (A.drop 1 bodyParts) else ""
-                  o' = o <> first <> rest <> " "
-                _ <- Ref.write o' outR
-                t <- Ref.modify (_ + SCU.length o') totalR
-                when (t > maxExpanded) $ void $ Ref.write (Just (Txt.mml.trackError { track, message: Txt.mml.loopTooLarge })) res
-                void $ Ref.write (kk + 1) k
-              o <- Ref.read outR
-              void $ Ref.modify (_ <> o) cur
+              total <- Ref.read totalR
+              case repeatBody bodyParts count total of
+                Just r -> do
+                  void $ Ref.write r.total totalR
+                  void $ Ref.modify (_ <> r.text) cur
+                Nothing -> void $ Ref.write (Just (Txt.mml.trackError { track, message: Txt.mml.loopTooLarge })) res
         else if ch == cRBr then do
           if not inLoop then do
             _ <- STA.push (Txt.mml.trackError { track, message: Txt.mml.unmatchedLoopEnd }) errs
@@ -487,6 +477,23 @@ expandLoops src track = run do
   top <- seq false
   e <- STA.freeze errs
   pure { out: map (S.joinWith "") top, errors: e }
+
+-- | ループの中身 (':' で区切った部分) を count 回並べる。最後の回は最初の ':' で抜ける。
+-- | total は、これまでの展開で作った文字数 (途中の長さもすべて足す)。maxExpanded を超えたら Nothing
+repeatBody :: Array String -> Int -> Int -> Maybe { text :: String, total :: Int }
+repeatBody parts count = go 0 " "
+  where
+  first = fromMaybe "" (A.head parts)
+  rest = S.joinWith "" (A.drop 1 parts)
+  -- 繰り返しの境目に空白を入れる (リズムトラックで "…H" と "B…" がつながって 1 打にならないように)
+  go k text total
+    | k >= count = Just { text, total }
+    | otherwise =
+        let
+          text' = text <> first <> (if k < count - 1 then rest else "") <> " "
+          total' = total + SCU.length text'
+        in
+          if total' > maxExpanded then Nothing else go (k + 1) text' total'
 
 -- | [ ] : 以外の文字が続くところまで (位置は UTF-16 単位。codeAt・SCU.slice と同じ数え方)
 scanPlain :: String -> Int -> Int -> Boolean -> Int

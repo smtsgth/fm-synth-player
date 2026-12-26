@@ -472,71 +472,84 @@ drawMapDown env mv = do
 drawMaps :: Env -> Effect Unit
 drawMaps env = do
   ms <- Ref.read env.maps
-  case { h: A.find (\m -> m.kind == "h") ms, v: A.find (\m -> m.kind == "v") ms } of
-    { h: Just mh, v: Just mv } -> do
+  case A.find (\m -> m.kind == "h") ms, A.find (\m -> m.kind == "v") ms of
+    Just mh, Just mv -> do
       dh <- fitMap mh
       dv <- fitMap mv
-      dirty0 <- Ref.read env.mapDirty
-      slK <- D.scrollLeft env.scroller
-      pK <- Ref.read env.ppt
-      cwK <- D.clientWidth env.scroller
-      oldK <- D.getData mv.cv "vk"
-      let newK = show slK <> "," <> show pK <> "," <> show cwK
-      D.setData mv.cv "vk" newK
-      when (dirty0 || oldK /= newK) $ drawMapBases env mh mv
+      dirty <- Ref.read env.mapDirty
       st <- Ref.read env.st
       v <- getView env
-      pt <- Ref.read env.playTick
+      cw <- D.clientWidth env.scroller
+      -- 縦の図の下地は、今見えている横の範囲だけを描くので、スクロールや拡大でも描き直す
+      oldKey <- D.getData mv.cv "vk"
+      let newKey = show v.sl <> "," <> show v.ppt <> "," <> show cw
+      D.setData mv.cv "vk" newKey
+      when (dirty || oldKey /= newKey) $ drawMapBases env mh mv
+      playTick <- Ref.read env.playTick
       contentW <- D.offsetWidth env.inner
       contentH <- D.offsetHeight env.inner
-      cw <- D.clientWidth env.scroller
       ch <- D.clientHeight env.scroller
-      let
-        parts = st.score.parts
-        np = A.length parts
-      -- 横
-      let c = mh.ctx
-      D.setTransform c 1.0 0.0 0.0 1.0 0.0 0.0
-      D.drawCanvas c mh.base 0.0 0.0
-      D.setTransform c dh.dpr 0.0 0.0 dh.dpr 0.0 0.0
-      let
-        x0 = (v.sl / contentW) * dh.w
-        w = max mapMinWindow ((cw / contentW) * dh.w)
-        band = (dh.h - mapPad * 2.0) / toN (max 1 np)
-        firstRow = clampI 0 (max 0 (np - 1)) (Int.floor (v.sTop / staffH))
-        lastRow = clampI firstRow (max 0 (np - 1)) (Int.floor ((v.sTop + ch - header) / staffH))
-      D.setFill c colMapShade
-      D.fillRect c 0.0 0.0 x0 dh.h
-      D.fillRect c (x0 + w) 0.0 dh.w dh.h
-      D.setFill c colSelBg
-      D.fillRect c x0 (mapPad + toN firstRow * band) w (toN (lastRow - firstRow + 1) * band)
-      D.setStroke c colSel
-      D.setLineWidth c 2.0
-      D.strokeRect c (x0 + 1.0) 1.0 (w - 2.0) (dh.h - 2.0)
-      for_ pt \t -> do
-        D.setFill c colPlay
-        D.fillRect c (((v.gutter + t * v.ppt) / contentW) * dh.w - 1.0) 0.0 2.0 dh.h
-      -- 縦
-      let c2 = mv.ctx
-      D.setTransform c2 1.0 0.0 0.0 1.0 0.0 0.0
-      D.drawCanvas c2 mv.base 0.0 0.0
-      D.setTransform c2 dv.dpr 0.0 0.0 dv.dpr 0.0 0.0
-      when (st.cur < np) do
-        let
-          y0 = (header + toN st.cur * staffH) / contentH * dv.h
-          hgt = staffH / contentH * dv.h
-        D.setFill c2 colMapCur
-        D.fillRect c2 mapColorBar y0 (dv.w - mapColorBar) (hgt - 1.0)
-      let
-        y0 = (v.sTop / contentH) * dv.h
-        hh = max mapMinWindow ((ch / contentH) * dv.h)
-      D.setFill c2 colMapShade
-      D.fillRect c2 0.0 0.0 dv.w y0
-      D.fillRect c2 0.0 (y0 + hh) dv.w dv.h
-      D.setStroke c2 colSel
-      D.setLineWidth c2 2.0
-      D.strokeRect c2 1.0 (y0 + 1.0) (dv.w - 2.0) (hh - 2.0)
-    _ -> pure unit
+      let sz = { contentW, contentH, cw, ch }
+      drawMapAcrossWindow mh dh st v sz playTick
+      drawMapDownWindow mv dv st v sz
+    _, _ -> pure unit
+
+-- | 全体図の大きさ (キャンバスの CSS の大きさと画面の倍率) と、楽譜全体・表示領域の大きさ (px)
+type MapDims = { w :: Number, h :: Number, dpr :: Number }
+
+type ContentSize = { contentW :: Number, contentH :: Number, cw :: Number, ch :: Number }
+
+-- | 下地を写して、その上に枠を描ける状態にする
+restoreMapBase :: MapView -> MapDims -> Effect Unit
+restoreMapBase m d = do
+  D.setTransform m.ctx 1.0 0.0 0.0 1.0 0.0 0.0
+  D.drawCanvas m.ctx m.base 0.0 0.0
+  D.setTransform m.ctx d.dpr 0.0 0.0 d.dpr 0.0 0.0
+
+-- | 横の全体図 (曲全体の音の並び) に、見えている範囲の枠・パートの行・再生位置を重ねる
+drawMapAcrossWindow :: MapView -> MapDims -> St -> View -> ContentSize -> Maybe Number -> Effect Unit
+drawMapAcrossWindow m d st v sz playTick = do
+  restoreMapBase m d
+  let
+    c = m.ctx
+    np = A.length st.score.parts
+    x0 = (v.sl / sz.contentW) * d.w
+    w = max mapMinWindow ((sz.cw / sz.contentW) * d.w)
+    band = (d.h - mapPad * 2.0) / toN (max 1 np)
+    firstRow = clampI 0 (max 0 (np - 1)) (Int.floor (v.sTop / staffH))
+    lastRow = clampI firstRow (max 0 (np - 1)) (Int.floor ((v.sTop + sz.ch - header) / staffH))
+  D.setFill c colMapShade
+  D.fillRect c 0.0 0.0 x0 d.h
+  D.fillRect c (x0 + w) 0.0 d.w d.h
+  D.setFill c colSelBg
+  D.fillRect c x0 (mapPad + toN firstRow * band) w (toN (lastRow - firstRow + 1) * band)
+  mapWindowFrame c x0 0.0 w d.h
+  for_ playTick \t -> do
+    D.setFill c colPlay
+    D.fillRect c (((v.gutter + t * v.ppt) / sz.contentW) * d.w - 1.0) 0.0 2.0 d.h
+
+-- | 縦の全体図 (パートの一覧) に、選んでいるパートの色と、見えている範囲の枠を重ねる
+drawMapDownWindow :: MapView -> MapDims -> St -> View -> ContentSize -> Effect Unit
+drawMapDownWindow m d st v sz = do
+  restoreMapBase m d
+  let
+    c = m.ctx
+    y0 = (v.sTop / sz.contentH) * d.h
+    h = max mapMinWindow ((sz.ch / sz.contentH) * d.h)
+  when (st.cur < A.length st.score.parts) do
+    D.setFill c colMapCur
+    D.fillRect c mapColorBar ((header + toN st.cur * staffH) / sz.contentH * d.h) (d.w - mapColorBar) (staffH / sz.contentH * d.h - 1.0)
+  D.setFill c colMapShade
+  D.fillRect c 0.0 0.0 d.w y0
+  D.fillRect c 0.0 (y0 + h) d.w d.h
+  mapWindowFrame c 0.0 y0 d.w h
+
+-- | 見えている範囲の枠 (線の太さ 2 px を、範囲の内側に収める)
+mapWindowFrame :: D.Ctx -> Number -> Number -> Number -> Number -> Effect Unit
+mapWindowFrame c x y w h = do
+  D.setStroke c colSel
+  D.setLineWidth c 2.0
+  D.strokeRect c (x + 1.0) (y + 1.0) (w - 2.0) (h - 2.0)
 
 -- | パートの見出し: [トラック名] アイコン @番号 音色名
 drawPartLabel :: Env -> D.Ctx -> St -> View -> Int -> Effect Unit
@@ -744,64 +757,76 @@ melodyItems :: St -> Int -> Part -> Array SNote -> Number -> Number -> Boolean -
 melodyItems st k p inBar b0 b1 isCur =
   let
     ref = clefRef (clefOf p)
-    ka = SM.keyAccs k
-    color = if isCur then colNote else colOther
     step acc g =
       let
         s = max g.tick b0
         e = min (g.tick + g.len) b1
+        hr = spellHeads st k ref b0 isCur acc.accState g.notes
       in
         if s < acc.pos0 then acc
         else
-          let
-            items1 = if s > acc.pos0 then A.snoc acc.items (restItem acc.pos0 s) else acc.items
-            -- 全音階番号 → この小節で今効いている変化
-            hr = foldl
-              ( \hacc n ->
-                  let
-                    sp = SM.spell n.note k
-                    prev = fromMaybe (at 0 (modP sp.d 7) ka) (Map.lookup sp.d hacc.accState)
-                    accS =
-                      if n.tick >= b0 && sp.acc /= prev then (if sp.acc > 0 then "♯" else if sp.acc < 0 then "♭" else "♮")
-                      else ""
-                    st2 = if n.tick >= b0 then Map.insert sp.d sp.acc hacc.accState else hacc.accState
-                  in
-                    { accState: st2, heads: A.snoc hacc.heads { pos: sp.d - ref, kind: "n", color: headColor st isCur n, acc: accS, id: n.id } }
-              )
-              { accState: acc.accState, heads: [] }
-              g.notes
-            shs = shapesOf (e - s)
-            nsh = A.length shs
-            mk = foldl
-              ( \macc sh ->
-                  let
-                    si = macc.si
-                    last = si == nsh - 1
-                  in
-                    { si: si + 1
-                    , t: macc.t + sh.ticks
-                    , items: A.snoc macc.items
-                        { rest: false
-                        , s: macc.t
-                        , e: macc.t + sh.ticks
-                        , t: macc.t
-                        , sh
-                        , heads: if si == 0 then hr.heads else map (_ { acc = "" }) hr.heads
-                        , tieIn: si == 0 && g.tick < b0
-                        , tieOut: not last || g.tick + g.len > b1
-                        , tieTo: if last then Nothing else Just (macc.t + sh.ticks)
-                        , color
-                        , stemUp: Nothing
-                        }
-                    }
-              )
-              { si: 0, t: s, items: items1 }
-              shs
-          in
-            { pos0: e, items: mk.items, accState: hr.accState }
+          { pos0: e
+          , items: fillRest acc.items acc.pos0 s <> tiedItems hr.heads (if isCur then colNote else colOther) s e { before: g.tick < b0, after: g.tick + g.len > b1 }
+          , accState: hr.accState
+          }
     r = foldl step { pos0: b0, items: [], accState: Map.empty } (groupByTick inBar)
   in
-    if r.pos0 < b1 then A.snoc r.items (restItem r.pos0 b1) else r.items
+    fillRest r.items r.pos0 b1
+
+-- | from から to まで空いていれば、休符を後ろに足す
+fillRest :: Array Item -> Number -> Number -> Array Item
+fillRest items from to = if from < to then A.snoc items (restItem from to) else items
+
+-- | 和音の音を符頭にする。accs は、この小節で今効いている変化 (全音階番号 → 変化)。
+-- | 前の小節から続く音 (b0 より前に始まった音) には臨時記号を付けず、変化も覚えない
+spellHeads :: St -> Int -> Int -> Number -> Boolean -> Map.Map Int Int -> Array SNote -> { accState :: Map.Map Int Int, heads :: Array Head }
+spellHeads st k ref b0 isCur accs = foldl step { accState: accs, heads: [] }
+  where
+  keyAccs = SM.keyAccs k
+  step r n =
+    let
+      sp = SM.spell n.note k
+      starts = n.tick >= b0
+      inForce = fromMaybe (at 0 (modP sp.d 7) keyAccs) (Map.lookup sp.d r.accState)
+      acc
+        | not starts || sp.acc == inForce = ""
+        | sp.acc > 0 = "♯"
+        | sp.acc < 0 = "♭"
+        | otherwise = "♮"
+    in
+      { accState: if starts then Map.insert sp.d sp.acc r.accState else r.accState
+      , heads: A.snoc r.heads { pos: sp.d - ref, kind: "n", color: headColor st isCur n, acc, id: n.id }
+      }
+
+-- | s から e までの音を、書ける長さの音符に分けてタイでつなぐ。臨時記号は最初の音符だけに付ける。
+-- | over は、音が小節の前 (before)・後ろ (after) にはみ出しているか
+tiedItems :: Array Head -> String -> Number -> Number -> { before :: Boolean, after :: Boolean } -> Array Item
+tiedItems heads color s e over = (foldl step { i: 0, t: s, items: [] } shapes).items
+  where
+  shapes = shapesOf (e - s)
+  lastIndex = A.length shapes - 1
+  step acc sh =
+    let
+      first = acc.i == 0
+      last = acc.i == lastIndex
+      next = acc.t + sh.ticks
+    in
+      { i: acc.i + 1
+      , t: next
+      , items: A.snoc acc.items
+          { rest: false
+          , s: acc.t
+          , e: next
+          , t: acc.t
+          , sh
+          , heads: if first then heads else map (_ { acc = "" }) heads
+          , tieIn: first && over.before
+          , tieOut: not last || over.after
+          , tieTo: if last then Nothing else Just next
+          , color
+          , stemUp: Nothing
+          }
+      }
 
 -- | 1 小節のリズム (ドラム) の音符から、描く要素を作る (melodyItems のドラム版。打楽器用の符頭を使う)
 drumItems :: St -> Part -> Array SNote -> Number -> Number -> Boolean -> Array Item
@@ -813,7 +838,6 @@ drumItems st _ inBar b0 b1 isCur =
       if g.tick < acc.pos0 then acc
       else
         let
-          items1 = if g.tick > acc.pos0 then A.snoc acc.items (restItem acc.pos0 g.tick) else acc.items
           next = maybe b1 _.tick (A.index groups (gi + 1))
           len = min (fromMaybe 0.0 (maximum (map _.len g.notes))) (min (next - g.tick) (b1 - g.tick))
           sh = fromMaybe shape3 (A.head (shapesOf len))
@@ -823,10 +847,10 @@ drumItems st _ inBar b0 b1 isCur =
             , tieIn: false, tieOut: false, tieTo: Nothing
             }
         in
-          { pos0: g.tick + sh.ticks, items: A.snoc items1 it }
+          { pos0: g.tick + sh.ticks, items: A.snoc (fillRest acc.items acc.pos0 g.tick) it }
     r = foldl step { pos0: b0, items: [] } (A.mapWithIndex Tuple groups)
   in
-    if r.pos0 < b1 then A.snoc r.items (restItem r.pos0 b1) else r.items
+    fillRest r.items r.pos0 b1
 
 -- | 連桁でつなぐ単位 (拍)
 beamUnit :: Score -> Number
@@ -902,12 +926,7 @@ drawChord c v r it up beamed b1 = do
     hs0 = if A.length it.heads < 2 then it.heads else A.sortWith _.pos it.heads -- 単音 (大半) は並べ替えない
     n = A.length hs0
     posAt i = maybe 0 _.pos (A.index hs0 i)
-    -- 2 度でぶつかる符頭を符尾の反対側にずらす
-    dxs =
-      if up then
-        foldl (\acc i -> A.snoc acc (if i > 0 && posAt i - posAt (i - 1) == 1 && at 0.0 (i - 1) acc == 0.0 then headShift else 0.0)) [] (A.range 0 (n - 1))
-      else
-        A.reverse (foldl (\acc i -> A.snoc acc (if i < n - 1 && posAt (i + 1) - posAt i == 1 && fromMaybe 0.0 (A.last acc) == 0.0 then -headShift else 0.0)) [] (A.reverse (A.range 0 (n - 1))))
+    dxs = headShifts up (map _.pos hs0)
     hs = A.zipWith (\h dx -> { h, dx }) hs0 dxs
     minPos = posAt 0
     maxPos = posAt (n - 1)
@@ -922,23 +941,7 @@ drawChord c v r it up beamed b1 = do
     if h.kind == "n" then noteHead c (x + dx) y (if sh.typ == 1 then "whole" else if hollow then "hollow" else "filled")
     else drumHead c (x + dx) y h.kind h.color hollow
     when (sh.dots > 0) $ dot c (x + 8.5 + maxDx) (y - (if modP h.pos 2 == 0 then ls / 2.0 else 0.0)) h.color
-  -- 臨時記号 (近いものは列をずらす)
-  D.setFont c (glyphFontSpec ls)
-  D.setTextAlign c "right"
-  D.setTextBaseline c "alphabetic"
-  colsRef <- Ref.new ([] :: Array (Array Int))
-  foreachE (A.reverse (A.filter (\q -> q.h.acc /= "") hs)) \{ h } -> do
-    cols <- Ref.read colsRef
-    let
-      findCol k = case A.index cols k of
-        Just col | A.any (\q -> (if q - h.pos < 0 then h.pos - q else q - h.pos) < 6) col -> findCol (k + 1)
-        _ -> k
-      ci = findCol 0
-    Ref.write (if ci < A.length cols then fromMaybe cols (A.modifyAt ci (_ `A.snoc` h.pos) cols) else A.snoc cols [ h.pos ]) colsRef
-    D.setFill c h.color
-    let ax = x - 5.5 + leftMost - toN ci * 8.0
-    D.fillText c (if h.acc == "♮" then naturalG else if h.acc == "♭" then flatG else sharpG) ax (yOfPos v r h.pos)
-  D.setTextAlign c "left"
+  drawAccidentals c v r (x - 5.5 + leftMost) (map _.h hs)
   -- タイ
   when it.tieOut do
     let x2 = maybe (xOf v b1 + 4.0) (\t -> xOf v t + headOff) it.tieTo
@@ -956,6 +959,43 @@ drawChord c v r it up beamed b1 = do
     flags c (stemX + 0.6) y2 sh.typ (if up then 1.0 else -1.0) it.color
     when sh.tri $ tri c x (if up then y2 - 7.0 else y2 + 8.0) it.color
   pure { stemX, yFar, yNear }
+
+-- | 2 度でぶつかる符頭を、符尾の反対側にずらす量 (位置は低い順)。ずらした符頭の隣はずらさない
+headShifts :: Boolean -> Array Int -> Array Number
+headShifts up ps = if up then shifts headShift ps else A.reverse (shifts (-headShift) (A.reverse ps))
+  where
+  shifts :: Number -> Array Int -> Array Number
+  shifts dx qs = (foldl (step dx) { prev: Nothing, out: [] } qs).out
+  step dx acc q =
+    let
+      touching = case acc.prev of
+        Just b -> (q - b.pos == 1 || b.pos - q == 1) && b.dx == 0.0
+        Nothing -> false
+      d = if touching then dx else 0.0
+    in
+      { prev: Just { pos: q, dx: d }, out: A.snoc acc.out d }
+
+-- | 和音の臨時記号を、上の音から順に描く。音の位置が近い (6 段未満) 記号どうしは、左の列へずらす。right は一番右の列の右端
+drawAccidentals :: D.Ctx -> View -> Int -> Number -> Array Head -> Effect Unit
+drawAccidentals c v r right heads = do
+  D.setFont c (glyphFontSpec ls)
+  D.setTextAlign c "right"
+  D.setTextBaseline c "alphabetic"
+  void $ A.foldM place [] (A.reverse (A.filter (\h -> h.acc /= "") heads))
+  D.setTextAlign c "left"
+  where
+  -- cols: 列ごとの、もう描いた記号の位置
+  place cols h = do
+    let
+      near q = N.abs (toN (q - h.pos)) < 6.0
+      col = fromMaybe (A.length cols) (A.findIndex (not <<< A.any near) cols)
+    D.setFill c h.color
+    D.fillText c (accGlyph h.acc) (right - toN col * 8.0) (yOfPos v r h.pos)
+    pure (fromMaybe (A.snoc cols [ h.pos ]) (A.modifyAt col (_ `A.snoc` h.pos) cols))
+  accGlyph = case _ of
+    "♮" -> naturalG
+    "♭" -> flatG
+    _ -> sharpG
 
 -- | 連桁の形: 符尾の長さ、どの符尾もこれより短くしない長さ、線の太さ、線と線の間隔、部分連桁の長さ
 beamStemLen :: Number

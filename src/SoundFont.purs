@@ -262,8 +262,9 @@ parse buffer = do
     cache <- newCache
     pure (build view cache)
 
+-- | 解析の本体: 必要な表をそろえ、波形・楽器・プリセットの順に読む
 build :: View -> Cache -> Either String Font
-build view cache = do
+build view buffers = do
   let
     lists = A.filter (\c -> c.id == "LIST") (chunks view 12 (byteLength view))
     listOf name = case A.find (\c -> tag view c.at == name) lists of
@@ -274,7 +275,9 @@ build view cache = do
     table name width = case A.find (\c -> c.id == name) pdta of
       Just c | c.size >= width -> Right { at: c.at, count: c.size / width - 1 }
       _ -> Left "broken"
-  smpl <- note "broken" (A.find (\c -> c.id == "smpl") (listOf "sdta"))
+  smpl <- case A.find (\c -> c.id == "smpl") (listOf "sdta") of
+    Just c -> Right c
+    Nothing -> Left "broken"
   phdr <- table "phdr" 38
   pbag <- table "pbag" 4
   pgen <- table "pgen" 4
@@ -282,77 +285,79 @@ build view cache = do
   ibag <- table "ibag" 4
   igen <- table "igen" 4
   shdr <- table "shdr" 46
-  let
-    total = smpl.size / 2
-    samples = times shdr.count \i ->
-      let p = shdr.at + i * 46
-      in
-        { start: u32 view (p + 20), end: u32 view (p + 24), loopStart: u32 view (p + 28), loopEnd: u32 view (p + 32)
-        , rate: u32 view (p + 36), key: u8 view (p + 40), correction: i8 view (p + 41), kind: u16 view (p + 44)
-        }
   -- 種類の 0x10 は圧縮した波形 (SF3)
-  _ <- if A.any (\s -> s.kind / 16 `mod` 2 == 1) samples then Left "compressed" else Right unit
+  when (A.any (\i -> u16 view (shdr.at + i * 46 + 44) / 16 `mod` 2 == 1) (rangeTo 0 shdr.count)) (Left "compressed")
   let
-    -- 区画 (bag) の番号 from〜to-1 の、それぞれの指定
-    zones bags gens from to = times (max 0 (min to bags.count - from)) \i ->
-      let
-        first = u16 view (bags.at + (from + i) * 4)
-        next = u16 view (bags.at + (from + i + 1) * 4)
-      in
-        foldl (\m j -> let p = gens.at + j * 4 in Map.insert (u16 view p) (amount (u16 view p) p) m)
-          Map.empty (A.filter (_ < gens.count) (rangeTo first next))
-    -- 範囲と番号は符号なし、ほかは符号付き
-    amount oper p =
-      if oper == gKeyRange || oper == gVelRange || oper == gInstrument || oper == gSampleId then u16 view (p + 2)
-      else i16 view (p + 2)
-    -- 最後の指定 (link) を持たない最初の区画は、全体の指定
-    split link zs = case A.uncons zs of
-      Just { head, tail } | not (Map.member link head) -> { global: head, locals: A.filter (Map.member link) tail }
-      _ -> { global: Map.empty, locals: A.filter (Map.member link) zs }
-    instrument i =
-      let
-        p = inst.at + i * 22
-      in
-        if i >= inst.count then { global: Map.empty, locals: [] }
-        else split gSampleId (zones ibag igen (u16 view (p + 20)) (u16 view (p + 42)))
-    instruments = times inst.count instrument
+    samples = times shdr.count (readSample view shdr)
+    instruments = times inst.count \i ->
+      let p = inst.at + i * 22
+      in splitGlobal gSampleId (zones view ibag igen (u16 view (p + 20)) (u16 view (p + 42)))
     preset i =
       let
         p = phdr.at + i * 38
-        ps = split gInstrument (zones pbag pgen (u16 view (p + 24)) (u16 view (p + 62)))
-        regions = ps.locals >>= \pz -> do
-          let pg = Map.union pz ps.global
-          case Map.lookup gInstrument pz >>= A.index instruments of
-            Nothing -> []
-            Just ins -> A.mapMaybe (\iz -> region pg (Map.union iz (Map.union ins.global defaults))) ins.locals
+        ps = splitGlobal gInstrument (zones view pbag pgen (u16 view (p + 24)) (u16 view (p + 62)))
+        -- プリセットの区画ごとに、指している楽器の区画をすべて重ねる
+        regions = ps.locals >>= \pz -> case Map.lookup gInstrument pz >>= A.index instruments of
+          Nothing -> []
+          Just ins -> ins.locals # A.mapMaybe \iz ->
+            region samples (smpl.size / 2) (Map.union pz ps.global) (Map.union iz (Map.union ins.global defaults))
       in
         Tuple (presetKey (u16 view (p + 22)) (u16 view (p + 20))) regions
-    region pg ig = do
-      sample <- Map.lookup gSampleId ig
-      s <- A.index samples sample
-      let
-        span oper = let r = fromMaybe 0x7F00 (Map.lookup oper ig) in { lo: r `mod` 256, hi: r / 256 }
-        cut oper r = case Map.lookup oper pg of
-          Just q -> { lo: max r.lo (q `mod` 256), hi: min r.hi (q / 256) }
-          Nothing -> r
-        keys = cut gKeyRange (span gKeyRange)
-        vels = cut gVelRange (span gVelRange)
-        gens = foldl (\m oper -> case Map.lookup oper pg of
-          -- プリセット側の値は差分。scaleTuning も、指定があれば足す
-          Just v -> Map.insertWith (+) oper v m
-          Nothing -> m) ig additive
-      if keys.lo > keys.hi || vels.lo > vels.hi || s.end > total || s.start >= s.end || s.rate <= 0 then Nothing
-      else Just { keyLo: keys.lo, keyHi: keys.hi, velLo: vels.lo, velHi: vels.hi, sample, gens }
     presets = Map.fromFoldable (times phdr.count preset)
-  if Map.isEmpty presets then Left "broken"
-  else Right
-    { view, smpl: smpl.at, samples: map (\s -> { start: s.start, end: s.end, loopStart: s.loopStart, loopEnd: s.loopEnd, rate: s.rate, key: s.key, correction: s.correction }) samples
-    , presets, buffers: cache
+  if Map.isEmpty presets then Left "broken" else Right { view, smpl: smpl.at, samples, presets, buffers }
+
+-- | 波形の表 (shdr) の i 番目
+readSample :: View -> Table -> Int -> Sample
+readSample view shdr i =
+  let p = shdr.at + i * 46
+  in
+    { start: u32 view (p + 20), end: u32 view (p + 24), loopStart: u32 view (p + 28), loopEnd: u32 view (p + 32)
+    , rate: u32 view (p + 36), key: u8 view (p + 40), correction: i8 view (p + 41)
     }
+
+-- | 区画 (bag) の番号 from〜to-1 の、それぞれの指定
+zones :: View -> Table -> Table -> Int -> Int -> Array Gens
+zones view bags gens from to = times (max 0 (min to bags.count - from)) \i ->
+  let
+    first = u16 view (bags.at + (from + i) * 4)
+    next = u16 view (bags.at + (from + i + 1) * 4)
+  in
+    foldl (\m j -> let p = gens.at + j * 4 in Map.insert (u16 view p) (amount (u16 view p) p) m)
+      Map.empty (A.filter (_ < gens.count) (rangeTo first next))
   where
-  note e = case _ of
-    Just x -> Right x
-    Nothing -> Left e
+  -- 範囲と番号は符号なし、ほかは符号付き
+  amount oper p =
+    if oper == gKeyRange || oper == gVelRange || oper == gInstrument || oper == gSampleId then u16 view (p + 2)
+    else i16 view (p + 2)
+
+-- | 区画を、全体の指定と個別の指定に分ける。link (指す先の番号) を持たない最初の区画が、全体の指定
+splitGlobal :: Int -> Array Gens -> { global :: Gens, locals :: Array Gens }
+splitGlobal link zs = { global, locals: A.filter (Map.member link) zs }
+  where
+  global = case A.head zs of
+    Just z | not (Map.member link z) -> z
+    _ -> Map.empty
+
+-- | プリセット側の指定 pg と楽器側の指定 ig を重ねて、1 つの鳴らし方にする。
+-- | 音域や強さの範囲が重ならないときと、波形の位置が正しくないとき (total は波形全体の長さ) は Nothing
+region :: Array Sample -> Int -> Gens -> Gens -> Maybe Region
+region samples total pg ig = do
+  sample <- Map.lookup gSampleId ig
+  s <- A.index samples sample
+  let
+    -- 範囲は 2 つのバイト (下が最小、上が最大)。両方の指定の重なる所を使う
+    range oper =
+      let
+        r = fromMaybe 0x7F00 (Map.lookup oper ig)
+        q = fromMaybe 0xFF00 (Map.lookup oper pg)
+      in
+        { lo: max (r `mod` 256) (q `mod` 256), hi: min (r / 256) (q / 256) }
+    keys = range gKeyRange
+    vels = range gVelRange
+    -- プリセット側の値は差分。scaleTuning も、指定があれば足す
+    gens = foldl (\m oper -> maybe m (\v -> Map.insertWith (+) oper v m) (Map.lookup oper pg)) ig additive
+  if keys.lo > keys.hi || vels.lo > vels.hi || s.end > total || s.start >= s.end || s.rate <= 0 then Nothing
+  else Just { keyLo: keys.lo, keyHi: keys.hi, velLo: vels.lo, velHi: vels.hi, sample, gens }
 
 rangeTo :: Int -> Int -> Array Int
 rangeTo from to = if to > from then A.range from (to - 1) else []
