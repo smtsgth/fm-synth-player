@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 947 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 950 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -22,7 +22,7 @@
 | [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
-| [gifx.co の MIDI](https://gifx.co/) | 41 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85・102 のうち 33 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 6 曲は「Angelo Ovidi, 1999」の著作権表示あり)、ショパンの 3 つの新しい練習曲 第 2・3 番 (データ作成: Neil Martinez、Brian Bachelder。第 2 番は「(C) Neil Martinez」の著作権表示あり)、ショパンのワルツ第 15〜19 番 (第 15〜18 番は、アシュケナージの録音 (Decca) を採譜したとみられるデータ。拍を検出して小節に揃え、第 18 番は変ホ長調に移した。第 19 番のデータ作成は Antonio Laviano で「Copyright © 2003」の著作権表示あり) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [gifx.co の MIDI](https://gifx.co/) | 44 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85・102 のうち 33 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 6 曲は「Angelo Ovidi, 1999」の著作権表示あり)、ショパンの 3 つの新しい練習曲 第 2・3 番 (データ作成: Neil Martinez、Brian Bachelder。第 2 番は「(C) Neil Martinez」の著作権表示あり)、ショパンのワルツ第 15〜19 番 (第 15〜18 番は、アシュケナージの録音 (Decca) を採譜したとみられるデータ。拍を検出して小節に揃え、第 18 番は変ホ長調に移した。第 19 番のデータ作成は Antonio Laviano で「Copyright © 2003」の著作権表示あり)、モーツァルトのクラリネット協奏曲 K. 622 全 3 楽章 (データ作成: Reinier Bakels、1996 年) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [piano-midi.de の MIDI (データ作成: Bernd Krueger)](http://www.piano-midi.de/) | 9 | メンデルスゾーンの無言歌集 Op. 19-1〜4・Op. 30-1〜5 | Copyright © 2004–2015 by Bernd Krueger。利用者がサイトから用意したファイル。強弱を調整して MML に変換した。再配布の条件はサイトの利用条件を要確認 |
 | [Tirol's midi works の MIDI (データ作成: Tirol)](http://tirolmusic.blogspot.com/2010/05/schumann-piano-concerto-in-minor-op54.html) | 3 | シューマンのピアノ協奏曲 イ短調 Op. 54 | Copyright (C) 2010 Tirol。CC BY-NC-SA 2.1 JP (表示・非営利・継承、http://creativecommons.org/licenses/by-nc-sa/2.1/jp/)。楽章ごとに分け、強弱とテンポの指定をまとめて MML に変換した。変換した MML にも同じ条件が適用される |
 | [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid) | 4 | ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -46,7 +46,7 @@
 | ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 5 |
 | ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 10 |
 | ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
-| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 71 |
+| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 74 |
 | ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 86 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
 | シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 54 |
@@ -961,6 +961,14 @@
 | 無言歌集 第 8 巻 Op. 102-4 ト短調「そよ風」 | `songs/mendelssohn-op102-4.mml` |
 | 無言歌集 第 8 巻 Op. 102-5 イ長調「子供の歌」 | `songs/mendelssohn-op102-5.mml` |
 | 無言歌集 第 8 巻 Op. 102-6 ハ長調「信仰」 | `songs/mendelssohn-op102-6.mml` |
+
+### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / gifx.co (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| クラリネット協奏曲 イ長調 K. 622 第 1 楽章 アレグロ | `songs/mozart-k622-1.mml` |
+| クラリネット協奏曲 イ長調 K. 622 第 2 楽章 アダージョ | `songs/mozart-k622-2.mml` |
+| クラリネット協奏曲 イ長調 K. 622 第 3 楽章 ロンド アレグロ | `songs/mozart-k622-3.mml` |
 
 ### 民謡・賛美歌 — 民謡・賛美歌 (作者不詳) / gifx.co (1 曲)
 

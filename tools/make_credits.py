@@ -54,7 +54,7 @@ SOURCES = {
     'home.g07.itscom.net/chappy': ('home.g07.itscom.net/chappy の MIDI', 'ハイドンのセレナーデ', 'http://home.g07.itscom.net/chappy/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'chiptune.app': ('chiptune.app の MIDI', 'ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」)', 'https://chiptune.app/browse/Classical%20MIDI/Ravel',
         '利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認'),
-    'gifx.co': ('gifx.co の MIDI', 'ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85・102 のうち 33 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 6 曲は「Angelo Ovidi, 1999」の著作権表示あり)、ショパンの 3 つの新しい練習曲 第 2・3 番 (データ作成: Neil Martinez、Brian Bachelder。第 2 番は「(C) Neil Martinez」の著作権表示あり)、ショパンのワルツ第 15〜19 番 (第 15〜18 番は、アシュケナージの録音 (Decca) を採譜したとみられるデータ。拍を検出して小節に揃え、第 18 番は変ホ長調に移した。第 19 番のデータ作成は Antonio Laviano で「Copyright © 2003」の著作権表示あり)',
+    'gifx.co': ('gifx.co の MIDI', 'ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85・102 のうち 33 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 6 曲は「Angelo Ovidi, 1999」の著作権表示あり)、ショパンの 3 つの新しい練習曲 第 2・3 番 (データ作成: Neil Martinez、Brian Bachelder。第 2 番は「(C) Neil Martinez」の著作権表示あり)、ショパンのワルツ第 15〜19 番 (第 15〜18 番は、アシュケナージの録音 (Decca) を採譜したとみられるデータ。拍を検出して小節に揃え、第 18 番は変ホ長調に移した。第 19 番のデータ作成は Antonio Laviano で「Copyright © 2003」の著作権表示あり)、モーツァルトのクラリネット協奏曲 K. 622 全 3 楽章 (データ作成: Reinier Bakels、1996 年)',
         'https://gifx.co/',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'piano-midi.de': ('piano-midi.de の MIDI (データ作成: Bernd Krueger)', 'メンデルスゾーンの無言歌集 Op. 19-1〜4・Op. 30-1〜5',
