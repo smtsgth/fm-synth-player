@@ -51,6 +51,9 @@ SOURCES = {
     'Wikimedia Commons': ('Wikimedia Commons の MIDI (データ作成: D.L. Viens、改訂: wangyichi)', 'ベートーヴェンの交響曲第 9 番 第 4 楽章',
         'https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid',
         '掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認'),
+    'IMSLP': ('IMSLP の MIDI (データ作成: Robert A. Hudson)', 'ピアポントのジングルベル (原題 The One Horse Open Sleigh)',
+        'https://imslp.org/wiki/The_One_Horse_Open_Sleigh_(Pierpont%2C_James)',
+        'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)。MML に変換'),
     'midiworld.com': ('midiworld.com の MIDI', 'バッハの小フーガ ト短調 BWV 578',
         'https://www.midiworld.com/',
         '利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認'),
@@ -94,6 +97,7 @@ COMPOSERS = {
     '宮城道雄': ('宮城道雄', 'Miyagi Michio', '1894–1956'),
     'パッヘルベル': ('ヨハン・パッヘルベル', 'Johann Pachelbel', '1653–1706'),
     'ペツォールト': ('クリスティアン・ペツォールト', 'Christian Petzold', '1677–1733'),
+    'ピアポント': ('ジェームズ・ピアポント', 'James Pierpont', '1822–1893'),
     '民謡・賛美歌': ('民謡・賛美歌 (作者不詳)', '', '—'),
 }
 def formal(c):
@@ -132,7 +136,7 @@ for k in counts:
         o.append(f'| {k} | {counts[k]} | | (要確認) |')
 o += [f'| 本アプリのオリジナル曲 (songs/) | {len(originals)} | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |',
       '| 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |\n',
-      '## 作曲者\n', '原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディア、パッヘルベルは Mutopia Project の表記、ペツォールトは VIAF で確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
+      '## 作曲者\n', '原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディア、パッヘルベルは Mutopia Project の表記、ペツォールトは VIAF、ピアポントは IMSLP で確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。\n', '| 作曲者 | 正式名称 | 生没年 | 曲数 |', '|---|---|---|---|']
 def by_year(c):
     return COMPOSERS.get(c, ('', '', '9999'))[2]
 for c, n in sorted(comp_counts.items(), key=lambda kv: by_year(kv[0])):

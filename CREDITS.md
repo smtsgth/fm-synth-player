@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 582 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 583 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -21,13 +21,14 @@
 | [gifx.co の MIDI](https://gifx.co/music/MIDI/Bill%20Evans/Clarinet%20Polka.mid) | 1 | ポーランド民謡のクラリネットポルカ (バンド版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid) | 4 | ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [Wikimedia Commons の MIDI (データ作成: D.L. Viens、改訂: wangyichi)](https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid) | 1 | ベートーヴェンの交響曲第 9 番 第 4 楽章 | 掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認 |
+| [IMSLP の MIDI (データ作成: Robert A. Hudson)](https://imslp.org/wiki/The_One_Horse_Open_Sleigh_(Pierpont%2C_James)) | 1 | ピアポントのジングルベル (原題 The One Horse Open Sleigh) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)。MML に変換 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリのオリジナル曲 (songs/) | 50 | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |
 
 ## 作曲者
 
-原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディア、パッヘルベルは Mutopia Project の表記、ペツォールトは VIAF で確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
+原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディア、パッヘルベルは Mutopia Project の表記、ペツォールトは VIAF、ピアポントは IMSLP で確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
 
 | 作曲者 | 正式名称 | 生没年 | 曲数 |
 |---|---|---|---|
@@ -49,6 +50,7 @@
 | ヴェルディ | ジュゼッペ・ヴェルディ (Giuseppe Verdi) | 1813–1901 | 3 |
 | オッフェンバック | ジャック・オッフェンバック (Jacques Offenbach) | 1819–1880 | 1 |
 | クララ・シューマン | クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck) | 1819–1896 | 4 |
+| ピアポント | ジェームズ・ピアポント (James Pierpont) | 1822–1893 | 1 |
 | スメタナ | ベドルジハ・スメタナ (Bedřich Smetana) | 1824–1884 | 1 |
 | J. シュトラウス II | ヨハン・シュトラウス 2 世 (Johann Strauss II) | 1825–1899 | 1 |
 | ボロディン | アレクサンドル・ボロディン (Alexander Borodin) | 1833–1887 | 1 |
@@ -75,6 +77,12 @@
 | 民謡・賛美歌 | 民謡・賛美歌 (作者不詳) | — | 4 |
 
 ## 曲ごとの一覧
+
+### ピアポント 名曲 — ジェームズ・ピアポント (James Pierpont, 1822–1893) / IMSLP (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ジングルベル (ピアポント 1857 年原典版) | `songs/jingle-bells.mml` |
 
 ### グリーグ 名曲 — エドヴァルド・グリーグ (Edvard Grieg, 1843–1907) / Mutopia Project (1 曲)
 

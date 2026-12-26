@@ -330,18 +330,7 @@ D [o4 r g r g r g r g | r g r g r g r g | r f r f r f r f | r g r g r g r g |
 D     r g r g r g r g | r g r g r g r g | r f r f r f r f | r f r f r g r r]2
 R v10 l8
 R [BH H SH H BH H SH H]15 BH H SH H BSC r r r
-`,make:"",reading:"\u3066\u3093\u3054\u304F\u3068\u3058\u3054\u304F \u304A\u3063\u3075\u3047\u3093\u3070\u3063\u304F",composer:"\u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u30B8\u30F3\u30B0\u30EB\u30D9\u30EB (\u30D4\u30A2\u30DD\u30F3\u30C8)",mml:`; \u30B8\u30F3\u30B0\u30EB\u30D9\u30EB (J. \u30D4\u30A2\u30DD\u30F3\u30C8)
-A t170 @9 v12 q7 o5 l4
-A e e e2 | e e e2 | e g c4. d8 | e1 | f f f4. f8 | f e e e8 e8 | e d d e | d2 g2 |
-A e e e2 | e e e2 | e g c4. d8 | e1 | f f f f | f e e e8 e8 | g g f d | c1 |
-B @32 v12 q6 o2 l4
-B c g c g | c g c g | c g c g | c g c g | f c f c | c g c g | d a d a | g d g d |
-B c g c g | c g c g | c g c g | c g c g | f c f c | c g c g | g d g d | c g c c |
-C @48 v7 q8 o3 l1
-C e e e e f e f+ f e e e e f e f e
-R v9 l8
-R [BH H SH H BH H SH H]15 BH H SH H C2
-`,make:"",reading:"\u3058\u3093\u3050\u308B\u3079\u308B \u3074\u3042\u307D\u3093\u3068",composer:"\u30D4\u30A2\u30DD\u30F3\u30C8"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21)",mml:`; \u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21) \u2014 \u30C7\u30A3\u30AD\u30B7\u30FC\u30E9\u30F3\u30C9\u98A8
+`,make:"",reading:"\u3066\u3093\u3054\u304F\u3068\u3058\u3054\u304F \u304A\u3063\u3075\u3047\u3093\u3070\u3063\u304F",composer:"\u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21)",mml:`; \u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21) \u2014 \u30C7\u30A3\u30AD\u30B7\u30FC\u30E9\u30F3\u30C9\u98A8
 A t132 @56 v12 q7 o4 l4
 A r c e f | g1 | r c e f | g1 | r c e f | g2 e2 | c2 e2 | d1 |
 A r e e d | c2. c | e2 g g | f1 | r e f g | e2 c2 | d1 | c1 |
