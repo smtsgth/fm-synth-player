@@ -1,0 +1,51 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; 無言歌集 第 7 巻 Op. 85-2 イ短調「別れ」 (gifx.co の MIDI, データ作成 J. A. Gangi より)
+A  t160 @0 v9 p64 q7 l8 r2 v4 o5 c4. < b | > d4. c f4. d | c4. < b > e4. c | < b4. a g+4. a
+A  b2 v5 > c4. v6 < b | v7 > d4. c f4. d | c4. < b v9 > e4. v7 c | < b4. a g4. a
+A  b2 v10 > e4. v8 c | v9 < b4. a g4. a | b2 b4. f+ | a4. g > c4. < g+
+A  g+4. a > c4. v10 < g+ | g+4. a > f4. e | e4. d+ b4. v9 f+ | g4. d+ e4. < b
+A  > d r < b a v10 > e v9 c < a r | b2. r4 | g4. b v10 > b4. v9 f+ | g4. d+ e4. < b
+A  > d < 'a>c' b a v10 > e v9 c < a r | b2. r4 | r2 v4 > c4. < b | > d4. c f4. d
+A  c4. < b > e4. c | < b4. a g+4. a | b2 r v6 < a > e4 | r v7 f a4 r f+ a4
+A  r e a4 r e a4 | r d a4 r v8 a > c4 | r v9 < b > d4 r v8 < b > d4 | r c e4 r d e4
+A  r v9 'ea' r g+ a f d < b | v10 > e2. r4 | v9 c4. c v7 e4. e | f4. v8 f g+4. v9 g+
+A  b r > c r2&8 | r4 o4 'ea'4 'eg+'4 'eb>d'4 | b a r g+ a f d < b | > e2. < 'g+b>d'4
+A  b a r g+ a f d < b | r2&8 v7 o4 c e4 | r v6 e g+4 r v5 e v4 a4 | r e g+4 r e a4
+A  t150 r e g+4 t135 r e a4 | r2 'ea>c'2
+B  @0 v9 p64 q7 l8 r2&8 v4 o4 c e4 | r e g+4 r f a4 | r d f4 r e a4 | r c e4 r < a > d+4
+B  r e g+4 r v6 c e4 | r v7 e g+4 r f a4 | r d f4 r e a4 | r c e4 r c e4
+B  r e g4 r v8 e a4 | r v9 c e4 r c e4 | r e g4 r f+ < b4 | r > e < b4 r > g c4
+B  r f c4 r v10 g c4 | r f c4 r > c < f4 | r b f+4 r v9 > f+ < b4 | r b g4 r g e4
+B  r 'f+>c' e4 r4. f+ | r4 < 'b>e'4 'b>d+'4 'b>f+a'4 | > e < b > e4 r > f+ < b4 | r b g4 r b e4
+B  r4 e4 r4. f+ | r2. v10 d+4 | < 'g+b>e'2 r v4 > c e4 | r e g+4 r f a4
+B  r d f4 r e a4 | r c e4 r < a > d+4 | r e g+4 v5 a4. v6 a | v7 a+4. a+ b4. b
+B  > d4. c c4. c | d4. d v8 d+4. d+ | v9 f4. e v8 e4. e | f4. f g+4. g+
+B  v9 b r > c r2&8 | r4 o4 'ea'4 'eg+'4 'eb>d'4 | a g+ a4 r v7 e 'b>d'4 | r f > 'ce'4 r v8 < g+ v9 > 'de'4
+B  r 'ea' r g+ a f d < b | v10 > e2. r4 | v9 c4 c r2&8 | r4 < 'ca'4 < 'b>g+'4 r4
+B  > c4 c r2&8 | r2 v7 > c4. < b | v6 > d4. v5 c e4. v4 < b | > d4. c e4. < b
+B  > d4. c e4. < b | > d4
+C  @0 v9 p64 q7 l8 r2 v4 o3 a4. g+ | b4. a > d4. < b | a4. g+ > c4. < a | f2 < f2
+C  e4. v5 > e a4. v6 g+ | v7 b4. a > d4. < b | a4. g+ > c2 | < c1
+C  < b4. > g v8 > c2 | v9 < c1 | < b4. > b d+4. f+ | e4. g e4. a+
+C  f4. a e4. v10 a+ | f4. a a4. > c | < a4. b v9 d+4. 'b>f+' | e4. 'b>e' c4. 'g>c'
+C  < a4. > 'f+>c' r2 | r4 < 'b>g'4 'b>f+'4 'b>d+'4 | > e4 r < b d+4. 'ab>f+' | e4. 'b>e' g+4. > 'deb'
+C  < a4. > 'ef+>c' r2 | r4 v10 < 'b>eg'4 'b>d+f+'4 < 'b>b'4 | > e2 v4 > a4. g+ | b4. a > d4. < b
+C  a4. g+ > c4. < a | f1 | r2.. v6 a | r4. v7 a r4. a
+C  r4. a r4. a | r4. a r4. v8 a | v9 g+4. > e r2 | v8 < a4. > 'cef' r4. 'deg+'
+C  r4. v9 'ea' r2 | r1 | r1 | r1
+C  r1 | r1 | < b a > c < g+ a r4. | e2. r4
+C  < b a > c < g+ a r4. | e4 r4 v7 > a4. g+ | v6 b4. v5 a > c4. v4 < g+ | b4. a > c4. < g+
+C  b4. a > c4. < g+ | a4
+D  @0 v9 p64 q7 l4 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | v10 o3 e1& | e1&
+D  e1& | e1 | v4 e4. v5 d8 c4. r8 | v7 d4. r8 d+4. r8
+D  e4. r8 e4. r8 | f4. r8 v8 f+4. r8 | r2 g+4. 'b>de'8 | r2 b4. r8
+D  v9 > c4. r4. < 'dfab' | r 'ea>c' 'eb' 'eg+' | v10 'ea>c'2 v7 < g+4. > 'deb'8 | < a4. v8 > 'cea'8 < b4. v9 > 'eg+>d'8
+D  c4. 'ea>c'8 r 'dfab' | r 'e>c' 'eb' 'eg+' | v10 f2 r8 v9 f8 d8 < b8 | r e e e
+D  f2 r8 f8 d8 < b8 | o3 e1& | e1& | e1&
+D  e1& | e r v4 < 'a>a'2

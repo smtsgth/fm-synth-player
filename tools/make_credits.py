@@ -54,7 +54,7 @@ SOURCES = {
     'home.g07.itscom.net/chappy': ('home.g07.itscom.net/chappy の MIDI', 'ハイドンのセレナーデ', 'http://home.g07.itscom.net/chappy/', '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'chiptune.app': ('chiptune.app の MIDI', 'ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」)', 'https://chiptune.app/browse/Classical%20MIDI/Ravel',
         '利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認'),
-    'gifx.co': ('gifx.co の MIDI', 'ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67 のうち 23 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 4 曲は「Angelo Ovidi, 1999」の著作権表示あり)',
+    'gifx.co': ('gifx.co の MIDI', 'ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85 のうち 28 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 5 曲は「Angelo Ovidi, 1999」の著作権表示あり)',
         'https://gifx.co/',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
     'piano-midi.de': ('piano-midi.de の MIDI (データ作成: Bernd Krueger)', 'メンデルスゾーンの無言歌集 Op. 19-1〜4・Op. 30-1〜5',
