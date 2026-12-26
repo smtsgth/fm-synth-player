@@ -5,9 +5,10 @@
 -- |
 -- | このモジュールの中身
 -- |   前半: 曲の一覧 (songs/index.json) と、曲リストの保存 (localStorage)・JSON・並べ替え・前後の曲
+-- |   中ほど: 再生パネルの曲リスト一覧 (renderLists)
 -- |   後半: ダイアログの組み立てと描画 (newPicker → render → renderSongs か renderPlaylist)
 -- | 描画は、操作のたびに中身を作り直す方式 (render)。行やボタンの処理は、描いた時点の値を使う
-module App.SongPicker (Entry, LibSong, Picker, parseLibrary, newPicker, addEntry, advance, takePending) where
+module App.SongPicker (Entry, LibSong, Saved, Picker, parseLibrary, newPicker, addEntry, advance, renderLists, takePending) where
 
 import Prelude
 
@@ -18,10 +19,12 @@ import Foreign.Object as O
 import Data.Either (hush)
 import Data.Enum (fromEnum, toEnum)
 import Data.FoldableWithIndex (forWithIndex_)
+import Data.Map as Map
 import Data.Nullable (toMaybe)
 import Data.Traversable (traverse)
+import Data.Tuple (Tuple(..))
 import Util (jsonStringify, jsonStringifyPretty)
-import Data.Foldable (for_)
+import Data.Foldable (for_, lookup)
 import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.String as S
@@ -39,6 +42,9 @@ type Entry = { composer :: String, group :: String, name :: String, value :: Str
 type Picker =
   { entries :: Ref.Ref (Array Entry) -- 一覧の全曲 (addEntry で足す。選択欄と同じ並び)
   , keys :: Ref.Ref (Array String) -- 曲リスト (曲の識別子の並び)
+  , saved :: Ref.Ref (Array Saved) -- 名前を付けて保存した曲リスト
+  , active :: Ref.Ref String -- 順に再生する曲リスト (保存した曲リストの名前。空ならいまの曲リスト)
+  , openLists :: Ref.Ref (Array String) -- 再生パネルで曲の一覧を開いている曲リスト (名前。空はいまの曲リスト)
   , pending :: Ref.Ref Boolean -- 曲を読み込んだら再生する
   , sel :: D.Element -- 選択欄 (#songSelect)
   }
@@ -70,10 +76,14 @@ keyOf e = e.group <> "\t" <> e.name
 storeKey :: String
 storeKey = "fmPlaylist"
 
--- | 作業中の曲リストを読む (壊れていれば空)
-loadKeys :: Effect (Array String)
-loadKeys = do
-  v <- D.lsGet storeKey
+-- | 再生パネルで開いている曲リストの localStorage のキー
+openStoreKey :: String
+openStoreKey = "fmOpenLists"
+
+-- | 文字列の配列を localStorage から読む (壊れていれば空)
+loadStrings :: String -> Effect (Array String)
+loadStrings key = do
+  v <- D.lsGet key
   pure (fromMaybe [] (toMaybe v >>= \s -> hush (jsonParser s) >>= J.toArray >>= traverse J.toString))
 
 -- | 作業中の曲リストを保存する
@@ -175,12 +185,31 @@ takePending pk = do
   Ref.write false pk.pending
   pure p
 
+-- | 順に再生する曲リスト。保存した曲リストが削除されていれば、いまの曲リスト (名前は空) に戻す
+activeList :: Picker -> Effect Saved
+activeList pk = do
+  name <- Ref.read pk.active
+  sv <- Ref.read pk.saved
+  ks <- Ref.read pk.keys
+  pure (fromMaybe { name: "", keys: ks } (A.find (\s -> s.name == name) sv))
+
+-- | 曲リスト (name。空はいまの曲リスト) の曲を再生し、続きもそのリストの順に進むようにする。
+-- | 編集中の曲を破棄しないことにしたときは、何も変えない
+playFrom :: Picker -> String -> String -> Effect Unit
+playFrom pk name value = do
+  before <- Ref.read pk.active
+  Ref.write name pk.active
+  goTo pk true value
+  v <- D.getValue pk.sel
+  when (v /= value) (Ref.write before pk.active)
+  renderLists pk
+
 -- | 曲リストの前後の曲へ進む。自動 (曲の終わり) のときは「リスト再生」が入っているときだけ、
 -- | 最後まで来たら「ループ」が入っていれば先頭に戻り、なければ止まる
 advance :: Picker -> Boolean -> Boolean -> Int -> Effect Unit
 advance pk auto playAfter delta = do
   es <- Ref.read pk.entries
-  ks <- Ref.read pk.keys
+  ks <- _.keys <$> activeList pk
   li <- D.getChecked =<< D.qs "#chkList"
   lp <- D.getChecked =<< D.qs "#chkLoop"
   cur <- D.getValue pk.sel
@@ -196,6 +225,93 @@ advance pk auto playAfter delta = do
       | otherwise = raw
   when (n > 0 && (not auto || li) && idx >= 0) $
     for_ (A.index items idx) \e -> goTo pk playAfter e.value
+
+-- ---------------------------------------------------------------- 再生パネルの曲リスト一覧
+
+-- | 曲リスト一覧を描き直す: いまの曲リストと、名前を付けて保存した曲リスト。開いている一覧とスクロール位置は保つ。
+-- | 曲や曲リストが変わったとき、曲を読み込んだときに呼ぶ
+renderLists :: Picker -> Effect Unit
+renderLists pk = do
+  host <- D.qs "#playLists"
+  scrolls <- D.qsa "#playLists .plsongs" >>= traverse \el -> Tuple <$> D.getData el "list" <*> D.scrollTop el
+  es <- Ref.read pk.entries
+  ks <- Ref.read pk.keys
+  sv <- Ref.read pk.saved
+  act <- _.name <$> activeList pk
+  cur <- D.getValue pk.sel
+  let
+    byKey = Map.fromFoldable (map (\e -> Tuple (keyOf e) e) es)
+    count xs = show (A.length xs)
+    block name title keys = do
+      box <- listBlock pk { byKey, act, cur } name title keys
+      D.appendChild host box
+  D.setHTML host ""
+  if A.null ks && A.null sv then emptyNote host Txt.songPicker.listsEmpty
+  else do
+    block "" (Txt.songPicker.currentList { count: count ks }) ks
+    for_ sv \s -> block s.name (Txt.songPicker.savedListOption { name: s.name, count: count s.keys }) s.keys
+  D.qsa "#playLists .plsongs" >>= \els -> for_ els \el -> do
+    name <- D.getData el "list"
+    for_ (lookup name scrolls) (D.setScrollTop el)
+
+-- | 曲リスト 1 つ分: 見出し (押すと曲の一覧を開閉)、再生ボタン、曲の一覧。
+-- | 曲の一覧は開いたときに作る (曲の多いリストでも、閉じていれば軽い)
+listBlock :: Picker -> { byKey :: Map.Map String Entry, act :: String, cur :: String } -> String -> String -> Array String -> Effect D.Element
+listBlock pk { byKey, act, cur } name title keys = do
+  box <- element "div" "plist"
+  D.setClass box "on" (name == act)
+  head <- element "div" "plhead"
+  toggle <- element "button" "pltoggle"
+  D.setText toggle title
+  D.setTitle toggle Txt.songPicker.listToggleTip
+  songs <- element "div" "plsongs"
+  D.setData songs "list" name
+  let
+    show' opened = do
+      D.setAttr toggle "aria-expanded" (if opened then "true" else "false")
+      D.setHidden songs (not opened)
+      D.setHTML songs ""
+      when opened (forWithIndex_ keys song)
+    song i k = do
+      b <- element "button" "plsong"
+      case Map.lookup k byKey of
+        Just e -> do
+          D.setText b (show (i + 1) <> ". " <> e.name)
+          D.setClass b "cur" (e.value == cur)
+          D.on b "click" \_ -> playFrom pk name e.value
+        Nothing -> do
+          D.setText b (show (i + 1) <> ". " <> unavailable k)
+          D.setDisabled b true
+      D.appendChild songs b
+  opened0 <- A.elem name <$> Ref.read pk.openLists
+  show' opened0
+  D.on toggle "click" \_ -> do
+    opened <- not <<< A.elem name <$> Ref.read pk.openLists
+    Ref.modify_ (\xs -> if opened then A.snoc xs name else A.filter (_ /= name) xs) pk.openLists
+    void <<< D.lsSet openStoreKey <<< jsonStringify =<< Ref.read pk.openLists
+    show' opened
+  D.appendChild head toggle
+  when (name == act) do
+    mark <- element "span" "pltarget"
+    D.setText mark Txt.songPicker.listTarget
+    D.setTitle mark Txt.songPicker.listTargetTip
+    D.appendChild head mark
+  let first = A.head (A.mapMaybe (\k -> Map.lookup k byKey) keys)
+  playAll <- miniButton Txt.songPicker.listPlay Txt.songPicker.listPlayTip $ for_ first \e -> do
+    chk <- D.qs "#chkList"
+    D.setChecked chk true
+    playFrom pk name e.value
+  D.setDisabled playAll (first == Nothing)
+  D.appendChild head playAll
+  D.appendChild box head
+  D.appendChild box songs
+  pure box
+
+-- | このアプリに無い曲の表示 (曲の識別子から曲名を取り出す)
+unavailable :: String -> String
+unavailable k = Txt.songPicker.unavailableSong { name: fromMaybe k (A.last (S.split (Pattern "\t") k)) }
+
+-- ---------------------------------------------------------------- 曲の選択ダイアログ
 
 -- | 作曲者のタブを並べる (並びは UiText.json の composerOrder。ここにない作曲者は最後に出てきた順)
 orderComposers :: Array String -> Array String
@@ -258,7 +374,6 @@ normalize = S.toLower >>> SCU.toCharArray >>> map kana >>> SCU.fromCharArray
 -- | 曲の選択ダイアログの状態と要素。描画やボタンの関数はこれを受け取る (newPicker で 1 度だけ作る)
 type Dialog =
   { picker :: Picker
-  , saved :: Ref.Ref (Array Saved) -- 名前を付けて保存した曲リスト
   , selSaved :: Ref.Ref String -- 選んでいる保存済みの曲リストの名前
   , composer :: Ref.Ref String -- 上段のタブ (作曲者名か listTab)
   , group :: Ref.Ref String -- 下段のタブ (グループ名)
@@ -280,10 +395,12 @@ type View = { es :: Array Entry, ks :: Array String, cur :: String, q :: String 
 newPicker :: D.Element -> Effect Picker
 newPicker sel = do
   entries <- Ref.new ([] :: Array Entry)
-  keys <- loadKeys >>= Ref.new
-  pending <- Ref.new false
-  let picker = { entries, keys, pending, sel }
+  keys <- loadStrings storeKey >>= Ref.new
   saved <- loadSaved >>= Ref.new
+  active <- Ref.new ""
+  openLists <- loadStrings openStoreKey >>= Ref.new
+  pending <- Ref.new false
+  let picker = { entries, keys, saved, active, openLists, pending, sel }
   selSaved <- Ref.new ""
   composer <- Ref.new ""
   group <- Ref.new ""
@@ -294,7 +411,7 @@ newPicker sel = do
   tabs <- D.qs "#songTabs"
   list <- D.qs "#songList"
   filterBox <- D.qs "#songFilter"
-  let ui = { picker, saved, selSaved, composer, group, filter, isOpen, dlg, cats, tabs, list, filterBox }
+  let ui = { picker, selSaved, composer, group, filter, isOpen, dlg, cats, tabs, list, filterBox }
   -- ダイアログの操作: 開く・閉じる (×・背景・Esc)・絞り込み
   setupReadingToggle dlg
   D.on' "#btnPickSong" "click" (open ui)
@@ -304,6 +421,7 @@ newPicker sel = do
     v <- D.getValue filterBox
     Ref.write v filter
     render ui
+  D.on sel "edited" \_ -> renderLists picker
   D.onWindow "keydown" \e -> do
     o <- Ref.read isOpen
     when (o && D.evKey e == "Escape") (close ui)
@@ -358,6 +476,7 @@ changeKeys :: Dialog -> (Array String -> Array String) -> Effect Unit
 changeKeys ui f = do
   Ref.modify_ f ui.picker.keys
   saveKeys =<< Ref.read ui.picker.keys
+  renderLists ui.picker
   renderKeep ui
 
 -- | スクロール位置を保ったまま描き直す (曲リストの変更のとき)
@@ -503,7 +622,7 @@ renderPlaylist ui view@{ ks } = do
 -- | 名前を付けて保存した曲リストの読み込み・削除・保存と、JSON の書き出し・読み込み
 playlistTools :: Dialog -> View -> Effect Unit
 playlistTools ui { es, ks } = do
-  sv <- Ref.read ui.saved
+  sv <- Ref.read ui.picker.saved
   selN0 <- Ref.read ui.selSaved
   -- 選んでいた保存済みの曲リストが削除されていたら、選んでいない状態にする
   let
@@ -523,7 +642,9 @@ playlistTools ui { es, ks } = do
     for_ chosen \s -> do
       ok <- if A.null ks || ks == s.keys then pure true
             else D.confirm (Txt.songPicker.loadConfirm { name: s.name })
-      when ok (changeKeys ui (const s.keys))
+      when ok do
+        Ref.write "" ui.picker.active -- 読み込んだ曲リストを、順に再生する対象にする
+        changeKeys ui (const s.keys)
   D.setDisabled load (selN == "")
   loadAdd <- miniButton Txt.songPicker.loadAppend Txt.songPicker.loadAppendTip do
     for_ chosen \s ->
@@ -552,8 +673,9 @@ playlistTools ui { es, ks } = do
 -- | 名前付きの曲リストを保存し直し、selected を選んで描き直す
 storeLists :: Dialog -> Array Saved -> String -> Effect Unit
 storeLists ui lists selected = do
-  Ref.write lists ui.saved
+  Ref.write lists ui.picker.saved
   storeSaved lists
+  renderLists ui.picker
   Ref.write selected ui.selSaved
   renderKeep ui
 
@@ -613,6 +735,7 @@ importSongs ui append songs = do
   ok <- if append || A.null cur || cur == newKeys then pure true
         else D.confirm (Txt.songPicker.importConfirm { count: show (A.length newKeys) })
   when ok do
+    unless append (Ref.write "" ui.picker.active)
     changeKeys ui (const newKeys)
     when (missing > 0) $ D.alert (Txt.songPicker.importMissing { count: show missing })
 
@@ -632,10 +755,10 @@ playlistRow ui { es, ks, cur } i k = do
       D.setClass b "cur" (e.value == cur)
       songLabel b e e.name
       D.on b "click" \_ -> do
-        goTo ui.picker true e.value
+        playFrom ui.picker "" e.value
         close ui
     Nothing -> do
-      D.setText b (Txt.songPicker.unavailableSong { name: fromMaybe k (A.last (S.split (Pattern "\t") k)) })
+      D.setText b (unavailable k)
       D.setDisabled b true
   D.appendChild row b
   up <- miniButton "▲" Txt.songPicker.moveUp (changeKeys ui (swapAt i (i - 1)))

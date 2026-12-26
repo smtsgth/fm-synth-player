@@ -62,6 +62,13 @@
     "removeFromPlaylist": "曲リストから外す",
 
     "playlistTab": "★ 曲リスト",
+    "currentList": "いまの曲リスト ({count}曲)",
+    "listsEmpty": "曲リストはまだありません。「曲を選ぶ…」で曲の右にある ＋ を押すと、ここに出ます。",
+    "listToggleTip": "曲の一覧を開く / 閉じる",
+    "listPlay": "▶ 再生",
+    "listPlayTip": "このリストの先頭から順に再生します (「リスト再生」が入ります)",
+    "listTarget": "対象",
+    "listTargetTip": "⏮ ⏭ と「リスト再生」は、このリストの順に進みます",
     "playlistEmpty": "曲リストは空です。曲の右にある ＋ を押すと加わります。「リスト再生」を入れると、この順に続けて再生します。",
     "shuffle": "🔀 シャッフル",
     "shuffleTip": "曲リストの順番をランダムに入れ替える",
@@ -144,7 +151,7 @@
   },
 
   "keyboard": {
-    "drumPadTip": "R トラックの {key}。右クリックで音色エディタに表示"
+    "drumPadTip": "R トラックの {key}。右クリックで「音色編集」に表示"
   },
 
   "songs": {
@@ -175,7 +182,7 @@
     "noteLength": "{n}分",
     "dottedLength": "付点{n}分",
     "tripletLength": "{n}分3連",
-    "mmlTitle": "楽譜エディタで編集した曲"
+    "mmlTitle": "楽譜で編集した曲"
   },
 
   "midi": {

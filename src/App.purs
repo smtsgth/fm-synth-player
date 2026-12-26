@@ -74,7 +74,9 @@ markEdited :: Env -> Effect Unit
 markEdited env = do
   Ref.write true env.songDirty
   sel <- D.qs "#songSelect"
+  before <- D.getValue sel
   D.setValue sel editingValue
+  when (before /= editingValue) (D.dispatch sel "edited") -- 曲リスト一覧の「選んでいる曲」の印を消す
   saveSongSoon env
 
 -- | MML を差し替えて楽譜エディタなどへ知らせる。
@@ -170,12 +172,14 @@ setupSongList songSel pk = do
       D.addOption g name value
       SP.addEntry pk composer group name reading value
   forWithIndex_ sampleSongs \i s -> add s.composer s.group s.name s.reading (show i)
+  SP.renderLists pk
   lib <- Ref.new ([] :: Array SP.LibSong)
   D.fetchText "songs/index.json"
     (\text -> do
       let songs = SP.parseLibrary text
       Ref.write songs lib
-      forWithIndex_ songs \k s -> add s.composer s.group s.name s.reading (show (A.length sampleSongs + k)))
+      forWithIndex_ songs \k s -> add s.composer s.group s.name s.reading (show (A.length sampleSongs + k))
+      SP.renderLists pk)
     (\_ -> pure unit)
   pure lib
 
@@ -185,7 +189,8 @@ setupPlaylist :: Env -> SP.Picker -> Effect Unit
 setupPlaylist env pk = do
   Ref.modify_ (_ `A.snoc` (do
     go <- SP.takePending pk
-    when go (play env 0.0))) env.songLoaded
+    when go (play env 0.0)
+    SP.renderLists pk)) env.songLoaded
   Ref.write (SP.advance pk true true 1) env.onEnd
   D.on' "#btnPrev" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl (-1))
   D.on' "#btnNext" "click" (Ref.read env.playing >>= \pl -> SP.advance pk false pl 1)

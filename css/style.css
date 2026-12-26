@@ -157,7 +157,24 @@ main { padding: 16px 20px 32px; display: grid; grid-template-columns: minmax(0, 
 .pos { color: var(--dim); min-width: 12em; }
 .hint { color: var(--dim); font-size: 12px; }
 
-/* プレイヤー */
+/* 曲リスト一覧 (.plist は曲リスト 1 つ。.on は順に再生する対象)。見出しを押すと .plsongs が開閉する */
+.playlists { margin-bottom: 12px; }
+.playlists h3 { margin: 0 0 6px; font-size: 13px; color: var(--dim); }
+#playLists { display: grid; gap: 6px; }
+#playLists .empty { margin: 0; color: var(--dim); font-size: 13px; }
+.plist { border: 1px solid var(--border); border-radius: 8px; background: var(--field); min-width: 0; }
+.plist.on { border-color: var(--accent); }
+.plhead { display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
+.pltoggle { flex: 1; min-width: 0; text-align: left; border: none; background: none; overflow-wrap: anywhere; }
+.pltoggle::before { content: "▸"; display: inline-block; width: 1.2em; color: var(--dim); }
+.pltoggle[aria-expanded="true"]::before { content: "▾"; }
+.pltarget { flex: none; font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; }
+.plhead .mini { flex: none; padding: 2px 10px; font-size: 13px; }
+.plsongs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-content: start; max-height: 260px; overflow-y: auto; border-top: 1px solid var(--border); padding: 4px 6px; }
+.plsong { display: block; width: 100%; text-align: left; border-color: transparent; background: none; padding: 3px 8px; font-size: 13px; overflow-wrap: anywhere; }
+.plsong.cur { background: var(--accent-soft); font-weight: 600; }
+
+/* 再生 */
 .player-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
 /* MML のテキスト欄 */
 #mml {
