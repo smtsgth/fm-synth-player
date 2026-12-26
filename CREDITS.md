@@ -1,13 +1,13 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 573 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 578 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
 | 出典 | 曲数 | 内容 | ライセンス・権利 |
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | 246 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲 | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる) |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 251 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲、名曲集など | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)。パッヘルベルのカノンは CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)、楽譜入力 Michael Fischer v. Mollard、MML に変換 |
 | [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 40 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (合奏版・クラリネット版) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 4 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)、宮城道雄の春の海 (MIDI の表記「Copyright © 2010 by Windy softmedia service」) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -26,17 +26,19 @@
 
 ## 作曲者
 
-原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディアで確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
+原語名と生没年は米国議会図書館 (Library of Congress) の典拠データ (id.loc.gov) と照合済み (ハイドンは同データでは Joseph Haydn、本表は通称の Franz Joseph Haydn。宮城道雄は日本語版ウィキペディア、パッヘルベルは Mutopia Project の表記、ペツォールトは VIAF で確認)。生没年は Mutopia Project の作曲者表記とも一致する。日本語表記は本プロジェクトでの表記。
 
 | 作曲者 | 正式名称 | 生没年 | 曲数 |
 |---|---|---|---|
+| パッヘルベル | ヨハン・パッヘルベル (Johann Pachelbel) | 1653–1706 | 1 |
+| ペツォールト | クリスティアン・ペツォールト (Christian Petzold) | 1677–1733 | 1 |
 | ヴィヴァルディ | アントニオ・ヴィヴァルディ (Antonio Vivaldi) | 1678–1741 | 2 |
 | バッハ | ヨハン・ゼバスティアン・バッハ (Johann Sebastian Bach) | 1685–1750 | 410 |
 | ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 5 |
 | ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 10 |
 | ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
 | モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 24 |
-| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 22 |
+| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 23 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
 | シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 7 |
 | メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 3 |
@@ -55,7 +57,7 @@
 | ムソルグスキー | モデスト・ムソルグスキー (Modest Mussorgsky) | 1839–1881 | 2 |
 | チャイコフスキー | ピョートル・チャイコフスキー (Pyotr Tchaikovsky) | 1840–1893 | 7 |
 | ドヴォルザーク | アントニーン・ドヴォルザーク (Antonín Dvořák) | 1841–1904 | 2 |
-| グリーグ | エドヴァルド・グリーグ (Edvard Grieg) | 1843–1907 | 2 |
+| グリーグ | エドヴァルド・グリーグ (Edvard Grieg) | 1843–1907 | 3 |
 | リムスキー=コルサコフ | ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov) | 1844–1908 | 2 |
 | ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 4 |
 | シベリウス | ジャン・シベリウス (Jean Sibelius) | 1865–1957 | 1 |
@@ -69,9 +71,15 @@
 | ロッシーニ | ロッシーニ |  | 2 |
 | プッチーニ | プッチーニ |  | 2 |
 | ガストルディ | ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi) | c.1554–1609 | 1 |
-| 民謡・賛美歌 | 民謡・賛美歌 (作者不詳) | — | 3 |
+| 民謡・賛美歌 | 民謡・賛美歌 (作者不詳) | — | 4 |
 
 ## 曲ごとの一覧
+
+### グリーグ 名曲 — エドヴァルド・グリーグ (Edvard Grieg, 1843–1907) / Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 山の魔王の宮殿にて Op. 46-4 (グリーグ「ペール・ギュント」) | `songs/grieg-mountain-king.mml` |
 
 ### サティ 名曲 — エリック・サティ (Erik Satie, 1866–1925) / Mutopia Project (2 曲)
 
@@ -371,6 +379,12 @@
 | 第6番 プレリュード BWV 875 | `songs/bach-wtc2-06-prelude.mml` |
 | 第9番 フーガ BWV 878 | `songs/bach-wtc2-09-fugue.mml` |
 
+### パッヘルベル 名曲 — ヨハン・パッヘルベル (Johann Pachelbel, 1653–1706) / Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| カノン ニ長調 (パッヘルベル) | `songs/pachelbel-canon.mml` |
+
 ### ブラームス 名曲 — ヨハネス・ブラームス (Johannes Brahms, 1833–1897) / Mutopia Project (1 曲)
 
 | 曲名 | ファイル |
@@ -383,11 +397,18 @@
 |---|---|
 | 王宮の花火の音楽 HWV 351 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
 
-### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (1 曲)
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (2 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 悲愴ソナタ Op. 13 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
+| エリーゼのために WoO 59 (ベートーヴェン) | `songs/beethoven-fur-elise.mml` |
+
+### ペツォールト 名曲 — クリスティアン・ペツォールト (Christian Petzold, 1677–1733) / Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| メヌエット ト長調 BWV Anh. 114 (ペツォールト) | `songs/petzold-minuet.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / Mutopia Project (9 曲)
 
@@ -408,6 +429,12 @@
 | 曲名 | ファイル |
 |---|---|
 | 乾杯の歌 (椿姫 第 2 曲) | `songs/verdi-traviata-brindisi.mml` |
+
+### 民謡・賛美歌 — 民謡・賛美歌 (作者不詳) / Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| グリーンスリーブス (イングランド民謡) | `songs/greensleeves.mml` |
 
 ### ラヴェル 名曲 — モーリス・ラヴェル (Maurice Ravel, 1875–1937) / chiptune.app (13 曲)
 

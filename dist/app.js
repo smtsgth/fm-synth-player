@@ -330,29 +330,7 @@ C @92 v6 q8 o3 l1
 C [a]14
 R v8
 R [L4 r4 r4 L8 L8]14
-`,make:"",reading:"\u3055\u304F\u3089\u3055\u304F\u3089 \u306B\u307B\u3093\u3053\u3088\u3046",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u30B0\u30EA\u30FC\u30F3\u30B9\u30EA\u30FC\u30D6\u30B9 (\u30A4\u30F3\u30B0\u30E9\u30F3\u30C9\u6C11\u8B21)",mml:`; \u30B0\u30EA\u30FC\u30F3\u30B9\u30EA\u30FC\u30D6\u30B9 (\u30A4\u30F3\u30B0\u30E9\u30F3\u30C9\u6C11\u8B21) \u2014 3 \u62CD\u5B50
-A t100 @73 v12 q8 o4
-A a4 | >c2 d4 | e4. f8 e4 | d2< b4 | g4. a8 b4 | >c2< a4 | a4. g+8 a4 | b2 g+4 | e2 a4 |
-A >c2 d4 | e4. f8 e4 | d2< b4 | g4. a8 b4 | >c4.< b8 a4 | g+4. f+8 g+4 | a2. |
-B @32 v11 q8 o2 l2.
-B r4 a c g e a e e a a c g e a e a
-C @24 v9 q7 o3 l8
-C r4 a >c e a e c< | c g >c e c< g | <g >d g b g d | <e b >e g e< b> | a >c e a e c< |
-C <e b >e g+ e< b> | <e b >e g+ e< b> | a >c e a e c< | a >c e a e c< | c g >c e c< g |
-C <g >d g b g d | <e b >e g e< b> | a >c e a e c< | <e b >e g+ e< b> | a >c e a e c< |
-`,make:"",reading:"\u3050\u308A\u30FC\u3093\u3059\u308A\u30FC\u3076\u3059 \u3044\u3093\u3050\u3089\u3093\u3069\u307F\u3093\u3088\u3046",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u5C71\u306E\u9B54\u738B\u306E\u5BAE\u6BBF\u306B\u3066 (\u30B0\u30EA\u30FC\u30B0)",mml:`; \u300C\u30DA\u30FC\u30EB\u30FB\u30AE\u30E5\u30F3\u30C8\u300D\u3088\u308A \u5C71\u306E\u9B54\u738B\u306E\u5BAE\u6BBF\u306B\u3066 (E. \u30B0\u30EA\u30FC\u30B0) \u2014 \u3060\u3093\u3060\u3093\u901F\u304F
-A t96 @70 v13 q5
-A [o3 b8 >c+8 d8 e8 f+8 d8 f+4 | f8 c+8 f4 e8 c8 e4 | <b8 >c+8 d8 e8 f+8 d8 f+8 b8 | a8 f+8 d8 f+8 a2 ]2
-A t116 [o3 b8 >c+8 d8 e8 f+8 d8 f+4 | f8 c+8 f4 e8 c8 e4 | <b8 >c+8 d8 e8 f+8 d8 f+8 b8 | a8 f+8 d8 f+8 a2 ]2
-A t140 [o3 b8 >c+8 d8 e8 f+8 d8 f+4 | f8 c+8 f4 e8 c8 e4 | <b8 >c+8 d8 e8 f+8 d8 f+8 b8 | a8 f+8 d8 f+8 a2 ]2
-A t172 [o3 b8 >c+8 d8 e8 f+8 d8 f+4 | f8 c+8 f4 e8 c8 e4 | <b8 >c+8 d8 e8 f+8 d8 f+8 b8 | a8 f+8 d8 f+8 a2 ]2
-C @45 v10 q4 k12
-C [o3 b8 >c+8 d8 e8 f+8 d8 f+4 | f8 c+8 f4 e8 c8 e4 | <b8 >c+8 d8 e8 f+8 d8 f+8 b8 | a8 f+8 d8 f+8 a2 ]8
-B @32 v12 q4 o2 l4
-B [b f+ b f+ | f+ c+ f+ c+ | b f+ b f+ | b f+ b f+]8
-R l8
-R v7 [B H SH H B B SH H]8 v8 [B H SH H B B SH H]8 v10 [B H SH H B B SH H]8 v12 [B H SH H B B SH H]7 BC S S S S S S S
-`,make:"",reading:"\u3084\u307E\u306E\u307E\u304A\u3046\u306E\u304D\u3085\u3046\u3067\u3093\u306B\u3066 \u3050\u308A\u30FC\u3050",composer:"\u30B0\u30EA\u30FC\u30B0"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u5929\u56FD\u3068\u5730\u7344 (\u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF)",mml:`; \u300C\u5929\u56FD\u3068\u5730\u7344\u300D\u5E8F\u66F2\u3088\u308A \u30AE\u30E3\u30ED\u30C3\u30D7 (J. \u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF)
+`,make:"",reading:"\u3055\u304F\u3089\u3055\u304F\u3089 \u306B\u307B\u3093\u3053\u3088\u3046",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u5929\u56FD\u3068\u5730\u7344 (\u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF)",mml:`; \u300C\u5929\u56FD\u3068\u5730\u7344\u300D\u5E8F\u66F2\u3088\u308A \u30AE\u30E3\u30ED\u30C3\u30D7 (J. \u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF)
 A t150 @40 v12 q6 l8
 A [o4 c2 d f e d | g4 g4 g a e f | d4 d4 d f e d | c >c <b a g f e d |
 A     c2 d f e d | g4 g4 g a e f | d4 d4 d f e d | c <g >d e c4 r4 ]2
@@ -396,29 +374,7 @@ B @43 v11 q8 o2 l2.
 B r4 g g c g g d d d g g c g g d g g2
 C @52 v8 q8 o3 l2.
 C r4 b b >c< b b a a a b b >c< b b a b b2
-`,make:"",reading:"\u3042\u3081\u3044\u3058\u3093\u3050 \u3050\u308C\u3044\u3059 \u3055\u3093\u3073\u304B",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u30A8\u30EA\u30FC\u30BC\u306E\u305F\u3081\u306B (\u30D9\u30FC\u30C8\u30FC\u30F4\u30A7\u30F3)",mml:`; \u30A8\u30EA\u30FC\u30BC\u306E\u305F\u3081\u306B \u5192\u982D (L. v. \u30D9\u30FC\u30C8\u30FC\u30F4\u30A7\u30F3) \u2014 3/8 \u62CD\u5B50
-A t66 @0 v12 q7
-A [o5 e16 d+16 | e16 d+16 e16 <b16 >d16 c16 | <a8 r16 c16 e16 a16 | b8 r16 e16 g+16 b16 | >c8 r16 <e16 >e16 d+16 |
-A     e16 d+16 e16 <b16 >d16 c16 | <a8 r16 c16 e16 a16 | b8 r16 e16 >c16 <b16 | a8 r8 ]2
-B @0 v10 q7
-B [r8 | r4. | o2a16 o3e16 a16 r16 r8 | o2e16 o3e16 g+16 r16 r8 | o2a16 o3e16 a16 r16 r8 |
-B     r4. | o2a16 o3e16 a16 r16 r8 | o2e16 o3e16 g+16 r16 r8 | o2a16 o3e16 a16 r16 ]2
-`,make:"",reading:"\u3048\u308A\u30FC\u305C\u306E\u305F\u3081\u306B \u3079\u30FC\u3068\u30FC\u3079\u3093",composer:"\u30D9\u30FC\u30C8\u30FC\u30F4\u30A7\u30F3"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u30AB\u30CE\u30F3 (\u30D1\u30C3\u30D8\u30EB\u30D9\u30EB)",mml:`; \u30AB\u30CE\u30F3 (J. \u30D1\u30C3\u30D8\u30EB\u30D9\u30EB) \u2014 \u4F4E\u97F3\u306E\u7E70\u308A\u8FD4\u3057\u306E\u4E0A\u306B\u58F0\u90E8\u304C\u91CD\u306A\u308B
-A t80 @40 v11 q8
-A r1 r1 r1 r1 [o5 l2 f+ e d c+ < b a b > c+]3
-B @42 v12 q8
-B [o3 l2 d < a b f+ g d g a]4
-C @48 v8 q7 p84
-C [r1]8 [o4 l8 d f+ a f+ c+ e a e d f+ b f+ c+ f+ a f+ d g b g d f+ a f+ d g b g c+ e a e]2
-D @6 v8 q6 k-12 p44
-D [o4 l8 d f+ a f+ c+ e a e d f+ b f+ c+ f+ a f+ d g b g d f+ a f+ d g b g c+ e a e]4
-`,make:"",reading:"\u304B\u306E\u3093 \u3071\u3063\u3078\u308B\u3079\u308B",composer:"\u30D1\u30C3\u30D8\u30EB\u30D9\u30EB"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u30E1\u30CC\u30A8\u30C3\u30C8 \u30C8\u9577\u8ABF (\u30DA\u30C4\u30A9\u30FC\u30EB\u30C8)",mml:`; \u30E1\u30CC\u30A8\u30C3\u30C8 \u30C8\u9577\u8ABF (C. \u30DA\u30C4\u30A9\u30FC\u30EB\u30C8) \u2014 \u30C1\u30A7\u30F3\u30D0\u30ED\u3067
-A t120 @6 v12 q6 l8 o4
-A >d4< g a b >c | d4 <g4 g4 | >e4 c d e f+ | g4 <g4 g4 | >c4 d c <b a | b4 >c <b a g | f+4 g a b g | a2. |
-A >d4< g a b >c | d4 <g4 g4 | >e4 c d e f+ | g4 <g4 g4 | >c4 d c <b a | b4 >c <b a g | a4 b a g f+ | g2. |
-B @6 v10 q7 o3 l2.
-B g b >c< b a g d f+ g b >c< b a g d g
-`,make:"",reading:"\u3081\u306C\u3048\u3063\u3068 \u3068\u3061\u3087\u3046\u3061\u3087\u3046 \u307A\u3064\u3049\u30FC\u308B\u3068",composer:"\u30DA\u30C4\u30A9\u30FC\u30EB\u30C8"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"Row, Row, Row Your Boat (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21\u30FB\u8F2A\u5531)",mml:`; Row, Row, Row Your Boat (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21) \u2014 3 \u58F0\u306E\u8F2A\u5531 (6/8 \u62CD\u5B50)
+`,make:"",reading:"\u3042\u3081\u3044\u3058\u3093\u3050 \u3050\u308C\u3044\u3059 \u3055\u3093\u3073\u304B",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"Row, Row, Row Your Boat (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21\u30FB\u8F2A\u5531)",mml:`; Row, Row, Row Your Boat (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21) \u2014 3 \u58F0\u306E\u8F2A\u5531 (6/8 \u62CD\u5B50)
 A t150 @73 v11 q7
 A [o5 c4. c4. | c4 d8 e4. | e4 d8 e4 f8 | g2. | >c8 c8 c8< g8 g8 g8 | e8 e8 e8 c8 c8 c8 | g4 f8 e4 d8 | c2. ]3 [r2.]4
 C @71 v11 q7 p40
