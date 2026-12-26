@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 578 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 579 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -20,6 +20,7 @@
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
 | [gifx.co の MIDI](https://gifx.co/music/MIDI/Bill%20Evans/Clarinet%20Polka.mid) | 1 | ポーランド民謡のクラリネットポルカ (バンド版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_2.mid) | 1 | ドヴォルザークの交響曲第 9 番「新世界より」第 2 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [Wikimedia Commons の MIDI (データ作成: D.L. Viens、改訂: wangyichi)](https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid) | 1 | ベートーヴェンの交響曲第 9 番 第 4 楽章 | 掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリのオリジナル曲 (songs/) | 50 | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |
 | 本アプリ内蔵曲 | | `src/Songs/` の内蔵曲 | このプロジェクトで作ったオリジナル曲と、音色の確認用の曲 (全 128 音色めぐりなど) |
@@ -38,7 +39,7 @@
 | ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 10 |
 | ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
 | モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 24 |
-| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 23 |
+| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 24 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
 | シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 7 |
 | メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 3 |
@@ -435,6 +436,12 @@
 | 曲名 | ファイル |
 |---|---|
 | グリーンスリーブス (イングランド民謡) | `songs/greensleeves.mml` |
+
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Wikimedia Commons (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 歓喜の歌 (交響曲第9番「合唱つき」第4楽章) | `songs/beethoven-sym9-4.mml` |
 
 ### ラヴェル 名曲 — モーリス・ラヴェル (Maurice Ravel, 1875–1937) / chiptune.app (13 曲)
 

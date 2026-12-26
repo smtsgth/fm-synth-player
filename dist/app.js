@@ -293,22 +293,7 @@ C @35 v12 q8 o2 l1
 C e- c a- b- e- c a- b- a- b- g c a- b- e- e-
 D @142 v10 q8 p44
 D [r1]8 o5 e-2. c4 | d2 f2 | d2. o4 b-4 | o5 c1 | c2 e-2 | f2 d2 | e-1 | e-1
-`,make:"",reading:"\u304C\u3089\u3059 \u304C\u30FC\u3067\u3093",composer:"\u30AA\u30EA\u30B8\u30CA\u30EB\u30FB\u30C6\u30B9\u30C8"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u6B53\u559C\u306E\u6B4C (\u30D9\u30FC\u30C8\u30FC\u30F4\u30A7\u30F3)",mml:`; \u4EA4\u97FF\u66F2\u7B2C 9 \u756A\u3088\u308A\u300C\u6B53\u559C\u306E\u6B4C\u300D (L. v. \u30D9\u30FC\u30C8\u30FC\u30F4\u30A7\u30F3)
-A t120 @56 v12 q7 o4 l4
-A e e f g | g f e d | c c d e | e4. d8 d2 |
-A e e f g | g f e d | c c d e | d4. c8 c2 |
-A d d e c | d e8 f8 e c | d e8 f8 e d | c d <g2> |
-A e e f g | g f e d | c c d e | d4. c8 c2 |
-B @33 v12 q6 o2 l4
-B c g c g | g d g d | c g c g | g d g d | c g c g | g d g d | c g c g | g d c2 |
-B g d g d | c g c g | g d g d | g d g d | c g c g | g d g d | c g c g | g d c2 |
-C @48 v8 q8 o4 l1
-C [g]16
-D @48 v8 q8 o4 l1
-D e d e d e d e d2 e2 d e d d e d e d2 e2
-R v9
-R [BH4 H4 SH4 H4]15 BH4 H4 SH4 C4
-`,make:"",reading:"\u304B\u3093\u304D\u306E\u3046\u305F \u3079\u30FC\u3068\u30FC\u3079\u3093",composer:"\u30D9\u30FC\u30C8\u30FC\u30F4\u30A7\u30F3"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u304D\u3089\u304D\u3089\u661F (\u30D5\u30E9\u30F3\u30B9\u6C11\u8B21)",mml:`; \u304D\u3089\u304D\u3089\u661F (\u30D5\u30E9\u30F3\u30B9\u6C11\u8B21)
+`,make:"",reading:"\u304C\u3089\u3059 \u304C\u30FC\u3067\u3093",composer:"\u30AA\u30EA\u30B8\u30CA\u30EB\u30FB\u30C6\u30B9\u30C8"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u304D\u3089\u304D\u3089\u661F (\u30D5\u30E9\u30F3\u30B9\u6C11\u8B21)",mml:`; \u304D\u3089\u304D\u3089\u661F (\u30D5\u30E9\u30F3\u30B9\u6C11\u8B21)
 A t100 @10 v12 q7 o5 l4
 A c c g g | a a g2 | f f e e | d d c2 | g g f f | e e d2 |
 A g g f f | e e d2 | c c g g | a a g2 | f f e e | d d c2 |
