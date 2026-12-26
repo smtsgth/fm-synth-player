@@ -1,0 +1,45 @@
+#meter 3/4
+#key 0   ; ハ長調 / イ短調
+; ワルツ 第 19 番 イ短調 (遺作) (gifx.co の MIDI, データ作成 © 2003 Antonio Laviano より)
+A  t100 @0 v8 p64 q7 l8 r2 o4 e4 | a b > c4 c4 | v9 d e f2 | v10 < b > c d a g f
+A  e32 f32 e16 d+ e2 | < a b > c4 v11 c4 | v12 d e f2 | < b > c d a g v13 < b
+A  > c4 r4 v4 < e4 | a b > c4 c4 | d e f2 | < b > c d a g f
+A  e32 f32 e16 d+ e2 | c d e4 v5 e4 | v6 f g v7 a2 | v8 g4 f+ g > d < f
+A  e2. | e f+ g+ a b > c | < b32 > c32 < b16 a e b a4 | a32 b32 a16 g+ e f e4
+A  e32 f32 e16 c < a b a4 | t66.67 e16 g+16 b24 t166.67 > e12 v9 g+12 b12 > e12 g+12 t66.67 v10 b > c24 | t100 < b32 > c32 < b16 a e b a4 | a32 b32 a16 g+ e > e e4
+A  < a2 r4 | v8 < e f+ g+ a b > c | < b32 > c32 < b16 a e b a4 | a32 b32 a16 g+ e f e4
+A  e32 f32 e16 c < a b a4 | t66.67 e16 g+16 b24 t166.67 > e12 v9 g+12 b12 > e12 g+12 t66.67 v10 b > c24 | t100 < b32 > c32 < b16 a e b a4 | a32 b32 a16 g+ e > e e4
+A  < a2 r4 | v4 o4 a b > c4 c4 | d e f2 | < b > c d a g f
+A  e32 f32 e16 d+ e2 | c d e4 e4 | f g v5 a2 | v6 d+ e f+4 f+4
+A  g+ a b2 | b > c+ d f+ e d | c+32 d32 c+16 < b > c+ < g+ a f+ | v8 e32 f+32 e16 d < g+ > f+ e4
+A  e32 f+32 e16 c+ < a > f+ e4 | v10 b > c+ d f+ e d | c+32 d32 c+16 < b > c+ < g+ a f+ | e32 f+32 e16 d v9 < g+ v8 > f+ v7 e < g+
+A  v6 a4 r4 v1 e4 | v4 a b > c4 c4 | d e f2 | < b > c d a g f
+A  e32 f32 e16 d+ e2 | c d e4 e4 | f g v5 a2 | v6 d+ e f+4 f+4
+A  g+ a b2 | b > c+ d f+ e d | c+32 d32 c+16 < b > c+ < g+ a f+ | v8 e32 f+32 e16 d < g+ > f+ e4
+A  e32 f+32 e16 c+ < a > f+ e4 | v10 b > c+ d f+ e d | c+32 d32 c+16 < b > c+ < g+ a f+ | e32 f+32 e16 d v9 < g+ v8 > f+ v7 e < g+
+A  v6 a4 r4 v1 e4 | a b > c4 c4 | v2 d e f2 | v4 < b > c d a g f
+A  e32 f32 e16 d+ e2 | < a b > c4 v6 c4 | v8 d e f2 | < b > c d a g < b
+A  > c4 r4 v6 < e4 | a b > c4 c4 | d e f2 | r v7 e32 f32 e16 d+ e b v8 d
+A  c2 r4 | r v10 > c < b a g f | e d c+ d e f | v4 f32 e32 f32 e32 f32 e16. t99 d+32 t97 d+96 t96 d+48 t95 d+48 t93 d+96 t92 d+32 t89 e32 t87 e96 t86 e48 t85 e48 t83 e96 t82 e32 t79 f32 t77 f96 t76 f48 t75 f48 t73 f96 t72 f32 t69 < g+32 t67 g+96 t66 g+48 t65 g+48 t63 g+96 t62 g+32
+A  t60 a2 r4
+B  @0 v4 p64 q7 l4 r2. | v8 o1 a o3 'a>ce' 'a>ce' | v9 < d > 'a>df' v10 'a>df' | < g > 'gb>f' 'gb>f'
+B  c 'g>ce' 'g>ce' | < a v11 > 'a>ce' 'a>ce' | v12 < d > 'a>df' 'a>df' | < g > 'gb>f' 'gb>f'
+B  v13 c 'g>e' r | v4 o1 a o3 'a>ce' 'a>ce' | < d > 'a>df' 'a>df' | < g > 'gb>f' 'gb>f'
+B  c 'g>ce' 'g>ce' | < a > 'a>ce' v5 'a>ce' | v6 < d v7 > 'a>df' v8 'a>df' | < g > 'gb>f' 'gb>f'
+B  c 'g>ce' 'g>ce' | < e > 'eb>d' 'eg+>d' | < a > 'ea>c' 'ea>c' | < e > 'eb>d' 'eb>d'
+B  < a > 'ea>c' 'ea>c' | < e6 > 'eb>d' r6 v10 'eg+>d'6 | < a > 'ea>c' 'ea>c' | < e > 'eb>d' 'eb>d'
+B  < a v9 > 'ea>c' v7 'ea>c' | v8 < e > 'eb>d' 'eg+>d' | < a > 'ea>c' 'ea>c' | < e > 'eb>d' 'eb>d'
+B  < a > 'ea>c' 'ea>c' | < e6 > 'eb>d' r6 v10 'eg+>d'6 | < a > 'ea>c' 'ea>c' | < e > 'eb>d' 'eb>d'
+B  < a v9 > 'ea>c' v7 'ea>c' | v4 o1 a o3 'a>ce' 'a>ce' | < d > 'a>df' 'a>df' | < g > 'gb>f' 'gb>f'
+B  c 'g>ce' 'g>ce' | < a > 'a>ce' 'a>ce' | < d v5 > 'a>df' v6 'a>df' | o1 b o3 'ab>d+' 'ab>d+'
+B  < e > 'eb>d' r | < e > 'eg+>d' 'eg+>d' | < a > 'ea>c+' 'ea>c+' | v8 < e > 'eb>d' 'eb>d'
+B  < a > 'ea>c+' 'ea>c+' | v10 < e > 'eg+>d' 'eg+>d' | < a > 'ea>c+' 'ea>c+' | < e v9 > 'eb>d' v7 'eb>d'
+B  v6 < a v4 > 'e>c+' r | o1 a o3 'a>ce' 'a>ce' | < d > 'a>df' 'a>df' | < g > 'gb>f' 'gb>f'
+B  c 'g>ce' 'g>ce' | < a > 'a>ce' 'a>ce' | < d v5 > 'a>df' v6 'a>df' | o1 b o3 'ab>d+' 'ab>d+'
+B  < e > 'eb>d' r | < e > 'eg+>d' 'eg+>d' | < a > 'ea>c+' 'ea>c+' | v8 < e > 'eb>d' 'eb>d'
+B  < a > 'ea>c+' 'ea>c+' | v10 < e > 'eg+>d' 'eg+>d' | < a > 'ea>c+' 'ea>c+' | < e v9 > 'eb>d' v7 'eb>d'
+B  v6 < a v4 > 'e>c+' r | v1 o1 a o3 'a>ce' 'a>ce' | v2 < d v3 > 'a>df' 'a>df' | v4 < g > 'gb>f' 'gb>f'
+B  c 'g>ce' 'g>ce' | < a > 'a>ce' v6 'a>ce' | v8 < d > 'a>df' 'a>df' | < g > 'gb>f' 'gb>f'
+B  v7 c 'g>e' r | v6 o1 a o3 'a>ce' 'a>ce' | < d > 'a>df' 'a>df' | < e v7 > 'eg+>d' v8 'eg+>d'
+B  < a v9 > 'ea>c' v10 'ea>c' | c 'ea>e' r | d 'ab>f' r | v4 < e > 'e>c' 'eb>d'
+B  < a > 'e>c'
