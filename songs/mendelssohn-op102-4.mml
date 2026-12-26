@@ -1,0 +1,33 @@
+#meter 4/4
+#key -2   ; 変ロ長調 / ト短調
+; 無言歌集 第 8 巻 Op. 102-4 ト短調「そよ風」 (gifx.co の MIDI, データ作成 A. Ovidi より)
+A  t101 @0 v9 p64 q7 l2 v6 o2 g g | g v8 g | v9 g c | f < b-
+A  v6 > e- v10 c | v8 d v7 d | v6 g g | g c
+A  v9 f < b- | > e- v10 c | d d | v6 g v8 g-
+A  g e- | d g- | v9 g f | v8 b- b-
+A  v9 b- b- | b- b- | e f | e r
+A  r1 | r&16 v4 > e16 g16 b-16 > c16 g16 e16 c16 | v7 o2 f v9 < b- | > e- v7 c
+A  v6 < b- > c | v8 < b- > c | r8 v9 'c>c'4 < 'b->b-'4 > 'g->g-'4 'g>g'8& | 'g>g'8 v10 'f>f'4 'e>e'4 'e->e-'4 r8
+A  v7 d v6 d | v4 d r4 v7 > 'd>cg-'4 | v3 > g4 r16 v7 g16 r8 v8 a4 g8 a8 | b-4&16 'gb-'16 r8 > c8 c8 < b-8 > c8
+A  e-4 d8 r8 v6 < a4 g8 a8 | b-4&16 'gb-'16 r8 v7 > c8 c8 < b-8 > c8 | v10 e-4 d4 r | e-4 d4 r4&16 < a16 r8
+A  > e-1 | d1& | d4 r2. | r1
+B  @0 v9 p64 q7 l16 r v6 o3 d g b- > d g d < b- r e- g a > c g- c < a | r v8 d g b- > d g d < b- r e- g a > c g- c < a | r v9 d g b- > d g d < b- v10 > b-4 > c8 < b-8 | v9 a4&16 r8. a-8 a-8 a-8 a-8
+B  v6 a-8 g4 v10 g8 > e-8 c8 < b-8 a-8 | g8 v8 a8 v7 b-4. > d8 < a8 > d8 | r v6 o3 d g b- > d r d < b- r e- g a r8 > c < a | r d g b- > d r d < b- r v10 e g > c e g e c
+B  r v9 < e- f a > c e 'cf' < 'a>g' > a-8 a-8 > c8 r8 | r v6 o2 b- > e- g b- > e- r e- r v10 < c e- a- > c e- r c | r < d g b- > d g d < b- r v7 d g b- > c g- r d | v6 g4 r g r8 v8 a4 g8 a8
+B  b-4&16 'gb-' r8 > c8 c8 < b-8 > c8 | v9 e-4 d8 r8 < a4 g8 a8 | b-4&16 'gb-' r8 b8 > c8 < a > c r < a | r v8 < f b- > d f b- f d r v9 < a- b- > d > f8. r
+B  f8 e8 v10 b-8 r8 v9 e-4 e-8. r | e-8 d8 v10 b-8 r8 v9 d-4 d-8. r | d-8 c8 < g b- g c r < g b- > d- g b- g 'd->d-' | v10 > d-8 c8 b-4 r e g b- > c e g a
+B  v9 b- g- g e- e < b > c < a b- v8 g- g r4&16 | r1 | r v7 o3 e- f a > c e v9 'cf' < 'a>g' > a-8 a-8 a-8 a-8 | v7 a-8 g4 v10 g8 > e-8 c8 < b-8 a-8
+B  v6 g8. r < b- > e- r g r v7 < c e- a- > c e- r e- | r v8 o2 b- > e- 'g>a' > b-8 v9 b-8 > e-8 c8 < b-8 a8 | g8 g-8 g-8 g8 g8 v10 a8 a8 v9 g < b- | r v10 > d b8 b8 > c8 c8 < b- d- r g b- d
+B  r v7 < d g b- > d g 'db-' r8 v6 < d g b- > d g 'db-' r | r v4 < d 'g>g' 'b->a' > d g d < b- g2 | v7 < g2 g-2 | v8 g2 c2
+B  g2 g-2 | v6 g2 c2 | v10 g2 v9 g-2 | v10 g2 g-2
+B  g2 g2 | g2 g2 | < g4 r4 v5 'g>g>b->db-'8
+C  @0 v9 p64 q7 l16 r1 | r1 | r2&16 v10 o3 e g > c e g e c | r v9 < e- f a > c e 'cf' < 'a>g' r d g b- > d f d < b-
+C  r v6 < g > e- g b- > e- r e- r v10 < c e- a- > c e- r c | r v8 < d g b- v7 > d g d < b- r d g b- > c g- r d | v6 g4 r g r4. e- g- r8 | r4&16 g r8 v10 b-4 > c8 < b-8
+C  v9 a4&16 r4 < d f b- > d a- 'fb-' 'da-' | v6 a-8 g4 v10 g8 > e-8 c8 < b-8 a-8 | g8 a8 b-4. v7 > d8 < a8 > d8 | r v6 o3 d g b- > d r d < b- r v8 d a > c d g- d c
+C  r < d g b- > d r 'da' < 'b->b-' r e- g > c e- g e- c | r < g- a > c g- a g- d r v9 < d a > c d g- d c | r < d g b- > d r 'da' < 'b->b-' r a > c e- > g8 f8 | v8 e-4 d8 r8 v9 f4 < b- > d < b- 'f>f'
+C  r < g b- > e g b- g e r < g- b- > e- g- b- g- 'e->e-' | r < f b- > d f b- f d r < f b- > d- f b- f 'd->d-' | r < g b- > c v10 > b-8 r8 v9 d-4 d-8. r | r v10 o3 e g b- > c e g b- > c2
+C  r2&8. v8 e- e v7 < b > c < a | b- v6 g- g a b- g- g v4 a b-4 > c8 < b-8 | v7 a4&16 r4 v9 < d f b- > d v7 f d < b- | r < b- > e- g b- > e- r e- r v10 < c e- a- > c e- r e-
+C  r v6 o2 b- > e- 'g>a' > b-8 b-8 v7 > e-8 c8 < b-8 a-8 | v8 g8. r < b- > e- r g r v9 < c e- a > c e- r e- | r c e- < a r > c d < g r > d r c r d v10 b-8 | b-8 a- < b r > g r c r g > d-8 d-8 d8
+C  d4. r v7 d- v6 d4. r d- | d8 r8 v7 < b-4. v4 > d8 < a8 > d8 | r v7 o3 d g b- > d r d < b- r d a > c d g- d c | r v8 < d g b- > d r 'da' < 'b->b-' r e- g a > e- g e- c
+C  r < d g b- > d g d < b- r v6 d a > c d g- d c | r < d g b- > d r 'da' < 'b->b-' r e- g a > e- g e- c | r v10 < d g b- > d g d < b- r v9 d a > c d g- d c | r v10 < d g b- > d g d < b- r d a > c d r d c
+C  r < d g b- > d g d < b- r d g b- > d g d < b- | r d g b- > d g d < b- r d g b- > d g d < b- | < g8 r2.. | v5 < 'g>g>b->dg'4
