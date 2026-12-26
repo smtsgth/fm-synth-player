@@ -315,22 +315,7 @@ C @92 v6 q8 o3 l1
 C [a]14
 R v8
 R [L4 r4 r4 L8 L8]14
-`,make:"",reading:"\u3055\u304F\u3089\u3055\u304F\u3089 \u306B\u307B\u3093\u3053\u3088\u3046",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u5929\u56FD\u3068\u5730\u7344 (\u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF)",mml:`; \u300C\u5929\u56FD\u3068\u5730\u7344\u300D\u5E8F\u66F2\u3088\u308A \u30AE\u30E3\u30ED\u30C3\u30D7 (J. \u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF)
-A t150 @40 v12 q6 l8
-A [o4 c2 d f e d | g4 g4 g a e f | d4 d4 d f e d | c >c <b a g f e d |
-A     c2 d f e d | g4 g4 g a e f | d4 d4 d f e d | c <g >d e c4 r4 ]2
-B @58 v12 q4 l8
-B [o2 c r g r c r g r | c r g r c r g r | g r d r g r d r | c r g r c r g r |
-B     c r g r c r g r | c r g r c r g r | g r d r g r d r | g r d r c r r r]2
-C @4 v8 q3 l8 p44
-C [o4 r e r e r e r e | r e r e r e r e | r d r d r d r d | r e r e r e r e |
-C     r e r e r e r e | r e r e r e r e | r d r d r d r d | r d r d r e r r]2
-D @4 v7 q3 l8 p84
-D [o4 r g r g r g r g | r g r g r g r g | r f r f r f r f | r g r g r g r g |
-D     r g r g r g r g | r g r g r g r g | r f r f r f r f | r f r f r g r r]2
-R v10 l8
-R [BH H SH H BH H SH H]15 BH H SH H BSC r r r
-`,make:"",reading:"\u3066\u3093\u3054\u304F\u3068\u3058\u3054\u304F \u304A\u3063\u3075\u3047\u3093\u3070\u3063\u304F",composer:"\u30AA\u30C3\u30D5\u30A7\u30F3\u30D0\u30C3\u30AF"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21)",mml:`; \u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21) \u2014 \u30C7\u30A3\u30AD\u30B7\u30FC\u30E9\u30F3\u30C9\u98A8
+`,make:"",reading:"\u3055\u304F\u3089\u3055\u304F\u3089 \u306B\u307B\u3093\u3053\u3088\u3046",composer:"\u6C11\u8B21\u30FB\u8CDB\u7F8E\u6B4C"},{group:"\u30AF\u30E9\u30B7\u30C3\u30AF\u30FB\u6C11\u8B21 (\u30D1\u30D6\u30EA\u30C3\u30AF\u30C9\u30E1\u30A4\u30F3)",name:"\u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21)",mml:`; \u8056\u8005\u306E\u884C\u9032 (\u30A2\u30E1\u30EA\u30AB\u6C11\u8B21) \u2014 \u30C7\u30A3\u30AD\u30B7\u30FC\u30E9\u30F3\u30C9\u98A8
 A t132 @56 v12 q7 o4 l4
 A r c e f | g1 | r c e f | g1 | r c e f | g2 e2 | c2 e2 | d1 |
 A r e e d | c2. c | e2 g g | f1 | r e f g | e2 c2 | d1 | c1 |
