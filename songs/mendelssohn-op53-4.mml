@@ -1,0 +1,35 @@
+#meter 9/8
+#key -1   ; ヘ長調 / ニ短調
+; 無言歌集 第 4 巻 Op. 53-4 ヘ長調「心の悲しみ」 (gifx.co の MIDI, データ作成 A. Ovidi より)
+A  t53.4 @0 v5 p64 q7 l8 o2 'f>cfa' 'f>cfa' 'f>cfa' 'f>cfa' 'f>ceg' 'f>cfa' 'e>cgb->c' 'f>cfa>d' 'g>ceb->c' | v7 'f>cfa' 'f>cfa' 'f>cfa' 'f>cfa' 'f>cfa>b-' r 'f>cfa>>c' r4 | v8 o4 e4. d4. d4 r | c2 r v5 o2 'e>g>ce' r 'd>f>ca' r
+A  v7 > 'ab' 'ab' 'ab' 'c>e'4. > 'ceg' v8 'cea' v9 'ceg' | v5 'ca' v7 'gb-' 'fa' v10 'e-g' 'dfb-' 'ce-a' 'ce-a' < 'b->dg' r | v8 < 'b->>d' > 'dg>d' 'dg>db-' v6 < b-4. b4. | > 'eg>c'2 r v4 < 'c>ca>f' r4 'c>c>cea'
+A  r1&8 | v9 > a a a 'a>>b-' r2&8 | r1&8 | r1&8
+A  r1&8 | r1&8 | r v8 < a 'a>>e' r a a v10 e4. | e-4. v4 e e 'e>>f' v6 o4 e4 r
+A  r1&8 | v11 a2 r4. v6 o2 'f>ca>a' 'f>ca>f' | v5 'b->fb-' 'b->fb-' 'b->fb-' 'b->fb-' 'b->fb-' 'b->fb-' v10 'a->f' 'a->f' 'a->f>c' | 'g>f' 'g>db' 'c>ceb-' 'f>cfa' 'f>ca>d' r 'd>df>cf' r 'd>dfb>f'
+A  v7 'c>>f'4. v6 > 'g>c' 'g>c' 'g>c' v7 < b-4. | v6 a4. < 'a>a>>e-g' 'b->b->>dfb-' r o4 'ce-a' < 'b->dg' r | v8 < 'b->>d' > 'dg>d' 'dg>db-' v7 < b-4. b4. | r v6 'c>c' 'c>cfa' > 'gb-'4 < 'c>ca>cf' r4.
+A  v5 'c>cb->eg'4. 'f>a>f'4 > a v7 a 'a>a' r | v9 a a a 'a>>b-' r2&8 | r1&8 | r1&8
+A  r1&8 | r1&8
+B  @0 v5 p64 q7 l8 r1&8 | v7 o4 a2 r o2 'f>cfa>b' r 'f>cfa>a' 'f>cfa>f' | 'b->fb-' v4 'b->fb-' 'b->fb-' 'b->fb-' 'b->fb-' 'b->fb-' 'a>cf' 'a>cf' 'a>cf>c' | v8 'g>ceb-' v4 'g>ceb-' 'g>ceb-' v5 'f>cfa' 'f>fa>d' r 'd>f>cf' r 'd>fb>f'
+B  v7 'c>>f'4. > 'g>c' 'g>c' 'g>c' < b-4. | v10 a4. v5 < 'a>a'4. > 'd>d'4 'c>cab->g-' | v8 < b-2 r2&8 | v4 > 'c>c' 'c>c' 'c>c' 'c>c' 'c>cgb->e' r4 'c>cb->g' r
+B  r4. v5 'f>a>f'4 > a v7 a 'a>a' r | v11 o5 'd-eg'2 r4 v9 o3 'a>a>df' 'a>gb->d-e' 'a>fa>d' | v11 > 'eg>d-'4 r v9 'fa>d'4. v11 'gb->d-e'4 'b->d-g' | 'a>df'4 r4 v9 < a > 'dfb-' 'cea'4 r
+B  v8 'da-'4. r < a v9 a a < 'a>a' v10 'a>a' | v9 'ga' 'ga' 'ga' 'ga' v7 'ga>a>d-ea' 'ga>a>d-g' 'ga>a>d-g' 'ga>a>d-f' 'ga>a>d-e' | v10 g-4. 'f>>d'4. r v8 a 'a>>d-' | o4 c4 r v6 < b-4 r a-4.
+B  v5 < e e e e e e 'e>cgb->c' 'e>cgb->d' r | r2&8 v6 'f>ca>b' r4. | r1&8 | r1&8
+B  r1&8 | r1&8 | r4. > 'dg>d' 'dg>d' 'dg>dg' 'fa-' 'fa-' 'fa->d' | 'gb-'4 r2 < 'c>c>ca' r4
+B  r1&8 | v11 o5 'd-eg'2 r4 v9 o3 'a>a>df' 'a>gb->d-e' 'a>fa>d' | a a v7 'a>ea>d-' v9 a v5 a a a a a | a a a r4. v8 < b v5 b 'b>>d'
+B  > 'eg>c'4. r < 'c>gb->e' r4 'c>b->g' r | 'c>b->eg'4. < f2
+C  @0 v6 p64 q7 l8 r1&8 | r1&8 | r1&8 | r1&8
+C  r1&8 | v7 o5 c2 r2&8 | v11 d4 r v6 o3 'dg>d' 'dg>d' 'dg>dg' v4 'fg' 'fg' 'fg>d' | r2. < 'c>c>ca' r4
+C  r1&8 | r2 v9 > 'a>>dfa' r2 | r1&8 | r1&8
+C  r1&8 | r1&8 | v11 > a4 r2 a4 r | r v8 o2 a 'a>a>c' r2.
+C  v6 > 'a>c'2. r4 v5 < 'e>cgb->c' | v9 'f>ca' v6 'f>ca' 'f>ca' 'f>ca' 'f>ca>b-' r2 | v8 o4 e4. d4. v11 d4 r | v10 c2 r o2 'e>cg>ce' r 'd>df>ca' r
+C  v6 > 'ab' 'ab' 'ab' v7 'c>e'4. v5 > 'ceg' v6 'cea' v7 'ceg' | v6 'ca' 'gb-' 'fa' r4 o2 'c>c>ce-a' 'd>d'4 v8 'c>ca>dg-' | < b-2 r2&8 | v6 > 'c>c' r4 'c>c' 'c>c>e' r4. 'c>c>cea'
+C  r1&8 | r2 v9 > 'a>>dfa' r2 | r1&8 | r2. v8 > d4 r
+C  r2. v5 o2 'c>>ca' r4 | r4. > 'a>f'4
+D  @0 v10 p64 q7 l8 r1&8 | r1&8 | r1&8 | r1&8
+D  r1&8 | r1&8 | r4. o4 a4 r v8 f4 r | r1&8
+D  v5 o2 'c>cb->eg'4. r2&8 v7 > 'a>a' | r2&8 v9 'a>b->d-eg' r4. | r a 'a>gb->e' r a a r a r | r a v10 > 'fa>d' 'eg>c'4 r4 v9 < a v8 'b->da-'
+D  v10 a a a v8 > 'd-a' r2&8 | v11 'd-egb-'2 r2&8 | < a2. a4.& | a4 r v6 a4. v4 < e e 'e>>d'
+D  r1&8 | r2. v6 'f>ca>>c' r4 | r1&8 | r1&8
+D  r1&8 | v8 o5 c2 r2&8 | v11 d4 r v8 < a4 r f4 r | v6 c2 r4. o2 'c>cb->g' r
+D  r1 v7 > 'a>a' | r2&8 v9 'a>b->d-eg' r4. | v11 > 'fa-b>d'4 r v8 'a>d-e'2. | r2. < 'fa-'4.
+D  v5 < c c c 'c>eg>c' r 'c>a>f' r4 'c>>ca'
