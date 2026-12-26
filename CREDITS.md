@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 579 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 582 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -19,7 +19,7 @@
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
 | [gifx.co の MIDI](https://gifx.co/music/MIDI/Bill%20Evans/Clarinet%20Polka.mid) | 1 | ポーランド民謡のクラリネットポルカ (バンド版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
-| [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_2.mid) | 1 | ドヴォルザークの交響曲第 9 番「新世界より」第 2 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid) | 4 | ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [Wikimedia Commons の MIDI (データ作成: D.L. Viens、改訂: wangyichi)](https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid) | 1 | ベートーヴェンの交響曲第 9 番 第 4 楽章 | 掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認 |
 | [midiworld.com の MIDI](https://www.midiworld.com/) | 1 | バッハの小フーガ ト短調 BWV 578 | 利用者がサイトから用意したファイル (https://www.midiworld.com/download/4935)。再配布の可否はサイトの利用条件を要確認 |
 | 本アプリのオリジナル曲 (songs/) | 50 | `songs/aj-*.mml` の acid jazz (`tools/compose_acid_jazz.mjs` で作曲) | このプロジェクトで作ったオリジナル曲 |
@@ -57,7 +57,7 @@
 | ビゼー | ジョルジュ・ビゼー (Georges Bizet) | 1838–1875 | 3 |
 | ムソルグスキー | モデスト・ムソルグスキー (Modest Mussorgsky) | 1839–1881 | 2 |
 | チャイコフスキー | ピョートル・チャイコフスキー (Pyotr Tchaikovsky) | 1840–1893 | 7 |
-| ドヴォルザーク | アントニーン・ドヴォルザーク (Antonín Dvořák) | 1841–1904 | 2 |
+| ドヴォルザーク | アントニーン・ドヴォルザーク (Antonín Dvořák) | 1841–1904 | 5 |
 | グリーグ | エドヴァルド・グリーグ (Edvard Grieg) | 1843–1907 | 3 |
 | リムスキー=コルサコフ | ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov) | 1844–1908 | 2 |
 | ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 4 |
@@ -1012,11 +1012,14 @@
 | クラリネットポルカ | `songs/clarinet-polka.mml` |
 | クラリネットポルカ (クラリネット版) | `songs/clarinet-polka-2.mml` |
 
-### ドヴォルザーク 名曲 — アントニーン・ドヴォルザーク (Antonín Dvořák, 1841–1904) / papageno620.sakura.ne.jp (1 曲)
+### ドヴォルザーク 名曲 — アントニーン・ドヴォルザーク (Antonín Dvořák, 1841–1904) / papageno620.sakura.ne.jp (4 曲)
 
 | 曲名 | ファイル |
 |---|---|
+| 交響曲第9番「新世界より」第1楽章 (ドヴォルザーク) | `songs/dvorak-sym9-1.mml` |
 | 家路 (交響曲第9番「新世界より」第2楽章) | `songs/dvorak-largo.mml` |
+| 交響曲第9番「新世界より」第3楽章 (ドヴォルザーク) | `songs/dvorak-sym9-3.mml` |
+| 交響曲第9番「新世界より」第4楽章 (ドヴォルザーク) | `songs/dvorak-sym9-4.mml` |
 
 ### ガストルディ 名曲 — ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi, c.1554–1609) / scorebase.org (1 曲)
 
