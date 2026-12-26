@@ -291,11 +291,16 @@ updatePlayerUI env now = do
   updateTrackRows env now
   updatePosition env now
 
--- | 鳴った時刻を過ぎたイベントを反映して、トラックの表示 (音色・音名・音量の棒) を更新する
+-- | 鳴った時刻を過ぎたイベントを反映して、トラックの表示 (音色・音名・音量の棒) を更新する。毎フレーム呼ばれる。
+-- |
+-- | 音は先読みして早めに音源へ送るので、同じイベントを uiQueue にも入れておき、実際に鳴る時刻になってから画面に出す。
+-- | 流れは「applyEvent で状態に反映 → refreshRow で画面に出す値を計算 → 前と違う値だけを画面に書く」。
+-- | 前の 2 つは画面に触らない純粋な計算で、画面を書き換えるのはこの関数だけにしている
 updateTrackRows :: Env -> Number -> Effect Unit
 updateTrackRows env now = do
   queue <- Ref.read env.uiQueue
   rows <- Ref.read env.tracks
+  -- uiQueue は時刻順なので、先頭から now までが今回反映する分 (due)、残り (rest) は次のフレーム以降の分
   let { init: due, rest } = A.span (\x -> x.time <= now) queue
   unless (A.null due) do
     Ref.write rest env.uiQueue
@@ -311,7 +316,10 @@ updateTrackRows env now = do
     when (new.meter /= old.meter) $ D.setStyle t.elMeter "width" (show new.meter <> "%")
     Ref.write new t.st
 
--- | 鳴った・止まったイベントを、パートの状態 (鳴っている音・音色・音の大きさ・音名) に反映する
+-- | 鳴った・止まったイベントを、パートの状態 (鳴っている音・音色・音の大きさ・音名) に反映する。
+-- |
+-- | ドラム (drum が 0 以上) は打った瞬間だけを扱う。止めるイベントは無視し、表示はメーターが下がりきったときに消える (refreshRow)。
+-- | メロディは、どのボイスがどの音を鳴らしているか (notes) を覚え、変わるたびに音名を決め直す
 applyEvent :: Mml.Event -> TrackState -> TrackState
 applyEvent ev st
   | ev.drum >= 0 =
@@ -330,10 +338,15 @@ nameNotes st = case A.head notes of
   notes = A.sort (A.fromFoldable (Map.values st.notes))
   others = A.length notes - 1
 
--- | 1 フレーム進める。メーターを下げ (鳴らしている間のメロディは下げない)、画面に出す文字とメーターの値を決め直す
+-- | 1 フレーム進める。メーターを下げ (鳴らしている間のメロディは下げない)、画面に出す文字とメーターの値を決め直す。
+-- |
+-- | iconKey・ptext・ntext・meter は「画面に出す値」で、状態に入れて次のフレームまで覚えておく。
+-- | updateTrackRows が前の値と比べ、変わったものだけを書き換えるために使う。
+-- | meter は棒の長さ (0〜100 の整数の %)。整数に丸めるので、わずかな変化では書き換えが起きない
 refreshRow :: Array Patch -> Boolean -> TrackState -> TrackState
 refreshRow bank rhythm st = st { level = level, iconKey = maybe "" Icons.keyOfPatch st.patch, ptext = maybe "" patchText st.patch, ntext = ntext, meter = meter }
   where
+  -- ドラムは打つたびに跳ね上がって速く消え、メロディは音を離してからゆっくり消える
   level
     | rhythm = st.level * drumMeterDecay
     | isNothing st.midi = st.level * meterDecay

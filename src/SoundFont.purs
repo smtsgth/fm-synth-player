@@ -262,7 +262,16 @@ parse buffer = do
     cache <- newCache
     pure (build view cache)
 
--- | 解析の本体: 必要な表をそろえ、波形・楽器・プリセットの順に読む
+-- | 解析の本体: 必要な表をそろえ、波形・楽器・プリセットの順に読む。
+-- |
+-- | SF2 のファイルは、波形データ (sdta の smpl) と、それを組み合わせる 9 つの表 (pdta) からなる。ここで使う表のつながり:
+-- |   phdr プリセット (音色。バンクと番号)  → pbag 区画 → pgen 指定 (どの楽器を使うか、値の差分)
+-- |   inst 楽器                             → ibag 区画 → igen 指定 (どの波形を使うか、音域・エンベロープなど)
+-- |   shdr 波形の見出し (smpl の中の位置・ループ・元の音程)
+-- | phdr と inst は「自分の最初の区画の番号」だけを持ち、終わりは次の項目の最初の番号で分かる (区画と指定の関係も同じ)。
+-- | 数字の 38・22・46・4 などは、規格で決まっている 1 項目のバイト数と、その中での位置。
+-- |
+-- | 途中で足りないものがあれば、そこで Left (理由) を返して終わる
 build :: View -> Cache -> Either String Font
 build view buffers = do
   let
@@ -289,6 +298,7 @@ build view buffers = do
   when (A.any (\i -> u16 view (shdr.at + i * 46 + 44) / 16 `mod` 2 == 1) (rangeTo 0 shdr.count)) (Left "compressed")
   let
     samples = times shdr.count (readSample view shdr)
+    -- 楽器を先に読んでおき、プリセットから番号で引く (同じ楽器を、いくつものプリセットが使う)
     instruments = times inst.count \i ->
       let p = inst.at + i * 22
       in splitGlobal gSampleId (zones view ibag igen (u16 view (p + 20)) (u16 view (p + 42)))
@@ -300,13 +310,15 @@ build view buffers = do
         regions = ps.locals >>= \pz -> case Map.lookup gInstrument pz >>= A.index instruments of
           Nothing -> []
           Just ins -> ins.locals # A.mapMaybe \iz ->
+            -- Map.union は左が優先: 個別の指定 → 全体の指定 → 規格の既定値、の順に探すことになる
             region samples (smpl.size / 2) (Map.union pz ps.global) (Map.union iz (Map.union ins.global defaults))
       in
         Tuple (presetKey (u16 view (p + 22)) (u16 view (p + 20))) regions
     presets = Map.fromFoldable (times phdr.count preset)
   if Map.isEmpty presets then Left "broken" else Right { view, smpl: smpl.at, samples, presets, buffers }
 
--- | 波形の表 (shdr) の i 番目
+-- | 波形の表 (shdr) の i 番目。1 項目は 46 バイトで、先頭の 20 バイト (名前) は使わない。
+-- | 位置 (start など) は smpl の先頭から数えたサンプル数。key は元の音程 (MIDI の番号)、correction はそのずれ (セント)
 readSample :: View -> Table -> Int -> Sample
 readSample view shdr i =
   let p = shdr.at + i * 46
@@ -315,7 +327,9 @@ readSample view shdr i =
     , rate: u32 view (p + 36), key: u8 view (p + 40), correction: i8 view (p + 41)
     }
 
--- | 区画 (bag) の番号 from〜to-1 の、それぞれの指定
+-- | 区画 (bag) の番号 from〜to-1 の、それぞれの指定 (項目番号 → 値)。プリセット側と楽器側の両方に使う。
+-- | bags の各項目は指定の表 gens の中の開始番号を持ち、次の項目の開始番号の手前までがその区画の指定。
+-- | 壊れたファイルでも表の外を読まないように、番号は表の大きさまでに抑える
 zones :: View -> Table -> Table -> Int -> Int -> Array Gens
 zones view bags gens from to = times (max 0 (min to bags.count - from)) \i ->
   let
@@ -330,7 +344,9 @@ zones view bags gens from to = times (max 0 (min to bags.count - from)) \i ->
     if oper == gKeyRange || oper == gVelRange || oper == gInstrument || oper == gSampleId then u16 view (p + 2)
     else i16 view (p + 2)
 
--- | 区画を、全体の指定と個別の指定に分ける。link (指す先の番号) を持たない最初の区画が、全体の指定
+-- | 区画を、全体の指定 (ほかの区画すべてに効く) と個別の指定に分ける。
+-- | link は「指す先の番号」の項目で、プリセットなら楽器の番号、楽器なら波形の番号。
+-- | link を持たない最初の区画が全体の指定。2 番目以降で link を持たないものは、鳴らすものが無いので捨てる
 splitGlobal :: Int -> Array Gens -> { global :: Gens, locals :: Array Gens }
 splitGlobal link zs = { global, locals: A.filter (Map.member link) zs }
   where
@@ -338,14 +354,16 @@ splitGlobal link zs = { global, locals: A.filter (Map.member link) zs }
     Just z | not (Map.member link z) -> z
     _ -> Map.empty
 
--- | プリセット側の指定 pg と楽器側の指定 ig を重ねて、1 つの鳴らし方にする。
+-- | プリセット側の指定 pg と楽器側の指定 ig を重ねて、1 つの鳴らし方 (どの音域・強さで、どの波形を、どう鳴らすか) にする。
+-- | 楽器側が値そのもの (ig には既定値も入っている)、プリセット側はそれに足す差分、という規格の決まりに従う。
 -- | 音域や強さの範囲が重ならないときと、波形の位置が正しくないとき (total は波形全体の長さ) は Nothing
 region :: Array Sample -> Int -> Gens -> Gens -> Maybe Region
 region samples total pg ig = do
   sample <- Map.lookup gSampleId ig
   s <- A.index samples sample
   let
-    -- 範囲は 2 つのバイト (下が最小、上が最大)。両方の指定の重なる所を使う
+    -- 範囲は 2 つのバイト (下が最小、上が最大)。両方の指定の重なる所を使う。
+    -- 指定が無いときの 0x7F00 は 0〜127 (すべての音域・強さ)、0xFF00 は 0〜255 (絞り込みなし) を表す
     range oper =
       let
         r = fromMaybe 0x7F00 (Map.lookup oper ig)
@@ -354,7 +372,7 @@ region samples total pg ig = do
         { lo: max (r `mod` 256) (q `mod` 256), hi: min (r / 256) (q / 256) }
     keys = range gKeyRange
     vels = range gVelRange
-    -- プリセット側の値は差分。scaleTuning も、指定があれば足す
+    -- 足せる項目 (additive) だけに、プリセット側の値を足す。波形の位置や範囲などは足さない
     gens = foldl (\m oper -> maybe m (\v -> Map.insertWith (+) oper v m) (Map.lookup oper pg)) ig additive
   if keys.lo > keys.hi || vels.lo > vels.hi || s.end > total || s.start >= s.end || s.rate <= 0 then Nothing
   else Just { keyLo: keys.lo, keyHi: keys.hi, velLo: vels.lo, velHi: vels.hi, sample, gens }

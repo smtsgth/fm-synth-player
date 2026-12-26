@@ -120,8 +120,11 @@ clickBand env v l =
     render env
     updateStatus env
 
--- | 楽譜の上の位置 l を押したとき。左の帯・上の帯なら clickBand。五線の上なら、そのパートを選んでから、
--- | 見え方・状態・選んだパート・その位置の音符を k に渡す
+-- | 楽譜の上の位置 l を押したときの、マウス・ペン (onPointerDown) とタップ (tapAt) に共通の前半。
+-- |
+-- | 左の帯・上の帯なら clickBand に任せて終わり。五線の上なら、そのパートを選んでから、続きの処理 k に次の 4 つを渡す。
+-- |   v 見え方 (スクロール・拡大)、st 編集の状態、p 選んだパート、hit その位置にある音符 (無ければ Nothing)
+-- | どのパートの行でもない所 (下の余白など) では何もしない
 onStaff :: Env -> Loc -> (View -> St -> Part -> Maybe SNote -> Effect Unit) -> Effect Unit
 onStaff env l k = do
   v <- getView env
@@ -129,6 +132,7 @@ onStaff env l k = do
   if inBand v l then clickBand env v l
   else when (l.row >= 0) do
     when (l.row /= before.cur) $ selectPart env l.row true
+    -- パートを選ぶと状態が変わるので、読み直したものを渡す
     st <- Ref.read env.st
     k v st (curPart st) (noteAt v st st.cur l.x l.y)
 
@@ -424,9 +428,11 @@ tapAt :: Env -> Loc -> Effect Unit
 tapAt env l =
   onStaff env l \v st p hit -> do
     case hit of
+      -- 音符の上: 選択モードでは選択に足す・外す (指では Shift が使えないため)。入力モードではその音だけを選ぶ
       Just h -> do
         Ref.write st { sel = if st.mode == "select" then Set.toggle h.id st.sel else Set.singleton h.id, cursor = h.tick } env.st
         preview env p h
+      -- 空いている所: 入力モードなら音符を置き、選択モードなら選択を外してカーソルを移す
       Nothing ->
         if st.mode == "input" then do
           insertNote env (snapTick st l.rawTick) (valueAt v (curKeyOf st.score) p st.cur l.y false) { join: joinWanted st p false, noUndo: false, keepCursor: false }

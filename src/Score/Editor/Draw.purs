@@ -468,7 +468,12 @@ drawMapDown env mv = do
       when (dv.w >= mapWideWidth) $ Icons.draw cv (partIconKey p) (10.0 + tw + 2.0) (ty - 7.0) 14.0
   Ref.write false env.mapDirty
 
--- | 全体図を更新する。下地が古ければ描き直し、いま見えている範囲の枠を重ねる
+-- | 全体図 (横 = 曲全体の音の並び、縦 = パートの一覧) を更新する。
+-- |
+-- | 音の並びを毎回描くと重いので、2 段に分けている。
+-- |   下地 (base)  音の並びやパート名。画面には出ない別のキャンバスに描いておき、必要なときだけ描き直す
+-- |   枠など       見えている範囲・選んでいるパート・再生位置。毎回、下地を写した上に重ねる
+-- | 再生中もこの関数が繰り返し呼ばれるが、ふつうは下地を写すだけで済む
 drawMaps :: Env -> Effect Unit
 drawMaps env = do
   ms <- Ref.read env.maps
@@ -480,7 +485,9 @@ drawMaps env = do
       st <- Ref.read env.st
       v <- getView env
       cw <- D.clientWidth env.scroller
-      -- 縦の図の下地は、今見えている横の範囲だけを描くので、スクロールや拡大でも描き直す
+      -- 下地を描き直すのは、楽譜か大きさが変わった (mapDirty) ときと、横の見え方が変わったとき。
+      -- 縦の図の下地は今見えている横の範囲の音だけを描くので、スクロール・拡大・幅の変化でも古くなる。
+      -- 前に描いたときの見え方を、キャンバスの data-vk に文字列で覚えておいて比べる
       oldKey <- D.getData mv.cv "vk"
       let newKey = show v.sl <> "," <> show v.ppt <> "," <> show cw
       D.setData mv.cv "vk" newKey
@@ -494,12 +501,15 @@ drawMaps env = do
       drawMapDownWindow mv dv st v sz
     _, _ -> pure unit
 
--- | 全体図の大きさ (キャンバスの CSS の大きさと画面の倍率) と、楽譜全体・表示領域の大きさ (px)
+-- | 全体図の大きさ。w・h は CSS の px、dpr は画面の倍率 (キャンバスの実際の画素数は w * dpr、h * dpr)
 type MapDims = { w :: Number, h :: Number, dpr :: Number }
 
+-- | 楽譜の大きさ (px)。contentW・contentH は楽譜全体 (スクロールする中身)、cw・ch はそのうち見えている部分。
+-- | 「中身の中の位置 / 中身の大きさ * 図の大きさ」で、楽譜の位置を全体図の位置に直す
 type ContentSize = { contentW :: Number, contentH :: Number, cw :: Number, ch :: Number }
 
--- | 下地を写して、その上に枠を描ける状態にする
+-- | 下地を写して、その上に枠を描ける状態にする。
+-- | 写すときは画素どうしを 1 対 1 で合わせるため倍率を 1 に戻し、そのあと、CSS の px で描けるように倍率を掛け直す
 restoreMapBase :: MapView -> MapDims -> Effect Unit
 restoreMapBase m d = do
   D.setTransform m.ctx 1.0 0.0 0.0 1.0 0.0 0.0
@@ -513,17 +523,21 @@ drawMapAcrossWindow m d st v sz playTick = do
   let
     c = m.ctx
     np = A.length st.score.parts
+    -- 枠の左端と幅。長い曲では枠が細くなりすぎるので、mapMinWindow より狭くしない
     x0 = (v.sl / sz.contentW) * d.w
     w = max mapMinWindow ((sz.cw / sz.contentW) * d.w)
+    -- パート 1 つ分の高さと、見えている最初と最後のパート (パートが無くても 0 で割らず、番号もはみ出さないようにする)
     band = (d.h - mapPad * 2.0) / toN (max 1 np)
     firstRow = clampI 0 (max 0 (np - 1)) (Int.floor (v.sTop / staffH))
     lastRow = clampI firstRow (max 0 (np - 1)) (Int.floor ((v.sTop + sz.ch - header) / staffH))
+  -- 見えていない左右を暗くし、見えているパートの行に色を敷く
   D.setFill c colMapShade
   D.fillRect c 0.0 0.0 x0 d.h
   D.fillRect c (x0 + w) 0.0 d.w d.h
   D.setFill c colSelBg
   D.fillRect c x0 (mapPad + toN firstRow * band) w (toN (lastRow - firstRow + 1) * band)
   mapWindowFrame c x0 0.0 w d.h
+  -- 再生位置の縦線 (太さ 2 px)。拍の位置は、左の余白 (gutter) を足して中身の中の px に直す
   for_ playTick \t -> do
     D.setFill c colPlay
     D.fillRect c (((v.gutter + t * v.ppt) / sz.contentW) * d.w - 1.0) 0.0 2.0 d.h
@@ -536,9 +550,11 @@ drawMapDownWindow m d st v sz = do
     c = m.ctx
     y0 = (v.sTop / sz.contentH) * d.h
     h = max mapMinWindow ((sz.ch / sz.contentH) * d.h)
+  -- 選んでいるパートの行 (左端のパートの色の帯は隠さない)
   when (st.cur < A.length st.score.parts) do
     D.setFill c colMapCur
     D.fillRect c mapColorBar ((header + toN st.cur * staffH) / sz.contentH * d.h) (d.w - mapColorBar) (staffH / sz.contentH * d.h - 1.0)
+  -- 見えていない上下を暗くする
   D.setFill c colMapShade
   D.fillRect c 0.0 0.0 d.w y0
   D.fillRect c 0.0 (y0 + h) d.w d.h
@@ -752,17 +768,25 @@ groupByTick = foldl step []
 -- | 1 小節のメロディの音符から、描く要素 (音符・休符・タイ) を作る。
 -- | 小節をまたぐ音は小節ごとに分けてタイでつなぎ、1 つの音符の形で書けない長さは、書ける長さに分けてタイでつなぐ。
 -- | 臨時記号は、調号と小節内でそれまでに出た変化から、必要なときだけ付ける (小節の始めからやり直し)。
--- | 空いた所は休符にする。符幹の向き (stemUp) はここでは決めず、drawItems が音の位置から決める
+-- | 空いた所は休符にする。符幹の向き (stemUp) はここでは決めず、drawItems が音の位置から決める。
+-- |
+-- | 引数: k 調号 (♯の数。♭は負)、inBar この小節に掛かる音符 (開始時刻順)、b0・b1 小節の始めと終わり (tick)、isCur 選んでいるパートか。
+-- | 小節の頭から和音を 1 つずつ見て、次の 3 つを引き継ぎながら進む。
+-- |   pos0      どこまで描く要素で埋めたか (ここから次の音までが空いていれば休符になる)
+-- |   items     できた要素
+-- |   accState  この小節で今効いている臨時記号 (全音階番号 → 変化)
 melodyItems :: St -> Int -> Part -> Array SNote -> Number -> Number -> Boolean -> Array Item
 melodyItems st k p inBar b0 b1 isCur =
   let
     ref = clefRef (clefOf p)
     step acc g =
       let
+        -- 前後の小節にはみ出す音は、この小節に入る部分 (s〜e) だけを描く
         s = max g.tick b0
         e = min (g.tick + g.len) b1
         hr = spellHeads st k ref b0 isCur acc.accState g.notes
       in
+        -- 前の音がまだ鳴っている間に始まる音は、1 つの声部では書けないので描かない
         if s < acc.pos0 then acc
         else
           { pos0: e
@@ -773,11 +797,16 @@ melodyItems st k p inBar b0 b1 isCur =
   in
     fillRest r.items r.pos0 b1
 
--- | from から to まで空いていれば、休符を後ろに足す
+-- | from から to まで空いていれば、休符を後ろに足す (空いていなければそのまま)。
+-- | 小節の途中の空きと、最後の音から小節の終わりまでの空きの、両方に使う
 fillRest :: Array Item -> Number -> Number -> Array Item
 fillRest items from to = if from < to then A.snoc items (restItem from to) else items
 
--- | 和音の音を符頭にする。accs は、この小節で今効いている変化 (全音階番号 → 変化)。
+-- | 和音の音を符頭にし、臨時記号が要るかを決める。accs は、この小節で今効いている変化 (全音階番号 → 変化)。
+-- |
+-- | 全音階番号 (sp.d) は、五線の段を下から数えた番号。ド♯とドは同じ番号で、変化 (sp.acc: 1 = ♯、-1 = ♭、0 = なし) だけが違う。
+-- | 同じ段で最後に出た変化 (無ければ調号) と違うときだけ記号を付け、同じなら省く。記号は次の小節で効き目が切れる。
+-- | 和音の中でも 1 音ずつ順に見るので、返す accState は、この和音の後で効いている変化になる。
 -- | 前の小節から続く音 (b0 より前に始まった音) には臨時記号を付けず、変化も覚えない
 spellHeads :: St -> Int -> Int -> Number -> Boolean -> Map.Map Int Int -> Array SNote -> { accState :: Map.Map Int Int, heads :: Array Head }
 spellHeads st k ref b0 isCur accs = foldl step { accState: accs, heads: [] }
@@ -798,11 +827,15 @@ spellHeads st k ref b0 isCur accs = foldl step { accState: accs, heads: [] }
       , heads: A.snoc r.heads { pos: sp.d - ref, kind: "n", color: headColor st isCur n, acc, id: n.id }
       }
 
--- | s から e までの音を、書ける長さの音符に分けてタイでつなぐ。臨時記号は最初の音符だけに付ける。
+-- | s から e までの音を、書ける長さの音符に分けてタイでつなぐ。臨時記号は最初の音符だけに付ける
+-- | (例: 2 拍半の長さは、2 分音符と 8 分音符をタイでつなぐ)。
+-- | タイは「出る側」(tieOut。次の音符 tieTo まで、または小節の終わりまで引く) と、
+-- | 「入る側」(tieIn。前の小節から続いてくる短い線) に分けて記録する。
 -- | over は、音が小節の前 (before)・後ろ (after) にはみ出しているか
 tiedItems :: Array Head -> String -> Number -> Number -> { before :: Boolean, after :: Boolean } -> Array Item
 tiedItems heads color s e over = (foldl step { i: 0, t: s, items: [] } shapes).items
   where
+  -- 長さを、書ける音符の形に大きい順に分けたもの
   shapes = shapesOf (e - s)
   lastIndex = A.length shapes - 1
   step acc sh =
@@ -960,10 +993,15 @@ drawChord c v r it up beamed b1 = do
     when sh.tri $ tri c x (if up then y2 - 7.0 else y2 + 8.0) it.color
   pure { stemX, yFar, yNear }
 
--- | 2 度でぶつかる符頭を、符尾の反対側にずらす量 (位置は低い順)。ずらした符頭の隣はずらさない
+-- | 2 度でぶつかる符頭を、符尾の反対側にずらす量 (px)。ps は符頭の位置 (低い順) で、返す並びもその順。
+-- |
+-- | 隣の段の符頭 (ドとレなど) は同じ列に置くと重なるので、片方を右か左の列へ移す。
+-- | 符尾が上向きなら、下から順に見て上の音を右 (符尾の右側) へ、下向きなら、上から順に見て下の音を左 (符尾の左側) へ移す。
+-- | 3 つ以上続くときは 1 つおきに移す (ド・レ・ミなら、レだけを移す)
 headShifts :: Boolean -> Array Int -> Array Number
 headShifts up ps = if up then shifts headShift ps else A.reverse (shifts (-headShift) (A.reverse ps))
   where
+  -- 並びの順に見て、直前の符頭 (prev) と 1 段違いで、しかも直前が動いていなければ dx だけ動かす
   shifts :: Number -> Array Int -> Array Number
   shifts dx qs = (foldl (step dx) { prev: Nothing, out: [] } qs).out
   step dx acc q =
@@ -975,7 +1013,10 @@ headShifts up ps = if up then shifts headShift ps else A.reverse (shifts (-headS
     in
       { prev: Just { pos: q, dx: d }, out: A.snoc acc.out d }
 
--- | 和音の臨時記号を、上の音から順に描く。音の位置が近い (6 段未満) 記号どうしは、左の列へずらす。right は一番右の列の右端
+-- | 和音の臨時記号を、上の音から順に描く。right は一番右の列の右端 (px)。
+-- |
+-- | 記号は縦に長いので、近い音の記号を同じ列に置くと重なる。右の列から順に見て、すでに描いたどの記号とも
+-- | 6 段以上離れている最初の列に置く。どの列にも置けなければ、左に新しい列 (8 px 間隔) を作る
 drawAccidentals :: D.Ctx -> View -> Int -> Number -> Array Head -> Effect Unit
 drawAccidentals c v r right heads = do
   D.setFont c (glyphFontSpec ls)
@@ -984,7 +1025,7 @@ drawAccidentals c v r right heads = do
   void $ A.foldM place [] (A.reverse (A.filter (\h -> h.acc /= "") heads))
   D.setTextAlign c "left"
   where
-  -- cols: 列ごとの、もう描いた記号の位置
+  -- cols: 列ごとの、もう描いた記号の位置 (先頭が一番右の列)。1 つ描くたびに、位置を足した cols を次へ渡す
   place cols h = do
     let
       near q = N.abs (toN (q - h.pos)) < 6.0

@@ -442,6 +442,7 @@ expandLoops src track = run do
                 digits = countDigits src j
                 count = if digits > 0 then fromMaybe 2 (Int.fromString (SCU.slice j (j + digits) src)) else 2
               _ <- Ref.write (j + digits) iR
+              -- 展開後の長さの合計は、入れ子の内側とも共有する (内側だけ小さくても、外側で何倍にもなるため)
               total <- Ref.read totalR
               case repeatBody bodyParts count total of
                 Just r -> do
@@ -479,13 +480,17 @@ expandLoops src track = run do
   pure { out: map (S.joinWith "") top, errors: e }
 
 -- | ループの中身 (':' で区切った部分) を count 回並べる。最後の回は最初の ':' で抜ける。
+-- | 例: [c d : e]3 は、parts = ["c d ", " e"]、count = 3 で、「c d e c d e c d」にあたる文字列になる。
+-- |
 -- | total は、これまでの展開で作った文字数 (途中の長さもすべて足す)。maxExpanded を超えたら Nothing
 repeatBody :: Array String -> Int -> Int -> Maybe { text :: String, total :: Int }
 repeatBody parts count = go 0 " "
   where
+  -- first は毎回入る部分 (最初の ':' まで)、rest は最後の回だけ飛ばす部分 (':' が無ければ空)
   first = fromMaybe "" (A.head parts)
   rest = S.joinWith "" (A.drop 1 parts)
   -- 繰り返しの境目に空白を入れる (リズムトラックで "…H" と "B…" がつながって 1 打にならないように)
+  -- 1 回分を足すたびに上限を調べ、[c]999999 のような指定でもメモリを使い切る前にやめる
   go k text total
     | k >= count = Just { text, total }
     | otherwise =

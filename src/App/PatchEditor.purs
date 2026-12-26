@@ -258,7 +258,8 @@ algPadY = 20.0
 -- | 図の線の引き方: 始点に移る・横に引く・縦に引く (SVG のパスの同じ名前の命令)
 data PathCmd = M Number Number | H Number | V Number
 
--- | SVG の線。arrow は終わりに矢じりを付けるか (矢じりの形は drawAlg の marker)
+-- | SVG の線 (path)。cls は CSS のクラス (色と太さは style.css で決める)、
+-- | arrow は終わりに矢じりを付けるか (矢じりの形は drawAlg の marker)
 svgPath :: String -> Boolean -> Array PathCmd -> String
 svgPath cls arrow cmds =
   "<path d=\"" <> S.joinWith " " (map cmd cmds) <> "\" class=\"" <> cls <> "\"" <> (if arrow then " marker-end=\"url(#arr)\"" else "") <> "/>"
@@ -268,11 +269,15 @@ svgPath cls arrow cmds =
     H x -> "H" <> fmtNum x
     V y -> "V" <> fmtNum y
 
--- | SVG の文字
+-- | SVG の文字。x・y は CSS の text-anchor で決まる基準点と、文字の下端 (ベースライン)
 svgText :: String -> Number -> Number -> String -> String
 svgText cls x y text = "<text x=\"" <> fmtNum x <> "\" y=\"" <> fmtNum y <> "\" class=\"" <> cls <> "\">" <> text <> "</text>"
 
--- | アルゴリズム図を SVG で描く。オペレータを箱、変調を矢印、キャリアは色を変え、フィードバック (FB) が 0 でなければ OP1 に自分への矢印と FB の値を添える
+-- | アルゴリズム図を SVG で描く。オペレータを箱、変調を矢印、キャリアは色を変え、フィードバック (FB) が 0 でなければ OP1 に自分への矢印と FB の値を添える。
+-- |
+-- | 箱の並び (列と行) は algPositions、つなぎ方は algorithms の表にあり、ここではそれを px に直して線を引くだけ。
+-- | 左から右へ信号が流れ、キャリアの出力は右の縦線 (bus) にまとめて OUT へ出る。
+-- | SVG は後に書いたものほど手前に出るので、線 → フィードバック → 箱の順に書き、線の端を箱の下に隠す
 drawAlg :: D.Element -> Patch -> Effect Unit
 drawAlg svg patch = do
   let
@@ -288,16 +293,19 @@ drawAlg svg patch = do
       Nothing -> { x: 0.0, y: 0.0 }
     middle i = (box i).y + algBoxH / 2.0
     right i = (box i).x + algBoxW
+    -- 変調の矢印 (a が b を変調する)。同じ高さなら横に 1 本、違う高さなら b の少し手前で縦に折れる
     edges = maybe [] _.edges (A.index algorithms patch.alg) <#> \(Tuple a b) ->
       let
         x2 = (box b).x
         turn = if N.abs (middle a - middle b) < 0.5 then [] else [ H (x2 - 9.0), V (middle b) ]
       in
         svgPath "wire" true ([ M (right a) (middle a) ] <> turn <> [ H (x2 - 1.0) ])
+    -- 各キャリアから縦線 (bus) までの横線
     outs = carriers <#> \i -> svgPath "wire out" false [ M (right i) (middle i), H busX ]
     yMin = fromMaybe 0.0 (minimum (map middle carriers))
     yMax = fromMaybe 0.0 (maximum (map middle carriers))
     midY = (yMin + yMax) / 2.0
+    -- フィードバック: OP1 の箱の上を、右から左へ回って戻る矢印
     op1 = box 0
     feedback =
       if patch.fb > 0 then
@@ -306,6 +314,7 @@ drawAlg svg patch = do
         , svgText "fblabel" (op1.x + algBoxW + 2.0) (op1.y - 6.0) ("FB" <> show patch.fb)
         ]
       else []
+    -- オペレータの箱と番号。ノイズ波形のものは、番号に N を付けて見た目も変える
     boxes = A.range 0 (opCount - 1) <#> \i ->
       let
         b = box i
@@ -315,9 +324,11 @@ drawAlg svg patch = do
         "<rect x=\"" <> fmtNum b.x <> "\" y=\"" <> fmtNum b.y <> "\" width=\"" <> fmtNum algBoxW <> "\" height=\"" <> fmtNum algBoxH
           <> "\" rx=\"4\" class=\"" <> cls <> "\"/>"
           <> svgText "olabel" (b.x + algBoxW / 2.0) (middle i + 4.0) (show (i + 1) <> (if noise then "N" else ""))
+    -- 矢じりの形。svgPath の arrow が、この id (arr) を指して使う
     marker =
       "<defs><marker id=\"arr\" viewBox=\"0 0 6 6\" refX=\"5.5\" refY=\"3\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">"
         <> "<path d=\"M0,0 L6,3 L0,6 z\" class=\"arrow\"/></marker></defs>"
+    -- キャリアをまとめる縦線と、その中央から出る OUT の矢印
     bus =
       [ svgPath "wire out" false [ M busX yMin, V yMax ]
       , svgPath "wire out" true [ M busX midY, H (busX + 14.0) ]
