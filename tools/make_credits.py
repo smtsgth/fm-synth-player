@@ -48,7 +48,7 @@ SOURCES = {
     'papageno620.sakura.ne.jp': ('papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)', 'ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章',
         'https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid',
         '利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認'),
-    'Wikimedia Commons': ('Wikimedia Commons の MIDI (データ作成: D.L. Viens、改訂: wangyichi)', 'ベートーヴェンの交響曲第 9 番 第 4 楽章',
+    'Wikimedia Commons': ('Wikimedia Commons の MIDI (データ作成: Michael A. Abelson、D.L. Viens、改訂: wangyichi)', 'ベートーヴェンの交響曲第 9 番 全 4 楽章',
         'https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid',
         '掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認'),
     'IMSLP': ('IMSLP の MIDI (データ作成: Robert A. Hudson)', 'ピアポントのジングルベル (原題 The One Horse Open Sleigh)',
