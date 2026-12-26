@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 917 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 926 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -23,6 +23,7 @@
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
 | [gifx.co の MIDI](https://gifx.co/) | 23 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67 のうち 22 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 4 曲は「Angelo Ovidi, 1999」の著作権表示あり) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [piano-midi.de の MIDI (データ作成: Bernd Krueger)](http://www.piano-midi.de/) | 9 | メンデルスゾーンの無言歌集 Op. 19-1〜4・Op. 30-1〜5 | Copyright © 2004–2015 by Bernd Krueger。利用者がサイトから用意したファイル。強弱を調整して MML に変換した。再配布の条件はサイトの利用条件を要確認 |
 | [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid) | 4 | ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [Wikimedia Commons の MIDI (データ作成: Michael A. Abelson、D.L. Viens、改訂: wangyichi)](https://commons.wikimedia.org/wiki/File:Sym_9_Fourth_Movement.mid) | 4 | ベートーヴェンの交響曲第 9 番 全 4 楽章 | 掲載ページの表示はパブリックドメイン (PD-old)。データ作成者の許諾の記載はないので要確認 |
 | [IMSLP の MIDI (データ作成: Robert A. Hudson)](https://imslp.org/wiki/The_One_Horse_Open_Sleigh_(Pierpont%2C_James)) | 1 | ピアポントのジングルベル (原題 The One Horse Open Sleigh) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)。MML に変換 |
@@ -48,7 +49,7 @@
 | ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 86 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
 | シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 54 |
-| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 34 |
+| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 43 |
 | ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 46 |
 | シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 54 |
 | リスト | フランツ・リスト (Franz Liszt) | 1811–1886 | 3 |
@@ -1497,6 +1498,20 @@
 | 家路 (交響曲第9番「新世界より」第2楽章) | `songs/dvorak-largo.mml` |
 | 交響曲第9番「新世界より」第3楽章 (ドヴォルザーク) | `songs/dvorak-sym9-3.mml` |
 | 交響曲第9番「新世界より」第4楽章 (ドヴォルザーク) | `songs/dvorak-sym9-4.mml` |
+
+### メンデルスゾーン 無言歌集 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / piano-midi.de (9 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 無言歌集 第 1 巻 Op. 19-1 ホ長調「甘い思い出」 | `songs/mendelssohn-op19-1.mml` |
+| 無言歌集 第 1 巻 Op. 19-2 イ短調「後悔」 | `songs/mendelssohn-op19-2.mml` |
+| 無言歌集 第 1 巻 Op. 19-3 イ長調「狩の歌」 | `songs/mendelssohn-op19-3.mml` |
+| 無言歌集 第 1 巻 Op. 19-4 イ長調「信頼」 | `songs/mendelssohn-op19-4.mml` |
+| 無言歌集 第 2 巻 Op. 30-1 変ホ長調「黙想」 | `songs/mendelssohn-op30-1.mml` |
+| 無言歌集 第 2 巻 Op. 30-2 変ロ短調「安らぎもなく」 | `songs/mendelssohn-op30-2.mml` |
+| 無言歌集 第 2 巻 Op. 30-3 ホ長調「慰め」 | `songs/mendelssohn-op30-3.mml` |
+| 無言歌集 第 2 巻 Op. 30-4 ロ短調「さすらい人」 | `songs/mendelssohn-op30-4.mml` |
+| 無言歌集 第 2 巻 Op. 30-5 ニ長調「小川」 | `songs/mendelssohn-op30-5.mml` |
 
 ### ガストルディ 名曲 — ジョヴァンニ・ジャコモ・ガストルディ (Giovanni Giacomo Gastoldi, c.1554–1609) / scorebase.org (1 曲)
 

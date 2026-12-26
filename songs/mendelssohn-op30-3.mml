@@ -1,0 +1,31 @@
+#meter 4/4
+#key 4   ; ホ長調 / 嬰ハ短調
+; 無言歌集 第 2 巻 Op. 30-3 ホ長調「慰め」 (piano-midi.de の MIDI, Copyright © Bernd Krueger より)
+A  t61.75 @0 v4 p64 q7 l2 v8 o2 e16 v6 b16 > e16 g+16 r4 v7 g+16 v6 b16 > e16 g+16 r4 | r3&96 t62.7 r32 t61.75 r32 t60.79 r96 t60.31 r48 t59.83 r48 t59.35 r96 t58.87 r32 t57.92 r4 t55.04 v4 o2 b8 r8 | t62.7 v6 e8 r4. v4 > 'eg+' | t62.22 'c+ea' 'c+e'
+A  t60.31 < b4. r8 t61.75 v6 'b>f+'4 t60.79 r8 t56.48 r16 v7 'g+>f+'16 | t61.75 'f+>f+' t60.31 v4 'b>f+' | t61.75 e4 r4 t62.7 r4. t55.52 r8 | t62.22 r&8 t63.66 r8 t62.22 v5 > b4
+A  t60.31 'a>c+' t61.75 v4 < 'b>f+'4 t60.79 'a>f+'8. v5 'g+>f+'16 | t61.75 'f+>f+' t60.31 v4 < 'b>b' | t61.75 > e t61.75 v6 'e>e'4 t60.79 v7 'd+>d+'4 | t61.75 v8 'c+>c+'4 v9 < 'b>b'4 t60.31 'a+>a+'4 t58.87 v10 'g+>g+'4
+A  t61.75 'f+>f+' t61.75 'f+>f+' | t61.75 'f+>f+' t60.31 v9 'f+>f+' | t61.75 v7 'b>b'2. t61.75 v4 > 'f+>e'4 | t61.27 v6 'b>d+'4 t62.22 r8 t65.1 r16 t63.66 r16 t62.22 r8 t61.75 r8 t61.75 v4 'f+>e'4
+A  t61.27 v6 'b>d+'8 v7 'b>b'8 v8 > 'c+b'8 v7 'd+b'8 t62.7 v4 'eg+' | t62.22 r 'c+e' | t60.31 < b4. r8 t61.75 v6 'b>f+'4 t60.79 r8 t56.48 r16 v7 'g+>f+'16 | t61.75 'f+>f+' t60.31 v4 'b>f+'
+A  t61.75 e4 r4 t61.75 r4 t59.83 r8 t56.48 r16 v7 > 'c+b'16 | t61.75 v8 < 'b>b' t61.75 v7 > 'eb'4 t59.83 v8 'd+b'8. v7 'c+b'16 | t61.75 v8 < 'b>b' t60.79 v5 'b>f+'4 t57.92 'a>f+'8. v6 'g+>f+'16 | t59.83 'f+>f+' t58.39 v4 < 'b>b'
+A  t61.75 v7 > e16 v5 b16 > e16 r2.&16 | r3&96 t62.7 r32 t61.75 r32 t60.79 r96 t60.31 r48 t59.83 r48 t59.35 r96 t58.87 r32 t57.92 r4 t55.04 v4 o1 'b>b'8 r8 | t62.7 'e>e'8 t62.7 r2..
+B  @0 v4 p64 q7 l2 r1 | r1 | r2.. t55.52 r8 | r2. t59.83 r8 t54.56 r8
+B  o3 e4 d+8 r4. v6 < 'a>f+'8. r16 | r2. t58.87 r8 t52.17 r8 | r v4 > 'eg+' | 'c+g+>c+' v7 > c+
+B  r2.. t56.48 r8 | r2. t58.87 r8 t52.17 r8 | r2.. t56.48 r8 | r2.. t52.17 r8
+B  r2. t60.79 r8 t56.48 r8 | r2. t58.87 r8 t56 r8 | r8 t65.1 r8 t62.22 r8 t65.1 r16 t63.66 r16 t62.22 r8 t61.75 r4 t55.04 r8 | r8 t65.1 r2. t55.04 r8
+B  r8. t56 r8 t53.13 r8 t41.16 r4&16 v4 < d+4 | 'c+ea' r4 t59.83 r8 t54.56 r8 | e4 d+8 r4. v6 < 'a>f+'8. r16 | r2. t58.87 r8 t52.17 r8
+B  r v7 > 'eb'4 v8 'd+b'8. r16 | r2.. t56.48 r8 | r2.. t53.61 r8 | r2. t55.04 r8 t52.17 r8
+B  r8. v5 g+16 r4 v6 g+16 v5 b16 > e16 g+16
+C  @0 v8 p64 q7 l16 r4 o3 b v6 > e g+ b r4 v8 b v6 > e g+ b | v7 o3 b v6 > g+ b > e v8 g+ v7 b > e g+ v8 b8 r8 v4 o3 'ab>d+'8 r8 | v5 'g+b>e'8 r4. v7 'b>eg+'4 v8 > f+8. v7 e | e2 v5 < a+2
+C  v6 b4. r8 v8 'b>df+'4 v9 > 'c+f+'8. < 'b>fg+' | r4. v7 > f+8 v6 < a2 | v5 'g+>e'4 r4 v7 'b>eg+'4 r4 | v11 o5 e4. v9 d+8 v10 c+8 v9 < b8 a8 t56.96 g+8
+C  v10 > c+4 r2. | r2 v7 < c+8 v6 d+8 v7 g+8. f+ | r1 | r2 v10 'c+ef+'8 v9 'c+ea+'8 r8. 'c+eb'
+C  v10 'c+eb'4 v11 a+8 r8 'g+b>e'4 r4 | r1 | r8 v8 f+4 r8 d+8 e8 v9 d+8. v7 c+ | r8 v8 f+4 r8 d+8 e8 v9 d+8. v7 c+
+C  r8 v8 'd+f+'8 v10 e8 v8 'f+a'8 v7 < 'b>eg+'4 v8 > f+8. v7 e | e2 v5 < a+2 | v6 b4. r8 v8 'b>df+'4 v9 > 'c+f+'8. < 'b>fg+' | r4. v7 > f+8 v6 < a2
+C  v5 'g+>e'4 r4 v10 > 'eg+b'4 r8. 'ega+>c+' | r2 'eg+b'4 v11 'f+b'8. v10 'ega+>c+' | v12 'd+f+b>d+'2 v7 < 'b>df+'4 v8 > 'c+f+'8. < 'b>fg+' | 'a>f+a'4. v6 > f+8 v5 < a2
+C  r4 v6 b r2&8. | b v5 > g+ b > e r2 v4 o3 'ab>d+'8 r8 | 'g+b>e'8
+D  @0 v6 p64 q7 l8 r1 | r1 | r1 | v8 o4 b v6 a4 g+ v7 f+ v6 e d+ e
+D  v7 g+4 v6 f+ r2&8 | v10 < 'a>f+a'4. r v7 > c+ v6 d+ v7 g+8. f+16 | r2. v8 f+8. v7 e16 | v8 e2. f4&
+D  f4 v6 f+ r < 'b>df+'4 v7 > 'c+f+'8. < 'b>fg+'16 | 'a>f+a'4. > f+ v6 < a2 | v5 'g+>e'2 v8 'g+b'4 v9 'f+a+>c+'8. > 'cd+'16 | v10 < 'g+>c+e'4. v9 > 'c+eg+' r4 v10 'c+e>c+'8. r16
+D  r2. v11 'f+a+>d+'8. v9 'e>c+'16 | v11 'd+f+b'4 v9 'c+ea+'8. v7 < 'b>d+g+'16 v10 'a+>ef+' v8 > 'c+e' v9 < 'a+>eg+' v8 > 'c+e' | v9 < 'b>d+' v6 'b>d+' 'a+>c+' 'g+b>e' 'f+b'4 'f+a+'4 | v7 'f+b' v6 'b>d+' 'a+>c+' 'g+b>e' 'f+b'4 'f+a+'4
+D  v8 b v9 > b4 r2 t55.52 r | v8 b v6 a4 g+ v7 f+ v6 e d+ e | v7 g+4 v6 f+ r2&8 | v10 < 'a>f+a'4. r v7 > c+ v6 d+ v7 g+8. f+16
+D  r2. v11 'f+b'8. r16 | v12 'd+f+b>d+'2 r2 | r1 | r2 v6 c+ v5 d+ v6 g+8. v5 f+16
+D  e4 r16 e16 g+16 b16 r4 v6 b16 v5 > e16 g+16 b16 | r4 v6 g+16 v5 b16 > e16 v6 g+16 b
