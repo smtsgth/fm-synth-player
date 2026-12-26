@@ -1,0 +1,60 @@
+#meter 2/4
+#key -3   ; 変ホ長調 / ハ短調
+; 真夏の夜の夢 Op. 61 第 10 曲 葬送行進曲 (gifx.co の MIDI, © 2001 J. F. Lucarelli より)
+A  t199.02 @56 v7 p77 q7 l8 r4 t170 r o4 'eg'16 'eg'16 | t168.79 'eg' 'ce' t169.85 'eg' 'eg' | t175 'ce' 'eg' t168.79 'eg'4& | 'eg' 'ce'4 'eg'
+A  t168.79 'e>c'4 t169.85 'e>c' 'g>d'& | 'g>d' 'g>d' t168.79 > 'ce' 'df' | t169.85 'ce' < 'g>d'4 g16 g16 | t168.79 'eg' 'ce' t169.85 'eg' 'eg'
+A  t175 'ce' 'eg' t168.79 'eg'4& | 'eg' 'ce'4 'eg' | t168.79 'e>c'4 t169.85 'e>c' g& | g16. r32 'g>d' t162.38 'e>c'4&
+A  'e>c'4 t164.5 r4 | t150 r2 | r4 t59 r4 | r4 t170 r g16 g16
+A  t168.79 'eg' 'ce' t169.85 'eg' 'eg' | t175 'ce' 'eg' t168.79 'eg'4& | 'eg' 'ce'4 'eg' | t166.9 'e>c'4 t164.51 'e>c' g&
+A  g16. r32 'g>d' t149.17 'e>c'4& | 'e>c'2& | 'e>c'4 r4 | t63.5 r4 t72 r4
+A  t63.5 r4 t72 r4 | t63.5 r4 t72 r4 | t63.5 r4 t72 r4 | t63.5 r4 t72 r4
+A  t63.5 r4 t72 r4 | t63.5 r4 t72 r4 | t63.5 r4 t72 r4 | t63.5 r4 t72 r4
+A  t63.5 r4 t72 r4 | t63.5 r4 t69.5 r4 | t60 r4 t30 r4 | t66 r4 t72 r4
+A  t66 r4 t72 r4 | r2 | t64 r4 t40.12 r4 | t66 r4 t72 r4
+A  t66 r4 t72 r4 | r2 | t63.5 r4 t32.2 r4 | t63.5 r4 t72 r4
+A  t63.5 r4 t72 r4 | t63.5 r4 t72 r4 | t60 r4 t24.64 r4 | t63.5 r4 t72 r4
+A  t63.5 r4 t69 r4 | t60.5 r4 t65.5 r4 | t57 r4 t40 r4
+B  @56 v7 p77 q7 l8 r2 | r2 | r2 | t169.85 r4 t175 r4
+B  r2 | t175 r2 | r4 t175 r4 | r2
+B  r2 | t169.85 r4 t175 r4 | r4. o5 d | t171.5 e r4.
+B  t159.69 r2 | r2 | r2 | r2
+B  r2 | r2 | t169.85 r4 t175 r4 | r4. d
+B  t156.22 e r4. | t122.37 r4 t103.81 r4 t80
+C  @47 v8 p107 q7 l8 r2 | r2 | r o3 c16 c16 c < g | > c c < g > c
+C  c4. < g& | g g > c4 | c < g4 g | > c < g > c < g&
+C  g g16 g16 > c < g | > c c < g > c | c4. < g& | g g > c4
+C  c < g > c < g | > c16 c16 c24 c%10 v7 c16 c32 c32 c16 c32 c32 c32& | c32 c32 v6 c32 c16 c%10 c24 c16 r8. | r4. v8 < g16 g16
+C  > c < g > c c | < g > c c4& | c < g4 g | > c4 c < g&
+C  g g > c16 c16 c24 c%10 v7 c32& | c32 c32 c32 c16 c32 c32 c16 c32 v6 c32 c16 c%10 c24 | c16 r4.. | v3 c8. c16 c c
+C  c < g > c < g | > c8. c16 c c | c r c r | v4 c r < g r
+C  > c r4 c | c r < g r | > c r4. | c r < g r
+C  > c r4 c | c r < g r | > c4 r4 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | v7 c r < g r
+C  > c r4 c | c r < g r | > c4 r4 | v3 c8. c16 c c
+C  c < g > c < g | > c8. c16 c c | c4
+D  @70 v5 p80 q7 l4 r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | o3 c8. c16 c8 c8
+D  c8 d8 e-8 d8 | c8. c16 c8 c8 | c c | c < g
+D  > c c8 c8 | c < g | > c2 | c < g
+D  > c c8 c8 | c < g | > c2 | v4 e- v5 e-
+D  < b- > e- | e- v6 e- | v7 d v5 < g8 r8 | > e- e-
+D  < b- > e- | e- v6 e- | v7 d v5 < g8 r8 | v8 > c < g
+D  > c c8 c8 | c < g | > c2 | v5 c8. c16 c8 c8
+D  c8 d8 e-8 v4 d8 | c8. c16 c8 v3 c8 | c < c
+E  @71 v5 p65 q7 l16 r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r4. o4 g8 | > g8. g- d f e- d
+E  c8 e-8 < g8 g8 | > g8. g- d f e- d | c4 c8 < g8 | > g8. g- d f e- d
+E  c8 e-8 < g8 g8 | > g8. g- d f e- d | c2 | v4 < e- f v5 g a- b-8 b-8
+E  a-8 a-8 g4 | e- f g a v6 b-8 v7 b-8 | v8 a v7 > c v6 < b- a v5 g8 r8 | e- f g a- b-8 b-8
+E  a-8 a-8 g4 | e- f g a v6 b-8 v7 b-8 | v8 a v7 > c v6 < b- a v5 g8 v8 g8 | v9 > g8. v8 g- d f e- d
+E  c8 e-8 < g8 g8 | > g8. g- d f e- d | c4 v7 > c8

@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 950 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 969 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -22,7 +22,7 @@
 | [ne.jp/asahi/yyy/simarisu の MIDI](http://www.ne.jp/asahi/yyy/simarisu/midi/009/049.lzh) | 1 | ヘンデルのオンブラ・マイ・フ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [home.g07.itscom.net/chappy の MIDI](http://home.g07.itscom.net/chappy/) | 1 | ハイドンのセレナーデ | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [chiptune.app の MIDI](https://chiptune.app/browse/Classical%20MIDI/Ravel) | 13 | ラヴェルのクープランの墓 (ピアノ組曲版、全 6 曲。作者表記「Oguri」。それをもとに本アプリで編成した管弦楽版 4 曲を含む)、ピアノ協奏曲 ト長調 (全 3 楽章。作者表記「J. Nishio」) | 利用者がサイトから用意したファイル (https://chiptune.app/browse/Classical MIDI/Ravel)。再配布の可否はサイトの利用条件を要確認 |
-| [gifx.co の MIDI](https://gifx.co/) | 44 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85・102 のうち 33 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 6 曲は「Angelo Ovidi, 1999」の著作権表示あり)、ショパンの 3 つの新しい練習曲 第 2・3 番 (データ作成: Neil Martinez、Brian Bachelder。第 2 番は「(C) Neil Martinez」の著作権表示あり)、ショパンのワルツ第 15〜19 番 (第 15〜18 番は、アシュケナージの録音 (Decca) を採譜したとみられるデータ。拍を検出して小節に揃え、第 18 番は変ホ長調に移した。第 19 番のデータ作成は Antonio Laviano で「Copyright © 2003」の著作権表示あり)、モーツァルトのクラリネット協奏曲 K. 622 全 3 楽章 (データ作成: Reinier Bakels、1996 年) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
+| [gifx.co の MIDI](https://gifx.co/) | 63 | ポーランド民謡のクラリネットポルカ (バンド版)、メンデルスゾーンの無言歌集 Op. 38・53・62・67・85・102 のうち 33 曲 (データ作成: J. A. Gangi、G. Giulimondi、C. Mote、Angelo Ovidi。Ovidi の 6 曲は「Angelo Ovidi, 1999」の著作権表示あり)、ショパンの 3 つの新しい練習曲 第 2・3 番 (データ作成: Neil Martinez、Brian Bachelder。第 2 番は「(C) Neil Martinez」の著作権表示あり)、ショパンのワルツ第 15〜19 番 (第 15〜18 番は、アシュケナージの録音 (Decca) を採譜したとみられるデータ。拍を検出して小節に揃え、第 18 番は変ホ長調に移した。第 19 番のデータ作成は Antonio Laviano で「Copyright © 2003」の著作権表示あり)、モーツァルトのクラリネット協奏曲 K. 622 全 3 楽章 (データ作成: Reinier Bakels、1996 年)、メンデルスゾーンの「真夏の夜の夢」序曲 Op. 21 と劇音楽 Op. 61 のうち 12 曲 (データ作成: J. F. Lucarelli。「Copyright © 2001 by J.F. Lucarelli」の著作権表示あり)、メンデルスゾーンのヴァイオリン協奏曲 Op. 64 全 3 楽章 (データ作成: B. Fisher)、ピアノ協奏曲 第 1 番 Op. 25 全 3 楽章 (データ作成: M. G. Redding。強弱はこのプロジェクトで補った) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [piano-midi.de の MIDI (データ作成: Bernd Krueger)](http://www.piano-midi.de/) | 9 | メンデルスゾーンの無言歌集 Op. 19-1〜4・Op. 30-1〜5 | Copyright © 2004–2015 by Bernd Krueger。利用者がサイトから用意したファイル。強弱を調整して MML に変換した。再配布の条件はサイトの利用条件を要確認 |
 | [Tirol's midi works の MIDI (データ作成: Tirol)](http://tirolmusic.blogspot.com/2010/05/schumann-piano-concerto-in-minor-op54.html) | 3 | シューマンのピアノ協奏曲 イ短調 Op. 54 | Copyright (C) 2010 Tirol。CC BY-NC-SA 2.1 JP (表示・非営利・継承、http://creativecommons.org/licenses/by-nc-sa/2.1/jp/)。楽章ごとに分け、強弱とテンポの指定をまとめて MML に変換した。変換した MML にも同じ条件が適用される |
 | [papageno620.sakura.ne.jp の MIDI (データ作成: 島田哲夫)](https://papageno620.sakura.ne.jp/sub6/dvosym9/dvosym9_1.mid) | 4 | ドヴォルザークの交響曲第 9 番「新世界より」全 4 楽章 | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -50,7 +50,7 @@
 | ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 86 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
 | シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 54 |
-| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 54 |
+| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 73 |
 | ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 53 |
 | シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 57 |
 | リスト | フランツ・リスト (Franz Liszt) | 1811–1886 | 3 |
@@ -924,6 +924,17 @@
 | 3 つの新しい練習曲 第 2 番 変イ長調 | `songs/chopin-3ne-2.mml` |
 | 3 つの新しい練習曲 第 3 番 変ニ長調 | `songs/chopin-3ne-3.mml` |
 
+### メンデルスゾーン 名曲 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / gifx.co (6 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ヴァイオリン協奏曲 ホ短調 Op. 64 第 1 楽章 アレグロ・モルト・アパッショナート | `songs/mendelssohn-vc-1.mml` |
+| ヴァイオリン協奏曲 ホ短調 Op. 64 第 2 楽章 アンダンテ | `songs/mendelssohn-vc-2.mml` |
+| ヴァイオリン協奏曲 ホ短調 Op. 64 第 3 楽章 アレグレット・ノン・トロッポ | `songs/mendelssohn-vc-3.mml` |
+| ピアノ協奏曲 第 1 番 ト短調 Op. 25 第 1 楽章 モルト・アレグロ・コン・フオーコ | `songs/mendelssohn-pc1-1.mml` |
+| ピアノ協奏曲 第 1 番 ト短調 Op. 25 第 2 楽章 アンダンテ | `songs/mendelssohn-pc1-2.mml` |
+| ピアノ協奏曲 第 1 番 ト短調 Op. 25 第 3 楽章 プレスト | `songs/mendelssohn-pc1-3.mml` |
+
 ### メンデルスゾーン 無言歌集 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / gifx.co (33 曲)
 
 | 曲名 | ファイル |
@@ -961,6 +972,24 @@
 | 無言歌集 第 8 巻 Op. 102-4 ト短調「そよ風」 | `songs/mendelssohn-op102-4.mml` |
 | 無言歌集 第 8 巻 Op. 102-5 イ長調「子供の歌」 | `songs/mendelssohn-op102-5.mml` |
 | 無言歌集 第 8 巻 Op. 102-6 ハ長調「信仰」 | `songs/mendelssohn-op102-6.mml` |
+
+### メンデルスゾーン 真夏の夜の夢 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / gifx.co (13 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 真夏の夜の夢 序曲 Op. 21 | `songs/mendelssohn-msnd-01.mml` |
+| 真夏の夜の夢 Op. 61 第 1 曲 スケルツォ | `songs/mendelssohn-msnd-02.mml` |
+| 真夏の夜の夢 Op. 61 第 2 曲 情景と妖精の行進 | `songs/mendelssohn-msnd-03.mml` |
+| 真夏の夜の夢 Op. 61 第 3 曲 歌と合唱「まだら模様の蛇よ」 | `songs/mendelssohn-msnd-04.mml` |
+| 真夏の夜の夢 Op. 61 第 4 曲 情景 アンダンテ | `songs/mendelssohn-msnd-05.mml` |
+| 真夏の夜の夢 Op. 61 第 5 曲 間奏曲 | `songs/mendelssohn-msnd-06.mml` |
+| 真夏の夜の夢 Op. 61 第 6 曲 情景 アレグロ | `songs/mendelssohn-msnd-07.mml` |
+| 真夏の夜の夢 Op. 61 第 7 曲 夜想曲 | `songs/mendelssohn-msnd-08.mml` |
+| 真夏の夜の夢 Op. 61 第 8 曲 情景 魔法を解く | `songs/mendelssohn-msnd-09.mml` |
+| 真夏の夜の夢 Op. 61 第 9 曲 結婚行進曲 | `songs/mendelssohn-msnd-10.mml` |
+| 真夏の夜の夢 Op. 61 第 10 曲 葬送行進曲 | `songs/mendelssohn-msnd-11.mml` |
+| 真夏の夜の夢 Op. 61 第 12 曲 結婚行進曲の再現 | `songs/mendelssohn-msnd-13.mml` |
+| 真夏の夜の夢 Op. 61 第 13 曲 終曲 | `songs/mendelssohn-msnd-14.mml` |
 
 ### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / gifx.co (3 曲)
 
