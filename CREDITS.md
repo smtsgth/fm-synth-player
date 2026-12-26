@@ -1,6 +1,6 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 589 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 588 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
 | [Mutopia Project](https://www.mutopiaproject.org/) | 251 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲、名曲集など | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)。パッヘルベルのカノンは CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)、楽譜入力 Michael Fischer v. Mollard、MML に変換 |
-| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 42 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (合奏版・クラリネット版)、オッフェンバックの天国と地獄 (序曲・ギャロップ) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
+| [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 41 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (合奏版・クラリネット版)、オッフェンバックの天国と地獄 (序曲) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 4 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)、宮城道雄の春の海 (MIDI の表記「Copyright © 2010 by Windy softmedia service」) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [midi.kaigakan.akazunoma.com の MIDI](http://midi.kaigakan.akazunoma.com/) | 10 | ロッシーニの序曲 2 曲、ワーグナーのワルキューレの騎行、ヴェルディの凱旋行進曲 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -49,7 +49,7 @@
 | シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 5 |
 | リスト | フランツ・リスト (Franz Liszt) | 1811–1886 | 3 |
 | ヴェルディ | ジュゼッペ・ヴェルディ (Giuseppe Verdi) | 1813–1901 | 3 |
-| オッフェンバック | ジャック・オッフェンバック (Jacques Offenbach) | 1819–1880 | 3 |
+| オッフェンバック | ジャック・オッフェンバック (Jacques Offenbach) | 1819–1880 | 2 |
 | クララ・シューマン | クララ・シューマン (旧姓ヴィーク) (Clara Schumann, née Wieck) | 1819–1896 | 4 |
 | ピアポント | ジェームズ・ピアポント (James Pierpont) | 1822–1893 | 2 |
 | スメタナ | ベドルジハ・スメタナ (Bedřich Smetana) | 1824–1884 | 1 |
@@ -902,12 +902,11 @@
 |---|---|
 | 威風堂々 第 1 番 Op. 39 (エルガー) | `songs/elgar-pomp-1.mml` |
 
-### オッフェンバック 名曲 — ジャック・オッフェンバック (Jacques Offenbach, 1819–1880) / onlinesequencer.net (2 曲)
+### オッフェンバック 名曲 — ジャック・オッフェンバック (Jacques Offenbach, 1819–1880) / onlinesequencer.net (1 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 天国と地獄 序曲 (オッフェンバック) | `songs/offenbach-orphee.mml` |
-| 天国と地獄 ギャロップ (オッフェンバック) | `songs/offenbach-cancan.mml` |
 
 ### サン=サーンス 名曲 — カミーユ・サン=サーンス (Camille Saint-Saëns, 1835–1921) / onlinesequencer.net (2 曲)
 
