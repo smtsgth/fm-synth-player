@@ -1,0 +1,63 @@
+#meter 2/2
+#key 0   ; ハ長調 / イ短調
+; 練習曲 Op. 10-1 ハ長調 (NIFC ショパン初版譜データ より)
+A  t176 @0 v10 p64 q7 l1 o2 'c>c'& | 'c>c' | < 'f>f' | 'f+>f+'
+A  'g>g'2 'f+>f+'4 'e>e'4 | d | g& | g
+A  > 'c>c'& | 'c>c' | < 'a>a'& | 'a>a'
+A  g& | g | > 'c>c'& | 'c>c'
+A  < 'a>a' | 'b>b'2 'a>a'2 | 'g+>g+' | 'a>a'2 'g>g'2
+A  f& | f | e& | e
+A  'a>a' | > 'd>d' | < g& | g
+A  > 'c>c' | < f+ | f | 'b>b'
+A  a+& | a+ | 'a>a'& | 'a>a'
+A  > d | < 'g>g' | > c | < 'f>f'
+A  b | 'e>e'2 'a>a'2 | 'd>d'2 'g>g'2 | c2 'f>f'2
+A  'b>b'2. r4 | > b2. r4 | r | r
+A  r | v8 'c>c' | r | r
+A  r | r | r | r
+A  r | r | < 'a>a'& | 'a>a'2. 'g+>g+'4
+A  'g>g'& | 'g>g' | 'f+>f+' | 'f>f'
+A  e | r | > d | < 'g>g'
+A  > c& | c | v1 c | v4 < 'g>g'
+A  v1 'g>g'& | 'g>g' | 'g>g'& | 'g>g'
+A  c& | c | t105.6 c
+B  @0 v8 p64 q7 l1 r | r | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r | v10 o2 a+ | r | r
+B  r | r | r | r
+B  r | r | r | r
+B  r2. < b4& | b2. b4 | 'e>e'& | 'e>e'2. v8 d4
+B  c | r | 'f>f' | 'f+>f+'
+B  'g>g'2 'f+>f+'4 'e>e'4 | 'd>d' | 'g>g'& | 'g>g'
+B  > 'c>c'& | 'c>c' | r | r
+B  r | r | r | r
+B  r | 'e>e' | r | r
+B  r | v6 > c | r | r
+B  r | r | r | r
+B  r | r | r2. t176
+C  @0 v10 p64 q7 l16 r o3 c g > c v11 e v10 c g > c v11 e v10 c g > c v11 e v10 c g > c | v11 e v10 c < g c v11 e v10 c < g c v11 e v10 c < g c v11 e v10 c < g c& | c c a > c f c a > c f c a > c f c a > c | e c < a c e c < a c e c < a c d c < a c&
+C  c < b > g b > d < b > g b > d < b > g b > d < b > g a | > d < a f+ c d < a f c d < a f+ c d < a f+ c& | c c f g+ > d c f g+ > d c f g+ > d c f a | > d < g f < b > d < g f < b > d < g f < b v11 > d+ v10 < g f < b&
+C  b > c g > c e c g > c e c g > c e c g > c | e c < g c e c < g c e c < g c e c < g c& | c c f > c f c f > c f c f > c f c f > c | e c < f+ c e c < f c e c < f+ c e c < f+ c&
+C  c c g > c d c g > c d c g > c d c g > c | d < b g < b > d < b g < b > d < b g < b > d < b g < b& | b > d g > d e d g > d e d g > d e d g > d | e c < g c e c < g c e c < g c e c < g c&
+C  c e > c e f e > c e f e > c e f e > c e | f d < b d f d < b d f d < b d f d < b d& | d d b > d e d b > d e d b > d e d b > d | e c < a c e c < a c e c < a c e c < a c&
+C  c c a > c e c a > c e c a > c e c a > c | d+ < b a < b > d+ < b a < b > d+ < b a < b > d+ < b a < b& | b b > a b > e < b > a b > e < b > a b > e < b > a b | > e < b g+ < b > e < b g+ < b > e < b g+ < b > e < b g+ < b&
+C  b > e a > c+ g e a > c+ g e a > c+ g c+ < a e | > g c < a e g c < a e g c < a e > f+ c < a d& | d d g > c f d g > c f d g > c f d g > c | f < b g d f < b g d f < b g d f < b g d&
+C  d c g a+ > e c g a+ > e c g a+ > e c g > c | d+ < a+ d+ c d+ < a+ d+ c d+ < a+ d+ c d+ < a+ d+ c& | c c d+ a > d+ c d+ a > d+ c d+ a > d+ c d+ a | > d+ < g+ d+ < b > d+ < g+ d+ < b > d+ < g+ d+ < b > d+ < g+ d+ < b&
+C  b a+ > f g+ > d < a+ > f g+ > d < a+ > f g+ > d < a+ > f g+ | > d < g+ e < a+ > d < g+ e < a+ > d < g+ e < a+ > d < g+ e < a+& | a+ a > e a > c+ < a > e a > c+ < a > e a > c+ < a > e a | > c+ < a e < a > c+ < a e < a > c+ < a e < a > c+ < a e < a&
+C  a a > d f+ > c < a > d f+ > c < a > d f+ > c < a > d f+ | > c < f d < g > c < f d < g b f d < g v11 b v10 g d < g& | g g > c e b g > c e b g > c e b g > c e | b e c < f b e c < f b e c < f v11 a v10 e c < f&
+C  f f b > d a f b > d a f b > d a f b > d | g d < b e g d < b e a > c g e a > c g e | f c < a d f c < a d g b > f d g b > f d | e < b g c e < b g c f a > e c f a > d c
+C  d < a f < b > d < a f < b > d < a f < b r4 | o6 d+ < a f+ < b > d+ < a f+ < b > d+ < a f+ d+ r4 | r < b > e g+ > e < b > e g+ > e < b > e g+ > e < b > e g+ | > e < g+ e < b > e < g e < b > e v9 < g+ e < b v8 > f < b g d&
+C  d c g > c e c g > c e c g > c e c g > c | e c < g c e c < g c e c < g c e c < g c& | c c a > c f c a > c f c a > c f c a > c | e c < a c e c < a c e c < a c d c < a c&
+C  c < b > g b > d < b > g b > d < b > g b > d < b > g a | > d < a f+ c d < a f+ c d < a f+ c d < a f+ c& | c c f g+ > d c f g+ > d c f g+ > d c f g+ | > d < g f < b > d < g f < b > d < g f < b v9 > d+ v8 < g f < b&
+C  b > c g > c e c g > c e c g > c e c g > c | e c < g c e c < g c e c < g c e c < g c& | c c f > c f c f > c f c f > c f c f > c | e c < f+ c e c < f+ c d+ c < f+ c v9 d+ v8 c < f+ c&
+C  c c g > c d c g > c d c g > c d c g > c | d < b g < b > d < b g < b > d < b g < b > d < b g < b& | b > c a > c d c a > c d c a > c d c a > c | d+ c < a c d+ c < a c v9 d+ v8 < b a < b v9 > d+ v8 < b a < b&
+C  b b > g+ b > e < b > g+ b > e < b > g+ b > e < b > g+ b | > e < b g+ < b > e < b g+ < b > e < b g+ < b > e < b g+ < b& | b > d a > c f d a > c f d a > c f d a > c | f < b g d f < b g d f < b g d f < b g d&
+C  d c g > c e c g > c e c a+ > c g v7 c v6 < a+ e | > f+ c v5 < a v4 d+ f+ v3 c v2 < a v1 d+ > f < b g+ d f < b g+ d& | d c g > c e v2 c g > c v3 e c g v4 > c e c < g c | > d+ < a f+ v3 c d+ v2 < a f+ v1 c > d < g+ f < b > d < g+ f < b&
+C  b a+ > e g > c+ < a+ v2 > e g > c+ v3 < a+ > e g v4 > c+ < a+ > e g | > c+ < f+ d+ < a > c+ < f+ d+ v3 < a v5 > c+ v2 < f+ d+ v1 < a o5 c < f+ d+ < a& | a g+ > d f > c v2 < g+ > d f v3 > c < g+ > d f v4 > c < f d < g+ | > b f d < g b f d v3 < g v2 b f v1 d < g b f d < g&
+C  g g > e g > c < g > e g > c v2 < g > e v3 g > c < g v4 > e g | > c < g e v3 < g > c v2 < g e v1 < g > c < g e < g > c < g e < g

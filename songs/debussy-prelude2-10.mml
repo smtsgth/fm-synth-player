@@ -1,0 +1,67 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; 前奏曲集 第 2 巻 第 10 曲「カノープ」 (DCMLab の楽譜データ より)
+A  t44.02 @0 v9 p64 q7 l4 r v7 o4 'dfa>d' < 'a>cea' > 'ceg>c' | 'egb>e' v8 'dfa>d' 'gb->dg' v9 > 'ceg>c' | < 'a>cea' > 'dfa>d' v8 < 'a>cea' v7 'gb->dg' | 'dfa>d' t42.62 'e-gb->e-' t41.22 v6 < 'a->ce-a-' t39.83 v5 'b->d-g-b-'
+A  t44.02 v7 > 'dfa>d'1 | r1 | r v9 d-3 v10 d-12 d-12 d-12 d-12 d12 | v11 e-16. v10 f32 v11 e8 v10 e-2 v9 d
+A  r 'd->d-'3 'd->d-'12 'd->d-'12 'd->d-'12 'd->d-'12 'd>d'12 | 'e->e-'12 > a-32 r2..&96 | 'd>e'1 | 'b>e'1
+A  r8 a8. b-16 b-16 a8. g8 f12 e12 e-12 | d2&8. v7 a16 f12 d12 < a12 | v9 > d2&8. v7 a16 f12 d12 < a12 | r4..&32 v8 o6 e-32 r4.. v5 e-32 a32
+A  t48.91 r1 | r2..&24 v9 a%10 v5 a32 | r1 | r1
+A  r1 | r v9 < g2.& | g2. v11 g | r1
+A  r2. v7 'e->e-'16. r8&32 | t44.02 r1 | r2. v9 > 'ceg>c' | r1
+A  r t42.62 r t41.22 r t39.83 r | t38.43 r1 | r1 | t34.94 r1
+A  r1
+B  @0 v9 p64 q7 l4 r1 | r1 | r1 | r1
+B  r1 | r1 | r1 | r1
+B  r1 | r16. o4 a-32 v10 'g>g'8 v11 'g->g-'2 'a>a' | r8 v9 > a8. b-16 b-16 a8. g8 f12 e12 e-12 | d2&8 e8 f8 v11 g8
+B  v9 < 'g>d-'1 | 'cg'2 v7 'e-g'2 | v9 'cg'2 v7 'e-g'2& | 'e-g' r2.
+B  r4.. v5 > e-32 a32 v7 'dg'2 | r < a3 v8 a12 r3 | r4.. v5 > e-32 a32 v7 'dg'2 | r v9 < 'g>g'2.&
+B  'g>g'1 | r > d-3 d-12 d-12 d-12 d-12 d12 | e-16. v8 g-32 v9 f8 e2 r | r2&8.. v5 c32 v7 'c>c'16. r8&32
+B  r1 | r2 < 'a>cea' > 'ceg>c' | 'egb>e' r2. | v9 'a>cea'
+C  @0 v7 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r2..&16. v5 o6 e-32 | v7 d2 v9 d2
+C  v7 'dg'2 r2 | r2&6 v9 < a12 a12 a12 r48 v5 > e-32 r32 | v7 'dg'2 r2 | r v9 < d-3 v10 d-12 d-12 d-12 d-12 d12
+C  v11 e-16. v10 f32 v11 e8 e-2 d | r v9 < g2.& | g1 | r1
+C  r1 | r v7 > 'dfa>d' r2 | r v8 'dfa>d' 'gb->dg' r | r1
+C  r1 | r8 v7 a8. b-16 b-16 a8. g8 f12 e12 e-12 | d2&8 e8 f8 g8 | r8 a8. b-16 b-16 a8. v6 g8 v5 f8 e16.
+D  @0 v7 p64 q7 l4 r1 | r1 | r v9 o4 g2 v7 c& | c < e-2 r
+D  < 'd>f'1 | > e d g > c | v9 < a1& | a r2.
+D  a1 | r1 | 'g>db-'1 | r1
+D  r1 | > g v10 g8 f8 r2 | v9 g v10 g8 f8 r2 | r1
+D  r2&8. v5 g32 > c32 v7 < b- | r1 | r8. v5 > g32 > c32 v7 < 'fb-' r2 | r1
+D  r1 | r1 | r1 | v9 a-32 g32 g-32 d32 d-32 < b-32 a32 a-2.&32
+D  r8&32 b-32 a32 a-2.&32 | r2 v7 < 'a>cea' > 'ceg>c' | 'egb>e' r2. | v9 'a>cea' r v8 'b->d-fb-' v7 'a-b>e-a-'
+D  'e-g-b->e-' 'egb>e' v6 < 'a>d-ea' v5 > 'cfa->c' | v7 'cg>d'1& | 'cg>d'1 | 'cg>d'1&
+D  'cg>d'1
+E  @0 v9 p64 q7 l4 r1 | r1 | r1 | r v7 o3 b- v6 < a- v5 'g->d-g-'
+E  v7 a2 a r | r1 | r1 | r1
+E  r1 | r1 | r1 | r1
+E  v9 > 'e-b->e-'1 | r2 v7 > e- r | r2 e- r | r1
+E  r2. f8.. v5 f32 | r1 | r2&8. g32 > c32 r8. o3 b32 > e-32 | v7 < a1
+E  r2..&16 v10 b32 > e-32 | v11 d- v9 d-3 d-12 d-12 d-12 d-12 d12 | e-16. v8 g-32 v9 f8 e2 v11 g | r2. v7 > c8. r16
+E  v9 a-32 g32 g-32 d32 d-32 r2&16 v5 e32 v7 e-8. r16 | r1 | r2. v9 'ceg>c'
+F  @0 v7 p64 q7 l4 r1 | r1 | r1 | r1
+F  r o3 d r c | r1 | r8 'g->c'2..& | 'g->c'2&8 r4.
+F  r8 'g->c'2..& | 'g->c'8 r2.. | r1 | v9 'g>db'1
+F  r1 | r8.. v8 > b-32 r2. | r8.. b-32 r2. | r1
+F  r8. v5 > g32 > c32 v7 < 'fb-' r4.. v5 < c32 r32 | v7 < 'b>e'1& | 'b>e'8. r2&16 > 'fb-' | d- v9 d-3 v10 d-12 d-12 d-12 d-12 d12
+F  v11 e-16. v10 f32 v11 e8 e-2 d | < a1 | r1 | r1
+F  r1 | r v7 > 'dfa>d' r2 | r v8 'dfa>d' 'gb->dg' r | r v9 > 'e-g-b->e-'
+G  @0 v7 p64 q7 l4 r1 | r1 | r1 | r1
+G  r o2 d < a > c | e d g > c | v9 < a1& | a r2.
+G  a1 | r1 | r1 | r1
+G  r1 | r2 v7 'f>ca'2 | r1 | r1
+G  r1 | > 'd-g'1 | r1 | < 'b>f'1
+G  r1 | v11 'b>f'1 | r1 | r1
+G  r1 | r1 | r1 | r v9 o4 a-2 v7 d-&
+G  d- < e2 r | < 'cg>e'1& | 'cg>e'1 | 'cg>e'1&
+G  'cg>e'1
+H  @0 v7 p64 q7 l1 r | r | r | r
+H  r | r | r8 o2 d2..& | d2&8 r4.
+H  r8 d2..& | d8 r2.. | r | r
+H  r | v9 'cg>e'2 r2 | 'cg>e'2 v7 'f>ca'2& | 'f>ca'2 r2
+H  r | r8 < a2..& | a8 r2.. | r8 g2..&
+H  g8 r2.. | r8 g2..& | g8 r2.. | r
+H  r | r | r | r
+H  r4 o3 b4 v6 < a4 v5 'f>ca-'4

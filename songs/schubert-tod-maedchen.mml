@@ -1,0 +1,35 @@
+#meter 2/2
+#key -1   ; ヘ長調 / ニ短調
+; 死と乙女 D 531 (Op. 7-3) (Mutopia Project #1544 より)
+A  t38.69 @0 v7 p64 q7 l4 r2 t69.64 o3 'fa>d'2 | 'gb->d' 'eg>d' 'fa>d'2 | 'ga>e' 'a>f' 'ga>e'2 | 'fa>d' 'ea>d-' 'fa>d'2
+A  'f>d' 'eg>d' 'fa>d'2 | 'gb->d' 'eg>d' 'fa>d'2 | 'ga>e' 'a>f' 'ga>e'2 | 'fa>d' 'ea>d-' 'fa>d'2
+A  r t77.37 r4. 'a>fa'8 'a>fa'8 'a>fa'8 | 'a>fa' r4. 'b->fb-'8 'b->fb-'8 'b->fb-'8 | 'b->fb-' r4. > 'd-b->d-'8 'd-b->d-'8 'd-b->d-'8 | 'd-b->d-' r4. 'da>d'8 'da>d'8 'da>d'8
+A  'da>d' r4. 'e-a>e-'8 'e-a>e-'8 'e-a>e-'8 | 'e-a>e-' r4. 'db->d'8 'db->d'8 'db->d'8 | 'db->d' r4. 'cg>c'8 'cg>c'8 'cg>c'8 | 'cg>c' r 'f>c'2
+A  'eb-' 'fa' 'eg'2 | r 'd-eb-' 'dfa'2 | 'd-g' 'df' 'd-e'2 | r2 < 'a>f'2
+A  'g>e' 'f>d' 'e>d-'2 | t45.14 r2 t69.64 'fa>d'2 | 'fa>d' 'fa>d' 'gb->d'2 | 'gb->d' 'gb->d' 'g>d'2
+A  'g>d' 'g>d' 'fa>d'2 | 'fa>d' 'fa>d' 'eb->d'2 | 'ea>d' 'ea>d' 'eg>d'2 | 'fg>d' 'fg>d' 'fg>c'2
+A  'eg>c' 'eg>c' 'fa>c'2 | 'fa>c' 'fa>c' 'fb->d'2 | 'fa>c' 'fb-' 'fa>c'2 | 'fa>c' 'fb->d' 'fa>e-'2
+A  'fb->d' 'fa>c' 'fb->d'2 | 'f>d' 'f>d' 'eb>d'2 | 'ea>d' 'ea>d' 'ea->d'2 | 'ea>d' 'eb>d' 'g-a>d'2
+A  'ga>d-'2 'g-a>d'2 | 'gb>d' 'eg>d' 'g-a>d'2 | 'eg>d' 'dg->d' 'eg>d'2 | 'ea>d-'2 'g-a>d'2
+A  'gb>d' 'eg>d' 'g-a>d'2 | 'eg>d' 'dg->d' t64.48 'eg>d'2 | t59.32 'ea>d-'2 t23.21 'g->d'2
+B  @1 v7 p64 q7 l4 r2 o2 'd>d'2 | 'd>d' 'd>d' 'd>d'2 | 'd>d' 'da' < 'a>a'2 | 'a>a' 'a>a' > 'da'2
+B  'd>d' 'd>d' 'd>d'2 | 'd>d' 'd>d' 'd>d'2 | 'd>d' 'da' < 'a>a'2 | 'a>a' 'a>a' > 'da'2
+B  r2 > 'df' r | r8 'df'8 'df'8 'df'8 'df' r | r8 'df'8 'df'8 'df'8 'egb-' r | r8 'egb-'8 'egb-'8 'egb-'8 'fa' r
+B  r8 'fa'8 'fa'8 'fa'8 'g-a>c' r | r8 'g-a>c'8 'g-a>c'8 'g-a>c'8 'gb-' r | r8 'gb-'8 'gb-'8 'gb-'8 'egb-' r | r8 'egb-'8 'egb-'8 'egb-'8 'a>c'2
+B  'g>c' 'f>c' 'c>c'2 | r g f2 | e d < a2 | r2 f2
+B  g a- a2 | r2 'd>d'2 | 'd>d' 'd>d' 'g>d'2 | 'g>d' 'g>d' 'b->d'2
+B  'b->d' 'b->d' > d2 | d d < g2 | a a b-2 | < 'b>b' 'b>b' > 'c>c'2
+B  'c>c' 'c>c' 'f>c'2 | f f b-2 | f d f2 | f b- > c2
+B  < b- f b-2 | b- a a-2 | a a b2 | a a- a2
+B  < 'a>a'2 > 'd>d'2 | 'd>d' 'd>d' 'd>d'2 | 'da' 'da' < 'a>a'2 | 'a>a'2 > 'd>d'2
+B  'd>d' 'd>d' 'd>d'2 | 'da' 'da' < 'a>a'2 | 'a>a'2 > 'da>d'2
+C  @52 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r4. o4 a8 b- a | r a8. a16 > c < b- | r b- > d-4. d-8 | d-4. d-8 d2&
+C  d d e-2& | e- < a b-2 | r4. > d8 d < g | r g > c4. c8
+C  < b- a g2 | r b- a4. a8 | g f e2 | r1
+C  r1 | r2 d2 | d d d2 | r d d4. d8
+C  d d d2 | r d d2& | d d d4. d8 | d e8 f8 c2&
+C  c2 < a2& | a2 > f2 | f f f2& | f f f2&
+C  f f f2& | f d d2& | d d d4. d8 | d d < a2&
+C  a2 'd>d'2

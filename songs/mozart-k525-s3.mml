@@ -1,0 +1,39 @@
+#meter 3/4
+#key 1   ; ト長調 / ホ短調
+; アイネ・クライネ・ナハトムジーク K. 525 第 3 楽章 メヌエット (Mutopia Project #2230 より)
+A  t112 @40 v8 p64 q7 l8 o5 d4 g4 a4 | b4 > c2 | < a4 b4 g4 | a8.. g32 f+4 e d
+A  e f+ g4 a4 | b4 > c4 < a g16 a16 | b4 f+ e16 f+16 a4 | f+4 g4 r4
+A  b4 a g f+ e | d+ f+ e f+ g g+ | b a g f+ e d | c+ e d e f+ g
+A  a f+ g4 a4 | b4 > c4 < a g16 a16 | b4 f+ e16 f+16 a4 | f+4 g4 r4
+A  f+ g a2 | b > c+ d4. c+ | < b a g f+ g a | a+ b e4. d+
+A  e g f+ f f+ g | g+ a d c+ d e | f f+ e f+ g e | c+ e d4 r4
+A  c+ d e f+ g a | b a g f+ e d | e f+ g+ a b > c+ | d c+ < a4. g
+A  f+ g a4. a+ | b > c+ d4. c+ | < b a g f+ g a | a+ b e4. d+
+A  e g f+ f f+ g | g+ a d c+ d e | f f+ e f+ g e | c+ e d4 r4
+B  @40 v5 p64 q7 l8 o4 d4 g4 a4 | b4 > c2 | < a4 b4 g4 | a8.. g32 f+4 e d
+B  e f+ g4 a4 | b4 > c4 f+ e16 f+16 | g4 < b a16 b16 > c4 | < a4 b4 r4
+B  b4 a g f+ e | d+ f+ e f+ g g+ | b a g f+ e d | c+ e d e f+ g
+B  a f+ g4 a4 | b4 > c4 f+ e16 f+16 | g4 < b a16 b16 > c4 | < a4 b4 r4
+B  r4 f+ d f+ d | f+ d f+ d f+ d | f+ d e c+ e c+ | e c+ g < a > g < a
+B  > g < a > f+ d f+ d | f+ d f+ d f+ d | f+ d g a b g | e g f+4 r4
+B  c+ d e f+ g a | b a g f+ e d | e f+ g+ a b > c+ | d c+ < a g f+ e
+B  d e f+ d f+ d | f+ d f+ d f+ d | f+ d e c+ e c+ | e c+ g < a > g < a
+B  > g < a > f+ d f+ d | f+ d f+ d f+ d | f+ d g a b g | e g f+4
+C  @41 v5 p64 q7 l8 r4 o4 b4 f+4 | g4 a4 e4 | f+4 g4 e4 | c+4 d a g f+
+C  g a b4 > c4 | < b g f+4 > c4 | < b4 r4 e4 | 'cd'4 < 'b>d'4 r4
+C  r2. | > c4 < b4 g4 | r2. | a+4 a > c+ d e
+C  f+ d > d4 < f+4 | g4 f+4 > c4 | < b4 r4 e4 | 'cd'4 < 'b>d'4 r4
+C  r4 > d < a > d < a | > d < a > d < a > d < a | > d < a > c+ < a > c+ < a | > c+ < a > e c+ e c+
+C  e c+ d < a > d < a | > d < a > d < b > d < b | > d < b > e f+ g e | c+ e d4 r4
+C  < a b > c+ d e f+ | g f+ e d c+ d | e d+ d c+ < b a | g+ > d c+4 r4
+C  r4 d < a > d < a | > d < a > d < a > d < a | > d < a > c+ < a > c+ < a | > c+ < a > e c+ e c+
+C  e c+ d < a > d < a | > d < a > d < b > d < b | > d < b > e f+ g e | c+ e d4
+D  @42 v7 p64 q7 l4 r o3 b f+ | g a e | f+ g e | c+ d > d
+D  c < b f+ | g a d | g e c | d < g > g
+D  r2. | a g e | r2. | g f+ > d
+D  c < b a | g a d | g e c | d < g > g
+D  r < d > d | r < d > d | r < a > a | r < a > a
+D  r d > d | r o2 b > b | r g e | a d > d
+D  r o2 a r | > c+ d r | r e r | < e a > a
+D  r < d > d | r < d > d | r < a > a | r < a > a
+D  r d > d | r o2 b > b | r g e | a d > d

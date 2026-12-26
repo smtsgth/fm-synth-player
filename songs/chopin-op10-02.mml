@@ -1,0 +1,55 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; 練習曲 Op. 10-2 イ短調 (NIFC ショパン初版譜データ より)
+A  t144 @0 v5 p64 q7 l16. o2 a r8&32 > 'ea>c' r8&32 < a r8&32 > 'fa>d' r8&32 | o1 'a>a' r8&32 o3 'ea>c' r8&32 'a>ce' r4.&32 | < e r8&32 > 'eb>d' r8&32 < a r8&32 > 'ea>c' r8&32 | 'eb' r8&32 v7 f4 v5 e8 r4.
+A  v7 < a r8&32 > 'ea>c' r4.&32 'fa>d' r8&32 | < a8 r8 > 'ea>c' r8&32 'a>ce' r4.&32 | r4 'b>eg+' r4.&32 'b>f+b' r8&32 | r1
+A  r1 | r1 | r1 | v5 b8 r8 v10 b4. r4.
+A  r4 v8 'ea>c' r4.&32 'fa>d' r8&32 | r4 'a>c'8 r8 a r4.&32 | < 'd>d' r8&32 > 'dfa+>d' r8&32 < 'e>e' r8&32 > 'eb>d' r8&32 | < 'f>f' r8&32 > 'a>cf' r2&8&32
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r1 | r1
+A  r1 | r1 | r4 v6 b4. r4. | r4 v4 'ea>c' r4.&32 'fa>d' r8&32
+A  r1 | < 'd>d' r8&32 > 'dfa+>d' r8&32 < 'e>e' r8&32 > 'eb>d' r8&32 | v10 < 'f>f' r8&32 > 'a>cf' r2&8&32 | r1
+A  r1 | r1 | r1 | r1
+A  t86.4 v9 'ea'1
+B  @0 v5 p64 q7 l16. r1 | r1 | r1 | r4 v7 o3 b4. r4.
+B  r2 < a r4.&32 | < a r2..&32 | > b r4.&32 b r4.&32 | > 'e>e'4 < 'e>e'4 r4 v5 'e>e'4
+B  a r8&32 > 'ea>c' r8&32 < a r8&32 > 'fa>d' r8&32 | o1 'a>a' r8&32 o3 'ea>c' r8&32 'a>ce' r4.&32 | < e r8&32 > 'eb>d' r8&32 < a r8&32 > 'ea>c' r8&32 | e r8&32 v10 f4 v8 e8 r4.
+B  < a r4.&32 a r4.&32 | < 'a>a'8 r8 o3 e r8&32 > 'ce'8 r4. | r1 | r2 o2 'c>c' r8&32 > 'ea>e' r8&32
+B  < d8 r8 > 'dfa+>d'4 v6 'ea>c'4 v8 e4 | v6 < 'a>a'4 v7 'e>e'4 v8 < 'a>a'4 r4 | v5 > 'c>c' r8&32 > 'cg>c' r8&32 < f r8&32 > 'ca>c' r8&32 | < c r8&32 > 'cg>c' r8&32 < c+ r8&32 > 'c+g+b' r8&32
+B  < d r8&32 > 'da>c' r8&32 < g r8&32 > 'dga+' r8&32 | < d r8&32 > 'da>c' r8&32 < d+ r8&32 > 'd+a+>c+' r8&32 | < e r8&32 > 'eb>d' r8&32 < a r8&32 > 'ea>ce' r8&32 | < e r8&32 > 'eb>d' r8&32 v7 < 'a>a'4 v8 'g>g'4
+B  v10 'f>f'4 v11 'b>b'2 v10 > 'e>e'4 | v8 < 'd+>d+'4 v9 'a>a'2 v8 > 'd>d'4 | < 'g>g'4 > 'd+>d+'4 'd>d'4 < 'a>a'4 | 'f>f'4 > 'c+>c+'4 'c>c'4 < 'g>g'4
+B  'd+>d+'8 r8 v10 > 'd+>d+'2 v8 < 'd+>d+'4 | 'd>d'8 r8 v7 'd+a'4 v5 'd>d'4 'd+a'4 | 'd>d'4 'fb'4 v3 'e>e'4 v2 'fb'4 | v1 'e>e'1&
+B  'e>e'1& | 'e>e'1& | 'e>e'1 | v4 a r8&32 > 'ea>c' r8&32 < a r8&32 > 'fa>d' r8&32
+B  < a r8&32 > 'ea>c' r8&32 'a>ce' r4.&32 | < e r8&32 > 'eb>d' r8&32 < a r8&32 > 'ea>c' r8&32 | 'eb'8 r8 v6 f4 v4 e8 r4. | < a r4.&32 a r4.&32
+B  < 'a>a' r8&32 o3 'ea>c' r8&32 'a>ce' r4.&32 | r1 | r2 v10 < 'c>c' r8&32 > 'ea>e' r8&32 | < 'd>d' r8&32 > 'dfa+>d'4 v8 'ea>c'4 'eb'4
+B  < 'a>a'8 r8 v9 'f>f'2 v8 'e>e'4 | < 'a>a'8 r8 v9 'f>f'2 v8 'e>e'4 | 'a>a'1& | 'a>a'1&
+B  'a>a'1
+C  @0 v5 p64 q7 l16 o4 'cea' a+ b > c < 'ea>c+' > d d+ e < 'a>df' > f+ g g+ 'dfa' a+ b > c | < 'ea>c+' > d d+ e < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cea' g+ b a | < 'b>eg+' > g f+ f < 'g+b>e' > d+ f e < 'a>cd+' > d c+ c < 'eab' > c d c | < 'eg+b' > c < b > c < 'd+ab' > c < b > c < 'eg+b' > e d+ d < 'dg+>c+' > c v6 < b v7 a+
+C  'cea' a+ b > c < 'ea>c+' > d d+ e < 'a>df' > f+ g g+ 'dfa' a+ b > c | < 'ea>c+' > d d+ e < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cea' g+ b a | < 'b>eg' > g+ a a+ 'egb' > c < b a+ 'd+f+a' g+ g f+ < 'a>d+f' > f+ g f+ | < 'g+b>e' > f d+ v6 e v7 < 'fa>d' v5 > e c+ d < 'ea>c' > d < b > c < 'dg+b' > c < a+ b
+C  'cea' a+ b > c < 'ea>c+' > d d+ e < 'a>df' > f+ g g+ 'dfa' a+ b > c | < 'ea>c+' > d d+ e < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cea' g+ b a | < 'b>eg+' > g f+ f < 'g+b>e' > d+ f e < 'a>cd+' > d c+ c < 'eab' > c d c | < 'eg+b' > c < b > c v10 < 'd+ab' > c v9 < b > c v8 < 'eg+b' > e d+ d < 'dg+>c+' > c < b a+
+C  'cea' a+ b > c < 'ea>c+' > d d+ e < 'a>df' > f+ g g+ 'dfa' a+ b > c | < 'ea>c+' > d d+ e < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cea' g+ b a | 'dfa+' b > c c+ < 'fa+>d' > d+ e f < 'g+>de' > f f+ g 'dg+' a a+ b | 'cfa' g+ g f+ < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cd+a' g+ g f+
+C  < 'a+>df' > e d+ d < 'fa+>c+' > d v7 f v6 d < 'eab' > c d+ c < 'dg+a+' b > d+ < b | 'cea' v7 a+ b > c < 'eg+>c+' v8 > d d+ e < 'a>ca' > g+ g v7 f+ f e v6 d+ d | v5 < 'ea+>c+' > c < b > c < 'ea+>c+' > d d+ e < 'a>f' > f+ g g+ 'ca' e f d | < 'a+>c+' > c < b > c < 'ea+>c+' > d d+ e < 'fg+>f' > f+ g g+ < 'b>g' > f+ f e
+C  'cd+' d c+ d < 'f+>cd+' > e f f+ < 'a+>g' > g+ a a+ 'da' f+ g d+ | 'cd' d+ c+ d < 'f+>cd+' > e f f+ < 'ga+>g' > g+ a a+ 'c+a' g+ g f+ | 'df' e d+ e < 'g+>df' > f+ g g+ 'ca' a+ b > c < 'eb' a+ a g+ | 'dg' f+ f e < 'g+>df' v6 > f+ g v7 g+ 'ca' a+ v8 b > c < 'ea>c+' v9 > d d+ e
+C  v10 < 'a>f' > e d+ d < 'fa>c+' > c < b a+ 'dfa' g+ g f+ < 'g+>df' > e v9 d+ e | v8 'g>d+' > d c+ c < 'd+gb' a+ a g+ 'cd+g' f+ f d+ < 'f+>cd+' > d c+ d | 'ga+>d' > c+ c < b 'c+ga+' a g+ g < 'a>df+' > g g+ a 'cfa+' b > c < b | 'fa>d' > c < a+ a < 'b>fg+' > g f+ f < 'g>ce' > f f+ g < 'a+>d+g+' > a a+ a
+C  'd+g>c' a+ a g+ v10 < 'a+>d+g' > f+ v9 f e v8 < 'ga+>d+' > d c+ c < 'c+ga+' a g+ g | < 'a>df+' v10 > g v5 g+ a 'c+ga+' a g+ g < 'a>df+' > g g+ a 'c+ga+' a g+ g | < 'a>df+' > g g+ a 'd+>c' b v4 a+ v3 a < 'b>eg+' > a a+ v2 b 'd+a>c' b a+ v1 a | < 'b>e' r4.. o5 'ea>c' > d < b > c < 'cea' b g a
+C  < 'a>cf' > g e f8 r8. 'dfb' > c < a b < 'b>dg+' > a f g | < 'g+b>e' > f d+ e8 r8. 'cea' r g a < 'a>cf' > g e f | < 'fa>d' > e c d < 'dfb' > c < a b < 'b>dg+' > f v2 d+ e v3 f f+ v4 g g+ | 'cea' a+ b > c < 'ea>c+' > d d+ e < 'a>df' > f+ g g+ 'dfa' a+ r8
+C  'ea>c+' > d d+ e r e d+ d < 'ea>c+' > c < b a+ 'cea' g+ b a | < 'b>eg+' > g f+ f < 'g+b>e' > d+ f e < 'a>cd+' > d c+ c < 'eab' > c d c | < 'eg+b' > c < b > c < 'd+ab' > c < b > c < 'eg+b' > e d+ d < 'dg+>c+' > c < b a+ | 'cea' a+ b > c < 'ea>c+' > d d+ e < 'a>df' > f+ g g+ 'dfa' a+ b > c
+C  < 'ea>c+' > d d+ e < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cea' g+ b a | 'dfa+' b > c c+ < 'fa+>d' > d+ e r < 'g+>de' r8. > 'dg+' a a+ b | r1 | r1
+C  r1 | r2.&16 v8 a+ b > c | r1 | r1
+C  r2. t144
+D  @0 v8 p64 q7 l16 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | v1 o4 g+8 r8 > 'g+b>e' > f d e r2
+D  r4 < 'a>d' > e c d r2 | r4 < 'a>c' > d < b > c r < b r4. | r1 | r2.. v4 b > c
+D  r4 < 'a>cf' r2&8. | r1 | r1 | r1
+D  r1 | r4.. > f r f f+ g r4 | v10 'ca' g+ g f+ < 'a>cf' > e d+ d < 'ea>c+' > c < b a+ 'cea' g+ g f+ | < 'a+>df' > e d+ d < 'fa+>c+' > d v9 f d v8 < 'eab' > c e c v9 < 'dg+a+' v8 b > e < b
+D  'ca' a+ b > c < 'da>c+' > d d+ e < 'a>df' > f+ g g+ 'dea' a+ b > c | < 'cea' a+ b > c < 'da>c+' > d d+ e < 'a>df' > f+ g g+ 'dea' r8. | 'cea' g+ g f+ < 'a>df' > e d+ d < 'fa>c+' > c < b a+ 'dfa' g+ g f+ | < 'a>df' > e d+ d < 'fa>c+' > c < b a+ 'dfa' g+ g f+ < 'a>df' > e d+ d
+D  c+1

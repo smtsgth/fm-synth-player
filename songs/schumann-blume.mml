@@ -1,0 +1,33 @@
+#meter 2/4
+#key -4   ; 変イ長調 / ヘ短調
+; 君は花のよう (ミルテの花 Op. 25-24) (Mutopia Project #1813 より)
+A  t23.74 @0 v9 p64 q7 l16 v1 o1 'a->a-'2 | > 'd->d-'4. v2 'c>c'8 | v4 < 'b->b-'2 | v1 o3 'e-gb-' 'e-gb-' < 'd->d-'8 'c>c'8 < 'a->a-'8
+A  'e->e-'2 | r8 v5 'a->a-'8 o3 'e-g>d-' r v6 o1 'b->b-'8 | r v8 o3 'g-a>e-' o1 'b>b'4. | v5 'b->b-'2
+A  > 'e->e-g>e-' v6 'e->e-g>d-e-' v7 'f>e-a->d-e-' v8 'g->e-a>d-e-' 'g>e-b->d-e-' 'g>e-b>e-' 'a->e->ce-' > 'e>e' | < d- r > 'fb->fb-' v9 'fb->fb-' 'fb->fb-' 'fb->fb-' < f > 'fa>e->c' | r 'fb->d->d-' 'fb->d->d-' 'fb->d->d-' 'fb->d->d-' 'fb->d->d-' 'fb->d-f>d-' 'fb->d-f>d-' | r2
+A  r4 t21.37 r4 | t23.74 r2 | > 'd-f>d-'8 'd->d-' 'd->d-'32 < c32 a-4& | a- 'a>>c' 'b->>d-' t21.37 r > e-4&
+A  e- v1 < 'e-a->c' 'e-a->c' v2 'e-a->c' v3 'e-a->c' v4 'e-a->c' v5 'e-g-' 'e-g-' | o1 'b->b->>d-'8 v8 o3 'gb-' 'gb-' 'gb-' v7 'g>c'32 v6 'g>d-'32 t21.37 v5 o1 'b->b-'8 | t20 o3 'eg' 'fa-' d-8 v1 e-4& | e-4..&32 r32
+B  @0 v9 p64 q7 l16 v1 o3 'e-a->c' 'e-a->c' 'e-a->c' 'e-a->c' 'e-a->c' 'e-a->c' 'e-a->c' 'e-a->c' | 'fa-b-' 'fa-b-' 'fa-b-' 'fa-b-' 'fa-b-' 'fb-' v2 'e-a>c' v3 'e-a>c' | v4 'f>ce-' v5 'f>ce-' 'fb->d-' v4 'fb->d-' v3 'fb->d-' v2 'fb->d-' v1 'fb->d-' 'fb->d-' | r8 'e-gb-' 'e-gb-' 'e-a-' 'e-a-' 'ce-a-' 'ce-a-'
+B  < 'b->e-gb-' > 'e-gb-' 'e-gb-' 'e-gb-' 'e-gb-' v2 'e-gb-' v4 'e-gb' v5 'e-gb' | 'e-a->c' 'e-a->c' 'e-a->c' 'e-a->c' r v6 'e-g>d-' 'e-g>d-' v7 'e-g>d-' | v8 'g-a>e-' r 'g-a>e-' v7 'g-a>e-' 'g-a>e-' v6 'g-a>e-' 'g-a>e-' v5 'g-a>e-' | 'gb->e-' 'gb->e-' 'gb->e-' 'gb->e-' 'a->ce-' 'a->ce-' 'a->df' 'a->df'
+B  r2 | r v8 'fb->fb-' r4. | v9 < b-2 | > 'd-b->e-g' 'd-e-b->e-g' 'd-e-b->e-g' 'd-e-b->e-g' 'ce-a->e-a-' 'ce-a->e-a-' < 'a->e-a->ce-a-' 'a->e-a->ce-a-'32 e-32
+B  > 'gb->e-b-' 'e-gb->e-b-' 'e-gb->e-b-' 'e-gb->e-b-' 'e-g>d-e-gb-' 'e-g>d-e-gb-' 'e-g>d-e-gb' 'e-g>d-e-gb' | < 'a->e-a->ce-a->c'4 'f>ca>ce-a>c'4 | 'b->fb->b-'4 > 'c>g-'4 | > f8. 'd-eb-' c8 o2 'e->>d-'8
+B  t23.74 v1 o4 'ca-' r4.. | r2 | v5 > c8. r v1 < g8. r48 t20
+C  @0 v5 p64 q7 l8 r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r4 v9 o4 'a->a-'8. 'e>e'32 f32 | < d-4 e-4
+C  v1 o1 'a->a-'4. v5 'a>a>>c' | o3 'e-g'16 v7 'e-g'16 v8 < 'd->d-' 'c>c>e' v5 o4 'e->d-'16. o2 'a->>>c'32 | 'a->>c' > 'a>ce-f'16 r16 v1 'b->d-'4 | < 'a->>ca-'2
+D  @0 v9 p64 q7 l16 r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | o5 f r8. < a-8. g
+D  r2 | r8 v8 f16. e32 r4 | r8. v3 < 'b->d-b-' v1 > e-8..
+E  @0 v1 p64 q7 l32 r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r4.&32 o4 a-16 a- | b-
+F  @52 v8 p64 q7 l16 r4. o5 c8 | < b-4&16 b- > c24 < b-24 > c24 | e-8 d-8 r8 f8 | < g8. g a-16. b-32 'ga-' a-
+F  b-4 r4 | r > c c c d-8. < g | > e-8 < a4. | > e-8 d e- e-8. f
+F  e-4 r8 c8 | < b-4&16 b- > c24 < b-24 > c24 | e-8 d-4 f8 | < g8. g a-16. b-32 'ga-' a-
+F  b-4 r4 | > c8 v9 c c f8 v10 c c | d-8 d-8 r4 | r c d- < b- > e-8. < g
+F  a-4

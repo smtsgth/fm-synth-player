@@ -1,0 +1,59 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; 子供のためのアルバム Op. 68 第 32 曲「シェエラザード」 (Mutopia Project #692, CC BY-SA 2.5, Philippe Hézaine より)
+A  t64 @0 v9 p64 q7 l8 o4 'ea' e a g 'fa' g a b | 'ea' a 'dg+b' 'ca' < b > e c e | 'eg+b' g+ b4. r 'f+b' a | g+ e f+ g+ 'fgb' a g f
+A  'eg>c' g > c < b 'a>c' b > c d | < 'g>c' > c < 'fb>d' 'e>c' f g4 g | 'a>cd' > c d4. f r4 | t58 c1
+A  t64 c2 d2 | c4 r4 < g+4 a4 | > e4 r < g+ 'f+a' 'a>c' r4 | b2 r a g f
+A  'eg>c' g > c < b 'a>c' b > c d | < 'g>c' > c < 'fb>d' 'e>c' f g4 g | 'a>cd' > c d4. f r4 | t58 c1
+A  t64 r2 c4 c4 | r2 c2 | e2&8 d r4 | < b4 a g+ a e c r
+A  'ea+>c' a+ > d c < 'fa+>c' a+ > f4 | g2 a2 | c2&8 r4. | < g4 f e f c r4
+A  > a2 r4 e4 | d4 < a g+ a e r4 | > a2 d4 c4 | < b4 b a r g+ e r
+A  'ea>c' e a g+ a4 r4 | < 'b>e' > e r e d+ e < a+ > e | < a > d > d4 c4 < b4 | > e2. < g4
+A  f4 f a+ e a d g+ | 'cea' e a g 'fa' g a b | t56 'ea' a 'dg+b' 'ca' t48 < b > e c e | t64 'eg+b' b r4 > c4 c4
+A  r2 c2 | e2&8 d r4 | < b4 a g+ a e c r | 'ea+>c' a+ > d c < 'fa+>c' a+ > f4
+A  g2 a2 | c2&8 r4. | < g4 f e f c r4 | > a2 r4 e4
+A  d4 < a g+ a e r4 | > a2 d4 c4 | < b4 b a r g+ e r | 'ea>c' e a g+ a4 r4
+A  < 'b>e' > e r e d+ e < a+ > e | < a > d > d4 c4 < b4 | > e2. < g4 | f4 f a+ e a d g+
+A  'cea' e a g 'fa' g a b | t54 'ea' a 'dg+b' 'ca' t44 < b > e t30 c t20 e
+B  @0 v9 p64 q7 l8 o5 c2 d2 | c4 r4 < g+4 a4 | > e4 r < g+ 'f+a' 'a>c' r4 | b2 r2
+B  > e2 f2 | e4 r4 < b4 > c4 | a4 r c < b4 'a>e' 'b>d' | 'eg' g e a g e c4
+B  'ea' e a g 'fa' g a b | 'ea' a 'dg+b' 'ca' < b > e c e | 'eg+b' g+ b4. r 'f+b' a | g+ e f+ g+ 'fgb' r4.
+B  > e2 f2 | e4 r4 < b4 > c4 | a4 r c < b4 'a>e' 'b>d' | 'eg' g e a g e c4
+B  'eg+b' b g+ e 'f+a' g a f+ | 'eg+b' b g+ e 'ea' e c r | 'f>c' > c < a f g+ r 'e>c' 'g+b' | g+ e > c2.
+B  e2 f4 d c | < 'g>c' g > d c < 'a>c' a r4 | 'df+' d g d g 'da+' 'ea' 'cg' | e c a2.
+B  'a>d' a > d c+ < 'a>d' > d4 < a+ | 'ea' e > c+2. | < 'a>d' a > d c+ < 'da' a 'ea' a | < 'b>f+a' b r4 'b>eg+b' r4.
+B  o5 e2 r < e 'fb' b | a4 g+2 g4 | f4 f b e a e g+ | 'ea>c' e > c < b a g < 'a+>f' > e
+B  < a > d > d4 c4 < b4 | > c2 d2 | c4 r4 < g+4 a4 | r4 g+ e 'f+a' g a f+
+B  'eg+b' b g+ e 'ea' e c r | 'f>c' > c < a f g+ r 'e>c' 'g+b' | g+ e > c2. | e2 f4 d c
+B  < 'g>c' g > d c < 'a>c' a r4 | 'df+' d g d g 'da+' 'ea' 'cg' | e c a2. | 'a>d' a > d c+ < 'a>d' > d4 < a+
+B  'ea' e > c+2. | < 'a>d' a > d c+ < 'da' a 'ea' a | < 'b>f+a' b r4 'b>eg+b' r4. | o5 e2 r < e 'fb' b
+B  a4 g+2 g4 | f4 f b e a e g+ | 'ea>c' e > c < b a g < 'a+>f' > e | < a > d > d4 c4 < b4
+B  > c2 d2 | c4 r4 < g+4 a4
+C  @0 v9 p64 q7 l2 o3 a > d | < a1 | e d+ | e d
+C  c > c | < c d4 e4 | f g | c1
+C  a > d | < a1 | e d+ | e d
+C  c > c | < c d4 e4 | f g | c1
+C  e d+ | d c | d e | < a2.. r8
+C  r1 | r2. o4 f8 c8 | r1 | r2. < a8 r8
+C  r2. g4 | a2. > c+8 < a8 | r1 | r2.. b8
+C  r1 | r1 | r1 | r1
+C  r1 | a1& | a1 | e d+
+C  d c | d e | < a2.. r8 | r1
+C  r2. o4 f8 c8 | r1 | r2. < a8 r8 | r2. g4
+C  a2. > c+8 < a8 | r1 | r2.. b8 | r1
+C  r1 | r1 | r1 | r1
+C  a1& | a1
+D  @0 v9 p64 q7 l4 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r2.. o3 a8 | r1 | r2.. a8
+D  g2 f2 | e2 f2 | < a+2. > c | f2. r8 f8
+D  f2 f r | r1 | f2 f e | d+2 d2
+D  c2 c d | e2. c+ | d < b > e d | c2. c+
+D  d < a+8 > d8 e2 | r2 d2 | < a1 | r1
+D  r2.. > a8 | r1 | r2.. a8 | g2 f2
+D  e2 f2 | < a+2. > c | f2. r8 f8 | f2 f r
+D  r1 | f2 f e | d+2 d2 | c2 c d
+D  e2. c+ | d < b > e d | c2. c+ | d < a+8 > d8 e2
+D  r2 d2 | < a1

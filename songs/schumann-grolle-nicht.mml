@@ -1,0 +1,39 @@
+#meter 4/4
+#key 0   ; ハ長調 / イ短調
+; 私は恨まない (詩人の恋 Op. 48-7) (Mutopia Project #309 より)
+A  t88.74 @0 v9 p64 q7 l8 o3 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' | 'f>cf' 'f>cf' 'f>cf' 'f>cf' 'a>cf' 'a>cf' 'a>cf' 'a>cf' | 'g+>cf' 'g+>cf' 'g+>cf' 'g+>cf' 'gb>df' 'gb>df' 'gb>df' 'gb>df' | 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g+>ce' 'g+>ce' 'g+>ce' 'a>ce'
+A  'a>ce' 'a>ce' 'a>ce' 'a>ce' > 'ceb' 'ceb' 'ceb' 'ceb' | 'cea' 'cea' 'cea' 'cea' 'cga' 'cga' 'cga' 'cga' | 'cfa' 'cfa' 'cfa' 'cfa' 'fa>e' 'fa>e' 'fa>e' 'fa>e' | 'fa>d' 'fa>d' 'fa>d' 'fa>d' 'f>cd' 'f>cd' 'f>cd' 'f>cd'
+A  'fb>d' 'fb>d' 'fb>d' 'fb>d' 'df+>c' 'df+>c' 'df+>c' 'df+>c' | 'dgb' 'dgb' 'dgb' 'dgb' 'cfa' 'cfa' 'cfa' 'cfa' | < 'g>c+eg' 'g>c+eg' 'g>c+eg' 'g>c+eg' 'g>df' 'g>df' 'g>df' 'g>df' | 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'gb>e' 'gb>e' 'gb>e' 'gb>e'
+A  > 'cea' 'cea' 'cea' 'cea' < 'gb>e' 'gb>e' 'gb>e' 'gb>e' | > 'cea' 'cea' 'cea' 'cea' < 'a+>c+f+' 'a+>c+f+' 'a+>c+f+' 'a+>c+f+' | > 'df+b' 'df+b' 'df+b' 'df+b' < 'a+>c+f+' 'a+>c+f+' 'a+>c+f+' 'a+>c+f+' | > 'df+b' 'df+b' 'df+b' 'df+b' < 'b>dg' 'b>dfg' 'b>dfg' 'b>dfg'
+A  'b>dfg' 'b>dfg' 'b>dfg' 'b>dfg' > 'cfg' 'cfg' v10 'cfg' 'cfg' | < 'g>c+eg' v11 'g>c+eg' 'g>c+eg' 'g>c+eg' v12 'g>dfg' 'g>dfg' 'g>dfg' 'g>dfg' | v10 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' 'g>ce' | 'f>cf' 'f>cf' 'f>cf' 'f>cf' 'a>cf' 'a>cf' 'a>cf' 'a>cf'
+A  'g+>cf' 'g+>cf' 'g+>cf' 'g+>cf' 'gb>df' 'gb>df' 'gb>df' 'gb>df' | 'g>ce' 'g>ce' v9 'g>ce' 'g>ce' v8 'g+>ce' 'g+>ce' v7 'g+>ce' 'g+>ce' | 'a>ce' 'a>ce' 'a>ce' 'a>ce' > 'ceb' 'ceb' 'ceb' 'ceb' | 'cea' 'cea' 'cea' 'cea' 'cga' 'cga' 'cga' 'cga'
+A  'cfa' v8 'cfa' 'cfa' v9 'cfa' 'fa>e' v10 'fa>e' 'fa>e' 'fa>e' | 'fa>d' 'fa>d' 'fa>d' 'fa>d' 'f>cd' 'f>cd' 'f>cd' 'f>cd' | 'fb>d' 'fb>d' 'fb>d' 'fb>d' 'b>da' 'b>da' 'b>da' 'b>da' | 'a+>dg' 'a+>dg' 'a+>dg' 'a+>dg' 'a>c+f' 'a>c+f' 'a>c+f' 'a>c+f'
+A  'g+>cf' 'g+>cf' 'g+>cf' 'g+>cf' 'gb>e' 'gb>e' 'gb>e' 'fb>d' | 'eg>c' 'eg>c' 'eg>c' 'eg>c' 'dg+b' 'dg+b' 'dg+b' 'dg+b' | 'cfa' 'cfa' 'cfa' 'cfa' < 'b>dfg' 'b>dfg' 'b>dfg' 'b>dfg' | > c < 'g>c' 'g>c' 'g>c' 'g>c' 'a>c' 'a>c' 'a>c'
+A  'a>c' > 'cg' 'cg' v11 'cg' 'cg' v12 'c>c' 'c>c' 'c>c' | 'c>c' 'cg>c' 'cg>c' 'cg>c' 'cg>c' 'ca>c' 'ca>c' 'ca>c' | 'ca>c' 'cg' 'ce' c r2 | r1
+B  @0 v10 p64 q7 l2 r o2 'c>c' | < 'a>a' 'f>f' | 'd>d' 'g>g' | > 'c>c' < 'b>b'
+B  'a>a' 'g>g' | 'f>f' 'e>e' | 'd>d' 'c>c' | 'b>b' 'a>a'
+B  'g>g'1& | 'g>g' 'a>a' | 'a+>a+' 'b>b' | > 'c>c' 'e>e'
+B  < 'a>a' > 'e>e' | < 'a>a' > 'f+>f+' | < 'b>b' > 'f+>f+' | < 'b>b' > 'g>g'
+B  < 'g>g' 'a>a' | 'a+>a+' 'b>b' | > 'c>c' < 'c>c' | 'a>a' 'f>f'
+B  'd>d' 'g>g' | > 'c>c' < 'b>b' | 'a>a' 'g>g' | 'f>f' 'e>e'
+B  'd>d' 'c>c' | 'b>b' 'a>a' | 'g>g' 'f>f' | 'e>e' 'a>a'
+B  > 'd>d' 'g>g' | 'c>c' 'e>e' | 'f>f' 'g>g' | c1&
+B  c8 r8 'g>e'8 'g>e'8 'g>e'8 'a>f'8 r8 'a>f'8 | 'a>f'8 g2..& | g 'g>ceg'8 r4. | 'cg>ceg'8
+C  @0 v10 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r1
+C  r1 | r1 | r1 | r o2 'e>c' 'e>c' 'e>c' 'e>c' 'f>c' 'f>c' 'f>c'
+C  'f>c' 'g>e' r2 'a>f' r | r > 'eg' 'eg' 'eg' 'eg' 'fa' 'fa' 'fa' | 'fa' 'eg' 'eg' 'ce' r4 < 'gb>dg'
+D  @52 v10 p64 q7 l8 r2&8 o4 e d8. c16 | f2&8 f f f | g+2.. g | e2 r2
+D  e4 e e b4. a | a2 r2 | a4 a a > e4. d | d2.. d
+D  d2.. c | < b2 r4. g | g2.. f | e2&8 e e e
+D  a2&8 e e8. e16 | a8. e16 e4 r f+ f+ f+ | b2&8 f+ f+ f+ | b8. f+16 f+4 r g g g
+D  g1& | g2 r2 | r2&8 v11 e d8. c16 | f2&8 f f f
+D  g+2.. g | e2 r4. v9 e | e4. e b4. b | a4 a4 r a a a
+D  v10 a a a a v11 > e4. v12 e | d4 d4 r d d d | d d d d v11 'da'4. 'da' | 'dg'2 'c+f' 'c+f' 'c+f' 'c+f'
+D  'cf' 'cf' 'cf' 'cf' < 'b>e'4. 'b>d' | v12 > c4 r4. v11 < b b b | a2&8 g g g | c1&
+D  c2

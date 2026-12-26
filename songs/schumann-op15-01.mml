@@ -1,0 +1,60 @@
+#meter 2/4
+#key 1   ; ト長調 / ホ短調
+; 子供の情景 Op. 15 第 1 曲「見知らぬ国と人々」 (DCMLab の楽譜データ より)
+A  t108 @0 v9 p64 q7 l4 o4 b > g | f+8. e16 d | < b > g | f+8. e16 d
+A  < b > g | e8. d16 c | < a > d | < b2
+A  b > g | f+8. e16 d | < b > g | f+8. e16 d
+A  < b > g | e8. d16 c | < a > d | < b2
+A  'gb' 'a>c' | 'f+a' 'gb' | 'eg' 'ea' | 'd+f+' 'dg'
+A  t92.88 e f+ | g8. a16 b8. > c16 | d g | t108 f+8. e16 d
+A  < b > g | f+8. e16 d | < b > g | e8. d16 c
+A  < a > d | < b2 | 'gb' 'a>c' | 'f+a' 'gb'
+A  'eg' 'ea' | 'd+f+' 'dg' | t92.88 e f+ | g8. a16 b8. > c16
+A  d g | t108 f+8. e16 d | < b > g | f+8. e16 d
+A  < b > g | e8. d16 c | < a > d | < b2
+A  r24
+B  @0 v9 p64 q7 l12 o3 g8 r8 c+8 r8 | d8 r8 f+8 r8 | g8 r8 c+8 r8 | d8 r8 f+8 r8
+B  g8 r8 < b8 r8 | > c8 r8 g > c r | < g > c r < f+ v8 > c r | v7 < d r6 g8 r8
+B  v9 g8 r8 c+8 r8 | d8 r8 f+8 r8 | g8 r8 c+8 r8 | d8 r8 f+8 r8
+B  g8 r8 g4 | g r6 e8 r8 | d8 r8 d8 r8 | v7 < g8 r4.
+B  r4 v9 a4 | > d8. c16 < b4 | > c4 < f+4 | b8. a16 g4
+B  > c4 c4 | v10 < b8. a16 v11 g4 | r2 | r2
+B  r4 v9 > c+8 r8 | d8 r4. | r4 < b8 r8 | > c8 r8 g r6
+B  v8 g r6 v7 f+ r6 | r2 | v9 e4 r4 | d8. c16 < b4
+B  > c4 r4 | < b8. a16 r4 | > c4 c4 | v10 < b8. a16 r6 v11 o4 d
+B  v9 < b > d g r e g | r d f+ c d a | r6 g r6 g | r6 f+ r6 a
+B  r6 g r6 g | r6 g r6 g | r6 v8 g r6 v7 f+ | r6 g8 r8 g&
+B  g24
+C  @0 v9 p64 q7 l12 o3 b > d g < a+ > e g | < a > d f+ c d a | < b > d g < a+ > e g | < a > d f+ c d a
+C  < b > d g < g4 | g r6 e8 r8 | d8 r8 d8 r8 | < g8 r4.
+C  r2 | r2 | r2 | r2
+C  r4 b8 r8 | > c8 r8 g > c r | < g > c r < f+ > c r | < d r6 g8 r8
+C  e4 r a r | r a r6 g r | r g r6 f+ r | r f+ r6 g r
+C  r g r d r6 | d2 | r4 c+8 r8 | d8 r8 f+8 r8
+C  g8 r8 a+ r6 | a r6 f+8 r8 | g8 r8 g4 | g r6 e8 r8
+C  d8 r8 d8 r8 | < 'g>d'2 | r4 a4 | r2
+C  r4 f+4 | r4 g4 | r2 | r4 g4
+C  r2 | r2 | r4 > c+8 r8 | d8 r4.
+C  r4 < b8 r8 | > c8 r8 g r6 | g r6 f+
+D  @0 v9 p64 q7 l12 r2 | r2 | r2 | r2
+D  r3 o4 d g | r e g r6 g | r6 g r6 v7 f+ | r < b > g r < b > g
+D  v9 < b > d g < a+ > e g | < a > d f+ c d a | < b > d g < a+ > e g | < a > d f+ c d a
+D  < b > d g r d g | r e g r6 g | r6 g r6 v7 f+ | r < b > g r < b > g
+D  r v9 < b > e r6 e | r6 d r6 d | r6 c r6 c | r6 < b r6 b
+D  r6 > c r v10 < a > d | r < g > d r v11 < a6 | v9 g8 r8 a+ r6 | a > d r c d r
+D  < b > d r6 e r | r d r c d r | < b > d r6 d r | r e r6 c r
+D  r v8 c r6 v7 c r | r < b4 b r | r v9 b r6 a r | r a r6 g r
+D  r g r6 f+ r | r f+ r6 g r | r g r d r6 | v10 d2
+D  r4 v9 c+8 r8 | d8 r4. | b > d r6 e r | r d r c d r
+D  < b > d r6 d r | r e r6 c r | r v8 c r6 v7 c r | r < b4 b
+E  @0 v9 p64 q7 l12 r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r2 | r2 | r2
+E  r2 | r4.&24 v11 o4 d | v9 < b > d g r e g | r6 f+ r6 a
+E  r6 g r6 g | r6 f+ r6 a | r6 g r6 g | r6 g r6 g
+E  r6 v8 g r6 v7 f+ | r6 g8 r8 g | r6 v9 e r6 e | r6 d r6 d
+E  r6 c r6 c | r6 < b r6 b | r6 > c r v10 < a > d | r < g > d r v11 < a6
+E  v9 g8 r8 a+ r6 | a r6 f+8 r8 | g8 r8 a+ r6 | a r6 f+8 r8
+E  g8 r8 g4 | g r6 e8 r8 | v8 d8 r8 v7 d8 r8 | < 'g>d'2

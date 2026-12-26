@@ -1,13 +1,17 @@
 # 外部から取り込んだ曲の出典
 
-`songs/` の外部から取り込んだ曲 (全 588 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
+`songs/` の外部から取り込んだ曲 (全 895 曲) の出典と権利についての一覧です。このファイルは `tools/make_credits.py` が作ります (手で直さないでください)。
 
 ## 出典
 
 | 出典 | 曲数 | 内容 | ライセンス・権利 |
 |---|---|---|---|
 | [music21 コーパス](https://github.com/cuthbertLab/music21) | 238 | バッハの 4 声のコラール、弦楽四重奏曲、歌曲など | music21 は「各曲は米国で著作権が切れているか、利用を許諾されたもの」としている。商用利用に制限のある符号化が含まれる場合があり、詳細は music21 の `corpus/license.txt` を参照 |
-| [Mutopia Project](https://www.mutopiaproject.org/) | 251 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲、名曲集など | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)。パッヘルベルのカノンは CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)、楽譜入力 Michael Fischer v. Mollard、MML に変換 |
+| [Mutopia Project](https://www.mutopiaproject.org/) | 356 | バッハのインヴェンション、シンフォニア (定位つき版を含む)、平均律クラヴィーア曲集、オルガン曲 (コラール前奏曲など)、ヘンデルのオルガン曲、名曲集、モーツァルト・ベートーヴェン・シューベルト・メンデルスゾーン・シューマン・ドビュッシーの管弦楽曲、室内楽曲、歌曲、ピアノ曲など | パブリックドメイン (各曲の個別ライセンスは Mutopia の曲ページで確認できる)。パッヘルベルのカノンは CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)、楽譜入力 Michael Fischer v. Mollard、MML に変換。ほかに CC BY / CC BY-SA の曲があり、各 MML の冒頭 (曲名の行) に Mutopia の番号・ライセンス・楽譜入力者を書いた (アヴェ・ヴェルム・コルプス K. 618: CC BY 4.0, Klaus Rettinghaus。ホルン協奏曲 K. 447・K. 495、英雄交響曲: CC BY-SA 3.0, Jay Anderson。月光 第 1 楽章: CC BY-SA 2.5, Stewart Holmes。無言歌 Op. 19-6: CC BY 3.0, Ryan Prince。弦楽八重奏曲 Op. 20: CC BY-SA 4.0, Alexander Klein。子供のためのアルバム Op. 68: CC BY-SA 2.5 / 3.0, Philippe Hézaine。アラベスク 第 2 番: CC BY-SA 4.0, Knute Snortum)。テンポ・強弱・音色を調整して MML に変換し、CC BY-SA の曲は MML も同じライセンス |
+| [フレデリック・ショパン研究所 (NIFC) の初版譜データ (Humdrum)](https://github.com/pl-wnifc/humdrum-chopin-first-editions) | 38 | ショパンのワルツ (14 曲)、練習曲 Op. 10・Op. 25 (全 24 曲) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)。First Editions of Fryderyk Chopin's Music, Copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), https://chopinscores.org 。楽譜データを演奏用に変換し、テンポ・装飾音・強弱を補った |
+| [Digital and Cognitive Musicology Lab (DCMLab, EPFL) の楽譜データ](https://github.com/DCMLab) | 97 | ドビュッシーのピアノ曲、シューマンの子供の情景・リーダークライス、シューベルトの冬の旅、ベートーヴェンのピアノソナタの一部 | CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)。非営利に限る。元データは debussy_*、schumann_kinderszenen、schumann_liederkreis、schubert_winterreise、beethoven_piano_sonatas の各リポジトリ。楽譜データを演奏用に変換し、一部のテンポを補った。変換した MML も同じライセンス |
+| [ASAP dataset (Foscarin ほか, ISMIR 2020) の楽譜 MIDI](https://github.com/fosfrancesco/asap-dataset) | 43 | ベートーヴェンのピアノソナタ、シューベルトの即興曲・ソナタ、シューマンのクライスレリアーナなど | CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)。非営利に限る。一部のテンポと強弱を調整した。変換した MML も同じライセンス |
+| [Craig Stuart Sapp のモーツァルト ピアノソナタ楽譜データ (Humdrum)](https://github.com/craigsapp/mozart-piano-sonatas) | 24 | モーツァルトのピアノソナタ 8 曲 (全 24 楽章) | CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)。非営利に限る。楽譜データを演奏用に変換した。変換した MML も同じライセンス |
 | [onlinesequencer.net の MIDI](https://onlinesequencer.net/4353438) | 41 | ボッケリーニのメヌエット、ワーグナーの婚礼の合唱 (全曲版)、ポーランド民謡のクラリネットポルカ (合奏版・クラリネット版)、オッフェンバックの天国と地獄 (序曲) | 利用者がサイトから用意したファイル。再配布の可否は作者・サイトの利用条件を要確認 |
 | [mu-tech.co.jp の MIDI](http://www.mu-tech.co.jp/FirstSongWeb/midi/Les_Contes_d_Hoffmann_unpluged.mid) | 1 | オッフェンバックのホフマンの舟歌 (全曲版) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
 | [windy-vis.com の MIDI](https://windy-vis.com/) | 4 | メンデルスゾーンの春の歌、J. シュトラウス I のラデツキー行進曲、エルガーの愛の挨拶 (全曲版)、宮城道雄の春の海 (MIDI の表記「Copyright © 2010 by Windy softmedia service」) | 利用者がサイトから用意したファイル。再配布の可否はサイトの利用条件を要確認 |
@@ -40,13 +44,13 @@
 | ヘンデル | ゲオルク・フリードリヒ・ヘンデル (George Frideric Handel) | 1685–1759 | 5 |
 | ハイドン | フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn) | 1732–1809 | 10 |
 | ボッケリーニ | ルイジ・ボッケリーニ (Luigi Boccherini) | 1743–1805 | 1 |
-| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 24 |
-| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 27 |
+| モーツァルト | ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart) | 1756–1791 | 71 |
+| ベートーヴェン | ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven) | 1770–1827 | 86 |
 | ウェーバー | カール・マリア・フォン・ウェーバー (Carl Maria von Weber) | 1786–1826 | 1 |
-| シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 7 |
-| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 3 |
-| ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 7 |
-| シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 5 |
+| シューベルト | フランツ・シューベルト (Franz Schubert) | 1797–1828 | 54 |
+| メンデルスゾーン | フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy) | 1809–1847 | 12 |
+| ショパン | フレデリック・ショパン (Frédéric Chopin) | 1810–1849 | 46 |
+| シューマン | ローベルト・シューマン (Robert Schumann) | 1810–1856 | 54 |
 | リスト | フランツ・リスト (Franz Liszt) | 1811–1886 | 3 |
 | ヴェルディ | ジュゼッペ・ヴェルディ (Giuseppe Verdi) | 1813–1901 | 3 |
 | オッフェンバック | ジャック・オッフェンバック (Jacques Offenbach) | 1819–1880 | 2 |
@@ -63,7 +67,7 @@
 | ドヴォルザーク | アントニーン・ドヴォルザーク (Antonín Dvořák) | 1841–1904 | 5 |
 | グリーグ | エドヴァルド・グリーグ (Edvard Grieg) | 1843–1907 | 3 |
 | リムスキー=コルサコフ | ニコライ・リムスキー=コルサコフ (Nikolai Rimsky-Korsakov) | 1844–1908 | 2 |
-| ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 4 |
+| ドビュッシー | クロード・ドビュッシー (Claude Debussy) | 1862–1918 | 61 |
 | シベリウス | ジャン・シベリウス (Jean Sibelius) | 1865–1957 | 1 |
 | サティ | エリック・サティ (Erik Satie) | 1866–1925 | 2 |
 | ジョプリン | スコット・ジョプリン (Scott Joplin) | 1868–1917 | 1 |
@@ -78,6 +82,206 @@
 | 民謡・賛美歌 | 民謡・賛美歌 (作者不詳) | — | 4 |
 
 ## 曲ごとの一覧
+
+### シューベルト 即興曲・ピアノ曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / ASAP (10 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 即興曲 Op. 90-1 ハ短調 D 899-1 | `songs/schubert-d899-1.mml` |
+| 即興曲 Op. 90-2 変ホ長調 D 899-2 | `songs/schubert-d899-2.mml` |
+| 即興曲 Op. 90-4 変イ長調 D 899-4 | `songs/schubert-d899-4.mml` |
+| 即興曲 Op. 142-1 ヘ短調 D 935-1 | `songs/schubert-d935-1.mml` |
+| 即興曲 Op. 142-3 変ロ長調 D 935-3 (「ロザムンデ」の主題による変奏曲) | `songs/schubert-d935-3.mml` |
+| 楽興の時 第 1 番 D 780-1 (Op. 94-1) | `songs/schubert-d780-1.mml` |
+| ピアノソナタ 第 13 番 イ長調 D 664 第 1 楽章 | `songs/schubert-d664-1.mml` |
+| ピアノソナタ 第 13 番 イ長調 D 664 第 2 楽章 | `songs/schubert-d664-2.mml` |
+| ピアノソナタ 第 13 番 イ長調 D 664 第 3 楽章 | `songs/schubert-d664-3.mml` |
+| さすらい人幻想曲 ハ長調 D 760 (Op. 15) | `songs/schubert-d760.mml` |
+
+### シューマン クライスレリアーナ — ローベルト・シューマン (Robert Schumann, 1810–1856) / ASAP (7 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| クライスレリアーナ Op. 16 第 1 曲 | `songs/schumann-op16-1.mml` |
+| クライスレリアーナ Op. 16 第 2 曲 | `songs/schumann-op16-2.mml` |
+| クライスレリアーナ Op. 16 第 3 曲 | `songs/schumann-op16-3.mml` |
+| クライスレリアーナ Op. 16 第 4 曲 | `songs/schumann-op16-4.mml` |
+| クライスレリアーナ Op. 16 第 5 曲 | `songs/schumann-op16-5.mml` |
+| クライスレリアーナ Op. 16 第 6 曲 | `songs/schumann-op16-6.mml` |
+| クライスレリアーナ Op. 16 第 7 曲 | `songs/schumann-op16-7.mml` |
+
+### シューマン 名曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / ASAP (2 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| アラベスク ハ長調 Op. 18 | `songs/schumann-op18.mml` |
+| トッカータ ハ長調 Op. 7 | `songs/schumann-op7.mml` |
+
+### ベートーヴェン ピアノソナタ — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / ASAP (24 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ピアノソナタ 第 8 番 「悲愴」 Op. 13 第 1 楽章 | `songs/beethoven-ps08-1.mml` |
+| ピアノソナタ 第 8 番 「悲愴」 Op. 13 第 3 楽章 | `songs/beethoven-ps08-3.mml` |
+| ピアノソナタ 第 14 番 「月光」 Op. 27-2 第 3 楽章 | `songs/beethoven-ps14-3.mml` |
+| ピアノソナタ 第 17 番 「テンペスト」 Op. 31-2 第 1 楽章 | `songs/beethoven-ps17-1.mml` |
+| ピアノソナタ 第 17 番 「テンペスト」 Op. 31-2 第 2 楽章 | `songs/beethoven-ps17-2.mml` |
+| ピアノソナタ 第 17 番 「テンペスト」 Op. 31-2 第 3 楽章 | `songs/beethoven-ps17-3.mml` |
+| ピアノソナタ 第 18 番 「狩」 Op. 31-3 第 1 楽章 | `songs/beethoven-ps18-1.mml` |
+| ピアノソナタ 第 18 番 「狩」 Op. 31-3 第 2 楽章 | `songs/beethoven-ps18-2.mml` |
+| ピアノソナタ 第 18 番 「狩」 Op. 31-3 第 3 楽章 | `songs/beethoven-ps18-3.mml` |
+| ピアノソナタ 第 18 番 「狩」 Op. 31-3 第 4 楽章 | `songs/beethoven-ps18-4.mml` |
+| ピアノソナタ 第 21 番 「ワルトシュタイン」 Op. 53 第 1 楽章 | `songs/beethoven-ps21-1.mml` |
+| ピアノソナタ 第 21 番 「ワルトシュタイン」 Op. 53 第 2 楽章 | `songs/beethoven-ps21-2.mml` |
+| ピアノソナタ 第 21 番 「ワルトシュタイン」 Op. 53 第 3 楽章 | `songs/beethoven-ps21-3.mml` |
+| ピアノソナタ 第 23 番 「熱情」 Op. 57 第 1 楽章 | `songs/beethoven-ps23-1.mml` |
+| ピアノソナタ 第 24 番 「テレーゼ」 Op. 78 第 1 楽章 | `songs/beethoven-ps24-1.mml` |
+| ピアノソナタ 第 24 番 「テレーゼ」 Op. 78 第 2 楽章 | `songs/beethoven-ps24-2.mml` |
+| ピアノソナタ 第 26 番 「告別」 Op. 81a 第 1 楽章 | `songs/beethoven-ps26-1.mml` |
+| ピアノソナタ 第 26 番 「告別」 Op. 81a 第 2 楽章 | `songs/beethoven-ps26-2.mml` |
+| ピアノソナタ 第 26 番 「告別」 Op. 81a 第 3 楽章 | `songs/beethoven-ps26-3.mml` |
+| ピアノソナタ 第 30 番 Op. 109 第 1 楽章 | `songs/beethoven-ps30-1.mml` |
+| ピアノソナタ 第 31 番 Op. 110 第 1 楽章 | `songs/beethoven-ps31-1.mml` |
+| ピアノソナタ 第 31 番 Op. 110 第 2 楽章 | `songs/beethoven-ps31-2.mml` |
+| ピアノソナタ 第 31 番 Op. 110 第 3 楽章 (嘆きの歌とフーガ) | `songs/beethoven-ps31-3.mml` |
+| ピアノソナタ 第 32 番 Op. 111 第 1 楽章 | `songs/beethoven-ps32-1.mml` |
+
+### シューベルト 冬の旅 — フランツ・シューベルト (Franz Schubert, 1797–1828) / DCMLab (16 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 冬の旅 第 1 曲「おやすみ」 D 911-1 | `songs/schubert-winterreise-01.mml` |
+| 冬の旅 第 4 曲「凍結」 D 911-4 | `songs/schubert-winterreise-04.mml` |
+| 冬の旅 第 5 曲「菩提樹」 D 911-5 | `songs/schubert-winterreise-05.mml` |
+| 冬の旅 第 6 曲「あふれる涙」 D 911-6 | `songs/schubert-winterreise-06.mml` |
+| 冬の旅 第 8 曲「回想」 D 911-8 | `songs/schubert-winterreise-08.mml` |
+| 冬の旅 第 9 曲「鬼火」 D 911-9 | `songs/schubert-winterreise-09.mml` |
+| 冬の旅 第 11 曲「春の夢」 D 911-11 | `songs/schubert-winterreise-11.mml` |
+| 冬の旅 第 13 曲「郵便馬車」 D 911-13 | `songs/schubert-winterreise-13.mml` |
+| 冬の旅 第 14 曲「霜おく頭」 D 911-14 | `songs/schubert-winterreise-14.mml` |
+| 冬の旅 第 15 曲「からす」 D 911-15 | `songs/schubert-winterreise-15.mml` |
+| 冬の旅 第 16 曲「最後の希望」 D 911-16 | `songs/schubert-winterreise-16.mml` |
+| 冬の旅 第 19 曲「まぼろし」 D 911-19 | `songs/schubert-winterreise-19.mml` |
+| 冬の旅 第 20 曲「道しるべ」 D 911-20 | `songs/schubert-winterreise-20.mml` |
+| 冬の旅 第 21 曲「宿」 D 911-21 | `songs/schubert-winterreise-21.mml` |
+| 冬の旅 第 23 曲「幻の太陽」 D 911-23 | `songs/schubert-winterreise-23.mml` |
+| 冬の旅 第 24 曲「辻音楽師」 D 911-24 | `songs/schubert-winterreise-24.mml` |
+
+### シューマン 子供の情景 — ローベルト・シューマン (Robert Schumann, 1810–1856) / DCMLab (13 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 子供の情景 Op. 15 第 1 曲「見知らぬ国と人々」 | `songs/schumann-op15-01.mml` |
+| 子供の情景 Op. 15 第 2 曲「不思議なお話」 | `songs/schumann-op15-02.mml` |
+| 子供の情景 Op. 15 第 3 曲「鬼ごっこ」 | `songs/schumann-op15-03.mml` |
+| 子供の情景 Op. 15 第 4 曲「おねだり」 | `songs/schumann-op15-04.mml` |
+| 子供の情景 Op. 15 第 5 曲「十分に幸せ」 | `songs/schumann-op15-05.mml` |
+| 子供の情景 Op. 15 第 6 曲「重大な出来事」 | `songs/schumann-op15-06.mml` |
+| 子供の情景 Op. 15 第 7 曲「トロイメライ」 | `songs/schumann-op15-07.mml` |
+| 子供の情景 Op. 15 第 8 曲「炉辺で」 | `songs/schumann-op15-08.mml` |
+| 子供の情景 Op. 15 第 9 曲「木馬の騎士」 | `songs/schumann-op15-09.mml` |
+| 子供の情景 Op. 15 第 10 曲「むきになって」 | `songs/schumann-op15-10.mml` |
+| 子供の情景 Op. 15 第 11 曲「こわがらせ」 | `songs/schumann-op15-11.mml` |
+| 子供の情景 Op. 15 第 12 曲「眠りに入る子供」 | `songs/schumann-op15-12.mml` |
+| 子供の情景 Op. 15 第 13 曲「詩人は語る」 | `songs/schumann-op15-13.mml` |
+
+### シューマン 歌曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / DCMLab (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 異郷にて (リーダークライス Op. 39-1) | `songs/schumann-op39-1.mml` |
+| 月の夜 (リーダークライス Op. 39-5) | `songs/schumann-op39-5.mml` |
+| 春の夜 (リーダークライス Op. 39-12) | `songs/schumann-op39-12.mml` |
+
+### ドビュッシー 前奏曲集 第 1 巻 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / DCMLab (12 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 前奏曲集 第 1 巻 第 1 曲「デルフィの舞姫」 | `songs/debussy-prelude1-01.mml` |
+| 前奏曲集 第 1 巻 第 2 曲「ヴェール (帆)」 | `songs/debussy-prelude1-02.mml` |
+| 前奏曲集 第 1 巻 第 3 曲「野を渡る風」 | `songs/debussy-prelude1-03.mml` |
+| 前奏曲集 第 1 巻 第 4 曲「音と香りは夕暮れの大気に漂う」 | `songs/debussy-prelude1-04.mml` |
+| 前奏曲集 第 1 巻 第 5 曲「アナカプリの丘」 | `songs/debussy-prelude1-05.mml` |
+| 前奏曲集 第 1 巻 第 6 曲「雪の上の足跡」 | `songs/debussy-prelude1-06.mml` |
+| 前奏曲集 第 1 巻 第 7 曲「西風の見たもの」 | `songs/debussy-prelude1-07.mml` |
+| 前奏曲集 第 1 巻 第 8 曲「亜麻色の髪の乙女」 | `songs/debussy-prelude1-08.mml` |
+| 前奏曲集 第 1 巻 第 9 曲「とだえたセレナード」 | `songs/debussy-prelude1-09.mml` |
+| 前奏曲集 第 1 巻 第 10 曲「沈める寺」 | `songs/debussy-prelude1-10.mml` |
+| 前奏曲集 第 1 巻 第 11 曲「パックの踊り」 | `songs/debussy-prelude1-11.mml` |
+| 前奏曲集 第 1 巻 第 12 曲「ミンストレル」 | `songs/debussy-prelude1-12.mml` |
+
+### ドビュッシー 前奏曲集 第 2 巻 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / DCMLab (12 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 前奏曲集 第 2 巻 第 1 曲「霧」 | `songs/debussy-prelude2-01.mml` |
+| 前奏曲集 第 2 巻 第 2 曲「枯葉」 | `songs/debussy-prelude2-02.mml` |
+| 前奏曲集 第 2 巻 第 3 曲「ヴィーノの門」 | `songs/debussy-prelude2-03.mml` |
+| 前奏曲集 第 2 巻 第 4 曲「妖精たちはあでやかな舞姫」 | `songs/debussy-prelude2-04.mml` |
+| 前奏曲集 第 2 巻 第 5 曲「ヒースの茂る荒れ地」 | `songs/debussy-prelude2-05.mml` |
+| 前奏曲集 第 2 巻 第 6 曲「変わり者のラヴィーヌ将軍」 | `songs/debussy-prelude2-06.mml` |
+| 前奏曲集 第 2 巻 第 7 曲「月の光が降り注ぐテラス」 | `songs/debussy-prelude2-07.mml` |
+| 前奏曲集 第 2 巻 第 8 曲「オンディーヌ」 | `songs/debussy-prelude2-08.mml` |
+| 前奏曲集 第 2 巻 第 9 曲「ピクウィック卿をたたえて」 | `songs/debussy-prelude2-09.mml` |
+| 前奏曲集 第 2 巻 第 10 曲「カノープ」 | `songs/debussy-prelude2-10.mml` |
+| 前奏曲集 第 2 巻 第 11 曲「交代する三度」 | `songs/debussy-prelude2-11.mml` |
+| 前奏曲集 第 2 巻 第 12 曲「花火」 | `songs/debussy-prelude2-12.mml` |
+
+### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / DCMLab (10 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 喜びの島 L. 106 | `songs/debussy-isle-joyeuse.mml` |
+| 舞曲 (スティリー風タランテラ) L. 69 | `songs/debussy-danse.mml` |
+| バラード L. 70 | `songs/debussy-ballade.mml` |
+| ロマンティックなワルツ L. 71 | `songs/debussy-valse-romantique.mml` |
+| 夜想曲 L. 82 | `songs/debussy-nocturne.mml` |
+| 仮面 L. 105 | `songs/debussy-masques.mml` |
+| 小さな黒人 (ル・プティ・ネグル) L. 114 | `songs/debussy-petit-negre.mml` |
+| ハイドンをたたえて L. 115 | `songs/debussy-hommage-haydn.mml` |
+| レントより遅く L. 121 | `songs/debussy-plus-que-lente.mml` |
+| スケッチ帳より L. 99 | `songs/debussy-cahier.mml` |
+
+### ドビュッシー 組曲・曲集 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / DCMLab (22 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ベルガマスク組曲 第 1 曲「前奏曲」 L. 75 | `songs/debussy-bergamasque-1.mml` |
+| ベルガマスク組曲 第 2 曲「メヌエット」 L. 75 | `songs/debussy-bergamasque-2.mml` |
+| ベルガマスク組曲 第 3 曲「月の光」 L. 75 | `songs/debussy-bergamasque-3.mml` |
+| ベルガマスク組曲 第 4 曲「パスピエ」 L. 75 | `songs/debussy-bergamasque-4.mml` |
+| 子供の領分 第 1 曲「グラドゥス・アド・パルナッスム博士」 L. 113 | `songs/debussy-children-1.mml` |
+| 子供の領分 第 2 曲「象の子守歌」 L. 113 | `songs/debussy-children-2.mml` |
+| 子供の領分 第 3 曲「人形へのセレナード」 L. 113 | `songs/debussy-children-3.mml` |
+| 子供の領分 第 4 曲「雪は踊っている」 L. 113 | `songs/debussy-children-4.mml` |
+| 子供の領分 第 5 曲「小さな羊飼い」 L. 113 | `songs/debussy-children-5.mml` |
+| 子供の領分 第 6 曲「ゴリウォーグのケークウォーク」 L. 113 | `songs/debussy-children-6.mml` |
+| ピアノのために 第 1 曲「前奏曲」 L. 95 | `songs/debussy-pour-le-piano-1.mml` |
+| ピアノのために 第 2 曲「サラバンド」 L. 95 | `songs/debussy-pour-le-piano-2.mml` |
+| ピアノのために 第 3 曲「トッカータ」 L. 95 | `songs/debussy-pour-le-piano-3.mml` |
+| 版画 第 1 曲「塔」 L. 100 | `songs/debussy-estampes-1.mml` |
+| 版画 第 2 曲「グラナダの夕べ」 L. 100 | `songs/debussy-estampes-2.mml` |
+| 版画 第 3 曲「雨の庭」 L. 100 | `songs/debussy-estampes-3.mml` |
+| 映像 第 1 集 第 1 曲「水に映る影」 L. 110 | `songs/debussy-images1-1.mml` |
+| 映像 第 1 集 第 2 曲「ラモーをたたえて」 L. 110 | `songs/debussy-images1-2.mml` |
+| 映像 第 1 集 第 3 曲「動き」 L. 110 | `songs/debussy-images1-3.mml` |
+| 映像 第 2 集 第 1 曲「葉ずえを渡る鐘の音」 L. 111 | `songs/debussy-images2-1.mml` |
+| 映像 第 2 集 第 2 曲「そして月は廃寺に落ちる」 L. 111 | `songs/debussy-images2-2.mml` |
+| 映像 第 2 集 第 3 曲「金色の魚」 L. 111 | `songs/debussy-images2-3.mml` |
+
+### ベートーヴェン ピアノソナタ — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / DCMLab (9 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ピアノソナタ 第 8 番 「悲愴」 Op. 13 第 2 楽章 | `songs/beethoven-ps08-2.mml` |
+| ピアノソナタ 第 14 番 「月光」 Op. 27-2 第 2 楽章 | `songs/beethoven-ps14-2.mml` |
+| ピアノソナタ 第 20 番 Op. 49-2 第 1 楽章 | `songs/beethoven-ps20-1.mml` |
+| ピアノソナタ 第 20 番 Op. 49-2 第 2 楽章 | `songs/beethoven-ps20-2.mml` |
+| ピアノソナタ 第 23 番 「熱情」 Op. 57 第 2 楽章 | `songs/beethoven-ps23-2.mml` |
+| ピアノソナタ 第 23 番 「熱情」 Op. 57 第 3 楽章 | `songs/beethoven-ps23-3.mml` |
+| ピアノソナタ 第 30 番 Op. 109 第 2 楽章 | `songs/beethoven-ps30-2.mml` |
+| ピアノソナタ 第 30 番 Op. 109 第 3 楽章 | `songs/beethoven-ps30-3.mml` |
+| ピアノソナタ 第 32 番 Op. 111 第 2 楽章 | `songs/beethoven-ps32-2.mml` |
 
 ### ピアポント 名曲 — ジェームズ・ピアポント (James Pierpont, 1822–1893) / IMSLP (1 曲)
 
@@ -98,7 +302,18 @@
 | ジムノペディ 第 1 番 | `songs/satie-gymnopedie-1.mml` |
 | グノシエンヌ 第 1 番 | `songs/satie-gnossienne-1.mml` |
 
-### シューベルト 名曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / Mutopia Project (4 曲)
+### シューベルト 即興曲・ピアノ曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / Mutopia Project (6 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 即興曲 Op. 90-3 変ト長調 D 899-3 | `songs/schubert-d899-3.mml` |
+| 即興曲 Op. 142-2 変イ長調 D 935-2 | `songs/schubert-d935-2.mml` |
+| 即興曲 Op. 142-4 ヘ短調 D 935-4 | `songs/schubert-d935-4.mml` |
+| ハンガリーのメロディー ロ短調 D 817 | `songs/schubert-d817.mml` |
+| 軍隊行進曲 第 2 番 D 733-2 (Op. 51-2) | `songs/schubert-d733-2.mml` |
+| 軍隊行進曲 第 3 番 D 733-3 (Op. 51-3) | `songs/schubert-d733-3.mml` |
+
+### シューベルト 名曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / Mutopia Project (5 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -106,14 +321,68 @@
 | 軍隊行進曲 第 1 番 D 733-1 (Op. 51-1) | `songs/schubert-marche-militaire.mml` |
 | 楽興の時 第 3 番 D 780-3 (Op. 94-3) | `songs/schubert-moment-musical-3.mml` |
 | 野ばら D 257 | `songs/schubert-heidenroeslein.mml` |
+| 弦楽四重奏曲 第 12 番 ハ短調「四重奏断章」 D 703 | `songs/schubert-d703.mml` |
 
-### シューマン 名曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / Mutopia Project (3 曲)
+### シューベルト 歌曲 — フランツ・シューベルト (Franz Schubert, 1797–1828) / Mutopia Project (14 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 魔王 D 328 (Op. 1) | `songs/schubert-erlkoenig.mml` |
+| ます D 550 (Op. 32) | `songs/schubert-forelle.mml` |
+| 糸を紡ぐグレートヒェン D 118 (Op. 2) | `songs/schubert-gretchen.mml` |
+| 子守歌 D 498 (Op. 98-2) | `songs/schubert-wiegenlied.mml` |
+| 音楽に寄せて D 547 (Op. 88-4) | `songs/schubert-an-die-musik.mml` |
+| 死と乙女 D 531 (Op. 7-3) | `songs/schubert-tod-maedchen.mml` |
+| 春の想い D 686 (Op. 20-2) | `songs/schubert-fruehlingsglaube.mml` |
+| ミューズの子 D 764 (Op. 92-1) | `songs/schubert-musensohn.mml` |
+| 水の上で歌う D 774 (Op. 72) | `songs/schubert-auf-dem-wasser.mml` |
+| 君は憩い D 776 (Op. 59-3) | `songs/schubert-du-bist-die-ruh.mml` |
+| 夜と夢 D 827 (Op. 43-2) | `songs/schubert-nacht-und-traeume.mml` |
+| 春に D 882 | `songs/schubert-im-fruehling.mml` |
+| シルヴィアに D 891 (Op. 106-4) | `songs/schubert-sylvia.mml` |
+| 岩の上の羊飼い D 965 (Op. 129) | `songs/schubert-hirt.mml` |
+
+### シューマン 名曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / Mutopia Project (4 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | トロイメライ (子供の情景 Op. 15 第 7 曲) | `songs/schumann-traumerei.mml` |
 | 見知らぬ国 (子供の情景 Op. 15 第 1 曲) | `songs/schumann-fremde-laender.mml` |
 | 楽しき農夫 (ユーゲントアルバム Op. 68 第 10 曲) | `songs/schumann-op68-10.mml` |
+| ロマンス 嬰ヘ長調 Op. 28-2 | `songs/schumann-op28-2.mml` |
+
+### シューマン 子供のためのアルバム — ローベルト・シューマン (Robert Schumann, 1810–1856) / Mutopia Project (19 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 子供のためのアルバム Op. 68 第 1 曲「メロディー」 | `songs/schumann-op68-01.mml` |
+| 子供のためのアルバム Op. 68 第 2 曲「兵士の行進」 | `songs/schumann-op68-02.mml` |
+| 子供のためのアルバム Op. 68 第 3 曲「ハミングの歌」 | `songs/schumann-op68-03.mml` |
+| 子供のためのアルバム Op. 68 第 4 曲「コラール」 | `songs/schumann-op68-04.mml` |
+| 子供のためのアルバム Op. 68 第 5 曲「小さな曲」 | `songs/schumann-op68-05.mml` |
+| 子供のためのアルバム Op. 68 第 6 曲「あわれなみなしご」 | `songs/schumann-op68-06.mml` |
+| 子供のためのアルバム Op. 68 第 7 曲「狩の歌」 | `songs/schumann-op68-07.mml` |
+| 子供のためのアルバム Op. 68 第 8 曲「勇ましい騎手」 | `songs/schumann-op68-08.mml` |
+| 子供のためのアルバム Op. 68 第 9 曲「民謡」 | `songs/schumann-op68-09.mml` |
+| 子供のためのアルバム Op. 68 第 11 曲「シチリア風」 | `songs/schumann-op68-11.mml` |
+| 子供のためのアルバム Op. 68 第 12 曲「サンタクロースのおじいさん」 | `songs/schumann-op68-12.mml` |
+| 子供のためのアルバム Op. 68 第 13 曲「5 月、すてきな 5 月」 | `songs/schumann-op68-13.mml` |
+| 子供のためのアルバム Op. 68 第 14 曲「小さな練習曲」 | `songs/schumann-op68-14.mml` |
+| 子供のためのアルバム Op. 68 第 16 曲「最初の悲しみ」 | `songs/schumann-op68-16.mml` |
+| 子供のためのアルバム Op. 68 第 18 曲「刈り入れの歌」 | `songs/schumann-op68-18.mml` |
+| 子供のためのアルバム Op. 68 第 25 曲「劇場の余韻」 | `songs/schumann-op68-25.mml` |
+| 子供のためのアルバム Op. 68 第 26 曲 (無題) | `songs/schumann-op68-26.mml` |
+| 子供のためのアルバム Op. 68 第 32 曲「シェエラザード」 | `songs/schumann-op68-32.mml` |
+| 子供のためのアルバム Op. 68 第 36 曲「イタリアの水夫の歌」 | `songs/schumann-op68-36.mml` |
+
+### シューマン 歌曲 — ローベルト・シューマン (Robert Schumann, 1810–1856) / Mutopia Project (4 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 献呈 (ミルテの花 Op. 25-1) | `songs/schumann-widmung.mml` |
+| 自由な心 (ミルテの花 Op. 25-2) | `songs/schumann-freisinn.mml` |
+| 君は花のよう (ミルテの花 Op. 25-24) | `songs/schumann-blume.mml` |
+| 私は恨まない (詩人の恋 Op. 48-7) | `songs/schumann-grolle-nicht.mml` |
 
 ### ショパン 名曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / Mutopia Project (5 曲)
 
@@ -125,12 +394,19 @@
 | 雨だれの前奏曲 (作品 28-15) | `songs/chopin-prelude-15.mml` |
 | 前奏曲 第 7 番 作品 28-7 | `songs/chopin-prelude-7.mml` |
 
-### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / Mutopia Project (2 曲)
+### ショパン 練習曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 3 つの新しい練習曲 第 1 番 ヘ短調 | `songs/chopin-3ne-1.mml` |
+
+### ドビュッシー 名曲 — クロード・ドビュッシー (Claude Debussy, 1862–1918) / Mutopia Project (3 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 月の光 (ベルガマスク組曲 第 3 曲 L. 75) | `songs/debussy-clair-de-lune.mml` |
 | アラベスク 第 1 番 L. 66 | `songs/debussy-arabesque-1.mml` |
+| アラベスク 第 2 番 L. 66 | `songs/debussy-arabesque-2.mml` |
 
 ### ハイドン 名曲 — フランツ・ヨーゼフ・ハイドン (Franz Joseph Haydn, 1732–1809) / Mutopia Project (1 曲)
 
@@ -407,12 +683,43 @@
 |---|---|
 | 王宮の花火の音楽 HWV 351 (Royal Fireworks) | `songs/handel-org-royal-fireworks.mml` |
 
-### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (2 曲)
+### ベートーヴェン ピアノソナタ — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (1 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ピアノソナタ 第 14 番 「月光」 Op. 27-2 第 1 楽章 | `songs/beethoven-ps14-1.mml` |
+
+### ベートーヴェン 名曲 — ルートヴィヒ・ヴァン・ベートーヴェン (Ludwig van Beethoven, 1770–1827) / Mutopia Project (27 曲)
 
 | 曲名 | ファイル |
 |---|---|
 | 悲愴ソナタ Op. 13 第 2 楽章 | `songs/beethoven-pathetique-2.mml` |
 | エリーゼのために WoO 59 (ベートーヴェン) | `songs/beethoven-fur-elise.mml` |
+| 失われた小銭への怒り (ロンド・ア・カプリッチョ) Op. 129 | `songs/beethoven-op129.mml` |
+| メヌエット 変ホ長調 WoO 82 | `songs/beethoven-woo82.mml` |
+| 「魔笛」の主題による 12 の変奏曲 Op. 66 (チェロとピアノ) | `songs/beethoven-op66.mml` |
+| ヴァイオリンソナタ 第 9 番「クロイツェル」 Op. 47 第 1 楽章 | `songs/beethoven-vs9-1.mml` |
+| ヴァイオリンソナタ 第 9 番「クロイツェル」 Op. 47 第 3 楽章 | `songs/beethoven-vs9-3.mml` |
+| チェロソナタ 第 3 番 イ長調 Op. 69 第 1 楽章 | `songs/beethoven-cs3-1.mml` |
+| チェロソナタ 第 3 番 イ長調 Op. 69 第 2 楽章 | `songs/beethoven-cs3-2.mml` |
+| チェロソナタ 第 3 番 イ長調 Op. 69 第 3 楽章 | `songs/beethoven-cs3-3.mml` |
+| ロマンス 第 1 番 ト長調 Op. 40 | `songs/beethoven-op40.mml` |
+| ロマンス 第 2 番 ヘ長調 Op. 50 | `songs/beethoven-op50.mml` |
+| ヴァイオリン協奏曲 ニ長調 Op. 61 第 1 楽章 | `songs/beethoven-vc-1.mml` |
+| ヴァイオリン協奏曲 ニ長調 Op. 61 第 2 楽章 | `songs/beethoven-vc-2.mml` |
+| ヴァイオリン協奏曲 ニ長調 Op. 61 第 3 楽章 | `songs/beethoven-vc-3.mml` |
+| ピアノ協奏曲 第 3 番 ハ短調 Op. 37 第 1 楽章 | `songs/beethoven-pc3-1.mml` |
+| 交響曲 第 3 番「英雄」 Op. 55 第 1 楽章 | `songs/beethoven-sym3-1.mml` |
+| 交響曲 第 3 番「英雄」 Op. 55 第 2 楽章 葬送行進曲 | `songs/beethoven-sym3-2.mml` |
+| 交響曲 第 3 番「英雄」 Op. 55 第 3 楽章 | `songs/beethoven-sym3-3.mml` |
+| 交響曲 第 3 番「英雄」 Op. 55 第 4 楽章 | `songs/beethoven-sym3-4.mml` |
+| 交響曲 第 5 番「運命」 Op. 67 第 1 楽章 (オーケストラ) | `songs/beethoven-sym5-1.mml` |
+| 交響曲 第 5 番「運命」 Op. 67 第 2 楽章 (オーケストラ) | `songs/beethoven-sym5-2.mml` |
+| 交響曲 第 7 番 イ長調 Op. 92 第 1 楽章 | `songs/beethoven-sym7-1.mml` |
+| 交響曲 第 7 番 イ長調 Op. 92 第 2 楽章 | `songs/beethoven-sym7-2.mml` |
+| 「エグモント」序曲 Op. 84 | `songs/beethoven-egmont.mml` |
+| 「コリオラン」序曲 Op. 62 | `songs/beethoven-coriolan.mml` |
+| 「フィデリオ」序曲 Op. 72b | `songs/beethoven-fidelio.mml` |
 
 ### ペツォールト 名曲 — クリスティアン・ペツォールト (Christian Petzold, 1677–1733) / Mutopia Project (1 曲)
 
@@ -420,7 +727,26 @@
 |---|---|
 | メヌエット ト長調 BWV Anh. 114 (ペツォールト) | `songs/petzold-minuet.mml` |
 
-### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / Mutopia Project (9 曲)
+### メンデルスゾーン 名曲 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / Mutopia Project (3 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| スケルツォ ホ短調 Op. 16-2 | `songs/mendelssohn-op16-2.mml` |
+| 弦楽八重奏曲 変ホ長調 Op. 20 第 1 楽章 | `songs/mendelssohn-octet-1.mml` |
+| 「真夏の夜の夢」 Op. 61 より 第 5 曲 間奏曲 | `songs/mendelssohn-midsummer-5.mml` |
+
+### メンデルスゾーン 無言歌集 — フェリックス・メンデルスゾーン (Felix Mendelssohn Bartholdy, 1809–1847) / Mutopia Project (6 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 無言歌集 第 1 巻 Op. 19-5 嬰ヘ短調「不安」 | `songs/mendelssohn-op19-5.mml` |
+| 無言歌集 第 1 巻 Op. 19-6 ト短調「ヴェネツィアの舟歌 第 1」 | `songs/mendelssohn-op19-6.mml` |
+| 無言歌集 第 2 巻 Op. 30-6 嬰ヘ短調「ヴェネツィアの舟歌 第 2」 | `songs/mendelssohn-op30-6.mml` |
+| 無言歌集 第 4 巻 Op. 53-5 イ短調「民謡」 | `songs/mendelssohn-op53-5.mml` |
+| 無言歌集 第 7 巻 Op. 85-1 ヘ長調「夢」 | `songs/mendelssohn-op85-1.mml` |
+| 無言歌集 第 8 巻 Op. 102-3 ハ長調「タランテラ」 | `songs/mendelssohn-op102-3.mml` |
+
+### モーツァルト 名曲 — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / Mutopia Project (32 曲)
 
 | 曲名 | ファイル |
 |---|---|
@@ -433,6 +759,29 @@
 | きらきら星変奏曲 K.331 第 4 変奏 | `songs/mozart-k331-1-var4.mml` |
 | きらきら星変奏曲 K.331 第 5 変奏 | `songs/mozart-k331-1-var5.mml` |
 | きらきら星変奏曲 K.331 第 6 変奏 | `songs/mozart-k331-1-var6.mml` |
+| 幻想曲 ニ短調 K. 397 | `songs/mozart-k397.mml` |
+| アイネ・クライネ・ナハトムジーク K. 525 第 1 楽章 (弦楽合奏) | `songs/mozart-k525-s1.mml` |
+| アイネ・クライネ・ナハトムジーク K. 525 第 2 楽章 ロマンツェ | `songs/mozart-k525-s2.mml` |
+| アイネ・クライネ・ナハトムジーク K. 525 第 3 楽章 メヌエット | `songs/mozart-k525-s3.mml` |
+| アイネ・クライネ・ナハトムジーク K. 525 第 4 楽章 ロンド | `songs/mozart-k525-s4.mml` |
+| 交響曲 第 25 番 ト短調 K. 183 第 1 楽章 | `songs/mozart-sym25-1.mml` |
+| 交響曲 第 25 番 ト短調 K. 183 第 2 楽章 | `songs/mozart-sym25-2.mml` |
+| ピアノ協奏曲 第 23 番 イ長調 K. 488 第 1 楽章 | `songs/mozart-k488-1.mml` |
+| ピアノ協奏曲 第 23 番 イ長調 K. 488 第 2 楽章 | `songs/mozart-k488-2.mml` |
+| フルートとハープのための協奏曲 ハ長調 K. 299 第 1 楽章 | `songs/mozart-k299-1.mml` |
+| ホルン協奏曲 第 3 番 変ホ長調 K. 447 | `songs/mozart-horn3.mml` |
+| ホルン協奏曲 第 4 番 変ホ長調 K. 495 | `songs/mozart-horn4.mml` |
+| フルートとオーケストラのためのアンダンテ ハ長調 K. 315 | `songs/mozart-k315.mml` |
+| クラリネット五重奏曲 イ長調 K. 581 第 1 楽章 | `songs/mozart-k581-1.mml` |
+| クラリネット五重奏曲 イ長調 K. 581 第 2 楽章 | `songs/mozart-k581-2.mml` |
+| クラリネット五重奏曲 イ長調 K. 581 第 3 楽章 | `songs/mozart-k581-3.mml` |
+| クラリネット五重奏曲 イ長調 K. 581 第 4 楽章 | `songs/mozart-k581-4.mml` |
+| 歌劇「魔笛」序曲 K. 620 | `songs/mozart-zauberfloete-ov.mml` |
+| 夜の女王のアリア「復讐の炎は地獄のように」 (「魔笛」 K. 620) | `songs/mozart-queen-of-night.mml` |
+| 愛を感じる男たちには (「魔笛」 K. 620 二重唱) | `songs/mozart-bei-maennern.mml` |
+| 窓辺においで (「ドン・ジョヴァンニ」 K. 527 セレナーデ) | `songs/mozart-canzonetta.mml` |
+| レクイエム K. 626 より「怒りの日」 | `songs/mozart-dies-irae.mml` |
+| アヴェ・ヴェルム・コルプス K. 618 (男声合唱版) | `songs/mozart-ave-verum.mml` |
 
 ### ヴェルディ 名曲 — ジュゼッペ・ヴェルディ (Giuseppe Verdi, 1813–1901) / Mutopia Project (1 曲)
 
@@ -445,6 +794,54 @@
 | 曲名 | ファイル |
 |---|---|
 | グリーンスリーブス (イングランド民謡) | `songs/greensleeves.mml` |
+
+### ショパン ワルツ — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / NIFC (14 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ワルツ 第 1 番 変ホ長調「華麗なる大円舞曲」 Op. 18 | `songs/chopin-waltz-01.mml` |
+| ワルツ 第 2 番 変イ長調 Op. 34-1 | `songs/chopin-waltz-02.mml` |
+| ワルツ 第 3 番 イ短調 Op. 34-2 | `songs/chopin-waltz-03.mml` |
+| ワルツ 第 4 番 ヘ長調 Op. 34-3 | `songs/chopin-waltz-04.mml` |
+| ワルツ 第 5 番 変イ長調「大円舞曲」 Op. 42 | `songs/chopin-waltz-05.mml` |
+| ワルツ 第 6 番 変ニ長調「子犬のワルツ」 Op. 64-1 | `songs/chopin-waltz-06.mml` |
+| ワルツ 第 7 番 嬰ハ短調 Op. 64-2 | `songs/chopin-waltz-07.mml` |
+| ワルツ 第 8 番 変イ長調 Op. 64-3 | `songs/chopin-waltz-08.mml` |
+| ワルツ 第 9 番 変イ長調「告別」 Op. 69-1 | `songs/chopin-waltz-09.mml` |
+| ワルツ 第 10 番 ロ短調 Op. 69-2 | `songs/chopin-waltz-10.mml` |
+| ワルツ 第 11 番 変ト長調 Op. 70-1 | `songs/chopin-waltz-11.mml` |
+| ワルツ 第 12 番 ヘ短調 Op. 70-2 | `songs/chopin-waltz-12.mml` |
+| ワルツ 第 13 番 変ニ長調 Op. 70-3 | `songs/chopin-waltz-13.mml` |
+| ワルツ 第 14 番 ホ短調 (遺作) | `songs/chopin-waltz-14.mml` |
+
+### ショパン 練習曲 — フレデリック・ショパン (Frédéric Chopin, 1810–1849) / NIFC (24 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| 練習曲 Op. 10-1 ハ長調 | `songs/chopin-op10-01.mml` |
+| 練習曲 Op. 10-2 イ短調 | `songs/chopin-op10-02.mml` |
+| 練習曲 Op. 10-3 ホ長調「別れの曲」 | `songs/chopin-op10-03.mml` |
+| 練習曲 Op. 10-4 嬰ハ短調 | `songs/chopin-op10-04.mml` |
+| 練習曲 Op. 10-5 変ト長調「黒鍵」 | `songs/chopin-op10-05.mml` |
+| 練習曲 Op. 10-6 変ホ短調 | `songs/chopin-op10-06.mml` |
+| 練習曲 Op. 10-7 ハ長調 | `songs/chopin-op10-07.mml` |
+| 練習曲 Op. 10-8 ヘ長調 | `songs/chopin-op10-08.mml` |
+| 練習曲 Op. 10-9 ヘ短調 | `songs/chopin-op10-09.mml` |
+| 練習曲 Op. 10-10 変イ長調 | `songs/chopin-op10-10.mml` |
+| 練習曲 Op. 10-11 変ホ長調 | `songs/chopin-op10-11.mml` |
+| 練習曲 Op. 10-12 ハ短調「革命」 | `songs/chopin-op10-12.mml` |
+| 練習曲 Op. 25-1 変イ長調「エオリアン・ハープ」 | `songs/chopin-op25-01.mml` |
+| 練習曲 Op. 25-2 ヘ短調 | `songs/chopin-op25-02.mml` |
+| 練習曲 Op. 25-3 ヘ長調 | `songs/chopin-op25-03.mml` |
+| 練習曲 Op. 25-4 イ短調 | `songs/chopin-op25-04.mml` |
+| 練習曲 Op. 25-5 ホ短調 | `songs/chopin-op25-05.mml` |
+| 練習曲 Op. 25-6 嬰ト短調「三度」 | `songs/chopin-op25-06.mml` |
+| 練習曲 Op. 25-7 嬰ハ短調 | `songs/chopin-op25-07.mml` |
+| 練習曲 Op. 25-8 変ニ長調「六度」 | `songs/chopin-op25-08.mml` |
+| 練習曲 Op. 25-9 変ト長調「蝶々」 | `songs/chopin-op25-09.mml` |
+| 練習曲 Op. 25-10 ロ短調「オクターヴ」 | `songs/chopin-op25-10.mml` |
+| 練習曲 Op. 25-11 イ短調「木枯らし」 | `songs/chopin-op25-11.mml` |
+| 練習曲 Op. 25-12 ハ短調「大洋」 | `songs/chopin-op25-12.mml` |
 
 ### ピアポント 名曲 — ジェームズ・ピアポント (James Pierpont, 1822–1893) / WIMA (1 曲)
 
@@ -478,6 +875,35 @@
 | ピアノ協奏曲 ト長調 M. 83 第 1 楽章 アレグラメンテ | `songs/ravel-pc-1.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 2 楽章 アダージョ・アッサイ | `songs/ravel-pc-2.mml` |
 | ピアノ協奏曲 ト長調 M. 83 第 3 楽章 プレスト | `songs/ravel-pc-3.mml` |
+
+### モーツァルト ピアノソナタ — ヴォルフガング・アマデウス・モーツァルト (Wolfgang Amadeus Mozart, 1756–1791) / craigsapp (24 曲)
+
+| 曲名 | ファイル |
+|---|---|
+| ピアノソナタ 第 8 番 イ短調 K. 310 第 1 楽章 | `songs/mozart-k310-s1.mml` |
+| ピアノソナタ 第 8 番 イ短調 K. 310 第 2 楽章 | `songs/mozart-k310-s2.mml` |
+| ピアノソナタ 第 8 番 イ短調 K. 310 第 3 楽章 | `songs/mozart-k310-s3.mml` |
+| ピアノソナタ 第 10 番 ハ長調 K. 330 第 1 楽章 | `songs/mozart-k330-s1.mml` |
+| ピアノソナタ 第 10 番 ハ長調 K. 330 第 2 楽章 | `songs/mozart-k330-s2.mml` |
+| ピアノソナタ 第 10 番 ハ長調 K. 330 第 3 楽章 | `songs/mozart-k330-s3.mml` |
+| ピアノソナタ 第 11 番 イ長調 K. 331 第 1 楽章 (主題と 6 つの変奏) | `songs/mozart-k331-s1.mml` |
+| ピアノソナタ 第 11 番 イ長調 K. 331 第 2 楽章 | `songs/mozart-k331-s2.mml` |
+| ピアノソナタ 第 11 番 イ長調 K. 331 第 3 楽章 トルコ行進曲 | `songs/mozart-k331-s3.mml` |
+| ピアノソナタ 第 12 番 ヘ長調 K. 332 第 1 楽章 | `songs/mozart-k332-s1.mml` |
+| ピアノソナタ 第 12 番 ヘ長調 K. 332 第 2 楽章 | `songs/mozart-k332-s2.mml` |
+| ピアノソナタ 第 12 番 ヘ長調 K. 332 第 3 楽章 | `songs/mozart-k332-s3.mml` |
+| ピアノソナタ 第 13 番 変ロ長調 K. 333 第 1 楽章 | `songs/mozart-k333-s1.mml` |
+| ピアノソナタ 第 13 番 変ロ長調 K. 333 第 2 楽章 | `songs/mozart-k333-s2.mml` |
+| ピアノソナタ 第 13 番 変ロ長調 K. 333 第 3 楽章 | `songs/mozart-k333-s3.mml` |
+| ピアノソナタ 第 14 番 ハ短調 K. 457 第 1 楽章 | `songs/mozart-k457-s1.mml` |
+| ピアノソナタ 第 14 番 ハ短調 K. 457 第 2 楽章 | `songs/mozart-k457-s2.mml` |
+| ピアノソナタ 第 14 番 ハ短調 K. 457 第 3 楽章 | `songs/mozart-k457-s3.mml` |
+| ピアノソナタ 第 15 番 ハ長調 K. 545 第 1 楽章 | `songs/mozart-k545-s1.mml` |
+| ピアノソナタ 第 15 番 ハ長調 K. 545 第 2 楽章 | `songs/mozart-k545-s2.mml` |
+| ピアノソナタ 第 15 番 ハ長調 K. 545 第 3 楽章 | `songs/mozart-k545-s3.mml` |
+| ピアノソナタ 第 17 番 ニ長調 K. 576 第 1 楽章 | `songs/mozart-k576-s1.mml` |
+| ピアノソナタ 第 17 番 ニ長調 K. 576 第 2 楽章 | `songs/mozart-k576-s2.mml` |
+| ピアノソナタ 第 17 番 ニ長調 K. 576 第 3 楽章 | `songs/mozart-k576-s3.mml` |
 
 ### 民謡・賛美歌 — 民謡・賛美歌 (作者不詳) / gifx.co (1 曲)
 

@@ -1,0 +1,35 @@
+#meter 2/4
+#key 2   ; ニ長調 / ロ短調
+; 子供の情景 Op. 15 第 3 曲「鬼ごっこ」 (DCMLab の楽譜データ より)
+A  t138 @0 v8 p64 q7 l16 v9 o4 f+ v8 d < b f+ r4 | r2 | v9 o5 e4 v8 f+ g a b | v9 > d v8 c+ < b a+ 'f+b' d < b f+
+A  v9 f+ v8 d < b f+ r4 | r2 | v9 o5 e4 v8 f+ g a b | v9 > d v8 c+ < b a+ 'f+b' d < b f+
+A  v9 > d v8 < b g d a b > c+ d | r e d c < b a g f+ | v9 e v8 < b g e r4 | r2
+A  > e4 d8 < b8 | > c < g e c r > g a b | g e r8. e r8 | r2
+A  v10 f+ v9 d < b f+ r4 | r2 | v10 o5 e4 v9 f+ g a b | v10 > d v9 c+ < b a+ v10 'f+b' v9 d < b f+
+A  v10 > d v9 < b g d a b > c+ d | r e d c < b a g f+ | v10 e v9 < b g e r4 | r2
+A  > e4 d8 < b8 | > c < g e c r > g a b | g e r8. e r8 | r2
+A  v12 f+ v11 d < b f+ r4 | r2 | v12 o5 e4 v11 f+ g a b | > d c+ < b a+ b4
+B  @0 v8 p64 q7 l16 v9 o4 b4 v8 > c+ d e f+ | v9 a v8 g f+ e v9 g v8 f+ e d | v9 < b v8 g e < b r4 | r2
+B  v9 > b4 v8 > c+ d e f+ | v9 a v8 g f+ e v9 g v8 f+ e d | v9 < b v8 g e < b r4 | r2
+B  v9 o5 g4 r4 | v8 f+ r4.. | v9 < g4 v8 f+ g a b | > d c < b a g f+ e d+
+B  c < g e c r > e f g | e4 f8 d8 | > c4 v9 < 'a+>e'4& | 'a+>e'2
+B  v10 b4 v9 > c+ d e f+ | v10 a v9 g f+ e v10 g v9 f+ e d | v10 < b v9 g e < b r4 | r2
+B  v10 o5 g4 r4 | v9 f+ r4.. | v10 < g4 v9 f+ g a b | > d c < b a g f+ e d+
+B  c < g e c r > e f g | e4 f8 d8 | > c4 v10 < 'a+>e'4& | 'a+>e'2
+B  v12 b4 v11 > c+ d e f+ | a g f+ e g f+ e d | v12 < b v11 g e < b
+C  @0 v8 p64 q7 l8 v9 o2 b16 r8. v8 b > 'f+>d' | e 'b>e' < b > 'b>d' | v9 e16 r8. v8 e > 'eg' | < f+ > 'ea+' < b16 r8.
+C  v9 < b16 r8. v8 b > 'f+>d' | e 'b>e' < b > 'b>d' | v9 e16 r8. v8 e > 'eg' | < f+ > 'ea+' < b16 r8.
+C  v9 b16 r8. v8 b > 'dg' | < a > 'cg' < d > c16. r32 | r4 o2 b > 'gb' | < a > 'f+>c' < b > 'f+a'16. r32
+C  r4 v9 < 'cg'4& | 'cg'4 'cg'4& | 'cg' v8 o4 c16 < g16 v9 < 'f+>f+'4& | 'f+>f+'2
+C  r4 b > 'f+>d' | e r < b r | v10 > e16 r8. v9 e r | f+ r v10 b16 r8.
+C  b16 r8. v9 b > 'dg' | < a > 'cg' < d > c16. r32 | r4 o2 b > 'gb' | < a > 'f+>c' < b > 'f+a'16. r32
+C  r4 v10 < 'cg'4& | 'cg'4 'cg'4& | 'cg' r 'f+>f+'4& | 'f+>f+'2
+C  r4 v11 b > 'f+>d' | e r < b r | v12 > e16 r8. v11 e r | f+ r 'b>db'4
+D  @0 v9 p64 q7 l16 r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r4. v8 o3 g+ a | a+ b > c c+ v9 d d+ e f
+D  r2 | r8 < 'b>e'8 r8 'b>d'8 | r4. > 'eg'8 | r8 'ea+'8 r4
+D  r2 | r2 | r2 | r2
+D  r2 | r2 | r8 c < g r8 g+ a | a+ v10 b > c c+ d d+ e v11 f
+D  r2 | r8 < 'b>e'8 r8 'b>d'8 | r4. > 'eg'8 | r8 'ea+'8

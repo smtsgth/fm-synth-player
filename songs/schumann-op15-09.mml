@@ -1,0 +1,39 @@
+#meter 3/4
+#key 0   ; ハ長調 / イ短調
+; 子供の情景 Op. 15 第 9 曲「木馬の騎士」 (DCMLab の楽譜データ より)
+A  t240 @0 v6 p64 q7 l4 o4 'eg'2 'd+f+' | 'eg'2 'cg' | 'dg'2 < 'b>g' | > 'cg'2 'ce'
+A  e2 f | e2 c | d2 e | c2 c
+A  'eg'2 'd+f+' | 'eg'2 'cg' | 'dg'2 < 'b>g' | > 'cg'2 'ce'
+A  e2 f | e2 c | d2 e | c2 c
+A  < a+2 a | g2 f | e2 d+ | d2 'c+>e'
+A  r > d r | r < a r | r d r | r g r
+A  r v9 e f | e2 c | d2 e | c2 < g
+A  'g>e'2 'a>f' | r c2 | 'f>d'2 'g>e' | r c2
+A  r o4 c2& | c c2& | c c c+& | c+ d r
+A  < d2 < 'g>g' | a2 < 'a>a' | > d2 < 'g+>g+' | 'g>g' r 'g>g'
+A  > c r2 | r c2 | r c2 | r c2
+A  r c2 | 'g>e'2 'e>c' | r c2 | 'e>c'2 > c
+B  @0 v9 p64 q7 l4 r v6 o3 g2& | g g2& | g g2& | g g2&
+B  g g2& | g g2& | g g2& | g g2
+B  r g2& | g g2& | g g2& | g g2&
+B  g g2& | g g2& | g g2& | g g2
+B  r > c2& | c c2& | c c c+& | c+ d r
+B  < d2 < 'g>g' | a2 < 'a>a' | > d2 < 'g+>g+' | 'g>g' r 'g>g'
+B  v9 > c r2 | r c2 | r c2 | r c2
+B  r c2 | 'g>e'2 'e>c' | r c2 | 'e>c'2 > c
+B  a+2 a | g2 f | e2 d+ | d2 'c+>e'
+B  r > d r | r < a r | r d r | r g r
+B  r e f | e2 c | d2 e | c2 < g
+B  'g>e'2 'a>f' | r c2 | 'f>d'2 'g>e' | r c2
+C  @0 v9 p64 q7 l4 r8 v6 o5 'cg' 'cg'8 v7 'ca' | r8 v6 'cg' 'cg'8 v7 'ce' | r8 v6 'cf' 'cf'8 v7 'dg' | r8 v6 'ce' 'ce'8 v7 < 'g>c'
+C  r8 v6 'g>c' 'g>c'8 v7 'a>c' | r8 v6 'g>c' 'g>c'8 v7 'e>c' | r8 v6 'fg' 'fg'8 v7 g | r8 v6 'eg' 'eg'8 v7 'eg'
+C  r8 v6 > 'cg' 'cg'8 v7 'ca' | r8 v6 'cg' 'cg'8 v7 'ce' | r8 v6 'cf' 'cf'8 v7 'dg' | r8 v6 'ce' 'ce'8 v7 < 'g>c'
+C  r8 v6 'g>c' 'g>c'8 v7 'a>c' | r8 v6 'g>c' 'g>c'8 v7 'e>c' | r8 v6 'fg' 'fg'8 v7 g | r8 v6 'eg' 'eg'8 v7 'eg'
+C  r8 v6 'eg>c' 'eg>c'8 v7 'ea>c' | r8 v6 'ea+>c' 'ea+>c'8 v7 'fa+>c' | r8 v6 'ga+>c' 'ga+>c'8 v7 'ga+>c+' | r8 v6 'ga+>d' 'ga+>d'8 v7 'ga+>e'
+C  r8 v6 'a>df' 'a>df'8 v7 'ga+>e' | r8 v6 'fa>d' 'fa>d'8 v7 'ea>c+' | r8 v6 'fa>d' 'fa>d'8 v7 'd+f+>c' | r8 v6 'df>c' 'df>c'8 v7 'dfb'
+C  r8 v9 'g>c' 'g>c'8 v10 'a>c' | r8 v9 'g>c' 'g>c'8 v10 'eg>c' | r8 v9 'fg>c' 'fg>c'8 v10 'g>c' | r8 v9 'eg>c' 'eg>c'8 v10 'cg>c'
+C  r8 v9 'eg>c' 'eg>c'8 v10 'fg>c' | r8 v9 'eg>c' 'eg>c'8 v10 'cg>c' | r8 v9 'dg>c' 'dg>c'8 v10 'eg>c' | r8 v9 'cg>c' 'c>c'8 v10 'c>c'
+C  r8 v9 'eg>c' 'eg>c'8 v10 'ea>c' | r8 v9 'ea+>c' 'ea+>c'8 v10 'fa+>c' | r8 v9 'ga+>c' 'ga+>c'8 v10 'ga+>c+' | r8 v9 'ga+>d' 'ga+>d'8 v10 'ga+>e'
+C  r8 v9 'a>df' 'a>df'8 v10 'ga+>e' | r8 v9 'fa>d' 'fa>d'8 v10 'ea>c+' | r8 v9 'fa>d' 'fa>d'8 v10 'd+f+>c' | r8 v9 'df>c' 'df>c'8 v10 'dfb'
+C  r8 v9 'g>c' 'g>c'8 v10 'a>c' | r8 v9 'g>c' 'g>c'8 v10 'eg>c' | r8 v9 'fg>c' 'fg>c'8 v10 'g>c' | r8 v9 'eg>c' 'eg>c'8 v10 'cg>c'
+C  r8 v9 'eg>c' 'eg>c'8 v10 'fg>c' | r8 v9 'eg>c' 'eg>c'8 v10 'cg>c' | r8 v9 'dg>c' 'dg>c'8 v10 'eg>c' | r8 v9 'cg>c' 'c>c'8 v10 'c>c'

@@ -1,0 +1,27 @@
+#meter 3/4
+#key 3   ; イ長調 / 嬰ヘ短調
+; 子供の情景 Op. 15 第 6 曲「重大な出来事」 (DCMLab の楽譜データ より)
+A  t120 @0 v9 p64 q7 l4 v7 o5 'c+ea' < 'b>eg+'8. 'a>d+f+'16 v8 'g+>c+e' | 'a>c+f+' 'f+b>d+' 'g+b>e' | v7 f+8 e8 'ea>c+'8. 'dg+b'16 v8 'c+f+a' | 'df+b' < 'b>eg+' > 'c+ea'
+A  v6 'c+ea' < 'b>eg+'8. 'a>d+f+'16 v7 'g+>c+e' | 'a>c+f+' 'f+b>d+' v6 'g+b>e' | v5 f+8 v4 e8 'ea>c+'8. 'dg+b'16 v5 'c+f+a' | 'df+b' < 'b>eg+' > 'c+ea'
+A  v9 'a>c+ea' r2 | 'a>df+a' > 'degb'2 | r < 'ga>c+e' 'ga>c+e' | 'ga>c+e' v10 > 'cda'2&
+A  'cda' v9 < 'g>cd' v10 'g>cd' | 'g>cd' 'gb>d' 'g>dg' | 'a>df+' 'b>de'8. v9 'b>df+'16 v10 'b>dg' | 'ga>c+e' 'f+a>d' r
+A  v9 'a>c+ea' 'a>df+a'2 | 'a>df+a' > 'degb'2 | 'degb' < 'ga>c+e' 'ga>c+e' | 'ga>c+e' v10 > 'cda'2&
+A  'cda' v9 < 'g>cd' v10 'g>cd' | 'g>cd' 'gb>d' 'g>dg' | 'a>df+' 'b>de'8. v9 'b>df+'16 v10 'b>dg' | 'ga>c+e' 'f+a>d' r
+A  r v7 > 'b>eg+'8. 'a>d+f+'16 v8 'g+>c+e' | 'a>c+f+' 'f+b>d+' 'g+b>e' | v7 f+8 e8 'ea>c+'8. 'dg+b'16 v8 'c+f+a' | 'df+b' < 'b>eg+' > 'c+ea'
+A  v7 'c+ea' < 'b>eg+'8. 'a>d+f+'16 v8 'g+>c+e' | 'a>c+f+' 'f+b>d+' 'g+b>e' | v7 f+8 v6 e8 'ea>c+'8. 'dg+b'16 v7 'c+f+a' | 'df+b' < 'b>eg+' > 'c+ea'
+B  @0 v7 p64 q7 l4 r2. | r2. | o4 'b>d' r2 | r2.
+B  r2. | r2. | v5 < 'b>d' r2 | r2.
+B  r v9 'a>df+a'2 | r2. | > 'degb' r2 | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  v7 > 'c+ea' r2 | r2. | < 'b>d' r2 | r2.
+B  r2. | r2. | < 'b>d'
+C  @0 v9 p64 q7 l8 v7 o2 'a>a' > 'c+>c+' 'e>e'8. 'c>c'16 v8 'c+>c+'4 | < 'a>a'4 'b>b'4 'e>e'4 | v7 'f+>f+' 'g+>g+' 'a>a'8. 'f>f'16 v8 'f+>f+'4 | 'd>d'4 'e>e'4 < 'a>a'4
+C  v6 'a>a' > 'c+>c+' 'e>e'8. 'c>c'16 v7 'c+>c+'4 | < 'a>a'4 'b>b'4 v6 'e>e'4 | v5 'f+>f+' v4 'g+>g+' 'a>a'8. 'f>f'16 v5 'f+>f+'4 | 'd>d'4 'e>e'4 'a>e'4
+C  v9 'a>a' o3 c+ < 'd>d' < 'a>a' 'g>g' 'f+>f+' | 'f+>f+'4 > 'd>d' < 'b>b' 'a>a' 'g>g' | 'g>g'4 'a>a' 'e>e' 'd>d' 'c+>c+' | 'c+>c+'4 v10 > 'd>d' v9 < 'a>a' 'g>g' 'f+>f+'
+C  'f+>f+'4 'g>g' 'a>a' 'b>b' > 'c>c' | 'd>d' 'e>e' v10 'd>d'4 < 'b>b'4 | 'a>a'4 'g>g'8. v9 'f+>f+'16 v10 'e>e'4 | 'a>a'4 > 'd>d'4 r4
+C  v9 < 'a>a' o3 c+ < 'd>d' < 'a>a' 'g>g' 'f+>f+' | 'f+>f+'4 > 'd>d' < 'b>b' 'a>a' 'g>g' | 'g>g'4 'a>a' 'e>e' 'd>d' 'c+>c+' | 'c+>c+'4 v10 > 'd>d' v9 < 'a>a' 'g>g' 'f+>f+'
+C  'f+>f+'4 'g>g' 'a>a' 'b>b' > 'c>c' | 'd>d' 'e>e' v10 'd>d'4 < 'b>b'4 | 'a>a'4 'g>g'8. v9 'f+>f+'16 v10 'e>e'4 | 'a>a'4 > 'd>d'4 r4
+C  v7 'a>a' > 'c+>c+' 'e>e'8. 'c>c'16 v8 'c+>c+'4 | < 'a>a'4 'b>b'4 'e>e'4 | v7 'f+>f+' 'g+>g+' 'a>a'8. 'f>f'16 v8 'f+>f+'4 | 'd>d'4 'e>e'4 < 'a>a'4
+C  v7 'a>a' > 'c+>c+' 'e>e'8. 'c>c'16 v8 'c+>c+'4 | < 'a>a'4 'b>b'4 'e>e'4 | v7 'f+>f+' v6 'g+>g+' 'a>a'8. 'f>f'16 v7 'f+>f+'4 | 'd>d'4 'e>e'4 'a>e'4

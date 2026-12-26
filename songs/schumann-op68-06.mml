@@ -1,0 +1,35 @@
+#meter 2/4
+#key 0   ; ハ長調 / イ短調
+; 子供のためのアルバム Op. 68 第 6 曲「あわれなみなしご」 (Mutopia Project #687, CC BY-SA 2.5, Philippe Hézaine より)
+A  t40 @0 v9 p64 q7 l8 o4 a16 b16 'a>c' 'g+b' a | a16 b16 'a>c' 'b>d' > 'ce' | e16. f32 'eg'4 'df'& | 'df' < b4.
+A  a16 b16 'a>c' 'g+b' a | a16 b16 'a>c' 'b>d' > 'ce' | e16. f32 'eg'4 'df'& | 'df' < g+4 a
+A  'eg+'16 'ea'16 'eb' 'e>c' 'e>d' | > f e r4 | t36 r t32 r4. | r < 'g+b'4.
+A  t40 'ea'16 'g+b'16 'a>c' 'g+b' a | a16 b16 'a>c' 'b>d' > 'ce' | e16 r16 'eg'4 r | r2
+A  r2 | r2 | r4. 'df'& | 'df' < g+4 a
+A  'eg+'16 'ea'16 'eb' 'e>c' 'e>d' | > f e r4 | t36 r t32 r4. | r < 'g+b'4.
+A  t40 'ea'16 'g+b'16 'a>c' 'g+b' a | a16 b16 'a>c' 'b>d' > 'ce' | e16 r16 'eg'4 r | r2
+A  r2 | r2 | r4. 'df'& | 'df' < g+4 a
+B  @0 v9 p64 q7 l8 r2 | r2 | r2 | r2
+B  r2 | r2 | r2 | r o4 b8. > c16 r
+B  r2 | r4 < 'e>c' 'eb' | 'eg+'16 'ea'16 'eb' 'e>c' 'e>d' | 'a>f' r4.
+B  r2 | r2 | r16 > f16 r4 'df'& | 'df' < b4.
+B  a16 b16 'a>c' 'g+b' a | a16 b16 'a>c' 'b>d' > 'ce' | e16 f16 'eg'4 r | r < b8. > c16 r
+B  r2 | r4 < 'e>c' 'eb' | 'eg+'16 'ea'16 'eb' 'e>c' 'e>d' | 'a>f' r4.
+B  r2 | r2 | r16 > f16 r4 'df'& | 'df' < b4.
+B  a16 b16 'a>c' 'g+b' a | a16 b16 'a>c' 'b>d' > 'ce' | e16 f16 'eg'4 r | r < b8. > c16
+C  @0 v8 p64 q7 l8 r o3 'a>e' 'e>d' 'a>c' | r 'a>e' 'g>g' > 'cg' | r 'c>c'4 d& | d 'eg+'4.&
+C  'eg+' < 'a>e' 'e>d' 'a>c' | r 'a>e' 'g>g' > 'cg' | r 'c>c'4 b& | b16 a16 r8. d16 < 'a>c'
+C  e16 f+16 g+ a b | r > 'ce' < 'a>c' 'g+b' | e16 f+16 g+ a b | > c16 d16 r4&16 d16
+C  c16 < b16 a 'e>d' 'a>c' | r 'a>e' 'g>g' r | r > 'c>c'4 b& | b16 a16 r4.
+C  r2 | r2 | r4. d& | d e4 r
+C  r2 | 'de' r < 'a>c' 'g+b' | e16 f+16 g+ a b | > c16 d16 r4&16 d16
+C  c16 < b16 a 'e>d' 'a>c' | r 'a>e' 'g>g' r | r > 'c>c'4 b& | b16 a16 r4.
+C  r2 | r2 | r4. d& | d e4
+D  @0 v8 p64 q7 l8 r2 | r2 | r4. o4 b& | b16 a16 r4.
+D  r2 | r2 | r4. d& | d e4 r
+D  r2 | 'de' r4. | r2 | e e4&16 r16
+D  r2 | r4. 'cg' | r4. d& | d 'eg+'4.&
+D  'eg+' < 'a>e' 'e>d' 'a>c' | r 'a>e' 'g>g' > 'cg' | r 'c>c'4 b& | b16 a16 r8. d16 < 'a>c'
+D  e16 f+16 g+ a b | r > 'ce' r4 | r2 | e e4&16 r16
+D  r2 | r4. 'cg' | r4. d& | d 'eg+'4.&
+D  'eg+' < 'a>e' 'e>d' 'a>c' | r 'a>e' 'g>g' > 'cg' | r 'c>c'4 b& | b16 a16 r8. d16 < 'a>c'

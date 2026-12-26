@@ -1,0 +1,50 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; 子供のためのアルバム Op. 68 第 26 曲 (無題) (Mutopia Project #788, CC BY-SA 2.5, Philippe Hézaine より)
+A  t78 @0 v9 p64 q7 l8 o5 c4. d- d < a > c < b- | a g f2&8 e | r4 f4 g r4 < 'b->f' | r > 'df' g2.
+A  r1 | r2 < 'b->cg' 'b->cg' 'b->cg' r | > c r4 'cf' r 'df' < b-4 | r 'b->c' r 'a>cf' 'a>cf' 'b->df' 'a>cf'4
+A  r2&8 > a r b- | a g f2&8 e | r4 f4 g r4 < 'b->f' | r > 'df' g2.
+A  r1 | r2 < 'b->cg' 'b->cg' 'b->cg' r | > c r4 'cf' r 'df' < b-4 | r 'b->c' r 'a>cf' 'a>cf' 'b->df' 'a>cf'4
+A  r > 'cf' g4 > c4 < g4 | f4 e4 f4 g4 | a8. g16 g4 > c4 r o3 'a>d' | r 'b>d' > 'ce'4 < 'b>f'4 'b->g'4
+A  o5 c4. d- d r c r | r4. o3 'g>c' 'g>c' 'g>c' 'g>c' r | 'g>d' > c r < 'f>c' r > 'cfa' b-4 | > d4 r < 'ce' 'ce' 'df' 'ce'4
+A  f4. r a4 b-4 | d8. r2.&16 | 'g-a' g r 'fa' 'fa' 'fa' 'fa' r | r 'gb-' 'fa'4 'fa->d'4 'eg'4
+A  'e-f'4 d2. | < 'b->e'4 'a>f'2.& | 'a>f'4 r > 'cf' g4 > c4 | < g4 f4 e4 f4
+A  g4 a8. g16 g4 > c4 | r o3 'a>d' r 'b>d' > 'ce'4 < 'b>f'4 | 'b->g'4 o5 c4. d- d r | c r2 o3 'g>c' 'g>c' 'g>c'
+A  'g>c' r 'g>d' > c r < 'f>c' r > 'cfa' | b-4 > d4 r < 'ce' 'ce' 'df' | 'ce'4 f4. r a4 | b-4 d8. r2&16
+A  r4 'g-a' g r 'fa' 'fa' 'fa' | 'fa' r4 'gb-' 'fa'4 'fa->d'4 | 'eg'4 'e-f'4 d2& | d4 < 'b->e'4 'a>f'2&
+A  'a>f'2 r2
+B  @0 v9 p64 q7 l8 r1 | r4. o3 'b->c' 'b->c' 'b->c' 'b->c' r | 'g>d' > c r < 'f>c' r > 'cfa' b-4 | > d4 r < 'ce' 'ce' 'df' 'ce'4
+B  r1 | r4. < 'b->cg' r2 | r2.. > 'dg' | r1
+B  > c4. d- d r c r | r4. o3 'b->c' 'b->c' 'b->c' 'b->c' r | 'g>d' > c r < 'f>c' r > 'cfa' b-4 | > d4 r < 'ce' 'ce' 'df' 'ce'4
+B  r1 | r4. < 'b->cg' r2 | r2.. > 'dg' | r1
+B  a4 r c r c r < 'a>d' | r 'b>d' r > c r < b r > c | c4 r c r 'ce' g4 | f4 r2.
+B  r2&8 a r b- | a g f2&8 e | r4 f4 g r4 < 'b->f' | r > 'df' g2.
+B  r8. > f16 f4 r2 | r8. d16 d d e- < a > c < b- | r4 > c2&8 d- | d r2..
+B  c4. d- d < a > c < b- | a g r2. | r4 a4 r c r c | r < 'a>d' r 'b>d' r > c r < b
+B  r > c c4 r c r 'ce' | g4 f4 r2 | r2.. a | r b- a g f2&
+B  f e r4 f4 g r | r < 'b->f' r > 'df' g2& | g4 r8. > f16 f4 r4 | r4.. d16 d d e- < a
+B  > c < b- r4 > c2& | c d- d r2&8 | r4 c4. d- d < a | > c < b- a g
+C  @0 v8 p64 q7 l8 r1 | r4. o3 'cg' 'cg' 'cg' 'cg' r | < b- r4 a r > e- r d | r < 'b->g' r > 'cg' 'cg' < 'b>g' > 'cg'4
+C  > c4. d- d < a > c < b- | a g16. c32 f2&8 e | < 'b->d' > c f4 g 'da' r4 | e4 f2.
+C  r1 | r4. 'cg' 'cg' 'cg' 'cg' r | r2&8 e- r d | r4. 'cg' 'cg' < 'b>g' > 'cg'4
+C  > c4. d- d r c r | r1 | r4. o2 a r > 'da' r4 | e4 f2.
+C  r f r e r 'eg' r d | r4. 'cg' r 'dg' r 'eg' | f4 r e r4 d4 | < g4 > 'cg'4 'dg'4 'e>c'4
+C  r1 | r1 | r1 | r1
+C  r2&8 > c < b-4& | b-4 g-2 g4 | 'a>c' 'b->d' > c2.& | c d- r < a r4. g
+C  r2 < b-2 | > c4. < b > d c f4 | r4. f r e r 'eg' | r d r4. 'cg' r 'dg'
+C  r 'eg' f4 r e r4 | d4 < g4 > 'cg'4 'dg'4 | 'e>c'4 r2. | r1
+C  r1 | r1 | r2.. > c | < b-2 g-2
+C  g4 'a>c' 'b->d' > c2& | c4. d- r < a r4 | r g r2 < b-4& | b-4 > c4. < b > d c
+C  f4
+D  @0 v9 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r4. o2 a r4. g | r > c r < f f b- f4
+D  r1 | r1 | b- r4 a r2 | r 'b->g' r2.
+D  r2&8 > a r b- | a g16. c32 f2&8 e | < 'b->d' > c f4 g r4 < g | r > c r < f f b- f4
+D  r1 | r g r2. | > a8. g16 g4 a4 r4 | r1
+D  r1 | r4. < b- b- b- b- r | b- r4 a r > e- r d | r < 'b->g' r > 'cg' 'cg' < 'b>g' > 'cg'4
+D  'fa>e-'4. > g- g r e- d | c r < a4 > d2 | r1 | r4 d r c < b > c r
+D  < b- a b-4 g-4 g4 | r4 < f2. | r1 | r4. g r2
+D  r4 > a8. g16 g4 a4 | r1 | r1 | r2&8 < b- b- b-
+D  b- r b- r4 a r > e- | r d r < 'b->g' r > 'cg' 'cg' < 'b>g' | > 'cg'4 'fa>e-'4. > g- g r | e- d c r < a4 > d4&
+D  d4 r2. | r2 d r c < b | > c r < b- a b-4 g-4 | g4 r4 < f2&
+D  f4

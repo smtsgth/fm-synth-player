@@ -1,0 +1,60 @@
+#meter 6/8
+#key 0   ; ハ長調 / イ短調
+; 子供のためのアルバム Op. 68 第 11 曲「シチリア風」 (Mutopia Project #783, CC BY-SA 2.5, Philippe Hézaine より)
+A  t110 @0 v9 p64 q7 l8 o5 e < g+4 g+ g+ a | b a4 a a4 | > e < g+4 g+ g+ a | b a2&8
+A  g f+4 f+ f+ a+ | > c+ < b4 b b4 | a g f+ e b4 | < b > e2&8
+A  > e < g+4 g+ g+ a | b a4 a a4 | > e < g+4 g+ g+ a | b a2&8
+A  g f+4 f+ f+ a+ | > c+ < b4 b b4 | a g f+ e b4 | < b > e2&8
+A  > g < a+4 a+ a+ b | > c+ < b4 b b4 | > g < a+4 a+ a+ b | > c+16. < b32 > c+32 r2&16.
+A  r2. | r2. | r2 d4 | r2.
+A  r g r2 | r2. | r g r2 | r4 < b2&
+A  b 'f+a' g4 g g | f+ e 'e>c'4 'e>c' 'e>c'& | 'e>c' > c < b a g r | r d g4 t40 'eg+'4&
+A  'eg+' t110 r g+4 g+ g+ | a b a4 a a& | a r g+4 g+ g+ | a b a2&
+A  a g f+4 f+ f+ | a+ > c+ < b4 b b& | b a g f+ e r | r < b > e2&
+A  e4 r2 | r2. | r2. | r4.. g16 r8. g16
+A  'd+f+'16 g16 e r4.. g16 | r8. g16 'd+f+'16 g16 e r4 | r2. | r2.
+A  r2. | r4 g+4 g+ g+ | a b a4 a a& | a r g+4 g+ g+
+A  a b a2& | a g f+4 f+ f+ | a+ > c+ < b4 b b& | b a g f+ e r
+A  r < b > e2& | e r a+4 a+ a+ | b > c+ < b4 b b& | b r a+4 a+ a+
+A  b > c+16. < b32 > c+32 r4..&32 | r2. | r2. | r2&8 d&
+A  d r4. t40 r4 | r t110 e r2 | r2. | r e r2
+A  r2. | r2. | r c+ r2 | r2&8 < b&
+A  b r2&8 | r2.
+B  @0 v9 p64 q7 l16 r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r2.
+B  r2. | r2. | r2. | r8 o4 b2&8
+B  'f+a'8 g4 g8 g8 f+8 | e8 'e>c'4 'e>c'8 'e>c'4 | > c8 < b8 a8 g8 r4 | d8 g2&8&
+B  g8 r8 a+4 a+8 a+8 | b8 > c+8 < b4 b8 b8& | b8 r8 a+4 a+8 a+8 | b8 > c+16. < b32 > c+32 r4..&32
+B  r2. | r2. | r2&8 d8& | d8 r2&8
+B  r8 e8 r2 | r2. | r8 e8 r2 | r2.
+B  r2. | r2. | r2&8 < b8& | b8 r2&8
+B  r4 a > c e c f d e c | f d e c d < b a8 a > c e c | f d e c f d e c d < b a8 | a b > c < a > e c < b r > e c < b r
+B  r4 a b > c < a > e c < b r | > e c < b r4&16 a > c e c | f d e c f d e c d < b a8 | a > c e c f d e c f d e c
+B  d < b a8 r2 | r8 > e8 r2 | r2. | r8 e8 r2
+B  r2. | r2. | r2. | r2&8 < b8&
+B  b8 r2&8 | r8 > g8 r2 | r2. | r8 g8 r2
+B  r4 < b2& | b8 'f+a'8 g4 g8 g8 | f+8 e8 'e>c'4 'e>c'8 'e>c'8& | 'e>c'8 > c8 < b8 a8 g8 r8
+B  r8 d8 g4 'eg+'4& | 'eg+'8 r8 g+4 g+8 g+8 | a8 b8 a4 a8 a8& | a8 r8 g+4 g+8 g+8
+B  a8 b8 a2& | a8 g8 f+4 f+8 f+8 | a+8 r8 b4 b8 b8& | b8 a8 g8 f+8 e8 r8
+B  r8 < b8 > e2& | e2
+C  @0 v9 p64 q7 l8 r o3 'b>d'4 'b>d' 'b>d'4& | 'b>d' > 'ce'4 'ce' 'ce'4& | 'ce' < 'b>d'4 'b>d' 'b>d'4& | 'b>d' > 'ce'2&8
+C  < 'b>d' 'a+>c+'4 'a+>c+' 'a+>c+'4& | 'a+>c+' 'b>d+'4 'b>d+' 'b>d+'4 | b > e4 < g b4 | < b > e2&8&
+C  e 'b>d'4 'b>d' 'b>d'4& | 'b>d' > 'ce'4 'ce' 'ce'4& | 'ce' < 'b>d'4 'b>d' 'b>d'4& | 'b>d' > 'ce'2&8
+C  < 'b>d' 'a+>c+'4 'a+>c+' 'a+>c+'4& | 'a+>c+' 'b>d+'4 'b>d+' 'b>d+'4 | b > e4 < g b4 | < b > e2&8&
+C  e > 'c+e'4 'c+e' 'c+e'4& | 'c+e' 'd+f+'4 'd+f+' 'd+f+'4& | 'd+f+' 'c+e'4 'c+e' 'c+e'4& | 'c+e' 'd+f+'2&8
+C  d+ e4 e e r | r < 'a>c'4 'a>c' 'a>c'4 | > c < b a g > d4 | < d g2&8&
+C  g r > 'c+e'4 'c+e' 'c+e'& | 'c+e'4 'd+f+'4 'd+f+' 'd+f+'& | 'd+f+'4 'c+e'4 'c+e' 'c+e'& | 'c+e'4 'd+f+'2&
+C  'd+f+' d+ e4 e e | r4 < 'a>c'4 'a>c' 'a>c'& | 'a>c' > c < b a g > d& | d < d g4 'eb'4&
+C  'eb'4 'b>d'4 'b>d' 'b>d'& | 'b>d'4 > 'ce'4 'ce' 'ce'& | 'ce'4 < 'b>d'4 'b>d' 'b>d'& | 'b>d'4 > 'ce'2&
+C  'ce' < 'b>d' 'a+>c+'4 'a+>c+' 'a+>c+'& | 'a+>c+'4 'b>d+'4 'b>d+' 'b>d+'& | 'b>d+' b > e4 < g b& | b < b > e2&
+C  e4 'a>ce'4 'a>df' 'a>ce' | 'a>df' 'a>ce' 'eg+>d' 'a>c' 'a>ce'4 | 'a>df' 'a>ce' 'a>df' 'a>ce' 'eg+>d' 'a>c' | 'a>ce'4 'f+a>e' 'gb' 'f+a>e' 'gb'
+C  b e 'a>ce'4 'f+a>e' 'gb' | 'f+a>e' 'gb' b e 'a>ce'4 | 'a>df' 'a>ce' 'a>df' 'a>ce' 'eg+>d' 'a>c' | 'a>ce'4 'a>df' 'a>ce' 'a>df' 'a>ce'
+C  'eg+>d' 'a>c' r2 | r4 'b>d'4 'b>d' 'b>d'& | 'b>d'4 > 'ce'4 'ce' 'ce'& | 'ce'4 < 'b>d'4 'b>d' 'b>d'&
+C  'b>d'4 > 'ce'2& | 'ce' < 'b>d' 'a+>c+'4 'a+>c+' 'a+>c+'& | 'a+>c+'4 'b>d+'4 'b>d+' 'b>d+'& | 'b>d+' b > e4 < g b&
+C  b < b > e2& | e4 > 'c+e'4 'c+e' 'c+e'& | 'c+e'4 'd+f+'4 'd+f+' 'd+f+'& | 'd+f+'4 'c+e'4 'c+e' 'c+e'&
+C  'c+e'4 'd+f+'2& | 'd+f+' d+ e4 e e | r4 < 'a>c'4 'a>c' 'a>c'& | 'a>c' > c < b a g > d&
+C  d < d g4 'eb'4& | 'eb'4 'b>d'4 'b>d' 'b>d'& | 'b>d'4 > 'ce'4 'ce' 'ce'& | 'ce'4 < 'b>d'4 'b>d' 'b>d'&
+C  'b>d'4 > 'ce'2& | 'ce' < 'b>d' 'a+>c+'4 'a+>c+' 'a+>c+'& | 'a+>c+'4 'b>d+'4 'b>d+' 'b>d+'& | 'b>d+' b > e4 < g b&
+C  b < b > e2& | e2

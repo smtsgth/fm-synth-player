@@ -1,0 +1,35 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; 子供のためのアルバム Op. 68 第 4 曲「コラール」 (Mutopia Project #782, CC BY-SA 2.5, Philippe Hézaine より)
+A  t92 @0 v9 p64 q7 l2 o4 'dg' 'da' | 'db' 'da' | 'c+g' 'df+' | 'c+e' t46 d
+A  t92 < 'b>g' > 'da' | 'db' 'g>c' | d2. c4 | t62 < 'b>g'1
+A  t92 > 'dg' 'da' | 'db' r | r1 | r t46 r
+A  t92 r1 | r 'g>c' | b a | t62 r1
+A  t92 r 'f+>c' | r 'f+>c' | 'gb' g4 f+4 | t62 'gb'1
+A  t92 r 'g>d' | 'g>e' r | r1 | t62 r1
+A  t92 b4 > c4 r | < 'g>c' 'gb' | 'eg' 'f+a' | t46 'gb' 'eg'
+A  t92 g 'g>d' | r1 | r1 | r1
+B  @0 v9 p64 q7 l2 r1 | r1 | r1 | r1
+B  r1 | r1 | o4 b a | r1
+B  r1 | r 'da' | 'c+g' 'df+' | 'c+e' d
+B  < 'b>g' > 'da' | 'db' r | d2. c4 | < 'b>g'1
+B  > 'gb' r | 'g>d' r | r a | r1
+B  'g>d' r | r 'g>d' | 'f+>c' 'gb' | 'f+a'1
+B  g 'g>d' | r1 | r1 | r1
+B  b4 > c4 r | < 'f+>c' 'gb' | 'ea' 'f+a' | g1
+C  @0 v9 p64 q7 l2 o3 'gb' 'f+a' | g 'f+a' | 'ea' 'da' | < 'a>a' > 'df+'
+C  e 'df+' | g 'eg' | 'dg' 'df+' | < 'g>g'1
+C  > 'gb' 'f+a' | g 'f+a' | 'ea' 'da' | < 'a>a' > 'df+'
+C  e 'df+' | g 'eg' | 'dg' 'df+' | < 'g>g'1
+C  > 'g>d' 'a>c' | b 'a>c' | 'g>d' > 'ce'4 d4 | < 'g>d'1
+C  'gb' 'b>d' | > c < 'b>d' | 'a>d' 'g>d' | 'd>d'1
+C  g4 a4 'b>d' | > 'ce' r | r1 | r1
+C  d r | < 'a>d' 'g>d' | 'c>c' 'd>c' | 'gb'1
+D  @0 v9 p64 q7 l2 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  o4 d r | r < 'g>d' | > c < 'a>c' | 'g>d' 'c>c'
+D  g4 a4 'b>d'

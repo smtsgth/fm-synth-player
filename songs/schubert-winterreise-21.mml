@@ -1,0 +1,61 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; 冬の旅 第 21 曲「宿」 D 911-21 (DCMLab の楽譜データ より)
+A  t30 @0 v9 p64 q7 l8 o3 'a>ca'8. r16 v7 'g>cg' 'f>cf' v9 'a>ca'8. r16 v7 'g>cg' 'f>cf' | 'e>ce'4 'f>cf' 'a>cfa' 'a>cfa'4 'g>ceg' r | v9 > 'ca'4 v7 < 'g>cg' 'f>cf' v9 > 'ce-a'4 v7 < 'b->e-g' 'a>e-f' | 'b->e-f' > 'dfb-' 'ce-g-a' < 'b->dg' v9 > 'cf'4 < 'b->e'4
+A  v7 a2 v5 'b->c'2 | v9 > 'cfa'4 r4 'cfa'4 'ceg' 'ce-g' | < 'b->dg'4 > 'cda' < 'a>dg-' 'b->dg' r4 > 'dg' | 'df'4 < 'b->d-f' 'b->d-g' 'a>cf'4 'g>ce' > 'eg'
+A  'fa' 'fb-' 'fa'8. 'eg'16 f4 c f | v10 'ca'4 v9 < 'g>cg' 'f>cf' v10 > 'ce-a'4 v9 < 'b->e-g' 'a>e-f' | 'b->e-f' > 'dfb-' 'ce-g-a' < 'b->dg' > 'cf'4 'ce' r | v7 f4. 'fa' 'fa'4 'eg' 'e-g>e-'
+A  r1 | r1 | r4 'f>cf'8. 'g>cg'16 r2 | r4. 'f>f' 'a>a'4 r4
+A  r4 'a>a' 'g>g' 'f>f'4 'e>e' 'e->c' | e-4. 'e-f' e- d16 d-16 v8 'db-' r | f4. 'f>c' r2 | f4 g- 'fa>c' f4. 'e>d-'
+A  > d-8. c16 < a > c r2 | r1 | r1 | r4. v10 o3 'b>e-g' > 'ce-a-' 'ce-' 'ce-a-' 'e-a->c'
+A  'e-g>c'4 'e-a->c' 'fa->d' r2 | r1 | r2 'e-g>c'4 v11 'dgb' 'g>c' | 'fa' 'e-g->c' 'dgb-' < 'b->eg' 'a>f'4 > c f
+A  v12 < 'a>ca'4 v11 'g>cg' 'f>cf' v12 > 'ce-a'4 v11 < 'b->e-g' 'a>e-f' | 'b->e-f' > 'dfb-' 'ce-g-a' < 'b->dg' > 'cf'4 < 'b->ce'4 | 'a>cf'1
+B  @0 v10 p64 q7 l8 r1 | r1 | r1 | r1
+B  v6 o4 'de'32 c32 r8. d-4 r2 | r4 v9 'dfb-' r2&8 | r2&8 > d r4 | r1
+B  r1 | r1 | r1 | r2 v7 c4. r
+B  < g4 a 'dg->d' g4 g 'dgb-' | 'df>d'4. r f4 e 'eg>c' | 'fa>f' r4. 'f>cf'4 > c r | < 'a>a'4 r2.
+B  r1 | > c4 < a r f4 r v8 'e>d' | > d8. c16 < a r 'eg'4. 'fa>c' | 'a>c'4. r > c < b-16 a16 b- r
+B  f4 f4 'eg'4. 'eg' | 'fg' v9 'fg' 'fg' 'fa-' 'fa-'4 'eg' 'ceg' | v10 'cfa-'4 'd-fb-' 'cfa-' 'cfa-'4 'ceg' 'cfa-' | 'd-gb-'4 'e-g>c' r2&8
+B  r2 'e-g>c'4 'dgb' 'g>c' | v9 'fa' 'fb-' 'fa'8. 'eg'16 f 'cfa-' 'cg' 'fgb' | 'e-g>c'4 v10 'e-a->c' 'fa->d'
+C  @0 v7 p64 q7 l8 r1 | r1 | r1 | r1
+C  r32 o4 d&32 v6 e16 r2. | r4. v9 'cfa' r2 | r2. b- r | r1
+C  r1 | r1 | r1 | v7 a4 b- r2&8
+C  'd>d'4. r > d < b- r4 | r4. 'd-g>d-' 'c>c'4. r | r 'fb->f' r2&8 > f | r4 < 'g>g' r4. 'g>g' 'f>f'
+C  'f>f' 'b->b-'
+D  @0 v7 p64 q7 l8 o2 'f>c'8. r16 'fb->c' 'fa>cf' 'f>c'8. r16 'fb->c' 'fa>c' | 'cg>c'4 'ca>c' 'cf>c' 'c>c'2 | 'f>c'4 'fb->c' 'fa>c' 'f>ce-f'4 'f>ce-f' 'f>ce-f' | b-2 v9 > 'ca'4 r4
+D  r1 | r1 | r1 | r4 < b- b- > c4. 'c>c'
+D  r4.. 'cb-'16 'fa'4 r4 | < 'f>c'4 'fb->c' 'fa>c' 'f>ce-f'4 'f>ce-f' 'f>ce-f' | b-2 > 'ca'4 r4 | v7 > c4 d r2&8
+D  r4 c r2&8 | r1 | r < 'db-' 'ca'8. 'cb-'16 'fa'4 r4 | 'f>c'4 'fb->c' 'fa>c' 'f>ce-'4 r 'fa>e-'
+D  b-4 'b->e-g-' r2&8 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | v11 f4 r4 'ca'4
+E  @0 v9 p64 q7 l8 r1 | r1 | r1 | v7 o3 e- d 'e-g-' r4. v9 'd-g'4
+E  v7 'df'4 v6 < 'a>e'4 v5 > 'ceg'2 | v9 < 'f>f'4. 'f>f' 'c>c'4. 'c>c' | 'd>d'4. 'd>d' 'g>g'4. > 'gb-' | r1
+E  'e->c' r2.. | r1 | e- d 'e-g-' r4. 'cg' r | v7 f4. 'f>c' r4. 'c>c'
+E  d4. 'da' 'gb-'4. 'gb-' | < 'b->b-'4. 'b->b-' > c4. 'c>c' | r2. > c f | r1
+E  r1 | < a4 > c r2&8 | r4. v8 < a > c4. r | < 'f>e-'4. 'f>e-' f4. 'fb-'
+E  'fa'4 f a r4. 'cg' | < 'b>g' v9 'b>g' 'b>g' 'b>a-' > 'ca-'4 'cg' c | v10 < 'f>f'4. 'f>f' > c4. f | e-4. e- r4. < a-16 b-16
+E  > c4 r2. | v9 'f>c' 'db-' 'c>c'8. 'cb-'16 'fa' 'fa-' 'e-g' 'dg' | 'cg'4 v10 a- f g4. v11 'e>c' | 'f>c' < a b- > c < f4 r4
+E  'f>c'4 'fb->c' 'fa>c' 'f>ce-f'4 'f>ce-f' 'f>ce-f' | b-4. 'b->dg' r2 | 'f>cf'1
+F  @0 v7 p64 q7 l8 r1 | r1 | r1 | o3 f4 r 'dg' r2
+F  r1 | r1 | r1 | v9 < 'b->b-'4 r2.
+F  r > 'db-' 'c>c'8. r2&16 | r1 | f4 r 'dg' r2 | r2 v7 'c>c'4. r
+F  b-4 r2. | r2 a4 g r | 'e->c' r2.. | r2. 'fb->e-' r
+F  > e- d r < 'b->d' 'ca>c'4 'cg>c' 'fa' | f4. 'fa' 'fb-'4. v8 'fg' | 'fa'4 f r2 'f>e-' | r2 > d8. d-16 d r
+F  r2 c4. r | r1 | r1 | r2 v10 < a-4. r
+F  r4 a- f g4. 'e>c' | r1 | r1 | r1
+F  r1 | v11 e- d 'e-g-' r4. 'cg'4
+G  @0 v9 p64 q7 l8 r1 | r1 | r1 | r1
+G  r2.. o4 g | a8. a16 b- a a4 g g | g8. g16 a g- g4 r g | f8. f16 f v8 a32 r4..&32 v9 g
+G  a b- > c8. r2&16 | r1 | r1 | r1
+G  r1 | r4. v7 < a16 g16 r4. g | a b- > c8. r2&16 | r1
+G  r2.. c | c8. c16 < a r4. v8 b- > d | d8. c16 < a > c r4. c | f8. c16 r c r4 < b- > d-
+G  d-8. c16 < a > c r2 | r1 | r4 v10 < b- r2&8 | b-8. b-16 > c r2 c
+G  c8. c16 c e-16 d16 c4 < b > c | r4 v9 c8. r4.. < b | > c8. v10 c16 c f16 d16 c4 v11 < b > c | < a > c v10 c32 r16. v11 < g f4
+H  @0 v7 p64 q7 l8 r1 | r1 | r1 | r1
+H  r1 | r1 | r1 | r4. v9 o4 g f4 e r
+H  r4.. e16 f4 r4 | r1 | r2.. g | v7 a8. a16 b- a a4 g g
+H  g8. g16 a g- g4 r g | f8. f16 f r f4 e r | r4.. e16 f4 r4 | r1
+H  r1 | r4. f f4 r4 | r2 v8 g4 r4 | r4 a r f4 r4
+H  r2 g4 r4 | r2.. v9 g | v10 a-8. a-16 r a- a-4 g a- | r4. g a-4 r4
+H  r1 | v9 a b- r8. e16 f4 r4 | r1 | r4 v11 b- v10 a32

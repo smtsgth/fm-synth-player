@@ -1,0 +1,42 @@
+#meter 2/4
+#key -1   ; ヘ長調 / ニ短調
+; 無言歌集 第 7 巻 Op. 85-1 ヘ長調「夢」 (Mutopia Project #1744 より)
+A  t40 @0 v8 p64 q7 l24 o2 f > c f16 r16.&96 < f > c f16 r16.&96 | < f > c f a16 r16 < f > d f b- > d12 | o2 f > c f a16 r16 < f > c f a16 r16 | < g > c g16 r16.&96 < c > c e g b-12
+A  o1 'f>f' o3 c e g b- > c o2 f > c f16 r16.&96 | < d > d f a16 r16 < d > d e g b-12 | < d > d f a16 r16 < d > d e g b-12 | < d > d f a16 r16 o1 b- > b- > d f g12
+A  < c > c e g b-12 c b-16 r8&48 | < f > c f a16 r16 < f > d f b- > d12 | o2 f > c f a > c12 o2 a > c f a16 r16 | < g > c g16 r16.&96 < e > c e g b-12
+A  < c > c e g b-12 < f > c f16 r16.&96 | o1 a > a > d- e16 r16 o1 a > a b > d f12 | o1 a > a > d- e16 r16 < d a > d f16 r16 | < e > c e a16 r16 < e > d e a- b12
+A  o1 a > a > c e16 r16 o1 a > a > c e16 r16 | < c > c e- a16 r16 < c > c e- a16 r16 | < d > d a > c16 r16 o2 d > d g- a16 r16 | < g > d g b-16 r16 < e- > e- g > c16 r16
+A  o2 f > e- f16 r16.&96 < f > f a16 r16.&96 | < b- > f b-16 r16.&96 < b- > g b-16 r16.&96 | < b- > g > c e16 r16 o2 a > a > c16 r16.&96 | o2 b- > f g16 r16.&96 < b- > f g16 r16.&96
+A  < c > c e16 r16.&96 < c > c e16 r16.&96 | < c > c e16 r16.&96 < f > c f a-16 r16 | < e > c e g16 r16 < 'c>c' > e g16 r16.&96 | < c > c e16 r16.&96 < f > c f a-16 r16
+A  < e > c e g16 r16 o1 'b->b-' o3 c e g16 r16 | o1 'a>a' o3 e- g-16 r16.&96 o1 'b->b-' o3 d g > d16 r16 | o2 c > c f a16 r16 < c > c f a > c12 | o2 c > c g b- > c12 o2 c > c e b- > c12
+A  o2 c > c f a16 r16 < c > c f a > c12 | o2 c > c g b- > c12 o2 c > c e b- > c12 | o2 d- > d- e g16 r16 < d > d f a16 r16 | < d > d f a-16 r16 < e > e g b-16 r16
+A  < g- > g- a > c16 r16 o2 g > d g b-16 r16 | < c > c f a > c12 o2 c > c e b-16 r16 | < f > c f a16 r16 < f > e f a16 r16 | < f > e- f a16 r16 < f > d f b-16 r16
+A  < f > g b-16 r16.&96 < f > f a16 r16.&96 | < f > e- f16 r16.&96 < f > d f b-16 r16 | < f > g b-16 r16.&96 f > c16 r8&48 | o2 f > c f a16 r16 f > c16 r8&48
+A  o2 f > g b-16 r16.&96 f > c16 r8&48 | o2 f > c f a16 r16 f16 r8. | f16 r4.. | r2
+A  r4 o1 'f>f'4 | 'f>f'2
+B  @0 v9 p64 q7 l24 r8 o3 a > c f16 r16.&96 < a > c f | > c4 d8 f8 | c4 c16 < a16 g12 f | e8.&48 f g8 b-8
+B  b-4 a8 r12 f | a4 b-8 > d8 | < a4 b-8 > d8 | < a8. a16 > c16 < b-16 a16 g16
+B  g8. g-16 g16 a16 b-12 b | > c4 d8 f8 | c8. < a16 > c16 < a16 g12 f | e8.&48 f g8 b-8
+B  b-4 a8 r12 f | e4 f8 a8 | e4 f8 a8 | e8.&48 e a-8 b8
+B  a4. a8 | a8 a8 > c8 < b-16 a16 | g8.&48 g- a8 r c12 | r6 d g r6 e- g
+B  r8 c e- r6 c e-12 | r8 d f b- r8 d g b- | r6 g > c r8 < f a > c | r8 < d f g b-8 d f g
+B  g2 | g4 a-8 > c8 | r6 < c e16 r16.&96 < b > c e | r8 < b- > c e r6 c f
+B  g4 r8.&48 e | > c4 d8 f8 | c4 c16 < a16 g12 r | r4 g8 b-8
+B  b-8 a8 > c16 < a16 g12 r | r8 g-16 g16 a16 b-16 > d16 c16 | < b-8 a8. a16 a16 a16 | > c8 < b8 > g8 r < c g
+B  r6 d a b-8 g8 | f8 e12 f a8.&48 g | f4 r8.&48 f | > c4 d8 f8
+B  c4 c4 | c4 d8 f8 | c4. < b- > e g | r6 < c f r12 f > c f a
+B  r8 < c e g16 r16 g > c8 | c4 < a4 | > c4 < f > c f a > c f | < c2
+B  r4 o3 'a>cf'4 | 'a>cf'2
+C  @0 v9 p64 q7 l24 r2 | r6 o4 c f r8.&48 f | r6 c f r6 c r | r8 < b- > c r4 c
+C  r4. < a > c r | r6 d f r8.&48 d | r6 d f r8.&48 d | r6 d f r8.&48 d
+C  r8.&48 c r12 c e g r | r6 c f r8.&48 f | r8.&48 f r6 c r | r8 < b- > c r4 c
+C  r8.&48 c r8 < a > c r | r6 < a > d- r8.&48 < a | r6 a > d- r6 < a b | r6 > c r4 e
+C  r6 < a > c16 r8&48 < a > c | r6 c e- r6 c e- | r6 d r6 d8 | b-8 b-8 > e-8 d16 c16
+C  < b-8.&48 a > c8 < f8 | > d8 d8 b-8 a16 g16 | f8 e8 g8 f8 | e8 d8 r8 < a8
+C  r8 < g > c e16 r16.&96 < b > c e | r8 < b- > c e r6 c f | g2 | g4 a-8 > c8
+C  r6 < c e16 r8&48 c r | r8 c e- g- r6 f g | r6 c f r8.&48 f | e8.&48 f r8.&48 g
+C  r6 c f r8.&48 f | e16 f16 r12 e r8.&48 e | r6 < a > e16.&96 r16.&96 d f | r6 d f r8 b-8
+C  a8 > c8 r6 < d12 | r4.&24 c r | r6 c16 r8. c r | r6 c f r6 d f
+C  r8 c e g r8 c f a | r8 c f a r6 d f | r8 c e g16 r16 g > c8 | c4 < a4
+C  > c4. < b- > e g | r6 < c f r c f > c f a | r < c f a > f a < a4 | f12 > f a > c f o4 a > f a > c f a
+C  > c8

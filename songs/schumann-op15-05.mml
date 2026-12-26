@@ -1,0 +1,47 @@
+#meter 2/4
+#key 2   ; ニ長調 / ロ短調
+; 子供の情景 Op. 15 第 5 曲「十分に幸せ」 (DCMLab の楽譜データ より)
+A  t112 @0 v9 p64 q7 l16 v3 o4 g+8 a8 v4 > c+8 v5 f+8 | e8 d8 r v6 < 'df+'8 v7 'df+' | r 'df+' r 'c+e' c+8 r 'c+e' | r < 'b>g' > a8 r < 'a>d' > e8
+A  g+8 a4 r8 | r v8 < 'ga' r 'f+a' r v9 'a>d' r > 'df+' | r 'df+' g8 b8 > e8 | t96.32 v8 d8 c+8 < b8 a8
+A  g+8 a8 v9 > c+8 f+8 | e8 d8 r < 'df+'8 'df+' | t112 r 'df+' r 'c+e' c+8 r 'c+e' | r < 'b>g' > a8 r < 'a>d' > e8
+A  v10 g+8 a4 r8 | r v9 < 'ga' r 'f+a' r 'a>d' r > 'df+' | r 'df+' g8 b8 > e8 | t96.32 v8 d8 c+8 v7 < b8 a8
+A  a8 a+8 > e8 v8 a8 | g8 f8 r v9 < 'fa'8 'fa' | t112 r 'fa' r 'eg' e8 r 'eg' | r 'ca+' > c8 r < 'cf' g8
+A  a8 a+8 > e8 a8 | g8 f+8 r < 'ga' r 'ea' | r 'da' b8 r 'cd' t96.32 r < 'a>d' | r 'g>d' r 'a>d' > e8 r < 'f+a'&
+A  'f+a'8 r v3 > 'eg' r v4 'eg' r 'ga' | r v5 'ga' r 'ga' r 'df+' t112 v6 a8 | r8 v7 a r a r e f+ | g8 b8 a8 r < 'a>d'
+A  > e8 g+8 a4 | r8. v8 < 'ga' r 'f+a' r v9 'a>d' | r > 'df+' r 'df+' g8 b8 | v8 > e8 t96.32 d8 c+8 v7 < b8
+A  a8 a8 a+8 > e8 | v8 a8 g8 f8 r v9 < 'fa'& | 'fa' 'fa' t112 r 'fa' r 'eg' e8 | r 'eg' r 'ca+' > c8 r < 'cf'
+A  g8 a8 a+8 > e8 | a8 g8 f+8 r < 'ga' | r 'ea' r 'da' b8 r 'cd' | t96.32 r < 'a>d' r 'g>d' r 'a>d' > e8
+A  r < 'f+a'4 r8.
+B  @0 v9 p64 q7 l16 r v3 o4 'eg' r v4 'eg' r 'ga' r v5 'ga' | r 'ga' r 'df+' v6 a8 r8 | v7 a r a r e f+ g8 | b8 r < 'a>f+' > f+8 r < 'a>c+'
+B  r > 'eg' r 'eg'8 v8 < 'ga'8 'ga' | > c+8 d8 v9 f+8 b8 | a8 r < 'g>d' r > 'dg' r 'eg' | r v8 'dg' r 'c+g' r 'dg' r 'd+g'
+B  r 'eg' r 'eg' r v9 'ga' r 'ga' | r 'ga' r 'df+' a8 r8 | a r a r e f+ g8 | b8 r < 'a>f+' > f+8 r < 'a>c+'
+B  r > 'eg' r 'eg'8 < 'ga'8 'ga' | > c+8 d8 f+8 b8 | a8 r < 'g>d' r > 'dg' r v8 'eg' | r 'dg' r 'c+g' r v7 'dg' r 'd+g'
+B  r 'eg' r 'eg' r v8 'ga+' r 'ga+' | r 'ga+' r 'fa' v9 > c8 r8 | c r c r < g a a+8 | > d8 r < 'ca' a8 r c
+B  r 'eg' r 'eg' r 'ga+' r 'ga+' | r 'ga+' r 'f+a' > c+8 e8 | d8 r < 'dg' f+8 a8 | g8 f+8 r < 'g>c+' > d8&
+B  d8 v3 g+8 a8 v4 > c+8 | v5 f+8 e8 d8 r v6 < 'df+'& | 'df+' v7 'df+' r 'df+' r 'c+e' c+8 | r 'c+e' r < 'b>g' r 'a>f+' > f+8
+B  r < 'a>c+' r > 'eg' r 'eg'8 v8 < 'ga'& | 'ga' 'ga' > c+8 d8 v9 f+8 | b8 a8 r < 'g>d' r > 'dg' | r v8 'eg' r 'dg' r 'c+g' r v7 'dg'
+B  r 'd+g' r 'eg' r 'eg' r v8 'ga+' | r 'ga+' r 'ga+' r 'fa' v9 > c8 | r8 c r c r < g a | a+8 > d8 r < 'ca' a8
+B  r c r 'eg' r 'eg' r 'ga+' | r 'ga+' r 'ga+' r 'f+a' > c+8 | e8 d8 r < 'dg' f+8 | a8 g8 f+8 r < 'g>c+'
+B  > d4
+C  @0 v9 p64 q7 l8 r v3 o1 'a>a' r4 | v5 o3 c+ < a4.& | a v7 a16 r16 > a4 | < a4. a&
+C  a a4.& | a v8 'd>d'4. | v9 'c>c' < 'b>b'4. | v8 'a+>a+' 'a>a' 'b>b' > 'c>c'
+C  'c+>c+'4 v9 < a r | r o3 d f+ b | a r16 'ga'16 g16 f+16 e | o1 a > d f+ r
+C  r12 < a24 r o3 c+ f+ | e r4. | r2 | r2
+C  r2 | v8 e f v9 a > d | c r16 < 'a+>d'16 a+16 a16 g | < 'c>e' f a > 'ce'&
+C  'ce' < 'c>c'4. | 'c+>c+' 'd>d' 'e>e' 'f>f' | 'f+>f+' r 'a>a' r | 'b>b' r < a > d&
+C  d r v3 < 'a>a' r | r v5 o3 c+ d v6 f+ | v7 b a r16 'ga'16 g16 f+16 | e o1 a > d f+
+C  r8.&48 v6 < a24 r v7 o3 c+ | v8 f+ e r4 | r2 | r2
+C  r2 | r e f v9 a | > d c r16 < 'a+>d'16 a+16 a16 | g < 'c>e' f a
+C  > 'ce'4 < 'c>c'4& | 'c>c' 'c+>c+' 'd>d' 'e>e' | 'f>f' 'f+>f+' r 'a>a' | r 'b>b' r < a
+C  > d4
+D  @0 v9 p64 q7 l8 r2 | r v5 o3 d v6 f+ v7 b | a r16 'ga'16 g16 f+16 e | o1 a > d f+ r
+D  r12 v6 < a24 r v7 o3 c+ v8 f+ | e r4. | r2 | r2
+D  r2 | v9 c+ < a4.& | a a16 r16 > a4 | < a4. a&
+D  a a4.& | a 'd>d'4. | 'c>c' < 'b>b'4. | v8 'a+>a+' 'a>a' v7 'b>b' > 'c+>c+'
+D  v8 'c>c'2 | r > c4.& | c v9 c16 r16 > d r | r < f4 r
+D  r2 | r2 | r < 'g>g' r v10 'a+>a+' | r v9 a4.&
+D  a r4. | r4 v5 a4& | a4 v7 a16 r16 > a& | a < a4.
+D  a4 a4& | a4 v8 'd>d'4& | 'd>d' v9 'c>c' < 'b>b'4& | 'b>b' v8 'a+>a+' 'a>a' v7 'b>b'
+D  > 'c+>c+' 'c>c'4.& | 'c>c' r v8 > c4& | c4 v9 c16 r16 > d | r4 < f4
+D  r2 | r2 | r4 < 'g>g' r | v10 'a+>a+' r v9 a4&
+D  a4

@@ -1,0 +1,69 @@
+#meter 4/4
+#key -1   ; ヘ長調 / ニ短調
+; 子供の情景 Op. 15 第 7 曲「トロイメライ」 (DCMLab の楽譜データ より)
+A  t53.16 @0 v9 p64 q7 l8 v3 o4 c4 f2&8 v4 e | f a v5 > c f f2 | e d c f < g v6 a b- > d | < f 'eg' v7 'fa' > c r2
+A  r2 o3 'f>c'2& | 'f>c'4 r4 v8 > g2& | g4 r4 > d r < g > c | < e 'g->e-' t45.72 f2 e4
+A  r c f2&8 e | v9 f a > c r2&8 | r d c r < g a b- r | f 'eg' 'fa' r2&8
+A  r4 f2&8 e | f r4. g2& | g4 r4 > d r < g > c | < e 'g->e-' t45.72 f2 e4
+A  r c f2&8 e | f a > c < 'b->e-' 'a>e-'2 | > d c < g4 g r d g | < b- > 'ca' g4. c < b-4
+A  r2 'b->f'2& | 'b->f'4 r o5 b- r2 | a g d4 d < 'b->e' > f4& | f r2 < a4.
+A  r8.. c32 r4 < 'f>c'2& | 'f>c'4 t53.16 r4 > f2& | f2 e2 | c2 'ceg'2
+A  c4 r4 < 'f>c'2& | 'f>c'4 r4 t45.72 > g2& | g4 r4 g a b- r | t53.16 g 'g-a' 'gb-' r v3 d c4.&
+A  c4 r2.
+B  @0 v9 p64 q7 l8 r2 v3 o3 'f>c'2& | 'f>c'4 r4 v5 > f2& | f2 e2 | v6 c2 v7 'ceg'2
+B  c4 f2&8 e | f v8 a > c a < a2& | a2&8 'a->f' > e4& | e r d4 e4 r4
+B  r2. t53.16 r4 | r4. v9 f f2 | e r4 f r4. d | r4. c r2
+B  r1 | r < a > c a a4. g | f e f a r2 | r2&8.. c32 c4&
+B  c4 r4 o3 'f>c'2& | 'f>c'4 r2. | r2&8 > 'e-a' b-4& | b- r2 d4.
+B  r f r2. | r1 | r2. a > d | < f 'g>e' > d4. < g t45.72 f4
+B  'eg'4 f2&8 e | f a > c r2&8 | r d c r < g a b- r | f 'eg' 'fa' r2&8
+B  r4 f2&8 e | f r4. f2& | f2 e2 | d2 v3 < b-4 'a>f'4&
+B  'a>f'4
+C  @0 v9 p64 q7 l8 r1 | r1 | r1 | r1
+C  r1 | r2 o5 a4. g | f e f a r2 | r2&8.. c32 c4&
+C  c4 r4 o3 'f>c'2& | 'f>c'4 r4 > f2& | f2 e2 | c2 'ceg'2
+C  c4 r4 < 'f>c'2& | 'f>c'4 r4 > a2& | a2&8 'a->f' > e4& | e r d4 e4 r4
+C  r2. t53.16 r4 | r1 | r4 < b- > d r2 | r1
+C  r4 < b-2&8 a | b- > d f4 'eb-'2 | r4 f a r2 | r1
+C  r1 | r4. f f2 | e r4 f r4. d | r4. c r2
+C  r1 | r < a > c a d2& | d d c r2 d | r4. d r < e
+D  @0 v9 p64 q7 l8 r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r1 | r1 | r1
+D  r1 | r2 o5 a4. g | f r4 f
+E  @0 v9 p64 q7 l8 r4 v3 o2 f2.& | f2 r2 | r2 v5 > c2 | v6 < 'a>f' > 'cg' v7 'fa'4 g2
+E  r2 c2& | c2 r2 | r4 v8 'd>d'4. > c4.& | c r < g2 'c>c' r
+E  r1 | r4.. < b-32 > f32 v9 f2& | f4 'ca'4 r a g4 | r4 'fa'4 g2
+E  r2 c2& | c2 r2 | r4 'd>d'4. > c4.& | c r < g2 'c>c' r
+E  r1 | r2&8 a > d4& | d2&8 r4. | r4. d r2
+E  r1 | r4. < 'g>d' a2& | a > d- d4. < 'g>d-' 'a>d'4& | 'a>d' b- a2&8 b-&
+E  b- c < f2.& | f2 r2 | r2 > c2 | < 'a>f' > 'cg' 'fa'4 g2
+E  r2 'ca'2& | 'ca'2 r2 | r4 'ca>c'4 r2 | r2 v3 g4
+F  @0 v9 p64 q7 l8 r2 v3 o3 'ca'2& | 'ca'2 v5 > d2 | c < b- r4 b- r4. | r1
+F  r2 v7 a2& | a4..&32 a32 v8 a2& | a2&8 f g4& | g 'a>c' b r a b r d
+F  < b- r4. > 'ca'2& | 'ca'2 v9 > d2 | c < b- r4 b- r4. | r1
+F  r2 a2& | a4..&32 a32 a2& | a2&8 f g4& | g 'a>c' b r a b r d
+F  < b- r4. > 'ca'2& | 'ca'4. r g- r4. | r g- g4. r4. | r e- d4. 'da'4 r
+F  r2 'f>d'2& | 'f>d'4. r > d- e r > d- | e4
+G  @0 v9 p64 q7 l8 r1 | r4.. v4 o2 b-32 > f32 v5 f2& | f4 'ca'4 r v6 a g4 | r2 v7 c d c < b-
+G  g a f2.& | f2 r2 | r1 | r1
+G  r v8 g f2.& | f2 r2 | r2 v9 > c2 | < 'a>f' > 'cg' r4 c d c < b-
+G  g a f2.& | f2 r2 | r1 | r1
+G  r g f2.& | f4 r > 'cg' d2& | d r2 'cg-' 'dg'4& | 'dg' r b- r g r4 g
+G  < g a < b-4 r2 | r1 | r1 | r1
+G  r1 | r4.. > b-32 > f32 f2& | f4 'ca'4 r a g4 | r2 c d c < b-
+G  g a f2.& | f2 'gb>b'2& | 'gb>b'4 r4 > b- a g4 | < 'b->g' > 'da' 'gb-'4 v3 c2&
+G  c4
+H  @0 v9 p64 q7 l8 r1 | r1 | r1 | r1
+H  r1 | r4.. v7 o3 d-32 r32 v8 > e2& | e4 r2. | r4. g r2
+H  r1 | r1 | r1 | r1
+H  r1 | r4.. v9 < d-32 r32 > e2& | e4 r2. | r4. g r2
+H  r1 | r2.. g- | a4 r2. | r1
+H  r1 | r2. a4& | a2&8 r4. | r4 f a d 'd-e' d4
+H  c r4. < 'ca'2& | 'ca'2 > d2 | c < b- r4 b- r4. | r1
+H  r1 | r1 | r2 'c>c'2 | r2&8 v3 < c f4&
+H  f4

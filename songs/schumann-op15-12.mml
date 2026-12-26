@@ -1,0 +1,55 @@
+#meter 2/4
+#key 1   ; ト長調 / ホ短調
+; 子供の情景 Op. 15 第 12 曲「眠りに入る子供」 (DCMLab の楽譜データ より)
+A  t69 @0 v7 p64 q7 l4 v10 o3 'eg' 'd+f+' | 'eg' 'd+f+' | 'eg' v9 'df+' | v8 'ce' v7 < 'b>d+'
+A  > 'eg' 'd+f+' | 'eg' 'd+f+' | 'eg' 'df+' | v6 'ce' < 'b>d+'
+A  v7 e e | e e | e f+16 g+8 f+16 | f+ v6 < 'f+>f+'16 'g+>g+'8 'f+>f+'16
+A  'e>e'8 r8 > e | e e | e f+16 g+8 f+16 | f+ < 'f+>f+'16 'g+>g+'8 'f+>f+'16
+A  v7 b8 > c+16 < b16 f+16 r8 f+16 | e8 f+16 e16 a16 r8. | r > c+16 r8 c+16 | f+16 r8 f+16 < b16 r8.
+A  v10 o3 b8 > c16 < b16 b16 > d8 c16 | < b8 a8 g | c2 | v7 d d+
+A  v10 e d+ | 'eg' t69 'd+f+' | 'eg' a | t59.34 'df+' v9 g
+A  'ce' f+ | v8 < 'b>d+' > 'e>ce'& | 'e>ce'2& | 'e>ce' r
+B  @0 v7 p64 q7 l16 v10 o3 b8 > c < b b > f+8. | < b8 > c < b b > f+8. | < b8 v9 > c < b b > f+8. | v8 < b8 > c < b v7 b > f+8.
+B  < b8 > c < b b > f+8. | < b8 > c < b b > f+8. | < b8 > c < b b v6 > f+8. | < b8 > c < b b > f+8.
+B  v7 o2 b8 > c+ < b b > g+8 f+ | < b8 > c+ < b b > g+8 f+ | < b8 > c+ < b b4 | r2
+B  r8 v6 > c+ < b b > g+8 f+ | < b8 > c+ < b b > g+8 f+ | < b8 > c+ < b b4 | r2
+B  r4&16 v7 f+8 r | r4&16 a8 g+ | f+8 g+ f+ r > c+8 r | r f+8 r8 < b8 b
+B  v10 > c2 | d4 r > c8 < b | b8 v9 > c < b t59.34 v8 b > d8 v7 c | < b8 a8 g b8 a
+B  v10 g8 > c < b b > f+8. | < b8 > c < b b > f+8. | < b8 > c < b > c b8. | c8 d v9 c < b > a8.
+B  < b8 > c < b a > g8. | v8 < a8 b a4&16& | a2& | a4
+C  @0 v7 p64 q7 l4 r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | r2 | r2
+C  r2 | r2 | t69 r2 | o2 a
+D  @0 v7 p64 q7 l4 r v10 o4 b8. b16 | b b8. b16 | b v9 b8. v8 b16 | b v7 b8. b16
+D  b b8. b16 | b b8. b16 | b b8. v6 b16 | b b8. b16
+D  v7 'b>eg+b' b16 > g+8 r16 | r o3 b16 > g+8 r16 | r < 'b>d+' | > c+8 v6 d+16 c+16 r
+D  r 'a>d+b' | r f+8. f+16 | < 'g+b>e' f+16 g+8 f+16 | 'ea+' 'd+b'
+D  v7 f+2 | r2 | > a g+& | g+8 f+4.
+D  v10 'eb' r | r2 | r2 | v7 f+ r16 g8 f+16
+E  @0 v7 p64 q7 l4 r4. v10 o5 f+16 r16 | r16 v11 g8. r8 v10 f+16 r16 | r16 v11 g8. r8 v9 f+16 r16 | r16 v8 e8. r8 v7 f+16 r16
+E  r16 v9 b8. r8 v7 f+16 r16 | r16 v9 g8. r8 v7 f+16 r16 | r16 v9 g8. r8 v6 f+16 r16 | r16 e8. r8 f+16 r16
+E  r v7 < 'a>d+b' | r f+8. f+16 | < 'g+b>e' f+16 g+8 f+16 | 'ea+' v6 'd+b'
+E  r > b16 > g+8 r16 | r o3 b16 > g+8 r16 | r < 'b>d+' | > c+8 d+16 c+16 r
+E  v7 < 'b>d' b8 a8& | a8 g+8 'a>c+' | > c+2& | c+ r
+E  r v10 'ea' | c8 d16 c16 < b16 > e8 d16 | 'eb' r | r v7 b
+E  r v10 b8. b16 | b b8. b16 | b > c8. c16 | c v9 < b8. b16
+E  b a8. v8 a16 | a 'a>e'& | 'a>e'2& | 'a>e'
+F  @0 v7 p64 q7 l4 r2 | r2 | r2 | r2
+F  r2 | r2 | r2 | r2
+F  r o5 f+8. f+16 | < 'g+b>e' < 'a>d+b' | r2 | r2
+F  v6 > 'b>eg+b' > f+8. f+16 | < 'g+b>e' < 'a>d+b' | r2 | r2
+F  r v7 > c+ | e2 | f+4. e8& | e 'd+b'
+F  r2 | r2 | r2 | r2
+F  r4. v10 > f+16 r16 | r16 g8. r8 f+16 r16 | r16 b8. r8 b16 r16 | r16 a8. r8 v9 a16 r16
+F  r16 g8. r8 v8 g16 r16 | r16 f+8.
+G  @0 v7 p64 q7 l4 r2 | r2 | r2 | r2
+G  r2 | r2 | r2 | r2
+G  r2 | r2 | r2 | r2
+G  r2 | r2 | r2 | r2
+G  r2 | r2 | r2 | o4 a+ r
+G  r2 | v10 f+ g | r v8 'ea' | v7 c8 d16 c16 < b16

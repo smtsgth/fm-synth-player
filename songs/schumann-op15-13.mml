@@ -1,0 +1,39 @@
+#meter 4/4
+#key 1   ; ト長調 / ホ短調
+; 子供の情景 Op. 15 第 13 曲「詩人は語る」 (DCMLab の楽譜データ より)
+A  t80 @0 v7 p64 q7 l2 v5 o4 'df+' v6 'dg' | v7 'd>c'2. 'db'4 | e e | d1
+A  'fg+' 'ea' | v8 'f>d' r | r1 | r1
+A  r&8 v5 d8 r4 | r8 d+2.. | d+ e | t68.8 r8 c&8 r4
+A  r t80 r | r1 | r32 v6 e16 f+16. g16. f+16 e16. > c+4. < b8 r16 | r4.. t68.8 r v5 'df+'16&
+A  'df+'4.. v7 'dg' t80 'd>c'16& | 'd>c'&8. 'db'4 e16& | e4.. e d16& | d2..&16 r16
+A  r4.. v8 'ea' r16 | r8 t68.8 r8. < a32 r16 > e32 v9 'e>c' r16 | r2..&16 v3 e16& | e&8. t80 r4&16
+A  r8. 'cd+a'&8. v2 < 'a>df+'16 'a>f+'16& | 'a>f+'4.. 'g>g'4 r4&16 | r1 | r1
+A  r1
+B  @0 v3 p64 q7 l8 r1 | r1 | v7 o4 a4.&32 v6 a32 g32 a32 r4. v7 g | r2 a2
+B  r1 | r3&96 v8 < a32 g+32 g32 g+32 r2&32 | r4 v3 > 'dfb'2&8. < 'b>eg+'16 | 'b>g+'2 v1 > 'ca'4 r4
+B  r v5 d < a d r4 g d | r4 f+ c2&8 | r > c < f+ c r b e < b | r4 > d+ < a r2
+B  r1 | r1 | r1 | r1
+B  r1 | r1 | r4&16 v6 o4 b32 r16 a32 v7 b4. r b16& | b4.. a2 r16
+B  r1 | r3 v8 < g+32 r96 'gg+'32 r2&16. | r8. v3 > 'dfb'2&8. < 'b>eg+'16 'b>g+'16& | 'b>g+'4.. > 'ca'4 r4&16
+B  r2..&16 v2 d16& | d2&8. r4&16 | r8. < 'g>ce'2.&16& | 'g>ce'8. v1 'f+a>d'2. 'g>d'16&
+B  'g>d'2..&16
+C  @0 v6 p64 q7 l2 r1 | r1 | r4. o4 b32 r16. v7 b4. r8 | b r
+C  r1 | r4..&32 v8 e32 v9 'e>c' | r1 | v3 e2. r4
+C  v5 f+ g | > c1 | r1 | < a2. r8.&48 v3 a24&
+C  a24 v4 b12 v5 > c12 < b12 v6 a12 > f+4. e8 e8& | e8 d+4..&32 v4 d+32 v6 d+16 e16 d+16 d16 d+16 e16& | e1& | e32 e16 f+16. g16. f+16 e16. > g16. e16 c+16. < a+16. g16 e16. r16
+C  r1 | r2..&16 v7 < a16& | a3&96 v6 a32 g32 r4.&32 v7 g8 r16 | r2..&16 'fg+'16&
+C  'fg+'4.. r v9 'f>d'16& | 'f>d'4..
+D  @0 v7 p64 q7 l2 v5 o3 'ca' v6 < 'b>g' | v7 'a>f+'2. 'b>g'4 | > 'cg' 'c+g' | d1
+D  'db' r | r1 | r1 | r1
+D  r1 | r4 v5 f+2. | r1 | r4 d+4 < 'a>d+'4 r4
+D  r1 | r2..&16 v6 > a+16& | a+&8. b4 > 'c+e'16& | 'c+e'4.. r v5 < 'ca'16&
+D  'ca'4.. v7 < 'b>g' 'a>f+'16& | 'a>f+'&8. 'b>g'4 > 'cg'16& | 'cg'4.. 'c+g' d16& | d2..&16 'db'16&
+D  'db'4..
+E  @0 v3 p64 q7 l2 r1 | r1 | r1 | v7 o3 g f+
+E  r 'ca' | v8 < 'b>g+' v9 > c | r4 v3 d&8. e16 | e v1 < a4 r4
+E  v5 > c < b | a1 | a g | f+2. r4
+E  r1 | r1 | r2..&16 v6 o4 b16& | b8. a+2. r16
+E  r1 | r1 | r2..&16 v7 < g16& | g4.. f+ r16
+E  r4.. v8 'ca' v9 < 'b>g+'16& | 'b>g+'4.. > c r16 | r8. v3 d&8. e16 e16& | e4.. < a4 r4&16
+E  r8. > c&8. v2 d16 d16& | d4.. < b4 r4&16 | r8. > c2.&16& | c8. v1 < 'd>c'2. < 'g>b'16&
+E  'g>b'2..&16

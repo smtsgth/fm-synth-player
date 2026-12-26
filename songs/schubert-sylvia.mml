@@ -1,0 +1,26 @@
+#meter 2/2
+#key 3   ; イ長調 / 嬰ヘ短調
+; シルヴィアに D 891 (Op. 106-4) (Mutopia Project #28 より)
+A  t100 @0 v7 p64 q7 l8 o4 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' | 'dea' 'dea' 'deg+' 'deg+' 'deg+' 'deg+' 'deg+' 'deg+' | 'ega+' 'ega+' 'ega+' 'ega+' 'df+b' 'df+b' 'f+b>d' 'f+b>d' | 'eb>c+' 'eb>c+' 'ea>c+' 'ea>c+' 'eab' 'eab' 'eg+b' 'eg+b'
+A  'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' | 'dea' 'dea' 'deg+' 'deg+' 'deg+' 'deg+' < 'b>dfg+' 'b>dfg+' | 'a>df+a' 'a>df+a' 'a>df+a' 'a>df+a' 'a>df+a' 'a>df+a' 'a>df+' 'a>df+' | 'a>df+' 'a>df+' 'a>c+e' 'a>c+e' 'a>c+e' 'a>c+e' 'a>c+e' 'a>c+e'
+A  'g+b>e' 'g+b>e' 'g+b>e' 'g+b>e' 'a>c+e' 'a>c+e' 'a>c+e' 'a>c+e' | 'ab>de' 'ab>de' 'g+b>de' 'g+b>de' 'a>c+e' 'a>c+e' 'a>c+e' 'a>c+e' | 'ab>de' 'ab>de' 'g+b>de' 'g+b>de' 'a>c+e' 'a>c+e' > 'c+ea' 'c+ea' | 'eg+>c+' 'eg+>c+' 'eg+>c+' 'eg+>c+' 'eg+>c+' 'eg+>c+' 'eg+>c+' 'eg+>c+'
+A  'f+g+>c+' 'f+g+>c+' 'f+g+>c' 'f+g+>c' 'f+g+>c' 'f+g+>c' 'eg+>c+' 'eg+>c+' | 'd+ab' 'd+ab' 'd+ab' 'd+ab' 'd+ab' 'd+ab' 'f+ab' 'f+ab' | 'f+ab' 'f+ab' 'eg+b' 'eg+b' 'eg+b' 'eg+b' 'eg+b' 'eg+b' | 'eg+b' 'eg+b' 'eg+b' 'eg+b' 'eg+b' 'eg+b' 'eg+b' 'eg+b'
+A  'eb>d' 'eb>d' 'eb>d' 'eb>d' 'eb>d' 'eb>d' 'eb>d' 'eb>d' | 'eab>d' 'eab>d' 'eab>d' 'eab>d' 'eg+b>d' 'eg+b>d' 'eg+b>d' 'eg+b>d' | 'ea>c+' 'ea>c+' 'ea>c+' 'ea>c+' 'ea>c+' 'ea>c+' 'ea>c+' 'a>c+' | 'f+a>d' 'f+a>d' 'f+a+>d' 'f+a+>d' 'f+b>d' 'f+b>d' 'f+>c+d' 'f+>c+d'
+A  'f+>d' 'f+>d' 'f+b>d' 'f+b>d' 'f+b>d' 'f+b>d' 'f+b>d' 'f+b>d' | 'eb>d' 'eb>d' 'eb' 'eb' 'eb>e' 'eb>e' 'eb>d' 'eb>d' | 'c+e>c+' 'c+e>c+' 'c+eb' 'c+eb' 'c+ea' 'c+ea' 'c+eg+' 'c+eg+' | 'c+ef+' 'c+ef+' < 'a+>c+f+' 'a+>c+f+' 'b>df+' 'b>df+' > 'f+b' 'f+b'
+A  'eb>d' 'eb>d' 'eb>d' 'eb>d' 'eb' 'eb' 'deg+' 'deg+' | 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' 'c+ea' | 'dea' 'dea' 'deg+' 'deg+' 'deg+' 'deg+' 'deg+' 'deg+' | 'ega+' 'ega+' 'ega+' 'ega+' 'df+b' 'df+b' 'f+b>d' 'f+b>d'
+A  'eb>c+' 'eb>c+' 'ea>c+' 'ea>c+' 'eab' 'eab' 'eg+b' 'eg+b' | 'c+ea'2 r2
+B  @0 v7 p64 q7 l4 o2 a e r a8. a16 | b e r b8. b16 | > c+ < e8. e16 > d < e8. e16 | > e < e > e < e8. e16
+B  a e r a8. a16 | b e r b8. b16 | > d < d r f+8. f+16 | a < a r o3 c+8. c+16
+B  e d c+ < a | e2 a r | o5 e2 c+ r | o3 c+ < g+ r > c+8. c+16
+B  d+ < g+ r > e8. e16 | f+ < b r > d+8. d+16 | e < e r > e8. e16 | g+ e < b > e
+B  < g+4. b8 > e r | o5 f+2 e r | o2 a > c+ r < a8. a16 | > d f+ r < a+8. a+16
+B  b > d r < a8. a16 | g+ > e r o1 g+8. g+16 | a > a r c+8. c+16 | d > d r < d8. d16
+B  e > e r < e8. e16 | a e r a8. a16 | b e r b8. b16 | > c+ < e8. e16 > d < e8. e16
+B  > e < e > e < e8. e16 | a2
+C  @52 v10 p64 q7 l4 r1 | r1 | r1 | r1
+C  o5 c+2. < a | a g+ r b | a2. f+ | f+ e r a
+C  g+ b a > c+ | e2 c+ r | r1 | e2. c+
+C  c+ c r d+8 c+8 | < b2. f+ | a g+ r e | b g+ > d < b
+C  > f+4. d8 < b r | r1 | > e2. c+8 < a8 | g+ f+ r f+
+C  > d2. c+16 < b16 a16 g+16 | f+ e r e | e2 > e2 | f+2 < f+2
+C  g+2. a8 b8 | a2
