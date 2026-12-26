@@ -502,10 +502,12 @@ partField env id key fmtId = do
     changed env false
   D.on el "change" \_ -> Ref.write false pushed
 
--- | 移調の画面 (対象: 選択した音 / パート / 曲全体、半音数)
+-- | 移調の欄 (対象: 選択した音 / パート / 曲全体、半音数)。「移調」ボタンで開閉し、移調しても開いたままにする
 setupTranspose :: Env -> Effect Unit -> Effect Unit
 setupTranspose env refocus = do
-  dlg <- D.qs "#trDlg"
+  panel <- D.qs "#trPanel"
+  toggle <- D.qs "#scTranspose"
+  isOpen <- Ref.new false
   semiEl <- D.qs "#trSemi"
   msg <- D.qs "#trMsg"
   scope <- Ref.new "part"
@@ -523,14 +525,24 @@ setupTranspose env refocus = do
       n <- semiNow
       D.setValue semiEl (show (clampI (-maxTranspose) maxTranspose (n + d)))
       D.setText msg ""
-    close = D.setHidden dlg true *> refocus
-  D.on' "#scTranspose" "click" do
-    st <- Ref.read env.st
-    -- 音を選んでいれば「選択した音」、そうでなければ「このパート」から始める
-    Ref.write (if Set.isEmpty st.sel then "part" else "sel") scope
-    showScope
-    D.setText msg ""
-    D.setHidden dlg false
+    setOpen o = do
+      Ref.write o isOpen
+      D.setHidden panel (not o)
+      D.setAttr toggle "aria-expanded" (if o then "true" else "false")
+    -- 結果の表示 (うまくいったときは赤くしない)
+    showMsg ok text = do
+      D.setClass msg "ok" ok
+      D.setText msg text
+  D.on toggle "click" \_ -> do
+    o <- not <$> Ref.read isOpen
+    when o do
+      st <- Ref.read env.st
+      -- 音を選んでいれば「選択した音」、そうでなければ「このパート」から始める
+      Ref.write (if Set.isEmpty st.sel then "part" else "sel") scope
+      showScope
+      D.setText msg ""
+    setOpen o
+    unless o refocus
   btns <- D.qsa "#trScope button"
   for_ btns \b -> D.on b "click" \_ -> do
     v <- D.getData b "scope"
@@ -546,6 +558,5 @@ setupTranspose env refocus = do
     n <- semiNow
     sc <- Ref.read scope
     r <- transposeScope env sc n
-    if r == "" then close else D.setText msg r
-  D.on' "#trClose" "click" close
-  D.on dlg "click" \e -> when (D.isSameEl (D.evTarget e) dlg) close
+    if r == "" then showMsg true (Txt.score.transposeDone { semi: (if n > 0 then "+" else "") <> show n }) *> refocus
+    else showMsg false r

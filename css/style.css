@@ -294,7 +294,7 @@ canvas.env { width: 100%; height: 54px; background: #fff; border: 1px solid var(
 .seg button { border-radius: 0; margin-left: -1px; min-width: 34px; }
 .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
 .seg button:last-child { border-radius: 0 6px 6px 0; }
-#scLens button { font-family: "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif; font-size: 16px; line-height: 1; padding: 4px 8px; }
+#scLens button { font-family: "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif; font-size: 25px; line-height: 1; padding: 4px 9px; min-width: 42px; }
 .seg button.on, button.toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; position: relative; }
 input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font: inherit; }
 /* 楽譜エディタの本体 (この指定は、下の「パートの一覧と設定は楽譜の左上に重ねる」で上書きされる) */
@@ -372,7 +372,7 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
   .panel-head { gap: 8px; margin-bottom: 8px; }
   button, select, .filebtn { min-height: 38px; padding: 6px 10px; }
   .seg button { min-width: 40px; }
-  #scLens button { padding: 6px 7px; font-size: 18px; }
+  #scLens button { padding: 6px 7px; font-size: 26px; }
   .transport { width: 100%; }
   .transport select { flex: 1 1 100%; min-width: 0; }
   .pos { min-width: 0; }
@@ -493,8 +493,8 @@ input.num { width: 4.5em; background: #fff; color: var(--text); border: 1px soli
 .score-body { display: block; position: relative; }
 .parts-col, .parts-col.collapsed { display: flex; flex-direction: column; grid-template-columns: none; position: absolute; top: 4px; left: 4px; z-index: 6; width: min(250px, calc(100% - 8px)); max-height: calc(100% - 8px); overflow-y: auto; gap: 6px; }
 .parts-col:not(.collapsed) { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22); }
-.parts-col.collapsed { width: auto; overflow: visible; pointer-events: none; }
-.parts-col.collapsed #scInspToggle { pointer-events: auto; }
+/* 閉じているときは、ボタンだけを楽譜のすぐ上に置く (小節番号や五線に重ねない) */
+.parts-col.collapsed { position: static; width: auto; overflow: visible; margin-bottom: 6px; }
 .parts-head { grid-column: auto; }
 #scInspToggle { padding: 2px 8px; min-height: 0; font-size: 12.5px; background: rgba(255, 255, 255, 0.92); }
 .parts-col .parts-list { max-height: 220px; }
@@ -537,13 +537,17 @@ button.on kbd.kc, button.primary kbd.kc { color: #1f2933; }
 .patch-top { display: flex; align-items: flex-start; gap: 8px; }
 .patch-top .tabs { flex: 1; min-width: 0; }
 .xbtn { flex: none; width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.dlg-box.trbox { height: auto; max-width: 440px; }
-.trtitle { flex: 1; font-size: 15px; align-self: center; }
-.trrow { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 8px; color: var(--text); }
+/* 移調の欄 (楽譜のツールバーの下に開く)。ボタンの ▸ ▾ は開閉の状態 */
+#scTranspose::after { content: " ▸"; white-space: pre; }
+#scTranspose[aria-expanded="true"]::after { content: " ▾"; }
+.trpanel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 10px; padding: 10px 12px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; }
+.trpanel p { flex: 1 0 100%; margin: 0; }
+.trrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .trnum { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.trnum input.num { width: 4.5em; text-align: center; }
-.trmsg { color: #b91c1c; min-height: 1.4em; margin: 0; }
-.trbtns { display: flex; justify-content: flex-end; }
+.trnum input.num { text-align: center; }
+.trmsg { color: var(--danger); }
+.trmsg:empty { display: none; }
+.trmsg.ok { color: var(--accent); }
 
 /* 落下式ピアノロール */
 .kbd-keys { position: relative; }

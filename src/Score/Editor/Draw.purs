@@ -19,7 +19,7 @@ import Effect (Effect, foreachE, forE)
 import Effect.Ref as Ref
 import Icons as Icons
 import Mml as Mml
-import Score.Editor.Base (Env, Hover, MapView, Rubber, Shape, St, View, barTicks, clefOf, clefRef, colBand, colBandLine, colBar, colBarNum, colBarNumPast, colBg, colChipText, colCurRow, colCursor, colCursorBg, colGhost, colGutter, colLabelBg, colLabelBgCur, colLabelEdge, colLabelEdgeCur, colLabelText, colLine, colLinePast, colMapBar, colMapBarMajor, colMapCur, colMapName, colMapNameBg, colMapSep, colMapShade, colMapStripe, colNote, colOther, colPlay, colRest, colRowSep, colSel, colSelBg, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, drumPosMax, drumPosMin, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headShift, headWhole, header, keySigStep, keySigX, linePos, log2i, ls, meterX, midLine, monoFont, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, staffLeft, staffLines, staffSpan, topLine, tpq, uiFont, whole, xOf, yOfPos)
+import Score.Editor.Base (Env, Hover, MapView, Rubber, Shape, St, View, barTicks, clefOf, clefRef, clefX, colBand, colBandLine, colBar, colBarNum, colBarNumPast, colBg, colChipText, colCurRow, colCursor, colCursorBg, colGhost, colGutter, colLabelBg, colLabelBgCur, colLabelEdge, colLabelEdgeCur, colLabelText, colLine, colLinePast, colMapBar, colMapBarMajor, colMapCur, colMapName, colMapNameBg, colMapSep, colMapShade, colMapStripe, colNote, colOther, colPlay, colRest, colRowSep, colSel, colSelBg, curKeyOf, curLen, digitsG, drumHeadOf, drumPos, drumPosMax, drumPosMin, fClef, flagG, flatG, flatPos, gClef, getView, glyphFontSpec, gutterOf, headBlack, headHalf, headOff, headShift, headWhole, header, keySigStep, keySigX, linePos, log2i, ls, meterX, midLine, monoFont, naturalG, noteLabel, restG, rowTop, shape3, shapesOf, sharpG, sharpPos, songEnd, staffBottom, staffH, staffLeft, staffLines, staffSpan, topLine, tpq, uiFont, whole, xOf, yOfPos)
 import Score.Model as SM
 import Score.Model (Part, SNote, Score)
 import Util (at, clampI, clampN, cssVar, divF, fmtNum, modP, toN, trackColor, truncI)
@@ -202,7 +202,7 @@ drawTopBand c s v { bar, t0, t1, end } = do
   D.setFill c colBand
   D.fillRect c 0.0 0.0 v.w header
   clipped c v.gutter 0.0 (v.w - v.gutter) header do
-    D.setFont c (monoFont "bold 24px")
+    D.setFont c (monoFont "bold 16px")
     D.setTextBaseline c "middle"
     let
       bw = bar * v.ppt
@@ -213,9 +213,9 @@ drawTopBand c s v { bar, t0, t1, end } = do
       D.setFill c (if toN b * bar < end then colBarNum else colBarNumPast)
       D.fillText c (show (b + 1)) (xOf v (toN b * bar) + 4.0) (header / 2.0 + 1.0)
     D.setFill c colCursor
-    D.setFont c (monoFont "bold 30px") -- 速さは大きく
+    D.setFont c (monoFont "bold 20px") -- 速さは少し大きく
     for_ s.tempos \tp -> unless (tp.tick < t0 - 200.0 || tp.tick > t1) do
-      D.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 52.0) (header / 2.0 + 1.0)
+      D.fillText c ("♩=" <> fmtNum tp.bpm) (xOf v tp.tick + 40.0) (header / 2.0 + 1.0)
 
 -- | 行の左端 (パート名・音部記号・調号・拍子) を描く
 drawGutter :: D.Ctx -> St -> View -> Int -> Effect Unit
@@ -234,15 +234,15 @@ drawGutter c st v r = for_ (A.index st.score.parts r) \p -> do
   D.fillRect c staffLeft (sb - staffSpan) 1.0 (staffSpan + 1.0)
   D.setFill c colNote
   if clef == "perc" then do
-    D.fillRect c 52.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
-    D.fillRect c 58.0 (sb - 3.0 * ls) 3.0 (2.0 * ls)
+    D.fillRect c (clefX + 5.0) (sb - 3.0 * ls) 3.0 (2.0 * ls)
+    D.fillRect c (clefX + 11.0) (sb - 3.0 * ls) 3.0 (2.0 * ls)
   else do
-    D.setFont c (glyphFontSpec (ls * 1.3)) -- 音部記号は少し大きく
+    D.setFont c (glyphFontSpec (ls * 1.1)) -- 音部記号は少し大きく
     D.setTextBaseline c "alphabetic"
     D.setTextAlign c "left"
     -- 音部記号 (SMuFL では原点が G 線 / F 線)
-    if clef == "treble" then D.fillText c gClef 44.0 (sb - ls)
-    else D.fillText c fClef 42.0 (sb - 3.0 * ls)
+    if clef == "treble" then D.fillText c gClef clefX (sb - ls)
+    else D.fillText c fClef clefX (sb - 3.0 * ls)
     D.setFont c (glyphFontSpec ls)
     -- 調号
     let shift = if clef == "bass" then -2 else 0
@@ -544,12 +544,12 @@ drawPartLabel env c st v r = for_ (A.index st.score.parts r) \p -> do
   pname <- env.api.patchName p.patch
   let
     top = rowTop v r
-    y = top + 4.0
-    h = 29.0
+    y = top + 2.0
+    h = 25.0 -- ト音記号の上端にかからない高さ
     label = if p.rhythm then Txt.score.drumPartLabel else "@" <> show p.patch <> "  " <> pname
     isCur = r == st.cur
-    nameFont = uiFont "bold 15px"
-    labelFont = uiFont "15px"
+    nameFont = uiFont "bold 14px"
+    labelFont = uiFont "14px"
   D.setFont c nameFont
   nw <- D.measureText c p.name
   let chipW = max 28.0 (nw + 12.0)

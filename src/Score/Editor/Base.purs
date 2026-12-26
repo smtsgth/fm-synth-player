@@ -61,7 +61,7 @@ staffTop = 42.0
 
 -- | 上の小節番号の帯
 header :: Number
-header = 36.0
+header = 28.0
 
 -- | 拍の位置から符頭までのずれ
 headOff :: Number
@@ -71,19 +71,22 @@ headOff = 11.0
 headShift :: Number
 headShift = 8.6
 
--- | 左の帯の配置 (px): 五線の左端、調号の書き始め、調号 1 つ分の幅
+-- | 左の帯の配置 (px): 五線の左端、音部記号・調号の書き始め、調号 1 つ分の幅
 staffLeft :: Number
-staffLeft = 40.0
+staffLeft = 6.0
+
+clefX :: Number
+clefX = 9.0
 
 keySigX :: Number
-keySigX = 80.5
+keySigX = 32.0
 
 keySigStep :: Number
-keySigStep = 7.0
+keySigStep = 6.6
 
 -- | 拍子記号の中心の x。調号が多いほど右へずれる
 meterX :: Int -> Number
-meterX accs = 101.0 + toN accs * keySigStep
+meterX accs = if accs == 0 then 44.0 else keySigX + 15.0 + toN accs * keySigStep
 
 -- 色は css/style.css の変数から読む (色を変えるときは CSS を直す)
 -- 楽譜・帯
@@ -350,7 +353,7 @@ posOfNote k p n = if p.rhythm then drumPos n.drum else (SM.spell n.note k).d - c
 
 -- | 五線の左端から最初の音符までの余白 (px)。音部記号と調号 (数が多いほど広い) の分
 gutterOf :: Int -> Number
-gutterOf k = meterX (if k < 0 then -k else k) + 15.0
+gutterOf k = meterX (if k < 0 then -k else k) + 13.0
 
 -- | 描画・位置計算に使う今の見え方
 type View = { sl :: Number, sTop :: Number, gutter :: Number, ppt :: Number, w :: Number, h :: Number, dpr :: Number }
